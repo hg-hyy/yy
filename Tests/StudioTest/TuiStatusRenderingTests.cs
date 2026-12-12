@@ -219,13 +219,15 @@ public class TuiStatusRenderingTests
     }
 
     [Fact]
-    public void Banner_is_yy_with_pixel_badge()
+    public void Banner_is_single_line_yy()
     {
-        // 2026-12-10：banner 从 TestStudio 换成 yy，(Y-Y) 像素徽章 + 陶土橙（对齐 Claude Code）。
+        // ★ 2026-12-12：横幅从 Figlet 改成**单行**（方案 A）。
+        //   理由不是审美：终端不会重排已打印的内容，启动时窗口窄、之后最大化，
+        //   Figlet 会被折成碎片（实测截图：▐ / _ _ / \__/ 叠在一起）。
         var src = ReadCode("TuiRunner.cs");
 
-        src.Should().Contain("FigletText(\"yy\")", "banner 主体是 yy");
-        src.Should().Contain("(Y-Y)", "(Y-Y) 像素小徽章");
+        src.Should().Contain("[#D97757 bold]yy[/]", "banner 主体是 yy（陶土橙 #D97757）");
+        src.Should().NotContain("FigletText", "单行横幅与终端宽度无关，不该再出现 Figlet");
     }
 
     [Fact]

@@ -72,8 +72,11 @@ public class CompactionPromptTests
     [Fact]
     public void Factory_wires_the_prompt_into_summarization_strategy()
     {
+                // ★ 2026-12-12：**读源码要归一换行**。CI(Windows runner) 的 checkout 是 CRLF，
+        //   而这里断言的是跨行片段（含 \n + 缩进）—— 不归一就只在 CI 红、本地永远绿。
         var src = File.ReadAllText(
-            Path.Combine(TestRepo.Root(), "src", "Agent", "Services", "AgentFactory.cs"));
+                Path.Combine(TestRepo.Root(), "src", "Agent", "Services", "AgentFactory.cs"))
+            .Replace("\r\n", "\n");
 
         src.Should().Contain("summarizationPrompt: Providers.CompactionPrompts.StructuredSummary");
         // 摘要客户端仍是主模型自己：不能接第三方摘要服务（MAF 明確的间接注入风险）

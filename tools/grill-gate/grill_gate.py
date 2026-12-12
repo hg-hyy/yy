@@ -60,6 +60,18 @@ import os
 import re
 import sys
 import time
+
+# ★ 2026-12-12：Windows CI（cp1252）下打印中文会 UnicodeEncodeError ——
+#   实测 GitHub Actions 上三条自检全崩在 print(name)，而本地（cp936）永远绿。
+#   reconfigure 是 Python 3.7+ 的官方做法；失败就忽略，绝不因编码问题改变退出码。
+# ★ 2026-12-12：Windows CI（cp1252）下打印中文会 UnicodeEncodeError ——
+#   实测 GitHub Actions 上三条自检全崩在 print(name)，而本地（cp936）永远绿。
+#   reconfigure 是 Python 3.7+ 的官方做法；失败就忽略，绝不因编码问题改变退出码。
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 import glob
 
 DEFAULT_CORE_DIRS = {"src", "app", "lib", "core", "internal", "engine"}
