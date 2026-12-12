@@ -121,6 +121,12 @@ Step '单测' {
         if (-not $FastTests) {
             [void]$testArgs.Add('-notrait')
             [void]$testArgs.Add('Category=LiveBrowser')
+            # ★ 2026-12-12：LiveSos 一起排除。SosSyncSearchE2ETests 连的是内网 192.168.5.19:7555，
+            #   GitHub runner 上没有这个网段 ⇒ 必然超时失败（实测第一次全量就是它唯一红的）。
+            #   它自己是 [Trait("Category","LiveSos")]，文档也写了"全量回归用 -notrait Category=LiveSos"，
+            #   只是 CI 从来没加过这一行。
+            [void]$testArgs.Add('-notrait')
+            [void]$testArgs.Add('Category=LiveSos')
         }
         else {
             foreach ($class in @(
