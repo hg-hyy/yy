@@ -1,0 +1,86 @@
+{
+  "module": "管控平台 · 网关监视（架构文档 §2.1、§2.2）",
+  "cases": [
+    {
+      "id": "PM-01",
+      "name": "网关监视-三项统计（设备总数/在线数量/采集异常）",
+      "priority": "P0",
+      "covers": "§2.1 网关监视：设备总数、在线数量、采集异常",
+      "steps": [
+        { "action": "切换页签：scwg_sbgl", "tool": "quick_navigate", "args": { "menuName": "网关监视" }, "expected": "进入网关监视" },
+        { "action": "断言含设备总数统计", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "设备总数" }, "expected": "展示接入网关总数" },
+        { "action": "断言含在线数量统计", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "在线数量" }, "expected": "展示当前活跃网关数" },
+        { "action": "断言含采集异常统计", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "采集异常" }, "expected": "展示通讯中断或配置错误的网关数" }
+      ]
+    },
+    {
+      "id": "PM-02",
+      "name": "网关监视-监控列表必备列",
+      "priority": "P0",
+      "covers": "§2.2 网关详细监控列表：设备名称/在线/发布状态/采集状态/IP地址/采集点数",
+      "steps": [
+        { "action": "切换页签：scwg_sbgl", "tool": "quick_navigate", "args": { "menuName": "网关监视" }, "expected": "进入网关监视" },
+        { "action": "断言含设备名称列", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "设备名称" }, "expected": "展示设备名称" },
+        { "action": "断言含在线指示列", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "在线" }, "expected": "展示在线指示灯" },
+        { "action": "断言含发布状态列", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "发布状态" }, "expected": "展示发布状态（正常/异常）" },
+        { "action": "断言含采集状态列", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "采集状态" }, "expected": "展示采集状态（正常/异常）" },
+        { "action": "断言含 IP 地址列", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "IP地址" }, "expected": "展示物理地址" },
+        { "action": "断言含采集点数列", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "采集点数" }, "expected": "展示负载量" }
+      ]
+    },
+    {
+      "id": "PM-03",
+      "name": "网关监视-资源指标需按上位机|下位机双值呈现",
+      "priority": "P0",
+      "covers": "§2.2 CPU使用率/内存使用率/磁盘使用率 采用『上位机 | 下位机』双值显示",
+      "steps": [
+        { "action": "切换页签：scwg_sbgl", "tool": "quick_navigate", "args": { "menuName": "网关监视" }, "expected": "进入网关监视" },
+        { "action": "断言列表按上位机维度呈现资源占用", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "上位机" }, "expected": "监控列表应区分上位机/下位机负载" },
+        { "action": "断言列表按下位机维度呈现资源占用", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "下位机" }, "expected": "监控列表应区分上位机/下位机负载" }
+      ]
+    },
+    {
+      "id": "PM-04",
+      "name": "网关监视-网络速度收发双值",
+      "priority": "P1",
+      "covers": "§2.2 网络速度 (MB/s)：[接收 | 发送]",
+      "steps": [
+        { "action": "切换页签：scwg_sbgl", "tool": "quick_navigate", "args": { "menuName": "网关监视" }, "expected": "进入网关监视" },
+        { "action": "断言含接收速度列", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "接收速度" }, "expected": "展示接收速率" },
+        { "action": "断言含发送速度列", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "发送速度" }, "expected": "展示发送速率" }
+      ]
+    },
+    {
+      "id": "PM-05",
+      "name": "网关监视-备注与运行信息",
+      "priority": "P1",
+      "covers": "§2.2 备注：网关配置说明（硬件/系统版本）",
+      "steps": [
+        { "action": "切换页签：scwg_sbgl", "tool": "quick_navigate", "args": { "menuName": "网关监视" }, "expected": "进入网关监视" },
+        { "action": "断言含备注列", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "备注" }, "expected": "展示网关配置说明" },
+        { "action": "断言含磁盘通电与写入量指标", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "磁盘写入" }, "expected": "提供磁盘写入量指标" },
+        { "action": "断言含导出能力", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "导出" }, "expected": "监控列表可导出" }
+      ]
+    },
+    {
+      "id": "PM-06",
+      "name": "网关监视-在线与异常设备一致性取证",
+      "priority": "P0",
+      "covers": "§2.1 统计口径核对：在线数量/采集异常应与列表逐台状态一致",
+      "steps": [
+        { "action": "切换页签：scwg_sbgl", "tool": "quick_navigate", "args": { "menuName": "网关监视" }, "expected": "进入网关监视" },
+        { "action": "读取网关监视页正文取证", "tool": "get_text", "args": { "selector": "body" }, "expected": "取证统计卡与逐台状态" }
+      ]
+    },
+    {
+      "id": "PM-07",
+      "name": "网关监视-统计卡与列表可切换筛选",
+      "priority": "P2",
+      "covers": "§2.1 网关监视的列筛选能力",
+      "steps": [
+        { "action": "切换页签：scwg_sbgl", "tool": "quick_navigate", "args": { "menuName": "网关监视" }, "expected": "进入网关监视" },
+        { "action": "断言提供列筛选", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "列筛选" }, "expected": "支持按列筛选" }
+      ]
+    }
+  ]
+}

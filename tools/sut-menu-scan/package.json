@@ -1,0 +1,14 @@
+{
+  "name": "sut-menu-scan",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "扫描 SUT（国产数采网关）菜单结构，更新 systemarch.md 的标记块",
+  "scripts": {
+    "scan": "node scan.mjs",
+    "update": "node scan.mjs --update"
+  },
+  "dependencies": {
+    "playwright": "1.65.2"
+  }
+}

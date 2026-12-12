@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>verify-bg-jobs</AssemblyName>
+    <NoWarn>NU1903</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- ★ 2026-12-12：补 Core 引用（Program.cs 用 Core.*，本工程从未引过 → 编译失败） -->
+    <ProjectReference Include="..\..\..\Core\Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,65 @@
+{
+  "module": "页面文案侦察（临时）",
+  "cases": [
+    { "id": "TXT-01", "name": "历史查询页文案", "priority": "P0", "covers": "侦察", "steps": [
+      { "action": "切换页签：scwg_sjcx_historySearch", "tool": "quick_navigate", "args": { "menuName": "数据查询→历史查询" }, "expected": "进入" },
+      { "action": "读取历史查询页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+
+    { "id": "TXT-02", "name": "报警规则页文案", "priority": "P0", "covers": "侦察", "steps": [
+      { "action": "切换页签：scwg_alarmRuleConfig", "tool": "quick_navigate", "args": { "menuName": "报警管理→报警规则" }, "expected": "进入" },
+      { "action": "读取报警规则页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+
+    { "id": "TXT-03", "name": "访问控制页文案", "priority": "P0", "covers": "侦察", "steps": [
+      { "action": "切换页签：scwg_sbgl_fwkz", "tool": "quick_navigate", "args": { "menuName": "设备管理→访问控制" }, "expected": "进入" },
+      { "action": "读取访问控制页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+
+    { "id": "TXT-04", "name": "OPCDA采集页文案", "priority": "P0", "covers": "侦察", "steps": [
+      { "action": "切换页签：scwg_cjpz_opcdaColl", "tool": "quick_navigate", "args": { "menuName": "采集配置→OPCDA采集" }, "expected": "进入" },
+      { "action": "读取 OPCDA 采集页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+
+    { "id": "TXT-05", "name": "OPCUA采集页文案", "priority": "P0", "covers": "侦察", "steps": [
+      { "action": "切换页签：scwg_cjpz_opcuaColl", "tool": "quick_navigate", "args": { "menuName": "采集配置→OPCUA采集" }, "expected": "进入" },
+      { "action": "读取 OPCUA 采集页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+
+    { "id": "TXT-06", "name": "MODBUS采集页文案", "priority": "P0", "covers": "侦察", "steps": [
+      { "action": "切换页签：modbusAcquisition", "tool": "quick_navigate", "args": { "menuName": "采集配置→MODBUS采集" }, "expected": "进入" },
+      { "action": "读取 MODBUS 采集页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+
+    { "id": "TXT-07", "name": "事件订阅页文案", "priority": "P1", "covers": "侦察", "steps": [
+      { "action": "切换页签：ua-event", "tool": "quick_navigate", "args": { "menuName": "采集配置→事件订阅" }, "expected": "进入" },
+      { "action": "读取事件订阅页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+
+    { "id": "TXT-08", "name": "OPCUA发布页文案", "priority": "P0", "covers": "侦察", "steps": [
+      { "action": "切换页签：scwg_pub_opcua", "tool": "quick_navigate", "args": { "menuName": "发布配置→OPCUA发布" }, "expected": "进入" },
+      { "action": "读取 OPCUA 发布页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+
+    { "id": "TXT-09", "name": "MODBUS发布页文案", "priority": "P0", "covers": "侦察", "steps": [
+      { "action": "切换页签：modbusPublishConfig", "tool": "quick_navigate", "args": { "menuName": "发布配置→MODBUS发布" }, "expected": "进入" },
+      { "action": "读取 MODBUS 发布页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+
+    { "id": "TXT-10", "name": "操作日志页文案", "priority": "P0", "covers": "侦察", "steps": [
+      { "action": "切换页签：scwg_rzsj_optlog", "tool": "quick_navigate", "args": { "menuName": "日志管理→操作日志" }, "expected": "进入" },
+      { "action": "读取操作日志页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+
+    { "id": "TXT-11", "name": "系统状态页文案", "priority": "P0", "covers": "侦察", "steps": [
+      { "action": "切换页签：scwg_sbgl_sys_state", "tool": "quick_navigate", "args": { "menuName": "设备管理→系统状态" }, "expected": "进入" },
+      { "action": "读取系统状态页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+
+    { "id": "TXT-12", "name": "基础配置页文案", "priority": "P0", "covers": "侦察", "steps": [
+      { "action": "切换页签：scwg_sbgl_jcpz", "tool": "quick_navigate", "args": { "menuName": "设备管理→基础配置" }, "expected": "进入" },
+      { "action": "读取基础配置页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+
+    { "id": "TXT-13", "name": "概览页正文", "priority": "P0", "covers": "侦察", "steps": [
+      { "action": "切换页签：scwg_sysgailang", "tool": "quick_navigate", "args": { "menuName": "系统概览" }, "expected": "进入" },
+      { "action": "切回主框架", "tool": "switch_to_main_frame", "args": {}, "expected": "回主框架" },
+      { "action": "读取概览页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+
+    { "id": "TXT-14", "name": "报警事件页文案", "priority": "P0", "covers": "侦察", "steps": [
+      { "action": "切换页签：scwg_alarmEventQuery", "tool": "quick_navigate", "args": { "menuName": "报警管理→报警事件" }, "expected": "进入" },
+      { "action": "读取报警事件页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+
+    { "id": "TXT-15", "name": "标签点测试页文案", "priority": "P1", "covers": "侦察", "steps": [
+      { "action": "切换页签：pointtest", "tool": "quick_navigate", "args": { "menuName": "数据查询→标签点测试" }, "expected": "进入" },
+      { "action": "读取标签点测试页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] }
+  ]
+}

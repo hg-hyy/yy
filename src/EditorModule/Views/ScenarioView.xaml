@@ -1,0 +1,526 @@
+﻿<UserControl
+    x:Class="EditorModule.Views.ScenarioView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:behaviors="clr-namespace:Shared.Behaviors;assembly=Shared"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:helpers="clr-namespace:Shared.Helpers;assembly=Shared"
+    xmlns:local="clr-namespace:EditorModule.Views"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:prism="http://prismlibrary.com/"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+
+        <helpers:BindingProxy x:Key="VmProxy" Data="{Binding}" />
+
+        <Style x:Key="IconToggleStyle" TargetType="RadioButton">
+            <Setter Property="Background" Value="#252526" />
+            <Setter Property="Foreground" Value="#969696" />
+            <Setter Property="BorderBrush" Value="#3E3E42" />
+            <Setter Property="Padding" Value="12,5" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border
+                            x:Name="border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1"
+                            SnapsToDevicePixels="True">
+                            <StackPanel Margin="{TemplateBinding Padding}" Orientation="Horizontal">
+                                <!--  图标部分：通过 Content 分发  -->
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <!--  鼠标悬停  -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#3E3E42" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                            <!--  选中状态  -->
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#007ACC" />
+                                <Setter TargetName="border" Property="BorderBrush" Value="#007ACC" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                            <!--  禁用状态  -->
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  定义 VSTabItemStyle,Tab 栏是 ListBox)  -->
+        <Style x:Key="VSTabItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border
+                            x:Name="TabBd"
+                            MinWidth="120"
+                            MaxWidth="400"
+                            Padding="3,0"
+                            Background="Transparent"
+                            BorderBrush="#fbd26a"
+                            BorderThickness="0"
+                            Cursor="Hand">
+                            <DockPanel>
+                                <!--  文件图标  -->
+                                <TextBlock
+                                    Margin="0,0,6,0"
+                                    VerticalAlignment="Center"
+                                    FontFamily="{StaticResource Codicon}"
+                                    FontSize="12"
+                                    Foreground="{Binding IconColor}"
+                                    Text="{Binding Icon}" />
+
+                                <!--  右侧关闭/脏数据标识  -->
+                                <Grid
+                                    Margin="5,0,0,0"
+                                    VerticalAlignment="Center"
+                                    DockPanel.Dock="Right">
+                                    <Button
+                                        x:Name="BtnClose"
+                                        Width="18"
+                                        Height="18"
+                                        Command="{Binding DataContext.CloseTabCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                        CommandParameter="{Binding}"
+                                        Content="&#xEA76;"
+                                        FontFamily="{StaticResource Codicon}"
+                                        FontSize="10"
+                                        Style="{StaticResource VSCodeIconBtn}" />
+                                    <Ellipse
+                                        x:Name="DirtyDot"
+                                        Width="6"
+                                        Height="6"
+                                        Margin="0,-25,-15,0"
+                                        Fill="#CCCCCC"
+                                        Visibility="Collapsed" />
+                                </Grid>
+
+                                <!--  文件名  -->
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="14"
+                                    Foreground="#E2E8F0"
+                                    Text="{Binding Title}"
+                                    TextTrimming="CharacterEllipsis" />
+
+                            </DockPanel>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <!--  脏数据状态  -->
+                            <DataTrigger Binding="{Binding IsDirty}" Value="True">
+                                <Setter TargetName="DirtyDot" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="BtnClose" Property="Visibility" Value="Hidden" />
+                            </DataTrigger>
+
+                            <!--  悬停状态  -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnClose" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="DirtyDot" Property="Visibility" Value="Collapsed" />
+                                <Setter TargetName="TabBd" Property="Background" Value="#1E1E2E" />
+
+                            </Trigger>
+
+                            <!--  ✅ 核心修改：选中状态联动 StepToColorConverter  -->
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabBd" Property="Background" Value="#d44848" />
+                                <Setter TargetName="TabBd" Property="BorderThickness" Value="0,0,0,0" />
+                                <!--  动态边框颜色  -->
+                                <Setter TargetName="TabBd" Property="BorderBrush">
+                                    <Setter.Value>
+                                        <Binding
+                                            Converter="{StaticResource StepNumberToBrushConverter}"
+                                            Path="Data.ActiveTab.StepNumber"
+                                            Source="{StaticResource VmProxy}" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </UserControl.Resources>
+
+    <UserControl.InputBindings>
+        <KeyBinding
+            Key="S"
+            Command="{Binding SaveCommand}"
+            Modifiers="Ctrl" />
+    </UserControl.InputBindings>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <!--  编辑器  -->
+            <ColumnDefinition Width="*" />
+
+            <ColumnDefinition Width="2" />
+            <!--  执行面板  -->
+            <ColumnDefinition Width="{Binding LogPanelWith, Mode=TwoWay}" MaxWidth="500" />
+        </Grid.ColumnDefinitions>
+
+        <!--  左侧：Gherkin 编辑器  -->
+        <Border BorderBrush="#333" BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="35" />
+                    <RowDefinition Height="35" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <!--  1. VS Code 风格标签栏  -->
+                <ListBox
+                    x:Name="TabListBox"
+                    Grid.Row="0"
+                    Background="#2d2b55"
+                    BorderThickness="0"
+                    ItemsSource="{Binding Tabs}"
+                    ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                    ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                    SelectedItem="{Binding ActiveTab, Mode=TwoWay}"
+                    behaviors:TabStripDoubleClickBehavior.Command="{Binding NewTempFileCommand}">
+
+                    <ListBox.ItemContainerStyle>
+                        <Style BasedOn="{StaticResource VSTabItemStyle}" TargetType="ListBoxItem">
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="ContextMenu">
+                                <Setter.Value>
+                                    <ContextMenu Background="#252526" Foreground="White">
+                                        <MenuItem
+                                            Command="{Binding Source={StaticResource VmProxy}, Path=Data.CloseTabCommand}"
+                                            CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                            Header="关闭">
+                                            <MenuItem.Icon>
+                                                <TextBlock
+                                                    FontFamily="{StaticResource Codicon}"
+                                                    Foreground="#F43F5E"
+                                                    Text="&#xeb52;" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator Background="#333" />
+                                        <MenuItem
+                                            Command="{Binding Source={StaticResource VmProxy}, Path=Data.CloseBatchCommand}"
+                                            CommandParameter="Others"
+                                            Header="关闭其他" />
+                                        <MenuItem
+                                            Command="{Binding Source={StaticResource VmProxy}, Path=Data.CloseBatchCommand}"
+                                            CommandParameter="Left"
+                                            Header="关闭左侧所有" />
+                                        <MenuItem
+                                            Command="{Binding Source={StaticResource VmProxy}, Path=Data.CloseBatchCommand}"
+                                            CommandParameter="Right"
+                                            Header="关闭右侧所有" />
+                                        <MenuItem
+                                            Command="{Binding Source={StaticResource VmProxy}, Path=Data.CloseBatchCommand}"
+                                            CommandParameter="All"
+                                            Header="全部关闭" />
+
+                                    </ContextMenu>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+
+                </ListBox>
+
+                <!--  2. 操作栏：根据模式启用/禁用运行  -->
+                <Border Grid.Row="1" Background="#1E1E1E">
+                    <DockPanel Margin="15,0">
+                        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                            <Button
+                                Padding="8"
+                                BorderThickness="0"
+                                Command="{Binding RunCommand}"
+                                Foreground="White"
+                                IsEnabled="True"
+                                Style="{StaticResource VSCodeRunButton}"
+                                ToolTip="场景需进入预览模式；脚本文件直接运行">
+                                <TextBlock
+                                    FontFamily="{StaticResource Codicon}"
+                                    FontSize="18"
+                                    Text="&#xeb2c;" />
+                            </Button>
+
+                        </StackPanel>
+
+                        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                            <TextBlock
+                                Margin="10,0,0,0"
+                                VerticalAlignment="Center"
+                                Foreground="#888"
+                                Text="字号：" />
+                            <ComboBox
+                                x:Name="fontsize"
+                                Width="60"
+                                ItemsSource="{Binding FontSizes}"
+                                SelectedItem="{Binding FontSize, Mode=TwoWay}"
+                                Style="{StaticResource ComboBoxStyle}" />
+                        </StackPanel>
+
+                        <!--  模式切换：绑定到当前选中的文件状态  -->
+                        <StackPanel
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+
+                            <RadioButton
+                                Content="编辑"
+                                GroupName="ModeGroup"
+                                IsChecked="{Binding ActiveTab.IsPreviewMode, Converter={StaticResource InverseBoolConverter}, UpdateSourceTrigger=PropertyChanged}"
+                                Style="{StaticResource IconToggleStyle}" />
+
+                            <RadioButton
+                                Content="预览"
+                                GroupName="ModeGroup"
+                                IsChecked="{Binding ActiveTab.IsPreviewMode, UpdateSourceTrigger=PropertyChanged}"
+                                Style="{StaticResource IconToggleStyle}" />
+
+
+                            <Button
+                                Margin="5,0,0,0"
+                                Padding="8"
+                                BorderThickness="0"
+                                Command="{Binding SaveCommand}"
+                                FontSize="14"
+                                Foreground="White"
+                                IsEnabled="{Binding ActiveTab.IsPreviewMode, Converter={StaticResource InverseBoolConverter}, UpdateSourceTrigger=PropertyChanged}"
+                                Style="{StaticResource VSCodeRunButton}"
+                                ToolTip="只有编辑模式才能保存">
+                                <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xeb4b;" />
+                            </Button>
+                            <Button
+                                Padding="8"
+                                BorderThickness="0"
+                                Command="{Binding OpenLogPanelCommand}"
+                                Foreground="White"
+                                IsEnabled="True"
+                                Style="{StaticResource VSCodeRunButton}"
+                                ToolTip="打开运行日志">
+                                <TextBlock
+                                    FontFamily="{StaticResource Codicon}"
+                                    FontSize="18"
+                                    Text="&#xea6e;" />
+                            </Button>
+                        </StackPanel>
+                    </DockPanel>
+
+                </Border>
+
+
+                <Grid Grid.Row="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <ContentControl
+                        x:Name="Monaco"
+                        Grid.Row="1"
+                        prism:RegionManager.RegionName="MonacoRegion" />
+
+                    <!--  AI 编辑审阅工具条  -->
+                    <Border
+                        Grid.Row="0"
+                        Padding="12,8"
+                        VerticalAlignment="Top"
+                        Background="#1C2333"
+                        BorderBrush="#3280FC"
+                        BorderThickness="0,0,0,1"
+                        Visibility="{Binding IsReviewingAiEdit, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <!--  图标列  -->
+                                <ColumnDefinition Width="*" />
+                                <!--  文字列，撑满剩余空间  -->
+                                <ColumnDefinition Width="Auto" />
+                                <!--  按钮列，按内容宽度  -->
+                            </Grid.ColumnDefinitions>
+
+                            <!--  左：图标  -->
+                            <TextBlock
+                                Grid.Column="0"
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center"
+                                FontFamily="{StaticResource Codicon}"
+                                FontSize="16"
+                                Foreground="#3280FC"
+                                Text="&#xEA73;" />
+
+                            <!--  中：说明文字，独占一列，自动换行  -->
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock
+                                    FontSize="13"
+                                    Foreground="#E0E0E0"
+                                    Text="{Binding AiEditSummary}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    FontSize="11"
+                                    Foreground="#888"
+                                    Text="{Binding AiEditStats}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <!--  右：接受 / 拒绝按钮，固定宽度不被挤压  -->
+                            <StackPanel
+                                Grid.Column="2"
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal">
+                                <Button
+                                    Padding="12,5"
+                                    Background="#1a472a"
+                                    BorderBrush="#28a745"
+                                    BorderThickness="1"
+                                    Command="{Binding AcceptAiEditCommand}"
+                                    Content="接受"
+                                    Cursor="Hand"
+                                    Foreground="#81c784" />
+                                <Button
+                                    Margin="6,0,0,0"
+                                    Padding="12,5"
+                                    Background="#3b1a1a"
+                                    BorderBrush="#dc3545"
+                                    BorderThickness="1"
+                                    Command="{Binding RejectAiEditCommand}"
+                                    Content="拒绝"
+                                    Cursor="Hand"
+                                    Foreground="#e57373" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+            </Grid>
+        </Border>
+
+        <!--  GridSplitter  -->
+        <GridSplitter
+            Grid.Column="1"
+            HorizontalAlignment="Stretch"
+            Style="{StaticResource VerticalGridSplitter}" />
+
+        <!--  右侧：执行控制台  -->
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="35" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Background="#ff003153">
+                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                    <TextBlock
+                        Margin="15,0"
+                        VerticalAlignment="Center"
+                        FontSize="11"
+                        FontWeight="Bold"
+                        Foreground="#888"
+                        Text="EXECUTION LOG" />
+                </StackPanel>
+            </Border>
+
+            <ScrollViewer
+                Grid.Row="1"
+                Padding="16"
+                VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding ActiveTab.Steps}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border
+                                x:Name="StepBorder"
+                                Margin="2"
+                                Padding="16"
+                                Background="#252526"
+                                CornerRadius="4">
+                                <StackPanel>
+                                    <Grid>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Width="50" Text="{Binding Keyword}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="#569CD6" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Keyword}" Value="Then">
+                                                                <Setter Property="Foreground" Value="#CE9178" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Foreground="#D4D4D4" Text="{Binding Text}" />
+                                        </StackPanel>
+
+                                        <!--  状态图标  -->
+                                        <TextBlock HorizontalAlignment="Right" FontFamily="Segoe MDL2 Assets">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Pending">
+                                                            <Setter Property="Text" Value="" />
+                                                            <Setter Property="Foreground" Value="#444" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Running">
+                                                            <Setter Property="Text" Value="" />
+                                                            <Setter Property="Foreground" Value="#3280FC" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Passed">
+                                                            <Setter Property="Text" Value="" />
+                                                            <Setter Property="Foreground" Value="#22C55E" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Failed">
+                                                            <Setter Property="Text" Value="" />
+                                                            <Setter Property="Foreground" Value="#F43F5E" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Skipped">
+                                                            <Setter Property="Text" Value="&#xE711;" />
+                                                            <Setter Property="Foreground" Value="#888888" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Blocked">
+                                                            <Setter Property="Text" Value="&#xE72E;" />
+                                                            <Setter Property="Foreground" Value="#F59E0B" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Repaired">
+                                                            <Setter Property="Text" Value="&#xE90F;" />
+                                                            <Setter Property="Foreground" Value="#22D3EE" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                    <TextBlock
+                                        Margin="50,5,0,0"
+                                        FontSize="11"
+                                        Foreground="{Binding Log, Converter={StaticResource LogForegroundConverter}}"
+                                        Text="{Binding Log}"
+                                        TextWrapping="Wrap"
+                                        Visibility="{Binding Log, Converter={StaticResource StringToVisibilityConverter}}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

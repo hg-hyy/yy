@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites name="TestStudio 自动化测试" tests="3" failures="1" skipped="0" errors="0">
+  <testsuite name="TestStudio 自动化测试" tests="3" failures="1" skipped="0" errors="0">
+    <testcase name="[TC_LOCK_001] 连续输错密码 5 次锁定 30 分钟" classname="锁定" requirement="REQ-002" time="0" />
+    <testcase name="[TC_LOGIN_001] 手机号登录成功" classname="登录" requirement="REQ-001" time="0" />
+    <testcase name="[TC_LOCK_002] 锁定提示可见" classname="锁定" requirement="REQ-002" time="0">
+      <failure message="未出现锁定提示" type="Assert">期望页面含「锁定」，实际没有</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

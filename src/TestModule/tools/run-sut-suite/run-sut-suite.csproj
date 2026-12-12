@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <UseWPF>true</UseWPF>
+    <NoWarn>MAAI001;MEAI001;CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8619;CS8622;CS8625;CS8629;CS8765;CS8766;CS4014;CS8620;CS8073;CS8714;NU1903;CS0168;CS0219</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- ★ 2026-11-18：Agent 侧已升到 1.28（Microsoft.Agents.AI.OpenAI 1.28.0 带来），
+         本工程通过 TestModule 传递到的是 1.15 ⇒ CS1705（程序集版本低于引用方要求）。
+         显式钉住 1.28，与 Agent 对齐。 -->
+    <PackageReference Include="Microsoft.Agents.AI.Abstractions" Version="1.28.0" />
+
+    <ProjectReference Include="..\..\..\Agent\Agent.csproj" />
+    <ProjectReference Include="..\..\..\Core\Core.csproj" />
+    <ProjectReference Include="..\..\..\Shared\Shared.csproj" />
+    <ProjectReference Include="..\..\TestModule.csproj" />
+    <ProjectReference Include="..\..\..\Tools\Tools.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="cases\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- ★ 站点适配（语言无关选择器）必须跟着产物走：漏了会静默回退到按中文文案的选择器，
+         在 moli（英文渲染）上直接登录失败，且报错只说"前置阶段终止"。 -->
+    <None Update="sut136.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

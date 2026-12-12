@@ -1,0 +1,398 @@
+﻿<UserControl
+    x:Class="TestStudio.Views.ApprovalView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:behaviors="clr-namespace:Shared.Behaviors;assembly=Shared"
+    xmlns:conv="clr-namespace:Shared.Converters;assembly=Shared"
+    xmlns:helpers="clr-namespace:Shared.Helpers;assembly=Shared"
+    xmlns:markdig="clr-namespace:Markdig.Wpf;assembly=Markdig.Wpf"
+    xmlns:prism="http://prismlibrary.com/"
+    Width="1000"
+    Height="700"
+    prism:Dialog.WindowStartupLocation="CenterScreen"
+    prism:Dialog.WindowStyle="{StaticResource DialogStyle}"
+    prism:ViewModelLocator.AutoWireViewModel="True">
+
+    <UserControl.Resources>
+        <Style x:Key="MarkdownStyle" TargetType="{x:Type markdig:MarkdownViewer}">
+            <Setter Property="Foreground" Value="#E2E8F0" />
+            <Style.Resources>
+                <!--  1. 基础段落  -->
+                <Style TargetType="{x:Type Paragraph}">
+                    <Setter Property="Margin" Value="0,0,0,8" />
+                </Style>
+
+                <!--  ✅ 新增：标题颜色  -->
+                <Style x:Key="{x:Static markdig:Styles.Heading1StyleKey}" TargetType="{x:Type Paragraph}">
+                    <Setter Property="Foreground" Value="#A599E9" />
+                    <Setter Property="FontSize" Value="20" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                    <Setter Property="Margin" Value="0,12,0,8" />
+                </Style>
+
+                <Style x:Key="{x:Static markdig:Styles.Heading2StyleKey}" TargetType="{x:Type Paragraph}">
+                    <Setter Property="Foreground" Value="#7EB8F7" />
+                    <Setter Property="FontSize" Value="18" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                    <Setter Property="Margin" Value="0,10,0,6" />
+                </Style>
+
+                <Style x:Key="{x:Static markdig:Styles.Heading3StyleKey}" TargetType="{x:Type Paragraph}">
+                    <Setter Property="Foreground" Value="#6EE7B7" />
+                    <Setter Property="FontSize" Value="16" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                    <Setter Property="Margin" Value="0,8,0,4" />
+                </Style>
+
+                <Style x:Key="{x:Static markdig:Styles.Heading4StyleKey}" TargetType="{x:Type Paragraph}">
+                    <Setter Property="Foreground" Value="#FBD26A" />
+                    <Setter Property="FontSize" Value="14" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                    <Setter Property="Margin" Value="0,6,0,4" />
+                </Style>
+
+
+
+                <!--  2. 代码块 (```): 必须是 Border  -->
+                <Style x:Key="{x:Static markdig:Styles.CodeBlockStyleKey}" TargetType="{x:Type Paragraph}">
+                    <Setter Property="Background" Value="#1E1E1E" />
+                    <Setter Property="Padding" Value="10" />
+                    <Setter Property="Margin" Value="0,5,0,10" />
+                </Style>
+
+                <!--  3. 行内代码 (`): 必须是 Run  -->
+                <Style x:Key="{x:Static markdig:Styles.CodeStyleKey}" TargetType="{x:Type Run}">
+                    <Setter Property="Background" Value="#3E3E3E" />
+                    <Setter Property="Foreground" Value="#FBD26A" />
+                </Style>
+
+
+                <!--  将 Paragraph 改为 Line  -->
+                <Style x:Key="{x:Static markdig:Styles.ThematicBreakStyleKey}" TargetType="{x:Type Line}">
+                    <Setter Property="Stroke" Value="#4B4B8B" />
+                    <Setter Property="StrokeThickness" Value="1" />
+                    <Setter Property="Stretch" Value="Fill" />
+                    <Setter Property="X2" Value="1" />
+                    <!--  必须设置 X2 使线段延伸  -->
+                    <Setter Property="Margin" Value="0,15,0,15" />
+                </Style>
+
+
+                <!--  5. 引用块 (>): 用于显示思考过程  -->
+                <Style x:Key="{x:Static markdig:Styles.QuoteBlockStyleKey}" TargetType="{x:Type Section}">
+                    <Setter Property="BorderBrush" Value="#6366F1" />
+                    <!--  紫色边框  -->
+                    <Setter Property="BorderThickness" Value="3,0,0,0" />
+                    <Setter Property="Padding" Value="12,4,0,4" />
+                    <Setter Property="Margin" Value="0,8,0,8" />
+                    <Style.Resources>
+                        <!--  让引用块内的文字稍微变淡一点，以区别于正式回复  -->
+                        <Style TargetType="{x:Type Paragraph}">
+                            <Setter Property="Foreground" Value="#9CA3AF" />
+                            <Setter Property="FontSize" Value="12" />
+                        </Style>
+                    </Style.Resources>
+                </Style>
+
+                <!--  6. 表格样式  -->
+                <Style x:Key="{x:Static markdig:Styles.TableStyleKey}" TargetType="{x:Type Table}">
+                    <Setter Property="BorderBrush" Value="#4B4B8B" />
+                    <Setter Property="BorderThickness" Value="1" />
+                    <Setter Property="Margin" Value="0,5,0,10" />
+                </Style>
+            </Style.Resources>
+        </Style>
+
+
+        <!--  搜索框专用的 TextBox 样式  -->
+        <Style x:Key="SearchTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="#0F0F1E" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#3D3D5C" />
+            <Setter Property="CaretBrush" Value="White" />
+            <Setter Property="Padding" Value="2" />
+            <!--  左侧留出图标空间  -->
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Grid>
+                            <Border
+                                x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4" />
+
+                            <!--  占位符：放在 ContentHost 之前，确保不遮挡输入光标  -->
+                            <TextBlock
+                                x:Name="placeholder"
+                                Margin="0,0,0,0"
+                                Padding="2"
+                                VerticalAlignment="top"
+                                FontSize="12"
+                                Foreground="#475569"
+                                IsHitTestVisible="False"
+                                Text="{Binding Path=(helpers:PlaceholderHelper.Placeholder), RelativeSource={RelativeSource TemplatedParent}}"
+                                Visibility="Collapsed" />
+
+                            <!--  ✅ 3. 确保 ScrollViewer 使用了 TemplateBinding Padding  -->
+                            <!--  这样我们在上面 Setter 里设置的 Padding="32,0,5,0" 才会生效  -->
+                            <ScrollViewer
+                                x:Name="PART_ContentHost"
+                                Margin="{TemplateBinding Padding}"
+                                Focusable="false"
+                                HorizontalScrollBarVisibility="Hidden"
+                                VerticalScrollBarVisibility="Hidden" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <!--  ✅ 触发器 1: 处理空字符串 ""  -->
+                            <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource Self}}" Value="">
+                                <Setter TargetName="placeholder" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+
+                            <!--  ✅ 触发器 2: 处理 Null 值  -->
+                            <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource Self}}" Value="{x:Null}">
+                                <Setter TargetName="placeholder" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+
+                            <!--  鼠标悬停和获取焦点时的边框颜色  -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="BorderBrush" Value="#6366F1" />
+                            </Trigger>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter Property="BorderBrush" Value="#6366F1" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </UserControl.Resources>
+
+    <Border
+        Background="#77348b"
+        BorderBrush="#77348b"
+        BorderThickness="1"
+        CornerRadius="10">
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <!--  标题 (Row 0)  -->
+                <RowDefinition Height="35" />
+                <!--  内容 (Row 1)  -->
+                <RowDefinition Height="*" />
+                <!--  按钮 (Row 2)  -->
+                <RowDefinition Height="35" />
+            </Grid.RowDefinitions>
+
+            <!--  标题栏  -->
+            <Border
+                Grid.Row="0"
+                behaviors:WindowDragBehavior.EnableDrag="True"
+                Background="#77348b"
+                CornerRadius="10,10,0,0">
+                <Grid Margin="16,0">
+                    <TextBlock
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        Foreground="#E2E8F0"
+                        Text="{Binding Title}" />
+                    <!--  ★ 2026-11-18（无人值守）：倒计时必须是可见的。
+                          自动放行最坏的形态是"悄悄替他点了通过"——用户回来只看到一份
+                          没有审核痕迹的方案。这里把"还剩多久"和"超时会发生什么"直接摆在标题栏。  -->
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="12"
+                        Foreground="#FBD26A"
+                        Text="{Binding AutoPassHint}" />
+                    <Button
+                        HorizontalAlignment="Right"
+                        Command="{Binding CancelCommand}"
+                        Content="&#xEA76;"
+                        FontFamily="{StaticResource Codicon}"
+                        FontSize="14"
+                        Foreground="white"
+                        Style="{StaticResource VSCodeTitleBtn}"
+                        ToolTip="关闭" />
+                </Grid>
+            </Border>
+
+            <!--  内容  -->
+            <Border
+                Grid.Row="1"
+                Padding="10"
+                Background="#222224"
+                CornerRadius="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <!--  生成内容  -->
+                        <RowDefinition Height="4*" />
+                        <!--  预审报告  -->
+                        <RowDefinition Height="2*" />
+                        <!--  用户意见  -->
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!--  生成内容  -->
+                    <Border>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBox
+                                Background="#1e1e1e"
+                                BorderBrush="#555"
+                                FontSize="13"
+                                Foreground="#dcdcdc"
+                                IsReadOnly="True"
+                                Text="{Binding Package.Content}"
+                                TextWrapping="Wrap"
+                                VerticalScrollBarVisibility="Auto" />
+
+                            <!--  ✅ MarkdownViewer  -->
+                            <markdig:MarkdownViewer
+                                x:Name="MdText"
+                                Grid.Column="1"
+                                Markdown="{Binding Package.Content}"
+                                Visibility="Visible">
+                                <markdig:MarkdownViewer.Style>
+                                    <Style TargetType="{x:Type markdig:MarkdownViewer}">
+                                        <Setter Property="Foreground" Value="white" />
+                                        <Style.Resources>
+
+                                            <!--  1. 修改表格单元格样式 (控制框线颜色)  -->
+                                            <Style x:Key="{x:Static markdig:Styles.TableCellStyleKey}" TargetType="{x:Type TableCell}">
+                                                <Setter Property="BorderBrush" Value="#444444" />
+                                                <!--  这里修改框线颜色，例如深灰色  -->
+                                                <Setter Property="BorderThickness" Value="1" />
+                                                <!--  框线粗细  -->
+                                                <Setter Property="Padding" Value="8,4" />
+                                                <!--  单元格内边距  -->
+                                            </Style>
+
+                                            <!--  2. 修改表格整体样式 (可选，控制表格边距等)  -->
+                                            <Style x:Key="{x:Static markdig:Styles.TableStyleKey}" TargetType="{x:Type Table}">
+                                                <Setter Property="CellSpacing" Value="0" />
+                                                <!--  设置为0使框线合并  -->
+                                                <Setter Property="Margin" Value="0,10,0,10" />
+                                            </Style>
+
+                                            <Style TargetType="{x:Type Paragraph}">
+                                                <Setter Property="Margin" Value="0,0,0,4" />
+                                                <Setter Property="Foreground" Value="#1a1a1a" />
+                                            </Style>
+                                            <Style x:Key="{x:Static markdig:Styles.CodeBlockStyleKey}" TargetType="{x:Type Paragraph}">
+                                                <Setter Property="Background" Value="#1f3f3e" />
+                                                <Setter Property="Padding" Value="8" />
+                                                <Setter Property="Margin" Value="0,4,0,4" />
+                                            </Style>
+                                            <Style x:Key="{x:Static markdig:Styles.CodeStyleKey}" TargetType="{x:Type Run}">
+                                                <Setter Property="Background" Value="#c5e89a" />
+                                                <Setter Property="Foreground" Value="#09eb54" />
+                                            </Style>
+                                            <Style x:Key="{x:Static markdig:Styles.Heading1StyleKey}" TargetType="{x:Type Paragraph}">
+                                                <Setter Property="Foreground" Value="#09eb54" />
+                                                <Setter Property="FontSize" Value="20" />
+                                                <Setter Property="FontWeight" Value="Bold" />
+                                            </Style>
+                                            <Style x:Key="{x:Static markdig:Styles.Heading2StyleKey}" TargetType="{x:Type Paragraph}">
+                                                <Setter Property="Foreground" Value="#fbd26a" />
+                                                <Setter Property="FontSize" Value="18" />
+                                                <Setter Property="FontWeight" Value="Bold" />
+                                            </Style>
+                                            <Style x:Key="{x:Static markdig:Styles.Heading3StyleKey}" TargetType="{x:Type Paragraph}">
+                                                <Setter Property="Foreground" Value="#d44848" />
+                                                <Setter Property="FontSize" Value="16" />
+                                                <Setter Property="FontWeight" Value="Bold" />
+                                            </Style>
+                                            <Style x:Key="{x:Static markdig:Styles.Heading4StyleKey}" TargetType="{x:Type Paragraph}">
+                                                <Setter Property="Foreground" Value="#288603" />
+                                                <Setter Property="FontSize" Value="14" />
+                                                <Setter Property="FontWeight" Value="Bold" />
+                                            </Style>
+                                        </Style.Resources>
+                                    </Style>
+                                </markdig:MarkdownViewer.Style>
+                            </markdig:MarkdownViewer>
+
+                        </Grid>
+                    </Border>
+
+                    <!--  预审报告  -->
+                    <Border
+                        Grid.Row="1"
+                        Margin="0,10"
+                        Padding="5"
+                        BorderBrush="#555"
+                        BorderThickness="1">
+
+                        <StackPanel>
+                            <TextBlock
+                                FontWeight="Bold"
+                                Foreground="{Binding Package.AuditReport.Score, Converter={StaticResource ScoreToColorConverter}}"
+                                Text="{Binding Package.AuditReport.Score, StringFormat='AI 评分: {0}'}" />
+                            <TextBox
+                                MaxHeight="120"
+                                Background="#222224"
+                                FontStyle="Italic"
+                                Foreground="{Binding Package.AuditReport.Score, Converter={StaticResource ScoreToColorConverter}}"
+                                Text="{Binding Package.AuditReport.Suggestions}"
+                                TextWrapping="Wrap"
+                                VerticalScrollBarVisibility="Auto" />
+                        </StackPanel>
+                    </Border>
+                    <!--  用户意见  -->
+                    <Border Grid.Row="2">
+                        <TextBox
+                            VerticalContentAlignment="Top"
+                            helpers:PlaceholderHelper.Placeholder="请输入意见"
+                            AcceptsReturn="True"
+                            Background="#222224"
+                            Foreground="#dcdcdc"
+                            Style="{StaticResource SearchTextBoxStyle}"
+                            Text="{Binding UserFeedback, UpdateSourceTrigger=PropertyChanged}"
+                            VerticalScrollBarVisibility="Auto" />
+
+                    </Border>
+
+                </Grid>
+            </Border>
+
+            <!--  命令  -->
+            <Border
+                Grid.Row="2"
+                BorderThickness="1"
+                CornerRadius="0,0,10,10">
+
+                <StackPanel
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal">
+                    <Button
+                        Width="60"
+                        Height="30"
+                        Margin="0,0,10,0"
+                        Command="{Binding RejectCommand}"
+                        Content="打回"
+                        Style="{StaticResource VSCodeRunButton}" />
+                    <Button
+                        Width="60"
+                        Height="30"
+                        Margin="10,0"
+                        Command="{Binding ApproveCommand}"
+                        Content="通过"
+                        Style="{StaticResource VSCodeRunButton}" />
+                </StackPanel>
+            </Border>
+
+        </Grid>
+    </Border>
+
+</UserControl>

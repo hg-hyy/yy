@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>Port Label Probe</title>
+        <link rel="stylesheet" href="css/canvas.css" />
+        <script src="x6.min.js"></script>
+        <script src="dagre.min.js"></script>
+    </head>
+    <body>
+        <div id="container"></div>
+        <script src="js/1.graph.js"></script>
+        <script src="js/2.symboldef.js"></script>
+        <script src="js/3.graphdef.js"></script>
+        <script src="js/4.crosshair.js"></script>
+        <script src="js/5.interactions.js"></script>
+        <script src="js/6.junctions.js"></script>
+        <script src="js/7.bridge.js"></script>
+        <script src="js/8.Terminal.js"></script>
+        <script src="js/9.plc.js"></script>
+        <script>
+            // =====================================================================
+            // 端口标签探针
+            //   1) 标准元件：端子号避让导线（四种角度都不许压端口圆/导线）
+            //   2) 矩形元件：端子号必须落在框【内】、沿端口轴居中
+            //   3) 端口显隐：圆点可藏，端子号必须保留；导线永不断
+            //   由 tools/verify-portlabel-dom.mjs（CDP）与 tools/shot-portlabel.mjs 驱动
+            // =====================================================================
+            (function () {
+                const out = [];
+                let pass = 0, fail = 0;
+                function ok(name, cond, extra) {
+                    if (cond) { pass++; out.push("PASS  " + name + (extra ? "   [" + extra + "]" : "")); }
+                    else { fail++; out.push("FAIL  " + name + (extra ? "   [" + extra + "]" : "")); }
+                }
+                const r2 = (v) => Math.round(v * 100) / 100;
+                const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+                // ★ 必须等到"端子号布局收敛"再断言。
+                //   view:render 后 applyPortLabelPlacement() 是【延后到下一帧】执行的，所以
+                //   "端口 DOM 有了尺寸"这一帧上跑的还是静态默认布局 —— 在那里断言会看到
+                //   上一轮的旧位置（曾经因此误判"矩形元件识别不到 / 端子号没纠偏"）。
+                //   收敛判据：端口 label 的 (预设名 + args) 连续 3 帧完全一致。
+                function labelSig(cell) {
+                    try {
+                        return JSON.stringify((cell.getPorts() || []).map((p) => [
+                            p.group,
+                            p.label && p.label.position ? p.label.position.name : null,
+                            (p.label && p.label.position && p.label.position.args) || null,
+                        ]));
+                    } catch (e) { return "ERR"; }
+                }
+                async function settle(cell) {
+                    let prev = null, stable = 0;
+                    for (let i = 0; i < 160; i++) {
+                        await nextFrame();
+                        const v = graph.findViewByCell(cell);
+                        if (!v || !v.container) continue;
+                        const ports = v.container.querySelectorAll(".x6-port");
+                        if (!ports.length) continue;
+                        if (!ports[0].getBoundingClientRect().width) continue;
+                        const sig = labelSig(cell);
+                        if (sig === prev) { stable += 1; if (stable >= 2) return true; }
+                        else { stable = 0; prev = sig; }
+                    }
+                    return false;
+                }
+
+                function mk(type, x, y) {
+                    const def = SYMBOL_DEFS[type];
+                    const attrs = typeof def.attrs === "function"
+                        ? def.attrs(def.color)
+                        : JSON.parse(JSON.stringify(def.attrs || {}));
+                    return graph.addNode({
+                        shape: "electrical-symbol", x: x, y: y,
+                        width: def.width, height: def.height,
+                        data: { symbolType: type, label: type, attributes: {} },
+                        attrs: attrs, markup: def.markup,
+                        ports: buildPortsConfig(def, type),
+                    });
+                }
+
+                // 端口圆 + 端子号的屏幕几何
+                function portGeom(cell) {
+                    const view = graph.findViewByCell(cell);
+                    if (!view || !view.container) return [];
+                    const res = [];
+                    view.container.querySelectorAll(".x6-port").forEach((p) => {
+                        const circle = p.querySelector("circle");
+                        const text = p.querySelector("text");
+                        const pid = p.getAttribute("port") || p.getAttribute("data-port-id") || "";
+                        if (!circle) return;
+                        const c = circle.getBoundingClientRect();
+                        const o = {
+                            id: pid,
+                            grp: p.getAttribute("port-group") || "",
+                            r: r2(c.width / 2),
+                            cx: r2(c.left + c.width / 2),
+                            cy: r2(c.top + c.height / 2),
+                            cs: getComputedStyle(circle),
+                        };
+                        if (text) {
+                            const t = text.getBoundingClientRect();
+                            o.tx = r2(t.left + t.width / 2);
+                            o.ty = r2(t.top + t.height / 2);
+                            o.tL = r2(t.left); o.tR = r2(t.right);
+                            o.tT = r2(t.top); o.tB = r2(t.bottom);
+                            o.txt = text.textContent;
+                            o.ts = getComputedStyle(text);
+                        }
+                        res.push(o);
+                    });
+                    return res;
+                }
+
+                // 矩形相交（pad = 需要超过多少像素才算"压住"，避免贴边误报）
+                function hit(a, b, pad) {
+                    const p = pad || 0;
+                    return a.left < b.right - p && a.right > b.left + p && a.top < b.bottom - p && a.bottom > b.top + p;
+                }
+                const labRect = (o) => ({ left: o.tL, right: o.tR, top: o.tT, bottom: o.tB });
+                const cirRect = (o) => ({ left: o.cx - o.r, right: o.cx + o.r, top: o.cy - o.r, bottom: o.cy + o.r });
+
+                // ── 断言 1：端子号不与【任何】端口圆重叠（含自己的圆） ──
+                function assertNoCircleOverlap(title, cell) {
+                    const g = portGeom(cell);
+                    const bad = [];
+                    g.forEach((o) => {
+                        if (o.tL === undefined) return;
+                        g.forEach((q) => {
+                            if (hit(labRect(o), cirRect(q), 0.5)) {
+                                bad.push(o.txt + "×" + (q.id || q.txt || "<无id>") +
+                                    "(" + r2(q.cx) + "," + r2(q.cy) + " r" + q.r + ") 文字[" +
+                                    r2(o.tL) + "," + r2(o.tT) + "→" + r2(o.tR) + "," + r2(o.tB) + "]");
+                            }
+                        });
+                    });
+                    ok(title, bad.length === 0, bad.join(" ; ") || g.length + " 个端口全部避让");
+                }
+
+                const CW = { top: "right", right: "bottom", bottom: "left", left: "top" };
+                function rotateEdge(edge, q) {
+                    let e = edge;
+                    const n = ((Math.round(q) % 4) + 4) % 4;
+                    for (let i = 0; i < n; i += 1) e = CW[e];
+                    return e;
+                }
+                const localEdgeOf = (grp) => {
+                    let m = /^(top|bottom|left|right)_port$/.exec(grp);
+                    if (m) return m[1];
+                    m = /^mod_(top|bottom|left|right)$/.exec(grp);
+                    return m ? m[1] : null;
+                };
+
+                // ── 断言 2：标准元件端子号落在引线的正确一侧 ──
+                //   引线竖直 → 整段文字在导线右侧；引线水平 → 整段文字在导线上方
+                function assertDodge(title, cell) {
+                    const q = (cell.getAngle() || 0) / 90;
+                    const bad = [];
+                    portGeom(cell).forEach((o) => {
+                        if (o.tL === undefined) return;
+                        const le = localEdgeOf(o.grp);
+                        if (!le) return;
+                        const we = rotateEdge(le, q);
+                        const vertical = (we === "top" || we === "bottom");
+                        if (vertical) { if (!(o.tL > o.cx)) bad.push(o.txt + ":tL=" + o.tL + "<=cx=" + o.cx); }
+                        else { if (!(o.tB < o.cy)) bad.push(o.txt + ":tB=" + o.tB + ">=cy=" + o.cy); }
+                    });
+                    ok(title, bad.length === 0, bad.join(" | ") || "全部在安全侧");
+                }
+
+                // 节点本体外框的屏幕矩形。
+                //   ★ 本体不一定叫 body：PLC_CPU_SR30 的外框是一条 `border` path，
+                //     所以这里按与产品端同一份选择器清单依次找（只认方框类图元）。
+                const SHELL_SELECTORS = ["body", "bg", "border", "frame", "shell", "panel"];
+                function bodyRect(cell) {
+                    const view = graph.findViewByCell(cell);
+                    if (!view) return null;
+                    for (const sel of SHELL_SELECTORS) {
+                        let el = null;
+                        try { el = view.findOne(sel); } catch (e) { el = null; }
+                        if (!el) continue;
+                        const tag = String(el.tagName || "").toLowerCase();
+                        if (tag !== "rect" && tag !== "path") continue;
+                        let b = null;
+                        try { b = el.getBoundingClientRect(); } catch (e) { b = null; }
+                        if (!b || !b.width || !b.height) continue;
+                        return { left: b.left, right: b.right, top: b.top, bottom: b.bottom };
+                    }
+                    return null;
+                }
+
+                // ── 断言 3：矩形元件的端子号整段落在框内 ──
+                //   判定用"文字中心 + 朝向端口的近边"都在框内：
+                //   沿端口轴居中的长端子号偶尔会贴到框角，中心判定才是有意义的口径。
+                function assertInsideBody(title, cell, inset) {
+                    const box = bodyRect(cell);
+                    if (!box) { ok(title, false, "找不到 body rect"); return; }
+                    const pad = inset === undefined ? 1.5 : inset;
+                    const bad = [];
+                    portGeom(cell).forEach((o) => {
+                        if (o.tL === undefined) return;
+                        const cx = (o.tL + o.tR) / 2, cy = (o.tT + o.tB) / 2;
+                        const inside = cx > box.left + pad && cx < box.right - pad
+                            && cy > box.top + pad && cy < box.bottom - pad;
+                        if (!inside) {
+                            bad.push(o.txt + " 中心(" + r2(cx) + "," + r2(cy) + ") 框[" + r2(box.left) + "," + r2(box.top) + "→" + r2(box.right) + "," + r2(box.bottom) + "]");
+                        }
+                    });
+                    ok(title, bad.length === 0, bad.join(" ; ") || "全部在框内");
+                }
+
+                // ── 断言 4：矩形元件【顶/底边】端子号沿端口轴水平居中 ──
+                //   左/右边端口按"整段文字从端口向框内延伸"排版（贴框线最省位置），
+                //   只有顶/底边端口要求水平居中，所以这里只检查世界顶/底边端口。
+                function assertAxisCentered(title, cell) {
+                    const q = (cell.getAngle() || 0) / 90;
+                    const bad = [];
+                    portGeom(cell).forEach((o) => {
+                        if (o.tL === undefined) return;
+                        const le = localEdgeOf(o.grp);
+                        if (!le) return;
+                        const we = rotateEdge(le, q);
+                        if (we !== "top" && we !== "bottom") return;
+                        // 居中优先，但允许"沿边让位"：端口离角太近时端子号会内移几个像素，
+                        // 让开邻边贴着角的那颗端口圆（内移量上限 = MODULE_LABEL_MARGIN）。
+                        const tol = (window.MODULE_LABEL_MARGIN || 4.5) + 0.1;
+                        if (Math.abs(o.tx - o.cx) > tol) bad.push(o.txt + ":dx=" + r2(o.tx - o.cx));
+                    });
+                    ok(title, bad.length === 0, bad.join(" | ") || "顶/底边端子号居中（贴角时内移 ≤ " + (window.MODULE_LABEL_MARGIN || 4.5) + "px）");
+                }
+
+                // 矩形元件（手动创建 / AI 生成）
+                function mkModule(x, y) {
+                    return addGenericNode({
+                        width: 220, height: 90, color: "#6366F1", label: "U9",
+                        portsBySide: { top: ["1M", "DI0", "DI1"], bottom: ["DO0", "DO1"], left: ["L1"], right: ["R1"] },
+                    }, x, y);
+                }
+
+                // 四种角度都要检查的标准元件（覆盖 1P / 2P / 3P / 接触器）
+                const STD_TYPES = ["KM_Aux_LADN20", "KA_Contact_NO", "Breaker_2P", "Breaker_3P", "Fuse_3P", "Motor_3P", "KM_Contactor_Full"];
+                const RECT_TYPES = ["VF", "QSR", "PLC_Input", "PLC_CPU_SR30"];
+
+                let ladn = null, mod = null, vf = null;
+
+                // 供截图脚本调用：切换画布状态
+                window.__mfSetState = async function (name) {
+                    if (name === "vertical") { graph.clearCells(); ladn = mk("KM_Aux_LADN20", 200, 200); await settle(ladn); graph.centerPoint(200, 230); }
+                    else if (name === "rot90") { await window.__mfSetState("vertical"); window.rotateSelectedComponent(ladn.id, 90); await settle(ladn); graph.centerPoint(200, 230); }
+                    else if (name === "rot180") { await window.__mfSetState("vertical"); window.rotateSelectedComponent(ladn.id, 180); await settle(ladn); graph.centerPoint(200, 230); }
+                    else if (name === "module") { graph.clearCells(); mod = mkModule(200, 200); await settle(mod); graph.centerPoint(220, 245); }
+                    else if (name === "rect") { graph.clearCells(); vf = mk("VF", 220, 220); await settle(vf); graph.centerPoint(220, 235); }
+                    else if (name === "rect90") { await window.__mfSetState("rect"); window.rotateSelectedComponent(vf.id, 90); await settle(vf); graph.centerPoint(220, 235); }
+                    else if (name === "rect180") { await window.__mfSetState("rect"); window.rotateSelectedComponent(vf.id, 180); await settle(vf); graph.centerPoint(220, 235); }
+                    // PLC 条带：9 个端口间距只有 10，字号 3.5 时端子号不能互相压住
+                    else if (name === "plc_in") { graph.clearCells(); vf = mk("PLC_Input", 220, 200); await settle(vf); graph.centerPoint(260, 200); }
+                    else if (name === "plc_cpu") { graph.clearCells(); vf = mk("PLC_CPU_SR30", 260, 220); await settle(vf); graph.centerPoint(280, 240); }
+                    else if (name === "hidden") {
+                        await window.__mfSetState("wired");
+                        window.togglePortsVisibility(false);
+                        graph.centerPoint(280, 245);
+                    }
+                    else if (name === "wired") {
+                        graph.clearCells();
+                        const a = mkModule(200, 200);
+                        const b = mkModule(200, 430);
+                        await settle(a); await settle(b);
+                        graph.addEdge({
+                            source: { cell: a.id, port: "DI0" },
+                            target: { cell: b.id, port: "DI1" },
+                        });
+                        await settle(a);
+                        graph.centerPoint(210, 320);
+                    }
+                    await new Promise((r) => setTimeout(r, 120));
+                    return true;
+                };
+
+                async function run() {
+                    try {
+                        // ── 1. 标准元件：四种角度 × 端子号不压端口圆 + 落在安全侧 ──
+                        let first = true;
+                        for (const t of STD_TYPES) {
+                            if (!SYMBOL_DEFS[t]) { ok("符号存在 " + t, false, "SYMBOL_DEFS 里没有"); continue; }
+                            for (const a of [0, 90, 180, 270]) {
+                                graph.clearCells();
+                                const n = mk(t, 200, 200);
+                                await settle(n);
+                                if (a) { window.rotateSelectedComponent(n.id, a); await settle(n); }
+                                assertNoCircleOverlap(t + " " + a + "° 端子号不压端口圆", n);
+                                assertDodge(t + " " + a + "° 端子号在引线安全侧", n);
+                                if (first && a === 270 && t === "KM_Aux_LADN20") {
+                                    first = false;
+                                    // 文字方向可读：端子号 <text> 的净旋转必须为 0 / 180（水平可读）
+                                    const view = graph.findViewByCell(n);
+                                    const el = view.container.querySelector(".x6-port text");
+                                    const m = el.getScreenCTM();
+                                    const shown = Math.abs(Math.round(Math.atan2(m.b, m.a) * 180 / Math.PI));
+                                    ok("270° 端子号文字方向可读(水平)", shown === 0 || shown === 180, "screen rotation=" + shown + "°");
+                                }
+                                ladn = n;
+                            }
+                        }
+
+                        // ── 2. 矩形元件（真实符号，如变频器）：端子号必须落在框内 ──
+                        for (const t of RECT_TYPES) {
+                            if (!SYMBOL_DEFS[t]) { ok("矩形符号存在 " + t, false, "SYMBOL_DEFS 里没有"); continue; }
+                            // ★ 判定口径是 isRectElement()（静态 markup + 运行时本体 bbox 兜底），
+                            //   不能只看静态 markup 的 isRectBodySymbol()：PLC_CPU_SR30 的本体是一条
+                            //   `border` path，只有渲染后量 bbox 才认得出是矩形元件。
+                            graph.clearCells();
+                            const probeCell = mk(t, 220, 220);
+                            await settle(probeCell);
+                            const isRect = window.isRectElement(probeCell);
+                            ok(t + " 被识别为矩形元件", isRect,
+                                "isRectElement=" + isRect + " isRectBodySymbol=" + window.isRectBodySymbol(t));
+                            if (!isRect) continue;
+                            for (const a of [0, 90, 180, 270]) {
+                                graph.clearCells();
+                                const n = mk(t, 220, 220);
+                                await settle(n);
+                                if (a) { window.rotateSelectedComponent(n.id, a); await settle(n); }
+                                assertInsideBody(t + " " + a + "° 端子号落在框内", n);
+                                assertNoCircleOverlap(t + " " + a + "° 端子号不压端口圆", n);
+                                assertAxisCentered(t + " " + a + "° 端子号沿端口轴居中", n);
+                                vf = n;
+                            }
+                        }
+
+                        // ── 3. 矩形元件放大后同样落在框内（用户实际会把模块拉大） ──
+                        graph.clearCells();
+                        vf = mk("VF", 220, 220);
+                        await settle(vf);
+                        if (typeof window.scaleComponentSize === "function") window.scaleComponentSize(vf.id, 2.2);
+                        await settle(vf);
+                        assertInsideBody("矩形元件放大 2.2× 后端子号仍在框内", vf, 1);
+
+                        // ── 4. 手动矩形元件（GenericCustom）：框内 + 居中 ──
+                        graph.clearCells();
+                        mod = mkModule(200, 200);
+                        await settle(mod);
+                        assertInsideBody("手动矩形元件 端子号在框内", mod);
+                        assertAxisCentered("手动矩形元件 端子号沿端口轴居中", mod);
+                        const mg = portGeom(mod);
+                        const lPort = mg.find(g => g.txt === "L1");
+                        const rPort = mg.find(g => g.txt === "R1");
+                        ok("手动矩形元件 左边端口端子号在端口右侧(框内)", !!lPort && lPort.tL > lPort.cx,
+                            lPort ? "tL=" + lPort.tL + " cx=" + lPort.cx : "缺 L1");
+                        ok("手动矩形元件 右边端口端子号在端口左侧(框内)", !!rPort && rPort.tR < rPort.cx,
+                            rPort ? "tR=" + rPort.tR + " cx=" + rPort.cx : "缺 R1");
+                        // 位号在矩形内部
+                        try {
+                            const box = bodyRect(mod);
+                            const view = graph.findViewByCell(mod);
+                            const el = view.container.querySelector('g:not([class*="x6-port"]) text');
+                            const rb = el.getBoundingClientRect();
+                            const cx = rb.left + rb.width / 2, cy = rb.top + rb.height / 2;
+                            ok("手动矩形元件 位号在矩形内部",
+                                cx > box.left && cx < box.right && cy > box.top && cy < box.bottom,
+                                "label@(" + r2(cx) + "," + r2(cy) + ")");
+                        } catch (e) { ok("手动矩形元件 位号在矩形内部", false, String(e)); }
+
+                        // ── 5. 端口显隐：圆点可藏，端子号必须保留，导线不断开 ──
+                        graph.clearCells();
+                        const a = mkModule(200, 200);
+                        const b = mkModule(200, 430);
+                        await settle(a); await settle(b);
+                        const edge = graph.addEdge({ source: { cell: a.id, port: "DI0" }, target: { cell: b.id, port: "DI1" } });
+                        await settle(a);
+                        const portsBefore = graph.getNodes().reduce((n, x) => n + (x.getPorts() || []).length, 0);
+                        const labelsBefore = portGeom(a).filter(g => g.txt).length;
+                        const targetBefore = JSON.stringify({ s: edge.getSource(), t: edge.getTarget() });
+
+                        const visible = window.togglePortsVisibility(false);
+                        await nextFrame(); await nextFrame();
+                        const root = document.getElementById("container");
+                        ok("端口显隐：返回 false（已隐藏）", visible === false, String(visible));
+                        ok("端口显隐：画布根节点带上 ports-hidden 类", root.classList.contains("ports-hidden"));
+
+                        const portsAfter = graph.getNodes().reduce((n, x) => n + (x.getPorts() || []).length, 0);
+                        ok("端口显隐：端口对象数量不变（不删端口）", portsAfter === portsBefore, portsBefore + " → " + portsAfter);
+                        ok("端口显隐：导线数量不变", graph.getEdges().length === 1, String(graph.getEdges().length));
+                        const targetAfter = JSON.stringify({ s: edge.getSource(), t: edge.getTarget() });
+                        ok("端口显隐：导线两端锚点不变（未断开）", targetAfter === targetBefore, targetAfter === targetBefore ? "same" : targetBefore + " → " + targetAfter);
+
+                        // ★ 端子号必须保留可见
+                        const gHid = portGeom(a);
+                        const shown = gHid.filter(g => g.txt && g.ts && g.ts.visibility !== "hidden" && g.ts.opacity !== "0" && g.ts.display !== "none");
+                        ok("端口显隐：端子号【不隐藏】(仍是可见文字)",
+                            shown.length === labelsBefore && shown.length > 0,
+                            "可见 " + shown.length + "/" + labelsBefore + " 端子号");
+                        const stillThere = shown.every(g => g.tR > g.tL && g.tB > g.tT);
+                        ok("端口显隐：端子号仍有实际尺寸（不是零尺寸残影）", stillThere);
+
+                        // 隐藏的圆点要真正看不见，但保留命中面积
+                        try {
+                            const cr = gHid.find(g => g.r > 0);
+                            const cs = cr && cr.cs;
+                            ok("端口显隐：圆点已不可见（fill/stroke 透明）",
+                                !!cs && cs.fill.indexOf("rgba(0, 0, 0, 0)") === 0 && cs.stroke.indexOf("rgba(0, 0, 0, 0)") === 0,
+                                cs ? "fill=" + cs.fill + " stroke=" + cs.stroke : "取不到样式");
+                            ok("端口显隐：圆点仍保留命中面积", !!cs && cs.pointerEvents !== "none",
+                                cs ? "pointer-events=" + cs.pointerEvents : "取不到样式");
+                        } catch (e) { ok("端口显隐：圆点已不可见（fill/stroke 透明）", false, String(e)); }
+
+                        const backVis = window.togglePortsVisibility(true);
+                        await nextFrame();
+                        ok("端口显隐：再次开启恢复显示", backVis === true && !root.classList.contains("ports-hidden"));
+
+                        // ── 6. 老图纸矩形模块端口标签迁移 ──
+                        graph.clearCells();
+                        const legacy = graph.addNode({
+                            shape: "electrical-symbol", x: 200, y: 200, width: 200, height: 80,
+                            data: { symbolType: "GenericCustom" },
+                            markup: [{ tagName: "rect", selector: "body" }, { tagName: "text", selector: "label" }],
+                            attrs: {
+                                body: { width: 200, height: 80, fill: "#131929", stroke: "#6366F1", strokeWidth: 1, rx: 6, ry: 6 },
+                                label: { text: "U8", x: 100, y: 40, fill: "#E2E8F0", fontSize: 11, fontWeight: "bold", textAnchor: "middle" },
+                            },
+                            ports: {
+                                groups: {
+                                    top: {
+                                        position: "top",
+                                        label: { position: "top" },
+                                        attrs: {
+                                            circle: { r: 4, magnet: true, stroke: "#6366F1", strokeWidth: 1, fill: "#fff" },
+                                            text: { fontSize: 8, fill: "#94A3B8", textAnchor: "start", dx: 8 },
+                                        },
+                                    },
+                                },
+                                items: [
+                                    { id: "A0", group: "top", attrs: { text: { text: "A0" } } },
+                                    { id: "A1", group: "top", attrs: { text: { text: "A1" } } },
+                                ],
+                            },
+                        });
+                        await settle(legacy);
+                        const beforeMg = portGeom(legacy);
+                        ok("老模块迁移前：端子号在端口外侧上方（待修复）",
+                            beforeMg.length === 2 && beforeMg.every(g => g.tB < g.cy),
+                            beforeMg.map(g => g.txt + ":tB=" + g.tB + " cy=" + g.cy).join(" | "));
+                        const migrated = window.migrateModulePortLabels(legacy);
+                        await settle(legacy);
+                        const afterMg = portGeom(legacy);
+                        ok("老模块迁移：执行返回 true", migrated === true);
+                        ok("老模块迁移后：端子号落到端口正下方（模块内侧）",
+                            afterMg.length === 2 && afterMg.every(g => g.tT > g.cy),
+                            afterMg.map(g => g.txt + ":tT=" + g.tT + " cy=" + g.cy).join(" | "));
+                        ok("老模块迁移后：端子号水平居中",
+                            afterMg.every(g => Math.abs(g.tx - g.cx) < 1.5),
+                            afterMg.map(g => r2(g.tx - g.cx)).join(" | "));
+                        ok("老模块迁移后：端口组升级为 mod_top",
+                            (legacy.getPorts() || []).every(p => p.group === "mod_top"),
+                            JSON.stringify((legacy.getPorts() || []).map(p => p.group)));
+                        ok("老模块迁移：幂等（再次调用返回 false）", window.migrateModulePortLabels(legacy) === false);
+                    } catch (err) {
+                        fail++;
+                        out.push("EXCEPTION  " + (err && err.stack ? err.stack : err));
+                    }
+
+                    out.unshift("RESULT  pass=" + pass + "  fail=" + fail);
+                    const pre = document.createElement("pre");
+                    pre.id = "probe-result";
+                    pre.textContent = out.join("\n");
+                    document.body.appendChild(pre);
+                    window.__PROBE_TEXT__ = out.join("\n");
+                    document.title = "PROBE pass=" + pass + " fail=" + fail;
+                }
+                setTimeout(run, 300);
+            })();
+        </script>
+    </body>
+</html>

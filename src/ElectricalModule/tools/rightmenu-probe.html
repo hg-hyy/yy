@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>RightMenu Probe</title>
+        <link rel="stylesheet" href="css/canvas.css" />
+        <script src="x6.min.js"></script>
+        <script src="dagre.min.js"></script>
+    </head>
+    <body>
+        <div id="container"></div>
+        <div id="cad-context-menu" style="display:none;"></div>
+        <script src="js/1.graph.js"></script>
+        <script src="js/2.symboldef.js"></script>
+        <script src="js/3.graphdef.js"></script>
+        <script src="js/4.crosshair.js"></script>
+        <script src="js/5.interactions.js"></script>
+        <script src="js/6.junctions.js"></script>
+        <script src="js/7.bridge.js"></script>
+        <script src="js/8.Terminal.js"></script>
+        <script src="js/9.plc.js"></script>
+        <script src="js/10.placement.js"></script>
+        <script src="js/11.shortcuts.js"></script>
+        <script src="js/12.rightmenu.js"></script>
+        <script>
+            (function () {
+                const out = [];
+                let pass = 0, fail = 0;
+                function ok(name, cond, extra) {
+                    if (cond) { pass++; out.push("PASS  " + name + (extra ? "  [" + extra + "]" : "")); }
+                    else { fail++; out.push("FAIL  " + name + (extra ? "  [" + extra + "]" : "")); }
+                }
+
+                // 探针回调：node:contextmenu 是否触发
+                window.__ctxFired = { node: false, edge: false, blank: false };
+                try {
+                    graph.on("node:contextmenu", () => { window.__ctxFired.node = true; });
+                    graph.on("edge:contextmenu", () => { window.__ctxFired.edge = true; });
+                    graph.on("blank:contextmenu", () => { window.__ctxFired.blank = true; });
+                } catch (e) { out.push("ERR 注册探针失败: " + e.message); }
+
+                function mkNode() {
+                    const def = SYMBOL_DEFS.Breaker_3P || SYMBOL_DEFS.Breaker_1P;
+                    if (!def) return null;
+                    const attrs = typeof def.attrs === "function" ? def.attrs(def.color) : JSON.parse(JSON.stringify(def.attrs || {}));
+                    return graph.addNode({
+                        shape: "electrical-symbol",
+                        x: 100, y: 100, width: def.width, height: def.height,
+                        data: { symbolType: "Breaker_3P" },
+                        attrs, markup: def.markup,
+                    });
+                }
+
+                function fireContextMenuOn(targetEl, cx, cy) {
+                    const rect = targetEl.getBoundingClientRect();
+                    const x = cx !== undefined ? cx : rect.left + rect.width / 2;
+                    const y = cy !== undefined ? cy : rect.top + rect.height / 2;
+                    const ev = new MouseEvent("contextmenu", {
+                        bubbles: true, cancelable: true, view: window,
+                        clientX: x, clientY: y, button: 2, buttons: 2,
+                    });
+                    targetEl.dispatchEvent(ev);
+                    return { x, y };
+                }
+
+                function nextFrame() { return new Promise(r => requestAnimationFrame(() => r())); }
+                async function settle() {
+                    for (let i = 0; i < 60; i++) {
+                        await nextFrame();
+                        const v = graph.getNodes().length > 0;
+                        if (v) return true;
+                    }
+                    return false;
+                }
+
+                const menu = document.getElementById("cad-context-menu");
+
+                (async () => {
+                    const node = mkNode();
+                    ok("节点创建成功", !!node);
+                    if (!node) { finish(); return; }
+
+                    await settle();
+                    await new Promise(r => setTimeout(r, 200));
+
+                    // 找到节点渲染出的 DOM 元素
+                    const view = graph.findViewByCell(node);
+                    const nodeEl = view && view.container ? view.container : null;
+                    ok("节点 view 存在", !!nodeEl);
+
+                    // 1. 直接对节点 DOM 派发 contextmenu
+                    if (nodeEl) {
+                        // 诊断：节点容器上的 data-cell-id 属性
+                        const dcid = nodeEl.getAttribute ? nodeEl.getAttribute("data-cell-id") : null;
+                        out.push("INFO nodeEl data-cell-id=" + dcid);
+                        out.push("INFO nodeEl class=" + (nodeEl.getAttribute ? nodeEl.getAttribute("class") : "?"));
+                        // 找祖先上的 data-cell-id
+                        let anc = nodeEl, found = null;
+                        while (anc && anc !== document.body) {
+                            if (anc.getAttribute && anc.getAttribute("data-cell-id")) { found = anc.getAttribute("data-cell-id"); break; }
+                            anc = anc.parentElement;
+                        }
+                        out.push("INFO ancestor data-cell-id=" + found);
+                        // graph.findViewByElem 直接测
+                        try {
+                            const fv = graph.findViewByElem ? graph.findViewByElem(nodeEl) : null;
+                            out.push("INFO findViewByElem(nodeEl)=" + (fv ? fv.cell.id : "null"));
+                        } catch (err) { out.push("ERR findViewByElem: " + err.message); }
+
+                        // 诊断：捕获阶段记录实际 target
+                        window.__lastCtxTarget = null;
+                        window.__lastCtxPath = [];
+                        const dbg = (e) => {
+                            window.__lastCtxTarget = e.target;
+                            let el = e.target, path = [];
+                            while (el && path.length < 8) {
+                                path.push(el.tagName + "." + (el.getAttribute ? el.getAttribute("class") || "" : ""));
+                                el = el.parentElement;
+                            }
+                            window.__lastCtxPath = path;
+                        };
+                        document.addEventListener("contextmenu", dbg, true);
+
+                        // 诊断：手动触发 node:contextmenu 和直接调 onContextMenu
+                        try {
+                            window.__ctxFired.node = false;
+                            graph.trigger("node:contextmenu", { node: node, e: { clientX: 100, clientY: 100, preventDefault() {}, stopPropagation() {} } });
+                            out.push("INFO 手动 graph.trigger(node:contextmenu) 后 __ctxFired.node=" + window.__ctxFired.node);
+
+                            // 直接调 NodeView.onContextMenu
+                            window.__ctxFired.node = false;
+                            const nv = graph.findViewByCell(node);
+                            const ev = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, view: window, clientX: 100, clientY: 100, button: 2, buttons: 2 });
+                            nv.onContextMenu(ev, 100, 100);
+                            out.push("INFO 直接 nv.onContextMenu() 后 __ctxFired.node=" + window.__ctxFired.node);
+                        } catch (err) { out.push("ERR 手动触发: " + err.message); }
+
+                        window.__ctxFired.node = false;
+                        fireContextMenuOn(nodeEl);
+                        await new Promise(r => setTimeout(r, 50));
+                        document.removeEventListener("contextmenu", dbg, true);
+                        out.push("INFO ctx target=" + (window.__lastCtxTarget ? window.__lastCtxTarget.tagName + "." + (window.__lastCtxTarget.getAttribute ? window.__lastCtxTarget.getAttribute("class") : "") : "null"));
+                        out.push("INFO ctx path=" + JSON.stringify(window.__lastCtxPath));
+                        ok("node:contextmenu 事件触发", window.__ctxFired.node === true);
+                        ok("菜单 DOM 显示(display=block)", menu.style.display === "block", "display=" + menu.style.display);
+                        ok("菜单有菜单项", menu.children.length > 0, "items=" + menu.children.length);
+                        if (menu.children.length > 0) {
+                            const texts = Array.from(menu.querySelectorAll(".cad-menu-item span:first-child")).map(s => s.textContent);
+                            out.push("INFO 菜单项: " + texts.join(" | "));
+                        }
+                    }
+
+                    // 2. 对 container 派发 contextmenu（模拟空白处）
+                    window.__ctxFired.blank = false;
+                    const cont = document.getElementById("container");
+                    const crect = cont.getBoundingClientRect();
+                    fireContextMenuOn(cont, crect.left + 400, crect.top + 400);
+                    await new Promise(r => setTimeout(r, 50));
+                    ok("blank:contextmenu 事件触发", window.__ctxFired.blank === true);
+
+                    // 3. 诊断：节点上右键时，X6 的 onContextMenu 是否被 guard 拦截
+                    //    检查 interacting 里有没有 contextmenu 相关配置
+                    const opts = graph.options || {};
+                    ok("interacting 存在", !!opts.interacting);
+                    out.push("INFO interacting=" + JSON.stringify(opts.interacting));
+
+                    finish();
+                })().catch(e => { out.push("ERR " + e.stack); finish(); });
+
+                function finish() {
+                    out.push("RESULT  pass=" + pass + "  fail=" + fail);
+                    window.__PROBE_TEXT__ = out.join("\n");
+                    const pre = document.createElement("pre");
+                    pre.textContent = out.join("\n");
+                    document.body.appendChild(pre);
+                }
+            })();
+        </script>
+    </body>
+</html>

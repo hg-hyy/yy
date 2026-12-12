@@ -1,0 +1,40 @@
+<Project>
+
+  <!-- ★★★ 2026-11-30（P1，依据 `优化.md` §4.2 / §5「复制完再删」）：
+       Playwright 的 build/Microsoft.Playwright.targets 在 Windows 上会先尝试
+       PlaywrightPlatform = %(RuntimePack.RuntimeIdentifier) → $(RuntimeIdentifier) → $(RuntimeIdentifiers)，
+       本项目三者都不为空（RuntimePack 里同时有 win-x64/win-x86/win-arm64），
+       于是 identity 不是单个 "win"，落到那条 **fallback 分支** —— 把
+       .playwright\node\ 下**全部五个平台**（linux-x64 / linux-arm64 / darwin-x64 / darwin-arm64 /
+       win32_x64，每个约 118MB）都当 Content 复制进每个引用 Playwright 的项目输出目录，
+       然后被 Directory.Build.targets 的 TrimNonWindowsRuntimeAssets 删掉。
+
+       实测（无改动构建，19.9s）：
+         · 7 个项目各复制 4 个外来平台目录 ≈ 3.3GB，再删掉 3.3GB；
+         · Copy 任务累计 5480ms（其中 _CopyOutOfDateSourceItemsToOutputDirectory 4921ms）；
+         · TrimNonWindowsRuntimeAssets 1649ms（RemoveDir 1607ms，8 次真有内容）。
+
+       显式钉成 "win" 之后只复制 win32_x64，「先复制再删除」这条路彻底消失。 -->
+  <PropertyGroup>
+    <PlaywrightPlatform Condition="'$(PlaywrightPlatform)' == ''">win</PlaywrightPlatform>
+  </PropertyGroup>
+
+  <!-- ★★★ 2026-11-30 开发态提速开关（默认关闭，不影响任何现有构建结果）。
+
+       用法：`dotnet build TestStudio.slnx -c Debug -p:FastDevBuild=true`（照常加 no-restore）
+
+       依据（Rebuild 全量 162s 的 target 分解，-v:diag + 性能摘要）：
+         CoreCompile（含 12 个 WPF 项目的 _wpftmp 二次编译）  243814 ms / 29 次
+         GenerateTemporaryTargetAssembly（WPF 临时工程）       140809 ms / 12 次
+         MarkupCompilePass1（XAML 解析 + 生成 g.cs）           22861 ms / 12 次
+       编译与分析器是并行执行在同一次 csc 里的，关掉分析器等于给每次 csc 减负；
+       而 155 条 xUnit 分析器警告（xUnit1031/1051）只影响测试代码风格，不产出 IL。
+
+       ⚠ 这只是"本地快速验证"档：关掉分析器后 CAxxxx / xUnit 警告不再出现，
+         提交前请用默认档（不加 -p:FastDevBuild）跑一次，保持 0 warning 门禁。 -->
+  <PropertyGroup Condition="'$(FastDevBuild)' == 'true'">
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnableSourceLink>false</EnableSourceLink>
+  </PropertyGroup>
+
+</Project>

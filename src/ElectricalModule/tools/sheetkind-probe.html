@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>SheetKind Probe</title>
+        <link rel="stylesheet" href="css/canvas.css" />
+        <script src="x6.min.js"></script>
+        <script src="dagre.min.js"></script>
+    </head>
+    <body>
+        <div id="container"></div>
+        <script src="js/1.graph.js"></script>
+        <script src="js/2.symboldef.js"></script>
+        <script src="js/3.graphdef.js"></script>
+        <script src="js/4.crosshair.js"></script>
+        <script src="js/5.interactions.js"></script>
+        <script src="js/6.junctions.js"></script>
+        <script src="js/7.bridge.js"></script>
+        <script src="js/8.Terminal.js"></script>
+        <script src="js/9.plc.js"></script>
+        <script src="js/10.placement.js"></script>
+        <script src="js/11.shortcuts.js"></script>
+        <script src="js/12.rightmenu.js"></script>
+        <script src="js/13.systemdef.js"></script>
+        <script>
+            // =====================================================================
+            // 图纸类型强限定 + 符号库对话框（三类型分栏 / 拖动 / 缩放）探针
+            //
+            //   由 tools/verify-sheetkind-dom.mjs 用 CDP 驱动本机 Chrome 打开并取回结果。
+            // =====================================================================
+            (function () {
+                const out = [];
+                let pass = 0,
+                    fail = 0;
+                const ok = (n, c, x) => {
+                    if (c) {
+                        pass++;
+                        out.push("PASS  " + n + (x ? "   [" + x + "]" : ""));
+                    } else {
+                        fail++;
+                        out.push("FAIL  " + n + (x ? "   [" + x + "]" : ""));
+                    }
+                };
+                const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+                function fire(el, type, x, y) {
+                    el.dispatchEvent(
+                        new MouseEvent(type, {
+                            clientX: x,
+                            clientY: y,
+                            button: 0,
+                            buttons: type === "mouseup" ? 0 : 1,
+                            bubbles: true,
+                            cancelable: true,
+                        }),
+                    );
+                }
+
+                async function run() {
+                    try {
+                        // ---------- 1. 符号种类判定 ----------
+                        const kindCases = [
+                            ["Sys_Cabinet", "system"],
+                            ["Sys_Alarm", "system"],
+                            ["Graph_Breaker_1P", "graphic"],
+                            ["Panel_Backplate", "graphic"],
+                            ["Physical_Transmitter_Temp", "graphic"],
+                            ["Breaker_1P", "schematic"],
+                            ["Motor_1P", "schematic"],
+                            ["TextNote", "schematic"],
+                        ];
+                        const kindBad = kindCases.filter(([t, k]) => window.__symbolKindOf(t) !== k);
+                        ok("符号种类判定（Sys_/Graph_|Panel_|Physical_/其余）", kindBad.length === 0,
+                            kindBad.length ? "错误 " + JSON.stringify(kindBad) : "8 例");
+
+                        // ---------- 2. setSheetKind 归一化 ----------
+                        const s1 = window.setSheetKind("system");
+                        const s2 = window.setSheetKind("graphic");
+                        const s3 = window.setSheetKind("乱写");
+                        ok("setSheetKind 归一化合法类型 / 非法回落 schematic",
+                            s1 === "system" && s2 === "graphic" && s3 === "schematic",
+                            s1 + "," + s2 + "," + s3);
+
+                        // ---------- 3. 强限定判定矩阵 ----------
+                        const allowed = (t, k) => window.__isSymbolAllowedOnSheet(t, k);
+                        const matrix =
+                            allowed("Breaker_1P", "schematic") === true &&
+                            allowed("Breaker_1P", "graphic") === false &&
+                            allowed("Breaker_1P", "system") === false &&
+                            allowed("Graph_Breaker_1P", "graphic") === true &&
+                            allowed("Graph_Breaker_1P", "schematic") === false &&
+                            allowed("Sys_Cabinet", "system") === true &&
+                            allowed("Sys_Cabinet", "schematic") === false &&
+                            allowed("Sys_Cabinet", "graphic") === false;
+                        ok("强限定：三类型互斥（各自只允许本类符号）", matrix);
+
+                        const frames =
+                            allowed("A3_Landscape", "schematic") &&
+                            allowed("A3_Landscape", "graphic") &&
+                            allowed("A3_Landscape", "system");
+                        ok("强限定：图框 / 封面 / 目录三图通用", frames);
+
+                        // ---------- 4. 放置守卫（setPendingComponent） ----------
+                        window.setSheetKind("schematic");
+                        window.cancelPendingComponent && window.cancelPendingComponent();
+                        const rejected = window.setPendingComponent("Sys_Cabinet");
+                        const rejectedKept = window._pendingComponentType === null;
+                        const accepted = window.setPendingComponent("Breaker_1P");
+                        const acceptedType = window._pendingComponentType;
+                        ok("守卫：电气图上放系统符号被拒且不进入待放置",
+                            rejected === false && rejectedKept, "return=" + rejected);
+                        ok("守卫：电气图上放电气符号放行",
+                            accepted !== false && acceptedType === "Breaker_1P", "type=" + acceptedType);
+                        window.cancelPendingComponent && window.cancelPendingComponent();
+
+                        window.setSheetKind("system");
+                        const rej2 = window.setPendingComponent("Graph_Breaker_1P");
+                        const acc2 = window.setPendingComponent("Sys_Cabinet");
+                        ok("守卫：系统图上放图形符号被拒 / 放系统符号放行",
+                            rej2 === false && acc2 !== false && window._pendingComponentType === "Sys_Cabinet");
+                        window.cancelPendingComponent && window.cancelPendingComponent();
+
+                        // ---------- 5. 对话框结构 ----------
+                        window.setSheetKind("schematic");
+                        window.openSymbolLibraryDialog();
+                        const dlg = document.getElementById("symbol-lib-dialog");
+                        ok("对话框已打开", !!dlg);
+
+                        const kinds = dlg.querySelectorAll("#sl-kinds .sl-kind");
+                        ok("顶部三类型页签 = 3（电气 / 图形 / 系统），不再混排", kinds.length === 3,
+                            "实际 " + kinds.length);
+                        const kindText = Array.prototype.map.call(kinds, (b) => b.textContent).join("|");
+                        const activeText = (dlg.querySelector(".sl-kind.active") || {}).textContent || "";
+                        ok("默认激活页签 = 当前图纸类型（电气符号）",
+                            activeText.indexOf("电气符号") >= 0, kindText + " → active=" + activeText);
+
+                        const tiles = dlg.querySelectorAll("#sl-grid .sl-tile");
+                        const enabledTiles = dlg.querySelectorAll("#sl-grid .sl-tile:not(.sl-tile-disabled)");
+                        ok("电气分栏只列电气符号且全部可放置",
+                            tiles.length > 0 && enabledTiles.length === tiles.length,
+                            "tile=" + tiles.length + " enabled=" + enabledTiles.length);
+
+                        // 文本框 / 图框不应出现在符号分栏里
+                        const tileTitles = Array.prototype.map.call(tiles, (t) => t.title).join(",");
+                        const noFrame = tileTitles.indexOf("A3_Landscape") < 0 && tileTitles.indexOf("Project_Cover") < 0;
+                        ok("分栏内不含图框 / 封面", noFrame);
+
+                        // ---------- 6. 切到系统符号分栏 → 全部置灰禁用 ----------
+                        const sysTab = Array.prototype.filter.call(
+                            kinds, (b) => b.textContent.indexOf("系统符号") >= 0)[0];
+                        sysTab.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+                        const sysTiles = dlg.querySelectorAll("#sl-grid .sl-tile");
+                        const sysDisabled = dlg.querySelectorAll("#sl-grid .sl-tile-disabled");
+                        ok("切到系统符号分栏：符号全部置灰禁用（图纸类型不符）",
+                            sysTiles.length > 0 && sysDisabled.length === sysTiles.length,
+                            "tile=" + sysTiles.length + " disabled=" + sysDisabled.length);
+
+                        const hintEl = dlg.querySelector("#sl-hint");
+                        ok("强限定提示条给出中文提示",
+                            /电气图/.test(hintEl.textContent) && /只能放置电气符号/.test(hintEl.textContent),
+                            hintEl.textContent);
+
+                        // 点击被禁用的符号 → 不入放置模式
+                        const before = window._pendingComponentType;
+                        sysTiles[0].dispatchEvent(new MouseEvent("click", { bubbles: true }));
+                        ok("点击非本类符号不进入放置模式（对话框保持打开）",
+                            window._pendingComponentType === before && !!document.getElementById("symbol-lib-dialog"));
+
+                        // ---------- 7. 拖动 ----------
+                        const header = dlg.querySelector(".sl-header");
+                        const r0 = dlg.getBoundingClientRect();
+                        fire(header, "mousedown", r0.left + 200, r0.top + 12);
+                        fire(document, "mousemove", r0.left + 320, r0.top + 92);
+                        fire(document, "mouseup", r0.left + 320, r0.top + 92);
+                        const r1 = dlg.getBoundingClientRect();
+                        const movedX = Math.round(r1.left - r0.left);
+                        const movedY = Math.round(r1.top - r0.top);
+                        ok("对话框可拖动（标题栏按住移动）", movedX === 120 && movedY === 80,
+                            "Δx=" + movedX + " Δy=" + movedY);
+
+                        // ---------- 8. 缩放 ----------
+                        const w0 = dlg.offsetWidth,
+                            h0 = dlg.offsetHeight;
+                        const grip = dlg.querySelector("#sl-resize");
+                        fire(grip, "mousedown", 0, 0);
+                        fire(document, "mousemove", 140, 90);
+                        fire(document, "mouseup", 140, 90);
+                        const w1 = dlg.offsetWidth,
+                            h1 = dlg.offsetHeight;
+                        ok("对话框可缩放（右下角把手）", w1 > w0 && h1 > h0,
+                            w0 + "×" + h0 + " → " + w1 + "×" + h1);
+
+                        // ---------- 9. 样式生效 ----------
+                        const dlgStyle = getComputedStyle(dlg);
+                        const ovStyle = getComputedStyle(document.getElementById("symbol-lib-overlay"));
+                        ok("对话框绝对定位 / 遮罩块级（拖动的定位前提）",
+                            dlgStyle.position === "absolute" && ovStyle.display === "block",
+                            dlgStyle.position + "/" + ovStyle.display);
+                        ok("缩放手柄可拖拽光标",
+                            getComputedStyle(grip).cursor === "nwse-resize",
+                            getComputedStyle(grip).cursor);
+
+                        // ---------- 10. 关闭 ----------
+                        dlg.querySelector("#sl-close").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+                        ok("关闭按钮可关闭对话框", !document.getElementById("symbol-lib-dialog"));
+                    } catch (err) {
+                        fail++;
+                        out.push("EXCEPTION  " + (err && err.stack ? err.stack : err));
+                    }
+
+                    out.unshift("RESULT  pass=" + pass + "  fail=" + fail);
+                    const pre = document.createElement("pre");
+                    pre.id = "probe-result";
+                    pre.textContent = out.join("\n");
+                    document.body.appendChild(pre);
+                    window.__PROBE_TEXT__ = out.join("\n");
+                    document.title = "PROBE pass=" + pass + " fail=" + fail;
+                }
+
+                setTimeout(run, 500);
+            })();
+        </script>
+    </body>
+</html>

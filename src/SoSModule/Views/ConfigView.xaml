@@ -1,0 +1,1262 @@
+﻿<UserControl
+    x:Class="TestModule.Views.ConfigView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:behaviors="clr-namespace:Shared.Behaviors;assembly=Shared"
+    xmlns:conv="clr-namespace:Shared.Converters;assembly=Shared"
+    xmlns:helpers="clr-namespace:Shared.Helpers;assembly=Shared"
+    xmlns:local="clr-namespace:Shared.Helpers;assembly=Shared"
+    xmlns:models="clr-namespace:Core.Models;assembly=Core"
+    xmlns:prism="http://prismlibrary.com/"
+    xmlns:view="clr-namespace:TestModule.Views"
+    Width="860"
+    Height="710"
+    prism:Dialog.WindowStartupLocation="CenterScreen"
+    prism:Dialog.WindowStyle="{StaticResource NonTopmostDialogStyle}"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    Background="Transparent">
+
+    <UserControl.Resources>
+
+        <helpers:BindingProxy x:Key="VmProxy" Data="{Binding}" />
+
+        <!--  App.xaml 或资源字典中的 VSCodeComboBox 样式  -->
+        <Style x:Key="VSCodeComboBox" TargetType="ComboBox">
+            <Setter Property="Background" Value="#0F0F1E" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#3D3D5C" />
+            <Setter Property="BorderThickness" Value="1" />
+            <!--  ✅ 确保可编辑文本框前景色也是白色  -->
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border
+                                x:Name="Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="24" />
+                                </Grid.ColumnDefinitions>
+                                <!--  ✅ 可编辑文本框，前景色继承  -->
+                                <TextBox
+                                    x:Name="PART_EditableTextBox"
+                                    Grid.Column="0"
+                                    Margin="8,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    CaretBrush="White"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    IsReadOnly="{TemplateBinding IsReadOnly}" />
+                                <!--  下拉箭头  -->
+                                <ToggleButton
+                                    x:Name="ToggleButton"
+                                    Grid.Column="1"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Focusable="False"
+                                    IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        FontFamily="{StaticResource Codicon}"
+                                        FontSize="12"
+                                        Foreground="#64748B"
+                                        Text="&#xEAB4;" />
+                                </ToggleButton>
+                            </Grid>
+                            <Popup
+                                x:Name="PART_Popup"
+                                AllowsTransparency="True"
+                                IsOpen="{TemplateBinding IsDropDownOpen}"
+                                Placement="Bottom"
+                                PopupAnimation="Slide">
+                                <Border
+                                    MinWidth="{TemplateBinding ActualWidth}"
+                                    MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                    Background="#1E1E2E"
+                                    BorderBrush="#3D3D5C"
+                                    BorderThickness="1"
+                                    CornerRadius="4">
+                                    <ScrollViewer>
+                                        <ItemsPresenter />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <!--  下拉项样式  -->
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Foreground" Value="#E2E8F0" />
+                        <Setter Property="Padding" Value="10,6" />
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#2D2D4A" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#3D3D5C" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  VSCode 风格的输入框样式  -->
+        <Style x:Key="VsTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="#3C3C3C" />
+            <Setter Property="Foreground" Value="#CCCCCC" />
+            <Setter Property="BorderBrush" Value="#3C3C3C" />
+            <Setter Property="Padding" Value="5,3" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Style.Triggers>
+                <Trigger Property="IsFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="#007ACC" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="VsLabelStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#E7E7E7" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="0,10,0,5" />
+        </Style>
+
+        <Style x:Key="VsDescStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#888888" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,0,0,5" />
+        </Style>
+
+        <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
+
+
+        <!--  Bug #10 Fix：抽提公共删除按钮样式，三处列表复用  -->
+        <Style
+            x:Key="ListItemDeleteBtn"
+            BasedOn="{StaticResource VSCodeTitleBtn}"
+            TargetType="Button">
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Content" Value="&#xEA81;" />
+            <Setter Property="FontFamily" Value="{StaticResource Codicon}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="#EF4444" />
+            <Setter Property="DockPanel.Dock" Value="Right" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!--  Bug #10 Fix：抽提公共 ListBoxItem 容器样式  -->
+        <Style x:Key="DarkListBoxItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#94A3B8" />
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border
+                            x:Name="Bd"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="6">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+
+                            <!--  当版本定版时，文字颜色微调  -->
+                            <DataTrigger Binding="{Binding IsFixed}" Value="True">
+                                <Setter Property="Foreground" Value="#6A9955" />
+                            </DataTrigger>
+
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#77348b" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#252540" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+
+        <Style x:Key="DarkPasswordBoxStyle" TargetType="PasswordBox">
+
+            <Setter Property="Background" Value="{StaticResource BgTertiaryBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="CaretBrush" Value="{StaticResource AccentCyanBrush}" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+
+                    <ControlTemplate TargetType="PasswordBox">
+
+                        <Border
+                            x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="6"
+                            SnapsToDevicePixels="True">
+
+                            <Grid>
+
+                                <!--  Password  -->
+                                <Border Margin="10,0,10,0" Background="Transparent">
+                                    <ScrollViewer
+                                        x:Name="PART_ContentHost"
+                                        HorizontalAlignment="Stretch"
+                                        VerticalAlignment="Center" />
+                                </Border>
+
+                                <!--  Placeholder  -->
+                                <TextBlock
+                                    x:Name="Placeholder"
+                                    Margin="10,0,10,0"
+                                    VerticalAlignment="Center"
+                                    Foreground="#777777"
+                                    IsHitTestVisible="False"
+                                    Text="{TemplateBinding Tag}" />
+
+                            </Grid>
+
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+
+                            <!--  Focus  -->
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource AccentCyanBrush}" />
+                                <Setter TargetName="Placeholder" Property="Visibility" Value="Collapsed" />
+                            </Trigger>
+
+                            <!--  Hover  -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource BorderMutedBrush}" />
+                            </Trigger>
+
+                        </ControlTemplate.Triggers>
+
+                    </ControlTemplate>
+
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+
+        <!--  基础颜色定义 (如果之前没定义过)  -->
+        <SolidColorBrush x:Key="ListBackground" Color="#1C2128" />
+        <SolidColorBrush x:Key="ListHeaderBackground" Color="#21262D" />
+        <SolidColorBrush x:Key="ItemHoverBackground" Color="#2D333B" />
+        <SolidColorBrush x:Key="ItemSelectedBackground" Color="#316DCA" />
+        <SolidColorBrush x:Key="ListForeground" Color="#94A3B8" />
+        <SolidColorBrush x:Key="ListBorderBrush" Color="#30363D" />
+
+        <!--  1. GridView 列头样式  -->
+        <Style x:Key="VSCodeGridViewHeaderStyle" TargetType="{x:Type GridViewColumnHeader}">
+            <Setter Property="Background" Value="{StaticResource ListHeaderBackground}" />
+            <Setter Property="Foreground" Value="#C9D1D9" />
+            <Setter Property="BorderBrush" Value="{StaticResource ListBorderBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,1,1" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type GridViewColumnHeader}">
+                        <Grid>
+                            <Border
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                                <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  2. ListViewItem 样式 (行样式)  -->
+        <Style x:Key="VSCodeListViewItemStyle" TargetType="{x:Type ListViewItem}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource ListForeground}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Margin" Value="0,1" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ListViewItem}">
+                        <Border
+                            x:Name="Bd"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            SnapsToDevicePixels="true">
+                            <GridViewRowPresenter VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <!--  鼠标悬停  -->
+                            <Trigger Property="IsMouseOver" Value="true">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ItemHoverBackground}" />
+                            </Trigger>
+                            <!--  选中状态  -->
+                            <Trigger Property="IsSelected" Value="true">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ItemSelectedBackground}" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                            <!--  失去焦点但仍选中  -->
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsSelected" Value="true" />
+                                    <Condition Property="Selector.IsSelectionActive" Value="false" />
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Bd" Property="Background" Value="#3d444d" />
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+
+        <!--  方案 A：通用的表格样式 (给主界面的部门、员工列表用)  -->
+        <Style x:Key="VSCodeListViewStyle" TargetType="{x:Type ListView}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource ListForeground}" />
+            <Setter Property="BorderBrush" Value="#30363D" />
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListViewItem">
+                                    <Border
+                                        x:Name="Bd"
+                                        Padding="0,4"
+                                        Background="Transparent">
+                                        <!--  表格模式必须用这个  -->
+                                        <GridViewRowPresenter VerticalAlignment="Center" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#2D333B" />
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#316DCA" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Style.Resources>
+                <Style BasedOn="{StaticResource VSCodeGridViewHeaderStyle}" TargetType="{x:Type GridViewColumnHeader}" />
+            </Style.Resources>
+
+        </Style>
+
+        <!--  方案 B：专门给弹窗勾选用的样式 (给 Popup 里的 CheckBox 列表用)  -->
+        <Style x:Key="VSCodePickerListViewStyle" TargetType="{x:Type ListView}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource ListForeground}" />
+
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListViewItem">
+                                    <Border
+                                        x:Name="Bd"
+                                        Padding="6,2"
+                                        Background="{TemplateBinding Background}">
+                                        <!--  常规模式必须用这个  -->
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#2D333B" />
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#316DCA" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  Calendar  -->
+        <Style TargetType="Calendar">
+            <Setter Property="Background" Value="#1E1E1E" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#3C3C3C" />
+        </Style>
+
+        <Style TargetType="CalendarDayButton">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="#1E1E1E" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CalendarDayButton">
+                        <Border
+                            x:Name="Border"
+                            Margin="2"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="4">
+
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#2D2D30" />
+                            </Trigger>
+
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#007ACC" />
+                            </Trigger>
+
+                            <Trigger Property="IsToday" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="#4FC1FF" />
+                                <Setter TargetName="Border" Property="BorderThickness" Value="1" />
+                            </Trigger>
+
+                        </ControlTemplate.Triggers>
+
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  DatePickerTextBox  -->
+        <Style TargetType="{x:Type DatePickerTextBox}">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="#252526" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+
+        <!--  DatePicker  -->
+        <!--  1. 定义日历控件样式（解决弹窗白色边框和背景问题）  -->
+        <Style x:Key="DarkCalendar" TargetType="{x:Type Calendar}">
+            <Setter Property="Background" Value="#252526" />
+            <Setter Property="Foreground" Value="#dcdcdc" />
+            <Setter Property="BorderBrush" Value="#3C3C3C" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Calendar}">
+                        <StackPanel x:Name="PART_Root" HorizontalAlignment="Center">
+                            <CalendarItem
+                                x:Name="PART_CalendarItem"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Style="{TemplateBinding CalendarItemStyle}" />
+                        </StackPanel>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+
+        <Style x:Key="DarkDatePickerTextBox" TargetType="{x:Type DatePickerTextBox}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="#dcdcdc" />
+            <!--  彻底移除内部默认模板中的边框  -->
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type DatePickerTextBox}">
+                        <Grid>
+                            <!--  仅保留内容显示区域，不留任何边框  -->
+                            <ScrollViewer
+                                x:Name="PART_ContentHost"
+                                Margin="0"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  定义日历中“天”按钮的样式  -->
+        <Style x:Key="DarkCalendarDayButton" TargetType="{x:Type CalendarDayButton}">
+            <Setter Property="Foreground" Value="#dcdcdc" />
+            <!--  日期文字颜色  -->
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type CalendarDayButton}">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <!--  鼠标悬停变亮  -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3E3E42" />
+                            </Trigger>
+                            <!--  选中日期背景色  -->
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#007ACC" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                            <!--  非本月日期变暗  -->
+                            <Trigger Property="IsInactive" Value="True">
+                                <Setter Property="Foreground" Value="#555555" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  2. DatePicker 主样式  -->
+        <Style x:Key="DarkDatePicker" TargetType="{x:Type DatePicker}">
+            <Setter Property="Foreground" Value="#dcdcdc" />
+            <Setter Property="Language" Value="zh-CN" />
+            <Setter Property="Background" Value="#1e1e3f" />
+            <Setter Property="BorderBrush" Value="#3C3C3C" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Height" Value="30" />
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type DatePicker}">
+                        <!--  内部样式资源，只在这个控件生效  -->
+                        <ControlTemplate.Resources>
+                            <!--  应用上面定义的 TextBox 样式  -->
+                            <Style BasedOn="{StaticResource DarkDatePickerTextBox}" TargetType="DatePickerTextBox" />
+                            <!--  修正日历文字颜色  -->
+                            <Style BasedOn="{StaticResource DarkCalendarDayButton}" TargetType="CalendarDayButton" />
+                            <!--  修正月份选择文字颜色  -->
+                            <Style TargetType="CalendarButton">
+                                <Setter Property="Foreground" Value="#dcdcdc" />
+                            </Style>
+                        </ControlTemplate.Resources>
+
+                        <Border
+                            x:Name="Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="4">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="30" />
+                                </Grid.ColumnDefinitions>
+
+                                <DatePickerTextBox
+                                    x:Name="PART_TextBox"
+                                    Grid.Column="0"
+                                    Margin="5,0,0,0"
+                                    HorizontalContentAlignment="Stretch"
+                                    VerticalContentAlignment="Center"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Focusable="{TemplateBinding Focusable}"
+                                    Foreground="{TemplateBinding Foreground}" />
+
+                                <Button
+                                    x:Name="PART_Button"
+                                    Grid.Column="1"
+                                    Focusable="False">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="BtnBorder" Background="Transparent">
+                                                <Path
+                                                    x:Name="Arrow"
+                                                    Width="10"
+                                                    Height="6"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Data="M0,0 L5,5 L10,0 Z"
+                                                    Fill="#888888"
+                                                    Stretch="Uniform" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="BtnBorder" Property="Background" Value="#5000" />
+                                                    <Setter TargetName="Arrow" Property="Fill" Value="#CCCCCC" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+
+                                <Popup
+                                    x:Name="PART_Popup"
+                                    AllowsTransparency="True"
+                                    Placement="Bottom"
+                                    StaysOpen="False">
+                                    <Border
+                                        Background="#222244"
+                                        BorderBrush="#3C3C3C"
+                                        BorderThickness="1">
+                                        <Calendar
+                                            x:Name="PART_Calendar"
+                                            Background="#222244"
+                                            BorderThickness="0"
+                                            Foreground="#dcdcdc" />
+                                    </Border>
+                                </Popup>
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+
+    </UserControl.Resources>
+
+    <Border
+        Width="750"
+        Height="630"
+        Margin="10"
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center"
+        Background="#0D1117"
+        BorderBrush="#312E81"
+        BorderThickness="1.2"
+        CornerRadius="16">
+        <Border.Effect>
+            <DropShadowEffect
+                BlurRadius="10"
+                Direction="0"
+                Opacity="0.3"
+                RenderingBias="Performance"
+                ShadowDepth="0"
+                Color="#fbd26a" />
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="35" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="35" />
+            </Grid.RowDefinitions>
+
+            <!--  标题栏  -->
+            <Border
+                Grid.Row="0"
+                Height="35"
+                behaviors:WindowDragBehavior.EnableDrag="True"
+                Background="#77348b"
+                CornerRadius="16,16,0,0">
+                <Grid Margin="16,0">
+                    <TextBlock
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        Foreground="#E2E8F0"
+                        Text="应用配置" />
+                    <Button
+                        HorizontalAlignment="Right"
+                        Command="{Binding CancelCommand}"
+                        Content="&#xEA76;"
+                        FontFamily="{StaticResource Codicon}"
+                        FontSize="14"
+                        Foreground="white"
+                        Style="{StaticResource VSCodeSystemBtn}"
+                        ToolTip="关闭" />
+                </Grid>
+            </Border>
+
+            <!--  主体：左右布局  -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="180" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!--  左侧导航  -->
+                <Border
+                    Grid.Column="0"
+                    Background="#142334"
+                    BorderBrush="#2D2D4A"
+                    BorderThickness="0,0,1,0">
+                    <StackPanel Margin="0,8">
+
+                        <!--  分组标题6：sos配置  -->
+                        <TextBlock
+                            Margin="16,8,0,4"
+                            FontSize="10"
+                            FontWeight="Bold"
+                            Foreground="#475569"
+                            Text="SOS配置" />
+
+                        <!--  6sos配置  -->
+                        <Border
+                            Margin="6,2"
+                            Padding="10,8"
+                            Background="{Binding CurrentNav, Converter={StaticResource NavToBgConverter}, ConverterParameter=SOS}"
+                            CornerRadius="6"
+                            Cursor="Hand"
+                            MouseLeftButtonDown="NavSOS_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock
+                                    Margin="0,0,10,0"
+                                    FontFamily="{StaticResource Codicon}"
+                                    FontSize="15"
+                                    Foreground="#38BD58"
+                                    Text="&#xeace;" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="13"
+                                    Foreground="{Binding CurrentNav, Converter={StaticResource NavToForegroundConverter}, ConverterParameter=SOS}"
+                                    Text="SOS配置" />
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+                </Border>
+
+                <!--  右侧内容  -->
+                <Grid Grid.Column="1">
+
+                    <!--  页面6 SOS配置  -->
+                    <ScrollViewer
+                        x:Name="SosPanel"
+                        Padding="10"
+                        VerticalScrollBarVisibility="Auto"
+                        Visibility="Collapsed">
+                        <!--  默认显示或通过逻辑控制 Collapsed  -->
+
+                        <StackPanel>
+
+                            <!--  标题  -->
+                            <StackPanel Margin="0,16" Orientation="Horizontal">
+                                <!--  标题图标使用 Codicon 的云/数据库图标  -->
+                                <TextBlock
+                                    Margin="10,0"
+                                    VerticalAlignment="Center"
+                                    FontFamily="{StaticResource Codicon}"
+                                    FontSize="18"
+                                    Foreground="#38BD58"
+                                    Text="&#xeACE;" />
+                                <!--  数据库图标码  -->
+                                <TextBlock
+                                    FontSize="15"
+                                    FontWeight="Bold"
+                                    Foreground="#FFCC00"
+                                    Text="SourceOffSite 配置" />
+                            </StackPanel>
+
+                            <!--  服务器设置  -->
+                            <Border
+                                Margin="15,0,0,10"
+                                Padding="20"
+                                Background="#17172A"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6">
+                                <StackPanel>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="100" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <!--  Server  -->
+                                            <RowDefinition Height="8" />
+                                            <RowDefinition Height="Auto" />
+                                            <!--  Radio Button 模式选择  -->
+                                            <RowDefinition Height="8" />
+                                            <RowDefinition Height="Auto" />
+                                            <!--  动态切换的下拉框  -->
+                                        </Grid.RowDefinitions>
+
+                                        <!--  1. 服务器地址  -->
+                                        <Label
+                                            Grid.Row="0"
+                                            Grid.Column="0"
+                                            VerticalContentAlignment="Center"
+                                            Content="服务器地址:"
+                                            Foreground="#94A3B8" />
+                                        <TextBox
+                                            Grid.Row="0"
+                                            Grid.Column="1"
+                                            Foreground="#94A3B8"
+                                            Style="{StaticResource DarkTextBoxStyle}"
+                                            Text="{Binding Config.Server, UpdateSourceTrigger=PropertyChanged}"
+                                            ToolTip="格式: 主机名:端口" />
+
+                                        <!--  2. 连接模式选择 (提到了上方)  -->
+                                        <Label
+                                            Grid.Row="2"
+                                            Grid.Column="0"
+                                            VerticalContentAlignment="Center"
+                                            Content="连接模式:"
+                                            Foreground="#94A3B8" />
+                                        <StackPanel
+                                            Grid.Row="2"
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Orientation="Horizontal">
+                                            <RadioButton
+                                                Margin="0,0,16,0"
+                                                Content="使用路径"
+                                                IsChecked="{Binding Config.UsePath}"
+                                                Style="{StaticResource DarkRadioButtonStyle}" />
+                                            <RadioButton
+                                                Content="使用别名"
+                                                IsChecked="{Binding Config.UseAlias}"
+                                                Style="{StaticResource DarkRadioButtonStyle}" />
+                                        </StackPanel>
+
+                                        <!--  ==========================================  -->
+                                        <!--  3. 动态显示区域 (都在 Grid.Row="4" 共享位置)  -->
+                                        <!--  ==========================================  -->
+
+                                        <!--  A: 数据库路径 (只有当 UsePath = True 时显示)  -->
+                                        <Label
+                                            Grid.Row="4"
+                                            Grid.Column="0"
+                                            VerticalContentAlignment="Center"
+                                            Content="数据库路径:"
+                                            Foreground="#94A3B8"
+                                            Visibility="{Binding Config.UsePath, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                        <ComboBox
+                                            Grid.Row="4"
+                                            Grid.Column="1"
+                                            Height="34"
+                                            Background="#1C2128"
+                                            IsEditable="False"
+                                            ItemsSource="{Binding Config.Databases}"
+                                            SelectedItem="{Binding Config.Database, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                            Style="{StaticResource ComboBoxStyle}"
+                                            Text="{Binding Config.Database, UpdateSourceTrigger=PropertyChanged}"
+                                            ToolTip="请选择或输入数据库路径 (srcsafe.ini)"
+                                            Visibility="{Binding Config.UsePath, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                            <ComboBox.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <VirtualizingStackPanel />
+                                                </ItemsPanelTemplate>
+                                            </ComboBox.ItemsPanel>
+                                        </ComboBox>
+
+                                        <!--  B: 数据库别名 (只有当 UseAlias = True 时显示)  -->
+                                        <Label
+                                            Grid.Row="4"
+                                            Grid.Column="0"
+                                            VerticalContentAlignment="Center"
+                                            Content="数据库别名:"
+                                            Foreground="#94A3B8"
+                                            Visibility="{Binding Config.UseAlias, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                        <ComboBox
+                                            Grid.Row="4"
+                                            Grid.Column="1"
+                                            Height="34"
+                                            Background="#1C2128"
+                                            IsEditable="False"
+                                            ItemsSource="{Binding Config.Aliass}"
+                                            SelectedItem="{Binding Config.Alias, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                            Style="{StaticResource ComboBoxStyle}"
+                                            Text="{Binding Config.Alias, UpdateSourceTrigger=PropertyChanged}"
+                                            ToolTip="请选择SOS中产品名称"
+                                            Visibility="{Binding Config.UseAlias, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                            <ComboBox.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <VirtualizingStackPanel />
+                                                </ItemsPanelTemplate>
+                                            </ComboBox.ItemsPanel>
+                                        </ComboBox>
+
+                                    </Grid>
+
+
+                                </StackPanel>
+                            </Border>
+
+                            <!--  认证信息  -->
+                            <Border
+                                Margin="15,0,0,10"
+                                Padding="20"
+                                Background="#17172A"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6">
+                                <StackPanel>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="100" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="8" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <Label
+                                            Grid.Row="0"
+                                            Grid.Column="0"
+                                            VerticalContentAlignment="Center"
+                                            Content="用户名:"
+                                            Foreground="#94A3B8" />
+                                        <TextBox
+                                            Grid.Row="0"
+                                            Grid.Column="1"
+                                            VerticalContentAlignment="Center"
+                                            Foreground="#94A3B8"
+                                            Style="{StaticResource DarkTextBoxStyle}"
+                                            Text="{Binding Config.Name, UpdateSourceTrigger=PropertyChanged}" />
+
+                                        <Label
+                                            Grid.Row="2"
+                                            Grid.Column="0"
+                                            VerticalContentAlignment="Center"
+                                            Content="密码:"
+                                            Foreground="#94A3B8" />
+
+                                        <Grid Grid.Row="2" Grid.Column="1">
+                                            <PasswordBox
+                                                x:Name="sosBox"
+                                                Margin="0"
+                                                Padding="0"
+                                                VerticalContentAlignment="Center"
+                                                helpers:PasswordBoxHelper.Attach="True"
+                                                helpers:PasswordBoxHelper.BoundPassword="{Binding Config.Password, Mode=TwoWay}"
+                                                BorderThickness="1"
+                                                FontSize="13"
+                                                Foreground="#94A3B8"
+                                                Style="{StaticResource DarkPasswordBoxStyle}"
+                                                Visibility="{Binding IsPasswordVisible, Converter={StaticResource InverseBoolToVis}}" />
+                                            <TextBox
+                                                Padding="10,8"
+                                                FontSize="13"
+                                                Foreground="#94A3B8"
+                                                Style="{StaticResource DarkTextBoxStyle}"
+                                                Text="{Binding Config.Password, Mode=TwoWay}"
+                                                Visibility="{Binding IsPasswordVisible, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                                            <Button
+                                                Height="34"
+                                                Margin="0,0,8,0"
+                                                Padding="0"
+                                                HorizontalAlignment="Right"
+                                                Command="{Binding TogglePasswordCommand}"
+                                                Content="&#xEA70;"
+                                                FontFamily="{StaticResource Codicon}"
+                                                FontSize="13"
+                                                Foreground="#64748B"
+                                                Style="{StaticResource VSCodeTitleBtn}"
+                                                ToolTip="显示/隐藏" />
+                                        </Grid>
+
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!--  高级设置  -->
+                            <Border
+                                Margin="15,0,0,10"
+                                Padding="20"
+                                Background="#17172A"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6">
+                                <StackPanel>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="100" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="8" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="8" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="12" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <Label
+                                            Grid.Row="0"
+                                            Grid.Column="0"
+                                            VerticalContentAlignment="Center"
+                                            Content="SOS Home:"
+                                            Foreground="#94A3B8" />
+                                        <TextBox
+                                            Grid.Row="0"
+                                            Grid.Column="1"
+                                            VerticalContentAlignment="Center"
+                                            Foreground="#94A3B8"
+                                            Style="{StaticResource DarkTextBoxStyle}"
+                                            Text="{Binding Config.SosHome, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button
+                                            Grid.Row="0"
+                                            Grid.Column="2"
+                                            Margin="8,0,0,0"
+                                            Padding="12,6"
+                                            Command="{Binding BrowseSosHomeCommand}"
+                                            Content="浏览"
+                                            Style="{StaticResource VSCodeToolButton}" />
+
+
+                                        <!--  工作目录配置  -->
+                                        <Label
+                                            Grid.Row="4"
+                                            Grid.Column="0"
+                                            VerticalContentAlignment="Center"
+                                            Content="sos 工作目录:"
+                                            Foreground="#94A3B8" />
+                                        <TextBox
+                                            Grid.Row="4"
+                                            Grid.Column="1"
+                                            VerticalContentAlignment="Center"
+                                            Foreground="#94A3B8"
+                                            Style="{StaticResource DarkTextBoxStyle}"
+                                            Text="{Binding Config.SosWorkDir, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button
+                                            Grid.Row="4"
+                                            Grid.Column="2"
+                                            Margin="8,0,0,0"
+                                            Padding="12,6"
+                                            Command="{Binding BrowseWorkDirCommand}"
+                                            Content="浏览"
+                                            Style="{StaticResource VSCodeToolButton}" />
+
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!--  同步设置  -->
+                            <Border
+                                Margin="15,0,0,10"
+                                Padding="20"
+                                Background="#17172A"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6">
+
+                                <Grid>
+
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="auto" />
+                                        <RowDefinition Height="auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+
+
+                                    <Grid Grid.Row="0" Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="100" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Label
+                                            Grid.Column="0"
+                                            VerticalContentAlignment="Center"
+                                            Content="同步周期:"
+                                            Foreground="#94A3B8" />
+                                        <ComboBox
+                                            Grid.Column="1"
+                                            Height="34"
+                                            Background="#1C2128"
+                                            IsEditable="False"
+                                            ItemsSource="{Binding Config.IntervalDays}"
+                                            SelectedItem="{Binding Config.AutoSyncIntervalDays, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                            Style="{StaticResource ComboBoxStyle}"
+                                            Text="{Binding Config.AutoSyncIntervalDays, UpdateSourceTrigger=PropertyChanged}"
+                                            ToolTip="请选择同步周期">
+                                            <ComboBox.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <VirtualizingStackPanel />
+                                                </ItemsPanelTemplate>
+                                            </ComboBox.ItemsPanel>
+                                        </ComboBox>
+                                        <Label
+                                            Grid.Column="2"
+                                            VerticalContentAlignment="Center"
+                                            Content="天"
+                                            Foreground="#94A3B8" />
+                                    </Grid>
+
+                                    <Grid Grid.Row="1" Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="100" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Label
+                                            Grid.Row="1"
+                                            Grid.Column="0"
+                                            VerticalContentAlignment="Center"
+                                            Content="同步时间:"
+                                            Foreground="#94A3B8" />
+                                        <TextBox
+                                            Grid.Row="1"
+                                            Grid.Column="1"
+                                            Style="{StaticResource DarkTextBoxStyle}"
+                                            Text="{Binding Config.AutoSyncTime, UpdateSourceTrigger=PropertyChanged}"
+                                            ToolTip="格式: HH:mm (如 08:00)" />
+
+                                    </Grid>
+
+                                    <!--  多库配置区  -->
+                                    <StackPanel Grid.Row="2" Margin="0,15,0,0">
+
+                                        <!--  使用 Grid 将标题和按钮放在同一行  -->
+                                        <Grid Margin="0,0,0,8">
+                                            <TextBlock
+                                                VerticalAlignment="Center"
+                                                FontWeight="SemiBold"
+                                                Foreground="#94A3B8"
+                                                Text="同时加载的产品 (每行一个):" />
+
+                                            <Button
+                                                Padding="8,4"
+                                                HorizontalAlignment="Right"
+                                                Command="{Binding AddToMultiDbCommand}"
+                                                Content="&#xEA60; 添加当前选中产品"
+                                                FontFamily="{StaticResource Codicon}"
+                                                Style="{StaticResource VSCodeToolButton}"
+                                                ToolTip="将上方选中的 '数据库路径' 或 '别名' 添加到列表中" />
+                                        </Grid>
+
+                                        <TextBox
+                                            Height="80"
+                                            VerticalAlignment="Top"
+                                            VerticalContentAlignment="Top"
+                                            AcceptsReturn="True"
+                                            Style="{StaticResource DarkTextBoxStyle}"
+                                            Text="{Binding Config.MultiActiveDatabasesStr, UpdateSourceTrigger=PropertyChanged}"
+                                            ToolTip="如果不填，则仅加载上方单选的默认数据库"
+                                            VerticalScrollBarVisibility="Auto" />
+
+                                        <TextBlock
+                                            Margin="0,10,0,0"
+                                            FontFamily="{StaticResource MonoFont}"
+                                            FontSize="11"
+                                            Foreground="#4EA6EA"
+                                            Text="提示：支持填入别名(如：1.产品研发) 或 srcsafe.ini 绝对路径" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="3">
+                                        <TextBlock
+                                            Margin="0,8,0,8"
+                                            FontWeight="SemiBold"
+                                            Foreground="#94A3B8"
+                                            Text="排除目录 (同步时跳过):" />
+                                        <TextBox
+                                            Height="80"
+                                            VerticalAlignment="Top"
+                                            VerticalContentAlignment="Top"
+                                            AcceptsReturn="True"
+                                            Style="{StaticResource DarkTextBoxStyle}"
+                                            Text="{Binding Config.IgnorePaths, UpdateSourceTrigger=PropertyChanged}"
+                                            ToolTip="每行输入一个完整路径，例如: $/Project/Temp"
+                                            VerticalScrollBarVisibility="Auto" />
+                                        <TextBlock
+                                            Margin="0,10,0,0"
+                                            FontFamily="{StaticResource MonoFont}"
+                                            FontSize="11"
+                                            Foreground="LawnGreen"
+                                            Text="提示：同步时将跳过这些目录及其子目录" />
+                                    </StackPanel>
+                                </Grid>
+
+                            </Border>
+
+                            <!--  操作按钮  -->
+                            <StackPanel
+                                Margin="0,0,0,10"
+                                HorizontalAlignment="Right"
+                                Orientation="Horizontal">
+                                <Button
+                                    Margin="0,0,10,0"
+                                    Command="{Binding TestConnectionCommand}"
+                                    Content="连接测试"
+                                    Style="{StaticResource VSCodeToolButton}" />
+                                <Button
+                                    Margin="0,0,10,0"
+                                    Command="{Binding RefreshDatabasesCommand}"
+                                    Content="刷新数据库"
+                                    Style="{StaticResource VSCodeToolButton}" />
+                                <Button
+                                    Command="{Binding SaveConfigCommand}"
+                                    Content="保存配置"
+                                    Style="{StaticResource VSCodeToolButton}" />
+                            </StackPanel>
+
+                        </StackPanel>
+
+                    </ScrollViewer>
+
+                </Grid>
+
+            </Grid>
+
+            <!--  底部按钮栏  -->
+            <Border
+                Grid.Row="2"
+                Padding="16,0"
+                Background="#77348b"
+                CornerRadius="0,0,16,16">
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button
+                        x:Name="cancle"
+                        Width="60"
+                        Height="30"
+                        Padding="0"
+                        BorderThickness="0"
+                        Command="{Binding CancelCommand}"
+                        Content="关闭"
+                        FontSize="13"
+                        Style="{StaticResource VSCodeSystemBtn}" />
+                </StackPanel>
+
+            </Border>
+
+        </Grid>
+
+    </Border>
+
+</UserControl>

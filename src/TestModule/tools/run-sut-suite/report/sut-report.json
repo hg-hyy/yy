@@ -1,0 +1,2632 @@
+{
+  "target": "https://192.168.18.149/login",
+  "generatedAt": "2026-10-29 13:48:10",
+  "total": 52,
+  "passed": 45,
+  "failed": 7,
+  "steps": 175,
+  "stepsPassed": 167,
+  "stepsFailed": 8,
+  "items": [
+    {
+      "id": "OV-01",
+      "name": "OV-01 系统概览-设备信息区块",
+      "status": "Failed",
+      "productStatus": "Skipped",
+      "error": "",
+      "failedSteps": 1,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sysgailang",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统概览\"}",
+          "expected": "进入概览页",
+          "status": "Skipped",
+          "passed": false,
+          "actual": "[人工跳过] 无人值守运行：自动跳过该步骤｜原始失败：录制步骤失败: [快速导航成功]: 已进入 系统概览。状态: [SwitchToIframe] [失败]: 可见 iframe 共 0 个，索引 0 无效。当前 iframe: （无 iframe）",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "回到外层文档",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[SwitchToMainFrame] [切换到主页面成功]",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言概览页含设备信息区块",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"设备信息\"}",
+          "expected": "概览页展示设备信息",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '设备信息'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言概览页含系统状态区块",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"系统状态\"}",
+          "expected": "概览页展示系统状态",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '系统状态'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "OV-02",
+      "name": "OV-02 系统概览-上下位机双值指标",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sysgailang",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统概览\"}",
+          "expected": "进入概览页",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 系统概览。状态: [SwitchToIframe] iframe 已刷新（URL 未变: https://192.168.18.149/scwg/#/generalize），引用已更新",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "回到外层文档",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[SwitchToMainFrame] [切换到主页面成功]",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言概览页含 CPU 指标",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"CPU\"}",
+          "expected": "展示 CPU 使用率",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 'CPU'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言概览页含内存指标",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"内存\"}",
+          "expected": "展示内存使用率",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '内存'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 5,
+          "action": "断言概览页标注上位机维度",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"上位机\"}",
+          "expected": "区分上位机/下位机",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '上位机'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "OV-03",
+      "name": "OV-03 系统概览-采集发布状态",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sysgailang",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统概览\"}",
+          "expected": "进入概览页",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 系统概览。状态: [SwitchToIframe] iframe 已刷新（URL 未变: https://192.168.18.149/scwg/#/generalize），引用已更新",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "回到外层文档",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[SwitchToMainFrame] [切换到主页面成功]",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言概览页含采集相关统计",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"采集\"}",
+          "expected": "展示采集状态/点数",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '采集'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DQ-01",
+      "name": "DQ-01 点位查询-列表与分页",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：tagsSnapshot",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→点位查询\"}",
+          "expected": "进入点位查询",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 数据查询→点位查询。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame617']]），URL: https://192.168.18.149/scwg/#/tagsSnapshot?ts=1793252728000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在数据表格",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "点位列表表格可见",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 元素 .el-table 可见性符合预期(True)",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言存在分页统计",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-pagination__total\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "分页条数可见",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 元素 .el-pagination__total 可见性符合预期(True)",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言列表含质量字段",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"质量\"}",
+          "expected": "展示点位质量",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '质量'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 5,
+          "action": "断言列表含时间字段",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"时间\"}",
+          "expected": "展示点位时间",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '时间'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DQ-02",
+      "name": "DQ-02 点位查询-按名称检索",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：tagsSnapshot",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→点位查询\"}",
+          "expected": "进入点位查询",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 数据查询→点位查询。状态: [SwitchToIframe] iframe 已刷新（URL 未变: https://192.168.18.149/scwg/#/tagsSnapshot），引用已更新",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在名称检索输入框",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-input__inner\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "有检索输入框",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 元素 .el-input__inner 可见性符合预期(True)",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "点击查询按钮",
+          "tool": "click_by_text",
+          "args": "{\"text\":\"查询\"}",
+          "expected": "触发查询",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[iframe] [ClickByText] [点击成功]: 查询",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言查询后表格仍可见",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "查询后表格可见",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 元素 .el-table 可见性符合预期(True)",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DQ-03",
+      "name": "DQ-03 点位查询-空结果不报错",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：tagsSnapshot",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→点位查询\"}",
+          "expected": "进入点位查询",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 数据查询→点位查询。状态: [SwitchToIframe] iframe 已刷新（URL 未变: https://192.168.18.149/scwg/#/tagsSnapshot），引用已更新",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在采集源筛选维度",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"采集源\"}",
+          "expected": "提供采集源筛选",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '采集源'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "点击查询按钮",
+          "tool": "click_by_text",
+          "args": "{\"text\":\"查询\"}",
+          "expected": "触发查询",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[iframe] [ClickByText] [点击成功]: 查询",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言无结果时分页统计仍可见",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-pagination__total\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "空态仍有条数说明",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 元素 .el-pagination__total 可见性符合预期(True)",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DQ-08",
+      "name": "DQ-08 点位查询-按名称检索输入框（文档 §4.2 要求）",
+      "status": "Failed",
+      "productStatus": "Skipped",
+      "error": "",
+      "failedSteps": 1,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：tagsSnapshot",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→点位查询\"}",
+          "expected": "进入点位查询",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 数据查询→点位查询。状态: [SwitchToIframe] iframe 已刷新（URL 未变: https://192.168.18.149/scwg/#/tagsSnapshot），引用已更新",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在按名称检索的输入框",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"名称\"}",
+          "expected": "文档要求支持按名称查询发布点状态",
+          "status": "Skipped",
+          "passed": false,
+          "actual": "[人工跳过] 无人值守运行：自动跳过该步骤｜原始失败：断言失败（缓冲重试3次后仍未通过）: [IFrame] [断言失败]: 期望包含 '名称', 实际为 '采集源\n标签点\n质量\n查询结果导出\n序号\t标签点\n\t值\t质量\n\t原始时间\t采集时间\n1\n\t\nns=2;s=C.D.TAG1\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n2\n\t\nns=2;s=C.D.TAG2\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n3\n\t\nns=2;s=C.D.TAG3\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n4\n\t\nns=2;s=C.D.TAG4\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n5\n\t\nns=2;s=C.D.TAG5\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n6\n\t\nns=2;s=C.D.TAG6\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n7\n\t\nns=2;s=C.D.TAG7\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n8\n\t\nns=2;s=C.D.TAG8\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n9\n\t\nns=2;s=C.D.TAG9\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n10\n\t\nns=2;s=C.D.TAG10\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n11\n\t\nns=2;s=C.D.TAG11\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n12\n\t\nns=2;s=C.D.TAG12\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n13\n\t\nns=2;s=C.D.TAG13\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n14\n\t\nns=2;s=C.D.TAG14\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n15\n\t\nns=2;s=C.D.TAG15\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n16\n\t\nns=2;s=C.D.TAG16\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n17\n\t\nns=2;s=C.D.TAG17\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n18\n\t\nns=2;s=C.D.TAG18\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n19\n\t\nns=2;s=C.D.TAG19\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n20\n\t\nns=2;s=C.D.TAG20\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n21\n\t\nns=2;s=C.D.TAG21\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n22\n\t\nns=2;s=C.D.TAG22\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n23\n\t\nns=2;s=C.D.TAG23\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n24\n\t\nns=2;s=C.D.TAG24\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n25\n\t\nns=2;s=C.D.TAG25\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n26\n\t\nns=2;s=C.D.TAG26\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n27\n\t\nns=2;s=C.D.TAG27\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n28\n\t\nns=2;s=C.D.TAG28\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n29\n\t\nns=2;s=C.D.TAG29\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n30\n\t\nns=2;s=C.D.TAG30\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n31\n\t\nns=2;s=C.D.TAG31\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n32\n\t\nns=2;s=C.D.TAG32\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n33\n\t\nns=2;s=C.D.TAG33\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n34\n\t\nns=2;s=C.D.TAG34\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n35\n\t\nns=2;s=C.D.TAG35\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n36\n\t\nns=2;s=C.D.TAG36\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n37\n\t\nns=2;s=C.D.TAG37\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n38\n\t\nns=2;s=C.D.TAG38\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n39\n\t\nns=2;s=C.D.TAG39\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n40\n\t\nns=2;s=C.D.TAG40\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n41\n\t\nns=2;s=C.D.TAG41\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n42\n\t\nns=2;s=C.D.TAG42\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n43\n\t\nns=2;s=C.D.TAG43\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n44\n\t\nns=2;s=C.D.TAG44\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n45\n\t\nns=2;s=C.D.TAG45\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n46\n\t\nns=2;s=C.D.TAG46\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n47\n\t\nns=2;s=C.D.TAG47\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n48\n\t\nns=2;s=C.D.TAG48\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n49\n\t\nns=2;s=C.D.TAG49\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n\n\n50\n\t\nns=2;s=C.D.TAG50\n\t\n-17.769798278808594\n\t\nGood\n\t\n2026-10-29 13:44:21\n\t\n2026-10-29 13:39:35\n共 25000 条\n123456500\n前往页'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言展示点位原始时间与采集时间",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"采集时间\"}",
+          "expected": "实机同时提供原始时间与采集时间（可用于一致性比对）",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '采集时间'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DQ-04",
+      "name": "DQ-04 历史查询-时间范围与快捷区间",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sjcx_historySearch",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→历史查询\"}",
+          "expected": "进入历史查询",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 数据查询→历史查询。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame623']]），URL: https://192.168.18.149/scwg/#/history?ts=1793252752000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含快捷区间最近1小时",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"最近1小时\"}",
+          "expected": "提供最近1小时快捷查询",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '最近1小时'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含时间范围输入",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-date-editor input, .el-range-input\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "可输入起止时间",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 元素 .el-date-editor input, .el-range-input 可见性符合预期(True)",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DQ-05",
+      "name": "DQ-05 历史查询-取数间隔粒度",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sjcx_historySearch",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→历史查询\"}",
+          "expected": "进入历史查询",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 数据查询→历史查询。状态: [SwitchToIframe] iframe 已刷新（URL 未变: https://192.168.18.149/scwg/#/history），引用已更新",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含取数间隔设置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"间隔\"}",
+          "expected": "提供取数间隔配置",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '间隔'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DQ-06",
+      "name": "DQ-06 历史查询-图形与表格双形态",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sjcx_historySearch",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→历史查询\"}",
+          "expected": "进入历史查询",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 数据查询→历史查询。状态: [SwitchToIframe] iframe 已刷新（URL 未变: https://192.168.18.149/scwg/#/history），引用已更新",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言提供图形展示形态",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"图形\"}",
+          "expected": "提供图形展示",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '图形'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言提供数值表格形态",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"显示数值\"}",
+          "expected": "提供表格展示",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '显示数值'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DQ-07",
+      "name": "DQ-07 标签点测试-导入与结果字段",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：pointtest",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→标签点测试\"}",
+          "expected": "进入标签点测试",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 数据查询→标签点测试。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame630']]），URL: https://192.168.18.149/scwg/#/pointtest?ts=1793252758000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在导入采集点入口",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"导入采集点\"}",
+          "expected": "提供导入能力",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '导入采集点'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言提供模板下载",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"模板下载\"}",
+          "expected": "提供导入模板下载",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '模板下载'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言提供开始测试与结果导出",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"开始测试\"}",
+          "expected": "提供开始测试与结果导出",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '开始测试'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AC-01",
+      "name": "AC-01 OPCDA采集-配置表单",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_cjpz_opcdaColl",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"采集配置→OPCDA采集\"}",
+          "expected": "进入 OPCDA 采集",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 采集配置→OPCDA采集。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame611']]），URL: https://192.168.18.149/scwg/#/daClientConnection?ts=1793252760000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言采集客户端列表可见",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"客户端id\"}",
+          "expected": "存在采集客户端列表",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '客户端id'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含客户端启用停用状态",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"启用\"}",
+          "expected": "可启用/停用采集客户端",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '启用'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言含点位关联入口",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"点位关联\"}",
+          "expected": "可关联采集点位",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '点位关联'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AC-02",
+      "name": "AC-02 OPCUA采集-配置表单",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_cjpz_opcuaColl",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"采集配置→OPCUA采集\"}",
+          "expected": "进入 OPCUA 采集",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 采集配置→OPCUA采集。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame614']]），URL: https://192.168.18.149/scwg/#/uaClientConnection?ts=1793252763000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言采集客户端列表可见",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"客户端id\"}",
+          "expected": "存在采集客户端列表",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '客户端id'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含服务发现地址配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"服务发现url\"}",
+          "expected": "可配置 OPC UA 服务发现地址",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '服务发现url'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言含事件关联入口",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"事件关联\"}",
+          "expected": "可关联采集事件",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '事件关联'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AC-03",
+      "name": "AC-03 MODBUS采集-配置表单",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：modbusAcquisition",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"采集配置→MODBUS采集\"}",
+          "expected": "进入 MODBUS 采集",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 采集配置→MODBUS采集。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame622']]），URL: https://192.168.18.149/iotweb/modbusAcquisition?ts=1793252766000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言采集分组列表可见",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"采集频率\"}",
+          "expected": "存在采集分组列表（采集频率列）",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '采集频率'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含备注列",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"备注\"}",
+          "expected": "可填写采集分组备注",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '备注'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AC-04",
+      "name": "AC-04 点位分组-名称/点数/采集周期",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_group_tags",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"采集配置→点位分组\"}",
+          "expected": "进入点位分组",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 采集配置→点位分组。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame632']]），URL: https://192.168.18.149/scwg/#/uaClientCollect?ts=1793252770000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含采集周期列",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"周期\"}",
+          "expected": "配置采集周期",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '周期'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含点数列",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"点数\"}",
+          "expected": "展示/配置点数",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '点数'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AC-05",
+      "name": "AC-05 事件订阅-报警事件订阅配置",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：ua-event",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"采集配置→事件订阅\"}",
+          "expected": "进入事件订阅",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 采集配置→事件订阅。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame638']]），URL: https://192.168.18.149/scwg/#/uaEvent?ts=1793252772000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言订阅列表可见",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"节点id\"}",
+          "expected": "存在事件订阅列表（节点id 列）",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '节点id'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言可查看订阅详情",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"查看\"}",
+          "expected": "可查看订阅详情",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '查看'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PB-01",
+      "name": "PB-01 OPCUA发布-配置表单",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_pub_opcua",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"发布配置→OPCUA发布\"}",
+          "expected": "进入 OPCUA 发布",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 发布配置→OPCUA发布。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame610']]），URL: https://192.168.18.149/scwg/#/uaServerConfig?ts=1793252774000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言发布服务端列表可见",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"服务端名称\"}",
+          "expected": "存在 OPC UA 发布服务端列表",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '服务端名称'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含连接与会话配额",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"最大session数\"}",
+          "expected": "可配置最大会话/订阅数",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '最大session数'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言含发布点位关联入口",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"点位关联\"}",
+          "expected": "可关联发布点位",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '点位关联'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PB-02",
+      "name": "PB-02 MQTT发布-配置表单",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：mqttPublishConfig",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"发布配置→MQTT发布\"}",
+          "expected": "进入 MQTT 发布",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 发布配置→MQTT发布。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame612']]），URL: https://192.168.18.149/iotweb/mqttPublishConfig?ts=1793252775000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在发布配置表格",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "存在发布配置列表",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 元素 .el-table 可见性符合预期(True)",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含代理地址配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"地址\"}",
+          "expected": "可配置 broker 地址",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '地址'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PB-03",
+      "name": "PB-03 MQTT发布规则-主题与规则",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：mqttPublishRule",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"发布配置→MQTT发布规则\"}",
+          "expected": "进入 MQTT 发布规则",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 发布配置→MQTT发布规则。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame621']]），URL: https://192.168.18.149/iotweb/mqttPublishRule?ts=1793252778000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在规则表格",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "存在规则列表",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 元素 .el-table 可见性符合预期(True)",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含主题配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"主题\"}",
+          "expected": "可配置发布主题",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '主题'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PB-04",
+      "name": "PB-04 MODBUS发布-配置表单",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：modbusPublishConfig",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"发布配置→MODBUS发布\"}",
+          "expected": "进入 MODBUS 发布",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 发布配置→MODBUS发布。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame629']]），URL: https://192.168.18.149/iotweb/modbusPublishConfig?ts=1793252780000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言发布从站列表可见",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"端口号\"}",
+          "expected": "存在 MODBUS 发布从站列表",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '端口号'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含发布规则入口",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"发布规则\"}",
+          "expected": "可关联发布规则",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '发布规则'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PB-05",
+      "name": "PB-05 MODBUS发布规则-规则配置",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：modbusPublishRule",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"发布配置→MODBUS发布规则\"}",
+          "expected": "进入 MODBUS 发布规则",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 发布配置→MODBUS发布规则。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame631']]），URL: https://192.168.18.149/iotweb/modbusPublishRule?ts=1793252782000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在规则表格",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "存在规则列表",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 元素 .el-table 可见性符合预期(True)",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PB-06",
+      "name": "PB-06 Windows兼容端-OPC DA回写能力",
+      "status": "Failed",
+      "productStatus": "Skipped",
+      "error": "",
+      "failedSteps": 2,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_pub_opcua",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"发布配置→OPCUA发布\"}",
+          "expected": "进入发布配置",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 发布配置→OPCUA发布。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame610']]），URL: https://192.168.18.149/scwg/#/uaServerConfig?ts=1793252783000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言发布配置内含 Windows 兼容端入口",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"Windows\"}",
+          "expected": "文档要求的 Windows 兼容端（OPC DA/A&E 回写）应在发布配置中可见",
+          "status": "Skipped",
+          "passed": false,
+          "actual": "[人工跳过] 无人值守运行：自动跳过该步骤｜原始失败：断言失败（缓冲重试3次后仍未通过）: [IFrame] [断言失败]: 期望包含 'Windows', 实际为 '新建查询\n序号\t服务端名称\t开启发现服务\t最大连接数\t最大监听数\t最大session数\t最大订阅数\t操作\n1\n\t\nOPCServer\n\t\n是\n\t\n10\n\t\n\t\n10\n\t\n\t\n点位关联\n编辑\n删除'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言发布配置内含 OPC DA 兼容说明",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"DA\"}",
+          "expected": "应提供 OPC DA Server 兼容发布能力",
+          "status": "Skipped",
+          "passed": false,
+          "actual": "[人工跳过] 无人值守运行：自动跳过该步骤｜原始失败：断言失败（缓冲重试3次后仍未通过）: [IFrame] [断言失败]: 期望包含 'DA', 实际为 '新建查询\n序号\t服务端名称\t开启发现服务\t最大连接数\t最大监听数\t最大session数\t最大订阅数\t操作\n1\n\t\nOPCServer\n\t\n是\n\t\n10\n\t\n\t\n10\n\t\n\t\n点位关联\n编辑\n删除'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AL-01",
+      "name": "AL-01 报警事件-查询列表",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_alarmEventQuery",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"报警管理→报警事件\"}",
+          "expected": "进入报警事件",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 报警管理→报警事件。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame640']]），URL: https://192.168.18.149/scwg/#/alarmEventQuery?ts=1793252804000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在报警事件表格",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "存在事件列表",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 元素 .el-table 可见性符合预期(True)",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言存在分页统计",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-pagination__total\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "有分页统计",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 元素 .el-pagination__total 可见性符合预期(True)",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AL-02",
+      "name": "AL-02 报警事件-按条件检索",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_alarmEventQuery",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"报警管理→报警事件\"}",
+          "expected": "进入报警事件",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 报警管理→报警事件。状态: [SwitchToIframe] iframe 已刷新（URL 未变: https://192.168.18.149/scwg/#/alarmEventQuery），引用已更新",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在条件输入框",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-input__inner\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "有查询条件输入",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 元素 .el-input__inner 可见性符合预期(True)",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "点击查询按钮",
+          "tool": "click_by_text",
+          "args": "{\"text\":\"查询\"}",
+          "expected": "触发查询",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[iframe] [ClickByText] [点击成功]: 查询",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言查询后事件表格可见",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "查询后列表可见",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 元素 .el-table 可见性符合预期(True)",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AL-03",
+      "name": "AL-03 报警历史-历史查询",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_alarmHistoryQuery",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"报警管理→报警历史\"}",
+          "expected": "进入报警历史",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 报警管理→报警历史。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame641']]），URL: https://192.168.18.149/scwg/#/alarmHistoryQuery?ts=1793252808000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在历史表格",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "存在历史列表",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 元素 .el-table 可见性符合预期(True)",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言存在时间范围选择",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-date-editor input, .el-range-input\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "可按时间范围查询历史",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 元素 .el-date-editor input, .el-range-input 可见性符合预期(True)",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AL-04",
+      "name": "AL-04 报警规则-阈值触发配置",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_alarmRuleConfig",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"报警管理→报警规则\"}",
+          "expected": "进入报警规则",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 报警管理→报警规则。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame642']]），URL: https://192.168.18.149/scwg/#/alarmRuleConfig?ts=1793252811000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言系统监控阈值配置可见",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"CPU告警阈值\"}",
+          "expected": "可配置系统资源阈值",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 'CPU告警阈值'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含磁盘告警阈值",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"磁盘告警阈值\"}",
+          "expected": "可配置磁盘阈值",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '磁盘告警阈值'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言含告警启用开关",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"是否启用\"}",
+          "expected": "可启用/停用告警",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '是否启用'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AL-05",
+      "name": "AL-05 报警规则-防抖机制（持续N分钟超标才触发）",
+      "status": "Failed",
+      "productStatus": "Skipped",
+      "error": "",
+      "failedSteps": 1,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_alarmRuleConfig",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"报警管理→报警规则\"}",
+          "expected": "进入报警规则",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 报警管理→报警规则。状态: [SwitchToIframe] iframe 已刷新（URL 未变: https://192.168.18.149/scwg/#/alarmRuleConfig），引用已更新",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含防抖/持续时间配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"防抖\"}",
+          "expected": "提供防抖（持续N分钟）机制",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '防抖'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含持续时间单位说明",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"分钟\"}",
+          "expected": "防抖时间以分钟计",
+          "status": "Skipped",
+          "passed": false,
+          "actual": "[人工跳过] 无人值守运行：自动跳过该步骤｜原始失败：断言失败（缓冲重试3次后仍未通过）: [IFrame] [断言失败]: 期望包含 '分钟', 实际为 '系统监控阈值配置\n\nCPU告警阈值(%)\n内存告警阈值(%)\n磁盘告警阈值(%)\n防抖时间(秒)\n接收流量告警阈值(MB/s)\n发送流量告警阈值(MB/s)\n是否启用\n防抖启用\n保存\n\n业务报警配置\n\nOPC UA采集报警\nOPC DA采集报警\n保存'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AL-06",
+      "name": "AL-06 报警规则-系统资源与业务报警覆盖",
+      "status": "Failed",
+      "productStatus": "Skipped",
+      "error": "",
+      "failedSteps": 1,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_alarmRuleConfig",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"报警管理→报警规则\"}",
+          "expected": "进入报警规则",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 报警管理→报警规则。状态: [SwitchToIframe] iframe 已刷新（URL 未变: https://192.168.18.149/scwg/#/alarmRuleConfig），引用已更新",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言支持 CPU 资源告警",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"CPU\"}",
+          "expected": "支持 CPU 告警",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 'CPU'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言支持磁盘资源告警",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"磁盘\"}",
+          "expected": "支持磁盘告警",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '磁盘'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言支持采集状态业务告警",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"采集\"}",
+          "expected": "支持采集状态业务告警",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '采集'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 5,
+          "action": "断言支持发布状态业务告警",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"发布\"}",
+          "expected": "支持发布状态业务告警",
+          "status": "Skipped",
+          "passed": false,
+          "actual": "[人工跳过] 无人值守运行：自动跳过该步骤｜原始失败：断言失败（缓冲重试3次后仍未通过）: [IFrame] [断言失败]: 期望包含 '发布', 实际为 '系统监控阈值配置\n\nCPU告警阈值(%)\n内存告警阈值(%)\n磁盘告警阈值(%)\n防抖时间(秒)\n接收流量告警阈值(MB/s)\n发送流量告警阈值(MB/s)\n是否启用\n防抖启用\n保存\n\n业务报警配置\n\nOPC UA采集报警\nOPC DA采集报警\n保存'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "LG-01",
+      "name": "LG-01 操作日志-审计流水",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_rzsj_optlog",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"日志管理→操作日志\"}",
+          "expected": "进入操作日志",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 日志管理→操作日志。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame609']]），URL: https://192.168.18.149/scwg/#/systemLog?ts=1793252834000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言审计字段齐全",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"功能模块\"}",
+          "expected": "记录功能模块",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '功能模块'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含操作类型与消息内容",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"消息内容\"}",
+          "expected": "记录操作类型与消息内容",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '消息内容'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "LG-02",
+      "name": "LG-02 操作日志-按关键字检索",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_rzsj_optlog",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"日志管理→操作日志\"}",
+          "expected": "进入操作日志",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 日志管理→操作日志。状态: [SwitchToIframe] iframe 已刷新（URL 未变: https://192.168.18.149/scwg/#/systemLog），引用已更新",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在日志检索输入框",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-input__inner\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "可按关键字检索日志",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 元素 .el-input__inner 可见性符合预期(True)",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "LG-03",
+      "name": "LG-03 业务日志-业务流水",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_rzsj_businesslog",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"日志管理→业务日志\"}",
+          "expected": "进入业务日志",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 日志管理→业务日志。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame616']]），URL: https://192.168.18.149/scwg/#/businessLog?ts=1793252837000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在业务日志表格",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "存在业务日志列表",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 元素 .el-table 可见性符合预期(True)",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "LG-05",
+      "name": "LG-05 操作日志-审计流水留痕取证",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_rzsj_optlog",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"日志管理→操作日志\"}",
+          "expected": "进入操作日志",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 日志管理→操作日志。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame609']]），URL: https://192.168.18.149/scwg/#/systemLog?ts=1793252838000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取操作日志页正文取证",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "取证当前审计流水条数与字段",
+          "status": "Finish",
+          "passed": true,
+          "actual": "时间范围\n-\n功能模块\n对象名称\n操作类型\n消息内容状态\n查询重置导出\n序号\t时间\t功能模块\t对象名称\t操作类型\t状态\t消息内容\t\n1\n\t\n2026-10-29 10:59:17\n\t\nMQTT订阅规则\n\t\nwf\n\t\n启用\n\t\n成功\n\t\n[System] 启用Mqtt发布端 [wf] 成功\n\n\n2\n\t\n2026-10-29 10:59:17\n\t\nMQTT订阅规则\n\t\n数采网关Mqtt\n\t\n启用\n\t\n成功\n\t\n[System] 启用Mqtt发布端 [数采网关Mqtt] 成功\n共 2 条\n1",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "LG-04",
+      "name": "LG-04 日志下载-离线留痕",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_rzsj_logDownload",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"日志管理→日志下载\"}",
+          "expected": "进入日志下载",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 日志管理→日志下载。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame644']]），URL: https://192.168.18.149/scwg/#/newLogDownload?ts=1793252839000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含下载能力",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"下载\"}",
+          "expected": "提供日志下载",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '下载'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DM-01",
+      "name": "DM-01 系统状态-资源使用率历史曲线",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_sys_state",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→系统状态\"}",
+          "expected": "进入系统状态",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→系统状态。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame607']]），URL: https://192.168.18.149/scwg/#/historyData?ts=1793252840000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含 CPU 使用率曲线",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"CPU使用率(%)\"}",
+          "expected": "可查看 CPU 曲线",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 'CPU使用率(%)'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含内存使用率曲线",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"内存使用率(%)\"}",
+          "expected": "可查看内存曲线",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '内存使用率(%)'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言含磁盘写入总量曲线",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"磁盘写入总量\"}",
+          "expected": "可查看磁盘写入总量曲线",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '磁盘写入总量'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DM-02",
+      "name": "DM-02 系统状态-上下位机维度可分别查看",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_sys_state",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→系统状态\"}",
+          "expected": "进入系统状态",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→系统状态。状态: [SwitchToIframe] iframe 已刷新（URL 未变: https://192.168.18.149/scwg/#/historyData），引用已更新",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言可区分上位机",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"上位机\"}",
+          "expected": "展示上位机维度负载",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '上位机'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言可区分下位机",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"下位机\"}",
+          "expected": "展示下位机维度负载",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '下位机'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DM-03",
+      "name": "DM-03 基础配置-设备名称与网络",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_jcpz",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→基础配置\"}",
+          "expected": "进入基础配置",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→基础配置。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame615']]），URL: https://192.168.18.149/scwg/#/deviceManagement?ts=1793252845000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含设备名称配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"名称\"}",
+          "expected": "可配置上下位机设备名称",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '名称'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含上位机网络配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"上位机网络配置\"}",
+          "expected": "可配置上位机网络参数",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '上位机网络配置'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言含下位机网络配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"下位机网络配置\"}",
+          "expected": "可配置下位机网络参数",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '下位机网络配置'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DM-04",
+      "name": "DM-04 基础配置-时间同步",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_jcpz",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→基础配置\"}",
+          "expected": "进入基础配置",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→基础配置。状态: [SwitchToIframe] iframe 已刷新（URL 未变: https://192.168.18.149/scwg/#/deviceManagement），引用已更新",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含时钟同步设置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"时钟同步设置\"}",
+          "expected": "提供时间同步配置",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '时钟同步设置'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DM-05",
+      "name": "DM-05 平台配置-接入管控平台",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_platform",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→平台配置\"}",
+          "expected": "进入平台配置",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→平台配置。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame620']]），URL: https://192.168.18.149/scwg/#/platform?ts=1793252847000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含管控平台地址配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"平台\"}",
+          "expected": "可配置管控平台 IP",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '平台'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含设备标识配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"设备\"}",
+          "expected": "可配置设备 id",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '设备'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DM-06",
+      "name": "DM-06 备份还原-备份/还原/恢复出厂",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_reset",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→备份还原\"}",
+          "expected": "进入备份还原",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→备份还原。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame633']]），URL: https://192.168.18.149/scwg/#/backupRestore?ts=1793252848000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含备份能力",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"备份\"}",
+          "expected": "提供配置备份",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '备份'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含还原能力",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"还原\"}",
+          "expected": "提供配置还原",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '还原'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言含恢复出厂设置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"出厂\"}",
+          "expected": "提供恢复出厂设置",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '出厂'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DM-07",
+      "name": "DM-07 双机热备-主备配置",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_hotbak",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→双机热备\"}",
+          "expected": "进入双机热备",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→双机热备。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame636']]），URL: https://192.168.18.149/scwg/#/hotStandby?ts=1793252849000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含热备配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"热备\"}",
+          "expected": "提供双机热备配置",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '热备'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DM-08",
+      "name": "DM-08 访问控制-五元组精细控制",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_fwkz",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→访问控制\"}",
+          "expected": "进入访问控制",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→访问控制。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame643']]），URL: https://192.168.18.149/scwg/#/accessControl?ts=1793252850000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切换到安全规则页签",
+          "tool": "click_by_text",
+          "args": "{\"text\":\"安全规则\"}",
+          "expected": "切到安全规则页签",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[iframe] [ClickByText] [点击成功]: 安全规则",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含源 IP 维度",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"源\"}",
+          "expected": "可配置源 IP",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '源'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言含目的端口维度",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"端口\"}",
+          "expected": "可配置目的端口",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '端口'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 5,
+          "action": "断言含传输协议维度",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"协议\"}",
+          "expected": "可配置 TCP/UDP",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '协议'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DM-09",
+      "name": "DM-09 访问控制-白名单 IP 管理",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_fwkz",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→访问控制\"}",
+          "expected": "进入访问控制",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→访问控制。状态: [SwitchToIframe] iframe 已刷新（URL 未变: https://192.168.18.149/scwg/#/accessControl），引用已更新",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含白名单能力",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"白名单\"}",
+          "expected": "提供白名单 IP 管理",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '白名单'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "SM-01",
+      "name": "SM-01 系统管理-租户隔离",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：ZHLB",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统管理→租户→租户列表\"}",
+          "expected": "进入租户列表",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 系统管理→租户→租户列表（顶层页面，主框架已切换）。",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "租户页不是 iframe 承载，需回主框架",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[SwitchToMainFrame] [切换到主页面成功]",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含租户标识",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"租户\"}",
+          "expected": "存在租户管理",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[主页面] [断言成功]: 文本包含 '租户'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "SM-02",
+      "name": "SM-02 版本信息-版本与授权可追溯",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sysgailang",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统概览\"}",
+          "expected": "进入概览页",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 系统概览。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame608']]），URL: https://192.168.18.149/scwg/#/generalize?ts=1793252856000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "回到外层文档",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[SwitchToMainFrame] [切换到主页面成功]",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言概览页含版本信息",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"版本\"}",
+          "expected": "展示系统版本号",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '版本'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "SC-01",
+      "name": "SC-01 场景一-数据一致性：网关侧可读取采集点位质量",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：tagsSnapshot",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→点位查询\"}",
+          "expected": "进入点位查询",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 数据查询→点位查询。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame617']]），URL: https://192.168.18.149/scwg/#/tagsSnapshot?ts=1793252856000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言可读取点位质量",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"质量\"}",
+          "expected": "点位质量可读（用于与平台发布值比对）",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '质量'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言可读取点位采集时间",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"时间\"}",
+          "expected": "点位采集时间可读（用于与平台发布时间比对）",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '时间'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "SC-02",
+      "name": "SC-02 场景一-数据一致性：平台同步开关与发布状态可见",
+      "status": "Failed",
+      "productStatus": "Skipped",
+      "error": "",
+      "failedSteps": 1,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_platform",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→平台配置\"}",
+          "expected": "进入平台配置",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→平台配置。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame620']]），URL: https://192.168.18.149/scwg/#/platform?ts=1793252859000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含平台同步开关",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"同步\"}",
+          "expected": "提供『是否同步平台』开关",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '同步'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "切换页签：scwg_pub_opcua",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"发布配置→OPCUA发布\"}",
+          "expected": "进入发布配置",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 发布配置→OPCUA发布。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame610']]），URL: https://192.168.18.149/scwg/#/uaServerConfig?ts=1793252860000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言发布侧可见运行状态",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"状态\"}",
+          "expected": "发布侧展示连接/运行状态",
+          "status": "Skipped",
+          "passed": false,
+          "actual": "[人工跳过] 无人值守运行：自动跳过该步骤｜原始失败：断言失败（缓冲重试3次后仍未通过）: [IFrame] [断言失败]: 期望包含 '状态', 实际为 '新建查询\n序号\t服务端名称\t开启发现服务\t最大连接数\t最大监听数\t最大session数\t最大订阅数\t操作\n1\n\t\nOPCServer\n\t\n是\n\t\n10\n\t\n\t\n10\n\t\n\t\n点位关联\n编辑\n删除'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "SC-03",
+      "name": "SC-03 场景二-隔离压力：双机负载差值可观测",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_sys_state",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→系统状态\"}",
+          "expected": "进入系统状态",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→系统状态。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame607']]），URL: https://192.168.18.149/scwg/#/historyData?ts=1793252871000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含 CPU 使用率曲线",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"CPU使用率(%)\"}",
+          "expected": "存在资源历史曲线",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 'CPU使用率(%)'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含内存维度",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"内存\"}",
+          "expected": "可观测内存负载",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '内存'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "切换页签：scwg_group_tags",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"采集配置→点位分组\"}",
+          "expected": "进入点位分组",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 采集配置→点位分组。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame632']]），URL: https://192.168.18.149/scwg/#/uaClientCollect?ts=1793252872000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 5,
+          "action": "断言可见点位规模统计",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"点数\"}",
+          "expected": "可核对采集点规模（15000 点压力口径）",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '点数'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "SC-04",
+      "name": "SC-04 场景三-异常模拟：采集状态可判定",
+      "status": "Failed",
+      "productStatus": "Skipped",
+      "error": "",
+      "failedSteps": 1,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sysgailang",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统概览\"}",
+          "expected": "进入概览页",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 系统概览。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame608']]），URL: https://192.168.18.149/scwg/#/generalize?ts=1793252873000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "回到外层文档",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[SwitchToMainFrame] [切换到主页面成功]",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言概览含采集状态指标",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"采集状态\"}",
+          "expected": "概览页应直接给出采集状态（正常/异常），便于断线后快速判红",
+          "status": "Skipped",
+          "passed": false,
+          "actual": "[人工跳过] 无人值守运行：自动跳过该步骤｜原始失败：断言失败（缓冲重试3次后仍未通过）: [IFrame] [断言失败]: 期望包含 '采集状态', 实际为 '设备信息\n产品名称：\n富岛工控安全数采网关\n系統版本：\nV3.4.250124\n开机时间：\n2026-07-29 10:10:10\n运行时间：\n92天3小时31分钟53秒\n系统时间：\n2026-10-29 13:42:04\n上位机系统状态\n累计接收18.426TB\n累计发送15.887TB\n接收速度4.348MB/s\n发送速度3.619MB/s\nCPU使用率\n7.6%\n7.6%\n内存使用率\n73.3%\n73.3%\n总内存\n15.6G\n已使用\n11.4G\n磁盘使用率\n54.3%\n54.3%\n总磁盘\n233.8G\n已使用\n126.9G\n通电时间\n1030天\n写入总量\n144.13 / 250T\n下位机系统状态\n累计接收7.183TB\n累计发送1.3TB\n接收速度0.667MB/s\n发送速度0.114MB/s\nCPU使用率\n1.2%\n1.2%\n内存使用率\n69.8%\n69.8%\n总内存\n15.6G\n已使用\n10.9G\n磁盘使用率\n37.6%\n37.6%\n总磁盘\n234.3G\n已使用\n88.1G\n通电时间\n961天\n写入总量\n8.74 / 250T\n采集发布状态\nUA 发布 1\nOPCServer\n当前连接数:\n0\n当前会话数:\n0\n当前发布点数:\n50000\n上次更新时间:\n2026-10-29 13:42:01\nMqtt 发布 1\n数采网关Mqtt\n当前发布点数:\n2000\n上次推送时间:\n2026-10-29 13:41:58\nMqtt 发布 2\nwf\n当前发布点数:\n2\n上次推送时间:\n2026-10-29 13:42:00\nModbus 发布 1\nModbus\n当前发布点数:\n100\n上次接收时间:\n2026-10-29 13:41:57\nUA 采集 1\nUAkepware\n当前采集点数:\n25000\nGood:\n25000\nBad:\n0\nUncertain:\n0\n不存在:\n0\n上次发送采集时间:\n2026-10-29 13:41:59\nUA 采集 2\nwincc177\n当前采集点数:\n0\nGood:\n0\nBad:\n0\nUncertain:\n0\n不存在:\n0\n上次发送采集时间:\n--\nDA 采集 1\nDA\n当前采集点数:\n10000\nGood:\n10000\nBad:\n0\nUncertain:\n0\n不存在:\n0\n上次发送采集时间:\n2026-10-29 13:42:01\nModbus 采集 1\n安全数采网关modbus\n当前采集点数:\n500\nGood:\n100\nBad:\n--\nUncertain:\n--\n不存在:\n400\n上次发送采集时间:\n2026-10-29 13:41:57'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "切换页签：scwg_rzsj_optlog",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"日志管理→操作日志\"}",
+          "expected": "进入操作日志",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 日志管理→操作日志。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame609']]），URL: https://192.168.18.149/scwg/#/systemLog?ts=1793252884000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 5,
+          "action": "断言操作日志可追溯异常事件",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "断线/恢复应有审计记录",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 元素 .el-table 可见性符合预期(True)",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "SC-05",
+      "name": "SC-05 场景三-异常模拟：磁盘/资源阈值告警与审计留痕",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_alarmRuleConfig",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"报警管理→报警规则\"}",
+          "expected": "进入报警规则",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 报警管理→报警规则。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame642']]），URL: https://192.168.18.149/scwg/#/alarmRuleConfig?ts=1793252885000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含磁盘阈值告警项",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"磁盘\"}",
+          "expected": "支持磁盘资源阈值告警",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '磁盘'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含阈值百分比语义",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"%\"}",
+          "expected": "阈值以百分比表达，便于配置 90% 场景",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '%'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "切换页签：scwg_alarmHistoryQuery",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"报警管理→报警历史\"}",
+          "expected": "进入报警历史",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 报警管理→报警历史。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame641']]），URL: https://192.168.18.149/scwg/#/alarmHistoryQuery?ts=1793252886000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 5,
+          "action": "断言报警历史可查",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "报警记录可留存可追溯",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 元素 .el-table 可见性符合预期(True)",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "SC-06",
+      "name": "SC-06 场景四-国产化适配：版本与运行信息可追溯",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sysgailang",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统概览\"}",
+          "expected": "进入概览页",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 系统概览。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame608']]），URL: https://192.168.18.149/scwg/#/generalize?ts=1793252887000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "回到外层文档",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[SwitchToMainFrame] [切换到主页面成功]",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言可见版本号",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"版本\"}",
+          "expected": "可核对当前运行的软件版本",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '版本'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言可见运行时长",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"运行\"}",
+          "expected": "可见运行时长/开机时间",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '运行'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "SC-08",
+      "name": "SC-08 场景三-网关概览的采集发布状态取证",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sysgailang",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统概览\"}",
+          "expected": "进入概览页",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 系统概览。状态: [SwitchToIframe] iframe 已刷新（URL 未变: https://192.168.18.149/scwg/#/generalize），引用已更新",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "回到外层文档",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[SwitchToMainFrame] [切换到主页面成功]",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "读取概览页正文取证",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "取证概览页提供的状态字段（是否含红/绿状态量）",
+          "status": "Finish",
+          "passed": true,
+          "actual": "设备信息\n产品名称：\n富岛工控安全数采网关\n系統版本：\nV3.4.250124\n开机时间：\n2026-07-29 10:10:10\n运行时间：\n92天3小时32分钟7秒\n系统时间：\n2026-10-29 13:42:18\n上位机系统状态\nCPU使用率\n--\n0%\n内存使用率\n--\n0%\n总内存\n0G\n已使用\n0G\n磁盘使用率\n--\n0%\n总磁盘\n0G\n已使用\n0G\n通电时间\n--\n写入总量\n--\n下位机系统状态\nCPU使用率\n--\n0%\n内存使用率\n--\n0%\n总内存\n0G\n已使用\n0G\n磁盘使用率\n--\n0%\n总磁盘\n0G\n已使用\n0G\n通电时间\n--\n写入总量\n--\n采集发布状态\nUA 发布 1\nOPCServer\n当前连接数:\n0\n当前会话数:\n0\n当前发布点数:\n50000\n上次更新时间:\n2026-10-29 13:42:17\nMqtt 发布 1\n数采网关Mqtt\n当前发布点数:\n2000\n上次推送时间:\n2026-10-29 13:42:14\nMqtt 发布 2\nwf\n当前发布点数:\n2\n上次推送时间:\n2026-10-29 13:42:15\nModbus 发布 1\nModbus\n当前发布点数:\n100\n上次接收时间:\n2026-10-29 13:42:12\nUA 采集 1\nUAkepware\n当前采集点数:\n25000\nGood:\n25000\nBad:\n0\nUncertain:\n0\n不存在:\n0\n上次发送采集时间:\n2026-10-29 13:42:17\nUA 采集 2\nwincc177\n当前采集点数:\n0\nGood:\n0\nBad:\n0\nUncertain:\n0\n不存在:\n0\n上次发送采集时间:\n--\nDA 采集 1\nDA\n当前采集点数:\n10000\nGood:\n10000\nBad:\n0\nUncertain:\n0\n不存在:\n0\n上次发送采集时间:\n2026-10-29 13:42:16\nModbus 采集 1\n安全数采网关modbus\n当前采集点数:\n500\nGood:\n100\nBad:\n--\nUncertain:\n--\n不存在:\n400\n上次发送采集时间:\n2026-10-29 13:42:12",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "SC-07",
+      "name": "SC-07 场景一-管控平台联动入口（网关侧缺口核查）",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_platform",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→平台配置\"}",
+          "expected": "进入平台配置",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→平台配置。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame620']]），URL: https://192.168.18.149/scwg/#/platform?ts=1793252889000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含管控平台地址配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"平台\"}",
+          "expected": "可配置管控平台地址",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '平台'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含设备标识配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"设备\"}",
+          "expected": "可配置设备 id，供平台侧关联比对",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '设备'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    }
+  ]
+}

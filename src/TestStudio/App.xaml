@@ -1,0 +1,35 @@
+<prism:PrismApplication
+    x:Class="TestStudio.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:prism="http://prismlibrary.com/">
+    <Application.Resources>
+        <ResourceDictionary>
+
+            <SolidColorBrush x:Key="workbench.background" Color="#28284e" />
+            <SolidColorBrush x:Key="titleBar.background" Color="#77348b" />
+            <SolidColorBrush x:Key="activityBar.background" Color="#28284e" />
+            <SolidColorBrush x:Key="sideBarTitle.background" Color="#003153" />
+            <SolidColorBrush x:Key="sideBar.background" Color="#222244" />
+            <SolidColorBrush x:Key="statusBar.background" Color="#492d22" />
+            <SolidColorBrush x:Key="statusBar.debuggingBackground" Color="#ff0000" />
+            <SolidColorBrush x:Key="editor.background" Color="#142334" />
+
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Shared;component/Resources/codicon.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Shared;component/Resources/Converters.xaml" />
+
+                <ResourceDictionary Source="pack://application:,,,/Shared;component/Resources/DarkTheme.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Shared;component/Resources/MenuItemStyle.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Shared;component/Resources/ButtonStyle.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Shared;component/Resources/TreeViewStyle.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Shared;component/Resources/SosTreeViewStyle.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Shared;component/Resources/LocalTreeViewStyle.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Shared;component/Resources/GridSplitterStyle.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Shared;component/Resources/ScrollBarStyle.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Shared;component/Resources/ControlStyles.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Shared;component/Resources/RibbonStyle.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</prism:PrismApplication>

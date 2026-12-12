@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+.pnpm-store/
+.cache/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+tmp/
+
+# 构建产物（沙箱里 dist 可能被锁，允许换目录输出）
+dist-*/

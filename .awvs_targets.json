@@ -1,0 +1,16 @@
+{
+ "code": 400,
+ "message": "Validation errors",
+ "details": [
+  {
+   "l": {
+    "src": "query",
+    "problems": {
+     "code": "invalid_condition",
+     "param_path": "l",
+     "condition": "maximum"
+    }
+   }
+  }
+ ]
+}

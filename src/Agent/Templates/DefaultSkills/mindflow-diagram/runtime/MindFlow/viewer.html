@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>MindFlow 看图</title>
+</head>
+<body style="margin:0;background:#0A0E1A">
+    <script>
+        // 双击入口。看图 / 改图壳本体是 index.html?view=1（同一份产品前端 + js/12.viewer.js）。
+        // 用 location.replace 而不是 iframe：file:// 下浏览器不允许跨文档取内容，
+        // iframe 会让壳层拿不到画布，导入与编辑全都失效。
+        var q = location.search.slice(1);
+        location.replace("index.html?view=1" + (q ? "&" + q : "") + location.hash);
+    </script>
+</body>
+</html>

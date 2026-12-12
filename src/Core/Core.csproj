@@ -1,0 +1,61 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	  <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+	  <NoWarn>
+		  MAAI001;MEAI001;
+		  CS8600;CS8601;CS8602;CS8603;CS8604;
+		  CS8618;CS8619;CS8622;CS8625;CS8629;
+		  CS0219;CS0414;CS0108;CS8765;CS8766;
+		  CS4014;CS8620;CS8073;CS8714;NU1903
+	  </NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Constants\**" />
+    <EmbeddedResource Remove="Constants\**" />
+    <None Remove="Constants\**" />
+  </ItemGroup>
+
+	<ItemGroup>
+		<!--<PackageReference Include="Json.Net" Version="1.0.33" />-->
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+		<PackageReference Include="Prism.Core" Version="9.0.537" />
+		<!-- ★ 2026-12-09（麒麟 V10 / glibc 2.31）：内置 libe_sqlite3.so 需要 GLIBC_2.33/2.34，
+		     麒麟 V10 SP1 只有 2.31 ⇒ 启动即崩。这里引 bundle 只为拿到 provider 类型与
+		     Batteries_V2，真正的修法是把它的 DllImport 重定向到系统 libsqlite3（见
+		     Core/Helpers/SqliteBootstrap.cs）。版本与 SQLitePCLRaw.core 3.0.5 对齐。 -->
+		<PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+		<!-- ★ 2026-12-01 多模态入参：IAgentService 的 contents 参数要能说 AIContent。
+		     只引 Abstractions（不含任何 Provider 实现），版本与 Agent 经 Microsoft.Agents.AI.OpenAI
+		     传递进来的 10.11.0 一致 —— 显式钉同一个版本，不会制造 NU1605/NU1608。 -->
+		<PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="10.11.0" />
+
+	</ItemGroup>
+
+  <ItemGroup>
+    <!-- 2026-12-06：WorkspaceAgentsTemplate 迁入后，测试仍需访问 internal 的播种开关 -->
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>Test</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 2026-12-06：ProtocolStepRunner 迁入后需要 ProtocolKit（跨平台） -->
+    <ProjectReference Include="..\ProtocolKit\ProtocolKit.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 2026-12-06：ProtocolServices（Http/Mqtt/WebSocket）从 Tools 迁入 -->
+    <PackageReference Include="MQTTnet" Version="5.2.0.1603" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 2026-12-06：ImageHelper（图片缩放）换 SkiaSharp，替代 WPF BitmapImage -->
+    <PackageReference Include="SkiaSharp" Version="3.119.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="3.119.0" />
+  </ItemGroup>
+
+</Project>

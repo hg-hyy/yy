@@ -1,0 +1,1241 @@
+﻿<UserControl
+    x:Class="TestModule.Views.StoryView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:helpers="clr-namespace:Shared.Helpers;assembly=Shared"
+    xmlns:local="clr-namespace:TestModule.ViewModels"
+    xmlns:markdig="clr-namespace:Markdig.Wpf;assembly=Markdig.Wpf"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:prism="http://prismlibrary.com/"
+    d:DataContext="{d:DesignInstance Type=local:DesignStoryViewModel,
+                                     IsDesignTimeCreatable=True}"
+    d:DesignHeight="700"
+    d:DesignWidth="1100"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+
+        <helpers:BindingProxy x:Key="VmProxy" Data="{Binding}" />
+
+        <Style x:Key="MarkdownStyle" TargetType="{x:Type markdig:MarkdownViewer}">
+            <Setter Property="Foreground" Value="#E2E8F0" />
+            <Style.Resources>
+                <!--  1. 基础段落  -->
+                <Style TargetType="{x:Type Paragraph}">
+                    <Setter Property="Margin" Value="0,0,0,8" />
+                </Style>
+
+                <!--  1. 修改表格单元格样式 (控制框线颜色)  -->
+                <Style x:Key="{x:Static markdig:Styles.TableCellStyleKey}" TargetType="{x:Type TableCell}">
+                    <!--  这里修改框线颜色，例如深灰色  -->
+                    <Setter Property="BorderBrush" Value="#555" />
+                    <!--  框线粗细  -->
+                    <Setter Property="BorderThickness" Value="1" />
+                    <!--  单元格内边距  -->
+                    <Setter Property="Padding" Value="5" />
+                </Style>
+
+                <!--  ✅ 新增：标题颜色  -->
+                <Style x:Key="{x:Static markdig:Styles.Heading1StyleKey}" TargetType="{x:Type Paragraph}">
+                    <Setter Property="Foreground" Value="#A599E9" />
+                    <Setter Property="FontSize" Value="20" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                    <Setter Property="Margin" Value="0,12,0,8" />
+                </Style>
+
+                <Style x:Key="{x:Static markdig:Styles.Heading2StyleKey}" TargetType="{x:Type Paragraph}">
+                    <Setter Property="Foreground" Value="#7EB8F7" />
+                    <Setter Property="FontSize" Value="18" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                    <Setter Property="Margin" Value="0,10,0,6" />
+                </Style>
+
+                <Style x:Key="{x:Static markdig:Styles.Heading3StyleKey}" TargetType="{x:Type Paragraph}">
+                    <Setter Property="Foreground" Value="#6EE7B7" />
+                    <Setter Property="FontSize" Value="16" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                    <Setter Property="Margin" Value="0,8,0,4" />
+                </Style>
+
+                <Style x:Key="{x:Static markdig:Styles.Heading4StyleKey}" TargetType="{x:Type Paragraph}">
+                    <Setter Property="Foreground" Value="#FBD26A" />
+                    <Setter Property="FontSize" Value="14" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                    <Setter Property="Margin" Value="0,6,0,4" />
+                </Style>
+
+
+
+                <!--  2. 代码块 (```): 必须是 Border  -->
+                <Style x:Key="{x:Static markdig:Styles.CodeBlockStyleKey}" TargetType="{x:Type Paragraph}">
+                    <Setter Property="Background" Value="#1E1E1E" />
+                    <Setter Property="Padding" Value="10" />
+                    <Setter Property="Margin" Value="0,5,0,10" />
+                </Style>
+
+                <!--  3. 行内代码 (`): 必须是 Run  -->
+                <Style x:Key="{x:Static markdig:Styles.CodeStyleKey}" TargetType="{x:Type Run}">
+                    <Setter Property="Background" Value="#3E3E3E" />
+                    <Setter Property="Foreground" Value="#FBD26A" />
+                </Style>
+
+
+                <!--  将 Paragraph 改为 Line  -->
+                <Style x:Key="{x:Static markdig:Styles.ThematicBreakStyleKey}" TargetType="{x:Type Line}">
+                    <Setter Property="Stroke" Value="#4B4B8B" />
+                    <Setter Property="StrokeThickness" Value="1" />
+                    <Setter Property="Stretch" Value="Fill" />
+                    <Setter Property="X2" Value="1" />
+                    <!--  必须设置 X2 使线段延伸  -->
+                    <Setter Property="Margin" Value="0,15,0,15" />
+                </Style>
+
+
+                <!--  5. 引用块 (>): 用于显示思考过程  -->
+                <Style x:Key="{x:Static markdig:Styles.QuoteBlockStyleKey}" TargetType="{x:Type Section}">
+                    <Setter Property="BorderBrush" Value="#6366F1" />
+                    <!--  紫色边框  -->
+                    <Setter Property="BorderThickness" Value="3,0,0,0" />
+                    <Setter Property="Padding" Value="12,4,0,4" />
+                    <Setter Property="Margin" Value="0,8,0,8" />
+                    <Style.Resources>
+                        <!--  让引用块内的文字稍微变淡一点，以区别于正式回复  -->
+                        <Style TargetType="{x:Type Paragraph}">
+                            <Setter Property="Foreground" Value="#9CA3AF" />
+                            <Setter Property="FontSize" Value="12" />
+                        </Style>
+                    </Style.Resources>
+                </Style>
+
+                <!--  6. 表格样式  -->
+                <Style x:Key="{x:Static markdig:Styles.TableStyleKey}" TargetType="{x:Type Table}">
+                    <!--  设置为0使框线合并  -->
+                    <Setter Property="CellSpacing" Value="0" />
+                    <Setter Property="Margin" Value="0" />
+                </Style>
+            </Style.Resources>
+        </Style>
+
+    </UserControl.Resources>
+
+    <Grid Background="#222233">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition
+                Width="{Binding StoryPanelWith, Mode=TwoWay}"
+                MinWidth="0"
+                MaxWidth="500" />
+            <ColumnDefinition Width="0" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!--  ======================= 左侧：需求列表区 =======================  -->
+        <Grid Grid.Column="0" Margin="10,5">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!--  所属产品选择  -->
+
+            <StackPanel>
+                <TextBlock
+                    Margin="0,2,0,5"
+                    FontWeight="Bold"
+                    Foreground="#DCDCDC"
+                    Text="所属产品" />
+                <ComboBox
+                    DisplayMemberPath="Name"
+                    ItemsSource="{Binding Products}"
+                    SelectedItem="{Binding SelectedProduct}"
+                    Style="{StaticResource ComboBoxStyle}" />
+            </StackPanel>
+
+
+            <!--  需求列表标题与同步按钮  -->
+            <DockPanel Grid.Row="1" Margin="0,5">
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontWeight="Bold"
+                    Foreground="#DCDCDC"
+                    Text="需求列表" />
+
+                <Button
+                    Margin="5,0"
+                    Padding="6,0"
+                    Command="{Binding ClearAnalysisListCommand}"
+                    Content="取消选择"
+                    Foreground="#DCDCDC"
+                    Style="{StaticResource VSCodeRunButton}"
+                    ToolTip="清空需求分析列表并取消勾选" />
+
+                <Button
+                    HorizontalAlignment="Right"
+                    Command="{Binding SyncStoriesCommand}"
+                    Content="&#xeb37;"
+                    DockPanel.Dock="Right"
+                    FontFamily="{StaticResource Codicon}"
+                    Foreground="#888"
+                    Style="{StaticResource VSCodeRunButton}"
+                    ToolTip="同步禅道" />
+            </DockPanel>
+
+            <!--  搜索过滤输入框  -->
+            <Border
+                Grid.Row="2"
+                Margin="0,0,0,6"
+                Background="#1F1F1F"
+                BorderBrush="#3E3E42"
+                BorderThickness="1"
+                CornerRadius="3">
+                <Grid>
+                    <TextBox
+                        Padding="6,4"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="White"
+                        Style="{StaticResource DarkTextBoxStyle}"
+                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock
+                        Margin="8,0"
+                        VerticalAlignment="Center"
+                        Foreground="#666"
+                        IsHitTestVisible="False"
+                        Text="搜索需求标题 / ID...">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SearchText}" Value="">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding SearchText}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </Border>
+
+            <!--  需求 2：需求列表（绑定 StoriesView + 加入 CheckBox 勾选）  -->
+            <Grid Grid.Row="3">
+                <ListBox
+                    Background="Transparent"
+                    BorderThickness="0"
+                    ItemsSource="{Binding StoriesView}"
+                    SelectedItem="{Binding SelectedStory}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border
+                            Padding="6"
+                            BorderBrush="#333"
+                            BorderThickness="0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <!--  勾选加入分析列表  -->
+                                <CheckBox
+                                    Grid.Column="0"
+                                    Margin="0,0,8,0"
+                                    VerticalAlignment="Center"
+                                    Command="{Binding DataContext.ToggleAnalysisSelectionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}"
+                                    IsChecked="{Binding IsSelectedForAnalysis, Mode=TwoWay}"
+                                    Style="{StaticResource DarkCheckBoxStyle}"
+                                    ToolTip="勾选加入需求分析" />
+
+                                <Grid Grid.Column="1">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock
+                                        FontSize="13"
+                                        Foreground="#DCDCDC"
+                                        Text="{Binding Title}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <StackPanel
+                                        Grid.Row="1"
+                                        Margin="0,4,0,0"
+                                        Orientation="Horizontal">
+                                        <Border
+                                            Padding="4,1"
+                                            Background="#3E3E42"
+                                            CornerRadius="2">
+                                            <TextBlock
+                                                FontSize="10"
+                                                Foreground="#888"
+                                                Text="{Binding Id}" />
+                                        </Border>
+                                        <!--  若本地有缓存，显示小灯泡/大脑图标  -->
+                                        <TextBlock
+                                            Margin="10,0"
+                                            FontSize="11"
+                                            Foreground="#fad026"
+                                            Text=" 🤖 已分析"
+                                            ToolTip="本地已存在 AI 分析历史"
+                                            Visibility="{Binding HasLocalAiCache, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                        <TextBlock
+                                            Margin="10,0"
+                                            FontSize="11"
+                                            Foreground="#3280FC"
+                                            Text="{Binding StatusText}" />
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="#888"
+                                            Text="{Binding PriText}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <!--  默认撑满整行宽度，无默认焦点虚线框  -->
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="VerticalContentAlignment" Value="Center" />
+                        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <!--  左侧设置 3px 的指示条 BorderThickness="3,0,0,0"  -->
+                                    <Border
+                                        x:Name="Bd"
+                                        Margin="0,2"
+                                        Padding="8,6"
+                                        Background="Transparent"
+                                        BorderBrush="Transparent"
+                                        BorderThickness="3,0,0,0"
+                                        CornerRadius="3">
+                                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                    </Border>
+
+                                    <ControlTemplate.Triggers>
+                                        <!--  1. 鼠标悬停（未选中时）  -->
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#1AFFFFFF" />
+                                        </Trigger>
+
+                                        <!--  ★ 2. 选中激活高亮（原生 IsSelected 触发器）  -->
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <!--  选中的底色：与顶部工具栏统一的普鲁士深蓝 #003153 或经典 VSCode 蓝 #094771  -->
+                                            <Setter TargetName="Bd" Property="Background" Value="#003153" />
+                                            <!--  左侧亮起一条 3px 的高亮天蓝/紫条  -->
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="#3280FC" />
+                                        </Trigger>
+
+                                        <!--  ★ 3. 选中状态下鼠标再悬停（颜色微提亮）  -->
+                                        <MultiTrigger>
+                                            <MultiTrigger.Conditions>
+                                                <Condition Property="IsSelected" Value="True" />
+                                                <Condition Property="IsMouseOver" Value="True" />
+                                            </MultiTrigger.Conditions>
+                                            <Setter TargetName="Bd" Property="Background" Value="#00406D" />
+                                        </MultiTrigger>
+
+                                        <!--  4. 保留你原有的 IsActive 兼容（若你的模型确有此属性）  -->
+                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#5e35b1" />
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="#9c27b0" />
+                                        </DataTrigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+            </ListBox>
+
+                <!--  空状态提示：连不上禅道或产品下没需求时给出可理解的原因  -->
+                <TextBlock
+                    MaxWidth="240"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Foreground="#888"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Stories.Count}" Value="0">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Setter Property="Text" Value="该产品下暂无需求，可点击“新建需求”。" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Products.Count}" Value="0">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Setter Property="Text" Value="未获取到产品：请先完成禅道连接配置。" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </Grid>
+
+        <GridSplitter
+            Grid.Column="1"
+            HorizontalAlignment="Stretch"
+            Style="{StaticResource VerticalGridSplitter}" />
+
+        <!--  ======================= 右侧：功能展现区 =======================  -->
+        <Grid Grid.Column="2">
+
+            <TabControl SelectedIndex="{Binding SelectedViewIndex, Mode=TwoWay}" Style="{StaticResource TabControlStyle}">
+
+                <!--  ======================= Tab 1：需求详情 =======================  -->
+                <TabItem Style="{StaticResource TabControlItemStyle}">
+                    <TabItem.Header>
+                        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                            <TextBlock
+                                Margin="0,0,6,0"
+                                FontSize="12"
+                                Text="📄" />
+                            <TextBlock Text="需求详情" />
+                        </StackPanel>
+                    </TabItem.Header>
+
+                    <!--  详情页内容主体（包含工具条 + 表单 + 基本信息）  -->
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="38" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!--  详情页专有操作栏  -->
+                        <Border
+                            Grid.Row="0"
+                            Padding="10,0"
+                            Background="#1e1e3f"
+                            BorderBrush="#333"
+                            BorderThickness="0,0,0,1">
+                            <DockPanel LastChildFill="False">
+                                <!--  折叠左侧列表按钮  -->
+                                <Button
+                                    Padding="8"
+                                    VerticalAlignment="Center"
+                                    BorderThickness="0"
+                                    Command="{Binding OpenStoyCommand}"
+                                    Foreground="White"
+                                    Style="{StaticResource VSCodeRunButton}"
+                                    ToolTip="展开/收起左侧列表">
+                                    <TextBlock
+                                        FontFamily="{StaticResource Codicon}"
+                                        FontSize="16"
+                                        Text="&#xea6f;" />
+                                </Button>
+
+                                <!--  展开/收起右侧基本信息 -->
+                                <Button
+                                    Height="26"
+                                    Margin="6,0"
+                                    Padding="10,0"
+                                    VerticalAlignment="Center"
+                                    Command="{Binding ToggleDetailCommand}"
+                                    Content="ⓘ 基本信息"
+                                    FontSize="12"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    ToolTip="展开/收起右侧基本信息" />
+
+                                <StackPanel
+                                    VerticalAlignment="Center"
+                                    DockPanel.Dock="Right"
+                                    Orientation="Horizontal">
+                                    <Button
+                                        Height="26"
+                                        Margin="4,0"
+                                        Padding="12,0"
+                                        Command="{Binding AddCommand}"
+                                        Content="新建需求"
+                                        Style="{StaticResource SecondaryButtonStyle}" />
+                                    <Button
+                                        Height="26"
+                                        Margin="4,0"
+                                        Padding="12,0"
+                                        Command="{Binding SaveCommand}"
+                                        Content="本地保存"
+                                        Style="{StaticResource SecondaryButtonStyle}" />
+                                    <Button
+                                        Height="26"
+                                        Margin="4,0,5,0"
+                                        Padding="12,0"
+                                        Command="{Binding PushToZenTaoCommand}"
+                                        Content="导入禅道"
+                                        Style="{StaticResource PrimaryButtonStyle}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
+                        <!--  表单与基本信息区  -->
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="0" />
+                                <ColumnDefinition
+                                    Width="{Binding DetailPanelWith}"
+                                    MinWidth="0"
+                                    MaxWidth="500" />
+                            </Grid.ColumnDefinitions>
+
+                            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                                <StackPanel MinWidth="500" Margin="15">
+                                    <TextBlock
+                                        FontSize="14"
+                                        Foreground="#3280FC"
+                                        Text="需求名称" />
+                                    <TextBox
+                                        Margin="0,8,0,15"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        FontSize="16"
+                                        Foreground="White"
+                                        Text="{Binding SelectedStory.Title, UpdateSourceTrigger=PropertyChanged}" />
+
+                                    <TextBlock
+                                        Margin="0,10,0,5"
+                                        FontSize="14"
+                                        Foreground="#3280FC"
+                                        Text="需求描述 (Spec)" />
+                                    <Border
+                                        Padding="10"
+                                        Background="#1F1F1F"
+                                        BorderBrush="#333"
+                                        BorderThickness="1"
+                                        CornerRadius="4">
+                                        <TextBox
+                                            Height="180"
+                                            VerticalContentAlignment="Top"
+                                            AcceptsReturn="True"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            FontSize="13"
+                                            Foreground="#DCDCDC"
+                                            Text="{Binding SelectedStory.PlainSpec, Mode=TwoWay}"
+                                            TextWrapping="Wrap" />
+                                    </Border>
+
+                                    <TextBlock
+                                        Margin="0,15,0,5"
+                                        FontSize="14"
+                                        Foreground="#3280FC"
+                                        Text="验收标准 (Verify)" />
+                                    <Border
+                                        Padding="10"
+                                        Background="#1F1F1F"
+                                        BorderBrush="#333"
+                                        BorderThickness="1"
+                                        CornerRadius="4">
+                                        <TextBox
+                                            Height="180"
+                                            VerticalContentAlignment="Top"
+                                            AcceptsReturn="True"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            FontSize="13"
+                                            Foreground="#DCDCDC"
+                                            Text="{Binding SelectedStory.PlainVerify, Mode=TwoWay}"
+                                            TextWrapping="Wrap" />
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <GridSplitter
+                                Grid.Column="1"
+                                HorizontalAlignment="Stretch"
+                                Style="{StaticResource VerticalGridSplitter}" />
+
+                            <!--  基本信息侧边栏  -->
+                            <Border Grid.Column="2" Background="#222233">
+                                <StackPanel Margin="10,20">
+
+                                    <!--  基本信息内容区  -->
+                                    <Expander
+                                        Foreground="#DCDCDC"
+                                        Header="基本信息"
+                                        IsExpanded="True">
+                                        <Grid Margin="5">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="85" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.Resources>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Margin" Value="0,6" />
+                                                    <Setter Property="FontSize" Value="13" />
+                                                    <Setter Property="Foreground" Value="#999" />
+                                                    <Setter Property="TextAlignment" Value="Right" />
+                                                </Style>
+                                                <!--  右侧 Value 的样式  -->
+                                                <Style x:Key="ValueStyle" TargetType="TextBlock">
+                                                    <Setter Property="Margin" Value="15,6,0,6" />
+                                                    <Setter Property="FontSize" Value="13" />
+                                                    <Setter Property="Foreground" Value="#dcdcdc" />
+                                                    <Setter Property="TextAlignment" Value="Left" />
+                                                    <Setter Property="TextWrapping" Value="Wrap" />
+                                                </Style>
+                                            </Grid.Resources>
+
+                                            <!--  Label 列  -->
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="所属产品" />
+                                                <TextBlock Text="需求 ID" />
+                                                <TextBlock Text="当前状态" />
+                                                <TextBlock Text="所处阶段" />
+                                                <TextBlock Text="类别" />
+                                                <TextBlock Text="优先级" />
+                                                <TextBlock Text="预计工时" />
+                                                <TextBlock Text="关键词" />
+                                            </StackPanel>
+
+                                            <!--  Value 列（只绑定模型里真实存在的字段）  -->
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock
+                                                    Foreground="#3280FC"
+                                                    Style="{StaticResource ValueStyle}"
+                                                    Text="{Binding SelectedProduct.Name, FallbackValue='-', TargetNullValue='-'}" />
+                                                <TextBlock
+                                                    Style="{StaticResource ValueStyle}"
+                                                    Text="{Binding SelectedStory.Id, FallbackValue='-', TargetNullValue='-'}" />
+                                                <TextBlock
+                                                    Foreground="#3280FC"
+                                                    Style="{StaticResource ValueStyle}"
+                                                    Text="{Binding SelectedStory.StatusText, FallbackValue='-', TargetNullValue='-'}" />
+                                                <TextBlock
+                                                    Style="{StaticResource ValueStyle}"
+                                                    Text="{Binding SelectedStory.StageText, FallbackValue='-', TargetNullValue='-'}" />
+                                                <TextBlock
+                                                    Style="{StaticResource ValueStyle}"
+                                                    Text="{Binding SelectedStory.CategoryDisplay, FallbackValue='-', TargetNullValue='-'}" />
+
+                                                <!--  优先级：带圈数字  -->
+                                                <Grid Margin="15,6,0,6" HorizontalAlignment="Left">
+                                                    <Ellipse
+                                                        Width="18"
+                                                        Height="18"
+                                                        Stroke="#3280FC"
+                                                        StrokeThickness="1" />
+                                                    <TextBlock
+                                                        Margin="0"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
+                                                        FontSize="11"
+                                                        Foreground="#3280FC"
+                                                        Text="{Binding SelectedStory.PriText, FallbackValue='-'}"
+                                                        TextAlignment="Center" />
+                                                </Grid>
+
+                                                <TextBlock
+                                                    Style="{StaticResource ValueStyle}"
+                                                    Text="{Binding SelectedStory.Estimate, StringFormat={}{0:0.##}h, FallbackValue='-'}" />
+                                                <TextBlock
+                                                    Style="{StaticResource ValueStyle}"
+                                                    Text="{Binding SelectedStory.Keywords, FallbackValue='-', TargetNullValue='-'}" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                    </Expander>
+
+                                    <!--  Story 的一生  -->
+                                    <Expander
+                                        Foreground="#DCDCDC"
+                                        Header="需求的一生"
+                                        IsExpanded="True">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="85" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.Resources>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Margin" Value="0,6" />
+                                                    <Setter Property="FontSize" Value="13" />
+                                                    <Setter Property="Foreground" Value="#999" />
+                                                    <Setter Property="TextAlignment" Value="Right" />
+                                                </Style>
+                                                <Style x:Key="ValueStyle" TargetType="TextBlock">
+                                                    <Setter Property="Margin" Value="15,6,0,5" />
+                                                    <Setter Property="FontSize" Value="13" />
+                                                    <Setter Property="Foreground" Value="#dcdcdc" />
+                                                    <Setter Property="TextWrapping" Value="Wrap" />
+                                                </Style>
+                                            </Grid.Resources>
+
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="由谁创建" />
+                                                <TextBlock Text="指派给" />
+                                                <TextBlock Text="最后修改" />
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Style="{StaticResource ValueStyle}" Text="{Binding SelectedStory.OpenedInfo, FallbackValue='-'}" />
+                                                <TextBlock Style="{StaticResource ValueStyle}" Text="{Binding SelectedStory.AssignedInfo, FallbackValue='-'}" />
+                                                <TextBlock Style="{StaticResource ValueStyle}" Text="{Binding SelectedStory.LastEditedInfo, FallbackValue='-'}" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                    </Expander>
+
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </TabItem>
+
+
+                <!--  ======================= Tab 2：需求分析 =======================  -->
+                <TabItem Style="{StaticResource TabControlItemStyle}">
+                    <TabItem.Header>
+                        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                            <TextBlock
+                                Margin="0,0,6,0"
+                                FontSize="12"
+                                Text="🤖" />
+                            <TextBlock Text="需求分析" />
+                            <!--  动态角标：显示已加入分析的数量  -->
+                            <Border
+                                Margin="6,0,0,0"
+                                Padding="6,1"
+                                Background="#0E639C"
+                                CornerRadius="8"
+                                Visibility="{Binding AnalysisStories.Count, Converter={StaticResource CountToVisibilityConverter}}">
+                                <TextBlock
+                                    FontSize="10"
+                                    FontWeight="Bold"
+                                    Foreground="White"
+                                    Text="{Binding AnalysisStories.Count}" />
+                            </Border>
+                        </StackPanel>
+                    </TabItem.Header>
+
+                    <!--  需求分析页主体  -->
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <!--  专属操作工具栏：模板选择 + 导出  -->
+                            <RowDefinition Height="38" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!--  分析页专用工具条  -->
+                        <Border
+                            Grid.Row="0"
+                            Padding="10,0"
+                            Background="#1e1e3f"
+                            BorderBrush="#333"
+                            BorderThickness="0">
+                            <DockPanel LastChildFill="False">
+                                <!--  折叠左侧列表按钮  -->
+                                <Button
+                                    Padding="8"
+                                    VerticalAlignment="Center"
+                                    BorderThickness="0"
+                                    Command="{Binding OpenStoyCommand}"
+                                    Foreground="White"
+                                    Style="{StaticResource VSCodeRunButton}"
+                                    ToolTip="展开/收起左侧列表">
+                                    <TextBlock
+                                        FontFamily="{StaticResource Codicon}"
+                                        FontSize="16"
+                                        Text="&#xea6f;" />
+                                </Button>
+
+                                <StackPanel
+                                    Margin="10,0"
+                                    VerticalAlignment="Center"
+                                    Orientation="Horizontal">
+                                    <TextBlock
+                                        Margin="0,0,8,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="#AAA"
+                                        Text="分析模板:" />
+                                    <ComboBox
+                                        Width="180"
+                                        Height="26"
+                                        DisplayMemberPath="Name"
+                                        ItemsSource="{Binding Templates}"
+                                        SelectedItem="{Binding SelectedTemplate}"
+                                        Style="{StaticResource ComboBoxStyle}" />
+                                </StackPanel>
+
+                                <StackPanel
+                                    VerticalAlignment="Center"
+                                    DockPanel.Dock="Right"
+                                    Orientation="Horizontal">
+                                    <Button
+                                        Height="26"
+                                        Margin="4,0"
+                                        Padding="10,0"
+                                        Command="{Binding ToggleSelectAllExportCommand}"
+                                        Content="全选"
+                                        Style="{StaticResource SecondaryButtonStyle}" />
+                                    <Button
+                                        Height="26"
+                                        Margin="4,0"
+                                        Padding="12,0"
+                                        Command="{Binding ExportToMarkdownCommand}"
+                                        Content="📄 导出 Markdown"
+                                        Style="{StaticResource PrimaryButtonStyle}" />
+                                    <Button
+                                        Height="26"
+                                        Margin="4,0"
+                                        Padding="12,0"
+                                        Command="{Binding AnalyzeAllCommand}"
+                                        Content="⚡ 批量执行分析"
+                                        Style="{StaticResource PrimaryButtonStyle}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
+                        <!--  分析卡片列表  -->
+                        <Grid Grid.Row="1">
+
+                            <!--  无选中时的占位提示  -->
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="14"
+                                Foreground="#888"
+                                Text="未勾选任何需求。请在左侧列表中勾选需求以进行分析。">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding AnalysisStories.Count}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                            <!--  分析需求卡片  -->
+                            <ListView
+                                Grid.Row="1"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                ItemsSource="{Binding AnalysisStories}"
+                                ScrollViewer.CanContentScroll="True"
+                                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                VirtualizingPanel.IsVirtualizing="True"
+                                VirtualizingPanel.ScrollUnit="Pixel"
+                                VirtualizingPanel.VirtualizationMode="Recycling">
+
+                                <ListView.ItemContainerStyle>
+                                    <Style TargetType="ListViewItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListViewItem">
+                                                    <ContentPresenter />
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListView.ItemContainerStyle>
+
+                                <ListView.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border
+                                            Margin="12,5"
+                                            Background="#252526"
+                                            BorderBrush="#383838"
+                                            BorderThickness="1"
+                                            CornerRadius="4">
+                                            <!--  1. 使用 Expander 实现展开与折叠  -->
+                                            <Expander
+                                                Background="Transparent"
+                                                Foreground="White"
+                                                IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
+                                                Style="{StaticResource StoryExpanderStyle}">
+                                                <Expander.Header>
+                                                    <DockPanel Height="36" LastChildFill="True">
+                                                        <!--  导出勾选框  -->
+                                                        <CheckBox
+                                                            Margin="10,0"
+                                                            VerticalAlignment="Center"
+                                                            IsChecked="{Binding IsSelectedForExport, Mode=TwoWay}"
+                                                            Style="{StaticResource DarkCheckBoxStyle}"
+                                                            ToolTip="勾选用于导出 Markdown" />
+
+                                                        <!--  ID 徽章  -->
+                                                        <Border
+                                                            Margin="0,0,10,0"
+                                                            Padding="6,2"
+                                                            VerticalAlignment="Center"
+                                                            Background="#0E639C"
+                                                            CornerRadius="2">
+                                                            <TextBlock
+                                                                FontSize="11"
+                                                                FontWeight="Bold"
+                                                                Foreground="White"
+                                                                Text="{Binding Story.Id, StringFormat='#{0}'}" />
+                                                        </Border>
+
+                                                        <!--  标题  -->
+                                                        <TextBlock
+                                                            MaxWidth="450"
+                                                            VerticalAlignment="Center"
+                                                            FontSize="14"
+                                                            FontWeight="SemiBold"
+                                                            Foreground="#E1E1E1"
+                                                            Text="{Binding Story.Title}"
+                                                            TextTrimming="CharacterEllipsis" />
+
+                                                        <!--  右侧状态区：已分析标记 + 分析按钮  -->
+                                                        <StackPanel
+                                                            Margin="0,0,10,0"
+                                                            VerticalAlignment="Center"
+                                                            DockPanel.Dock="Right"
+                                                            Orientation="Horizontal">
+
+                                                            <!--  1. 讨论分析 状态标签  -->
+                                                            <Border
+                                                                Margin="10,0"
+                                                                Padding="6,2"
+                                                                CornerRadius="3">
+                                                                <Border.Style>
+                                                                    <Style TargetType="Border">
+                                                                        <!--  默认（True）状态下的样式：绿色背景  -->
+                                                                        <Setter Property="Background" Value="#1B4728" />
+                                                                        <Style.Triggers>
+                                                                            <!--  False 状态下的样式：灰色背景  -->
+                                                                            <DataTrigger Binding="{Binding HasImportedAnalysis}" Value="False">
+                                                                                <Setter Property="Background" Value="#333333" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Border.Style>
+
+                                                                <TextBlock
+                                                                    VerticalAlignment="Center"
+                                                                    FontSize="11"
+                                                                    FontWeight="Bold">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <!--  默认（True）状态下的文本与前景色  -->
+                                                                            <Setter Property="Text" Value="✓ 已人工分析" />
+                                                                            <Setter Property="Foreground" Value="#4EC9B0" />
+                                                                            <Style.Triggers>
+                                                                                <!--  False 状态下的文本与前景色  -->
+                                                                                <DataTrigger Binding="{Binding HasImportedAnalysis}" Value="False">
+                                                                                    <Setter Property="Text" Value="✕ 未人工分析" />
+                                                                                    <Setter Property="Foreground" Value="#888888" />
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                            </Border>
+
+                                                            <!--  2. AI分析 状态标签  -->
+                                                            <Border
+                                                                Margin="10,0"
+                                                                Padding="6,2"
+                                                                CornerRadius="3">
+                                                                <Border.Style>
+                                                                    <Style TargetType="Border">
+                                                                        <!--  默认（True）状态下的样式：绿色背景  -->
+                                                                        <Setter Property="Background" Value="#1B4728" />
+                                                                        <Style.Triggers>
+                                                                            <!--  False 状态下的样式：灰色背景  -->
+                                                                            <DataTrigger Binding="{Binding HasAiAnalysis}" Value="False">
+                                                                                <Setter Property="Background" Value="#333333" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Border.Style>
+
+                                                                <TextBlock
+                                                                    VerticalAlignment="Center"
+                                                                    FontSize="11"
+                                                                    FontWeight="Bold">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <!--  默认（True）状态下的文本与前景色  -->
+                                                                            <Setter Property="Text" Value="✓ 已 AI 分析" />
+                                                                            <Setter Property="Foreground" Value="#4EC9B0" />
+                                                                            <Style.Triggers>
+                                                                                <!--  False 状态下的文本与前景色  -->
+                                                                                <DataTrigger Binding="{Binding HasAiAnalysis}" Value="False">
+                                                                                    <Setter Property="Text" Value="✕ 未 AI 分析" />
+                                                                                    <Setter Property="Foreground" Value="#888888" />
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                            </Border>
+                                                            <!--  单项分析按钮  -->
+                                                            <Button
+                                                                Height="24"
+                                                                Margin="10,0"
+                                                                Padding="10,2"
+                                                                Command="{Binding Data.AnalyzeSingleCommand, Source={StaticResource VmProxy}}"
+                                                                CommandParameter="{Binding}"
+                                                                IsEnabled="{Binding IsAnalyzing, Converter={StaticResource InverseBoolConverter}}">
+                                                                <Button.Style>
+                                                                    <!--  继承原有的 PrimaryButtonStyle 样式  -->
+                                                                    <Style BasedOn="{StaticResource PrimaryButtonStyle}" TargetType="Button">
+                                                                        <!--  默认（HasAiAnalysis 为 False 时）显示的内容  -->
+                                                                        <Setter Property="Content" Value="AI 分析" />
+                                                                        <Style.Triggers>
+                                                                            <!--  当 HasAiAnalysis 为 True 时显示重新分析  -->
+                                                                            <DataTrigger Binding="{Binding HasAiAnalysis}" Value="True">
+                                                                                <Setter Property="Content" Value="重新 AI 分析" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Button.Style>
+                                                            </Button>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </Expander.Header>
+
+
+                                                <Expander.Content>
+                                                    <ContentControl Visibility="{Binding HasEverExpanded, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                        <!--  展开后的详情内容：左侧导入、右侧 AI  -->
+                                                        <Border
+                                                            Padding="10"
+                                                            Background="#1E1E1E"
+                                                            BorderBrush="#333"
+                                                            BorderThickness="0,1,0,0">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <!--  左侧：Word 导入分析  -->
+                                                                    <ColumnDefinition Width="*" MinWidth="250" />
+                                                                    <!--  中间可拖拽分割条  -->
+                                                                    <ColumnDefinition Width="1" />
+                                                                    <!--  右侧：AI 深度分析  -->
+                                                                    <ColumnDefinition Width="*" MinWidth="250" />
+                                                                </Grid.ColumnDefinitions>
+
+                                                                <!--  ======================= 左侧：Word 导入分析 =======================  -->
+                                                                <Border
+                                                                    Grid.Column="0"
+                                                                    Padding="10"
+                                                                    Background="#181818"
+                                                                    BorderBrush="#333"
+                                                                    BorderThickness="1"
+                                                                    CornerRadius="4">
+                                                                    <Grid>
+                                                                        <Grid.RowDefinitions>
+                                                                            <RowDefinition Height="28" />
+                                                                            <RowDefinition Height="*" />
+                                                                        </Grid.RowDefinitions>
+
+                                                                        <!--  左侧头部标签  -->
+                                                                        <DockPanel Grid.Row="0">
+                                                                            <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                                                                                <TextBlock
+                                                                                    FontSize="13"
+                                                                                    FontWeight="Bold"
+                                                                                    Foreground="#4EC9B0"
+                                                                                    Text="📄 文档导入分析" />
+                                                                                <TextBlock
+                                                                                    Margin="4,2,0,0"
+                                                                                    FontSize="12"
+                                                                                    Foreground="#666"
+                                                                                    Text=" (只读)" />
+                                                                            </StackPanel>
+                                                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                                                <Button
+                                                                                    Height="20"
+                                                                                    Margin="8,0"
+                                                                                    Padding="6,1"
+                                                                                    Command="{Binding Data.CopyMessageCommand, Source={StaticResource VmProxy}}"
+                                                                                    CommandParameter="{Binding ImportedAnalysis}"
+                                                                                    Content="复制"
+                                                                                    DockPanel.Dock="Right"
+                                                                                    FontSize="11"
+                                                                                    Style="{StaticResource SecondaryButtonStyle}" />
+                                                                            </StackPanel>
+                                                                        </DockPanel>
+
+                                                                        <!--  左侧正文与占位  -->
+                                                                        <Grid Grid.Row="1" Margin="0,6,0,0">
+                                                                            <!--  无内容时的灰色占位提示  -->
+                                                                            <TextBlock
+                                                                                HorizontalAlignment="Center"
+                                                                                VerticalAlignment="Center"
+                                                                                FontStyle="Italic"
+                                                                                Foreground="#555"
+                                                                                Text="未从 Word 导入任何分析内容。"
+                                                                                Visibility="{Binding ImportedAnalysis, Converter={StaticResource NullOrEmptyToVisibilityConverter}}" />
+
+                                                                            <!--  导入分析渲染展示（开启滚动，限高 450）  -->
+                                                                            <markdig:MarkdownViewer
+                                                                                MaxHeight="450"
+                                                                                Markdown="{Binding ImportedAnalysis}"
+                                                                                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                                                                ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                                                                Style="{StaticResource MarkdownStyle}">
+                                                                                <FrameworkElement.ContextMenu>
+                                                                                    <ContextMenu>
+                                                                                        <MenuItem
+                                                                                            Command="{Binding Data.CopyMessageCommand, Source={StaticResource VmProxy}}"
+                                                                                            CommandParameter="{Binding ImportedAnalysis}"
+                                                                                            Header="复制导入分析" />
+                                                                                    </ContextMenu>
+                                                                                </FrameworkElement.ContextMenu>
+                                                                            </markdig:MarkdownViewer>
+                                                                        </Grid>
+                                                                    </Grid>
+                                                                </Border>
+
+                                                                <!--  中间分割条  -->
+                                                                <GridSplitter
+                                                                    Grid.Column="1"
+                                                                    HorizontalAlignment="Stretch"
+                                                                    Cursor="SizeWE"
+                                                                    Style="{StaticResource VsScrollThumb}" />
+
+                                                                <!--  ======================= 右侧：AI 深度分析 =======================  -->
+                                                                <Border
+                                                                    Grid.Column="2"
+                                                                    Padding="10"
+                                                                    Background="#181818"
+                                                                    BorderBrush="#333"
+                                                                    BorderThickness="1"
+                                                                    CornerRadius="4">
+                                                                    <Grid>
+                                                                        <Grid.RowDefinitions>
+                                                                            <RowDefinition Height="28" />
+                                                                            <RowDefinition Height="*" />
+                                                                        </Grid.RowDefinitions>
+
+                                                                        <!--  右侧头部工具栏  -->
+                                                                        <DockPanel Grid.Row="0">
+                                                                            <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                                                                                <TextBlock
+                                                                                    FontSize="13"
+                                                                                    FontWeight="Bold"
+                                                                                    Foreground="#3280FC"
+                                                                                    Text="🤖 AI 深度剖析" />
+                                                                            </StackPanel>
+
+                                                                            <!--  右侧操作按钮组  -->
+                                                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                                                <!--  AI 编辑 / 预览切换  -->
+                                                                                <Button
+                                                                                    Height="20"
+                                                                                    Margin="10,0"
+                                                                                    Padding="6,1"
+                                                                                    Command="{Binding Data.ToggleEditModeCommand, Source={StaticResource VmProxy}}"
+                                                                                    CommandParameter="{Binding}"
+                                                                                    Content="{Binding IsEditingAi, Converter={StaticResource BoolToEditTextConverter}, FallbackValue='✏️ 编辑'}"
+                                                                                    FontSize="11"
+                                                                                    Style="{StaticResource SecondaryButtonStyle}" />
+
+                                                                                <Button
+                                                                                    Height="20"
+                                                                                    Padding="6,1"
+                                                                                    Command="{Binding Data.CopyMessageCommand, Source={StaticResource VmProxy}}"
+                                                                                    CommandParameter="{Binding AiAnalysis}"
+                                                                                    Content="复制"
+                                                                                    DockPanel.Dock="Right"
+                                                                                    FontSize="11"
+                                                                                    Style="{StaticResource SecondaryButtonStyle}" />
+
+                                                                                <!--  保存修改按钮  -->
+                                                                                <Button
+                                                                                    Height="20"
+                                                                                    Margin="3,0"
+                                                                                    Padding="6,1"
+                                                                                    Command="{Binding Data.SaveEditCommand, Source={StaticResource VmProxy}}"
+                                                                                    CommandParameter="{Binding}"
+                                                                                    Content="💾 保存"
+                                                                                    FontSize="11"
+                                                                                    Style="{StaticResource PrimaryButtonStyle}"
+                                                                                    Visibility="{Binding IsEditingAi, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                                                            </StackPanel>
+                                                                        </DockPanel>
+
+                                                                        <!--  右侧正文区  -->
+                                                                        <Grid Grid.Row="1" Margin="0,6,0,0">
+                                                                            <!--  AI 生成中进度条  -->
+                                                                            <ProgressBar
+                                                                                Height="2"
+                                                                                VerticalAlignment="Top"
+                                                                                IsIndeterminate="True"
+                                                                                Visibility="{Binding IsAnalyzing, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                                                                            <!--  未分析占位提示  -->
+                                                                            <TextBlock
+                                                                                HorizontalAlignment="Center"
+                                                                                VerticalAlignment="Center"
+                                                                                FontStyle="Italic"
+                                                                                Foreground="#555"
+                                                                                Text="尚未进行 AI 深度分析，点击右上角【⚡ 分析】生成。"
+                                                                                Visibility="{Binding AiAnalysis, Converter={StaticResource NullOrEmptyToVisibilityConverter}}" />
+
+                                                                            <!--  AI 内容：Markdown 预览模式  -->
+                                                                            <markdig:MarkdownViewer
+                                                                                MaxHeight="450"
+                                                                                Markdown="{Binding AiAnalysis}"
+                                                                                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                                                                ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                                                                Style="{StaticResource MarkdownStyle}"
+                                                                                Visibility="{Binding IsEditingAi, Converter={StaticResource InverseBoolToVis}}">
+                                                                                <FrameworkElement.ContextMenu>
+                                                                                    <ContextMenu>
+                                                                                        <MenuItem
+                                                                                            Command="{Binding Data.CopyMessageCommand, Source={StaticResource VmProxy}}"
+                                                                                            CommandParameter="{Binding AiAnalysis}"
+                                                                                            Header="复制 AI 分析" />
+                                                                                    </ContextMenu>
+                                                                                </FrameworkElement.ContextMenu>
+                                                                            </markdig:MarkdownViewer>
+
+                                                                            <!--  AI 内容：编辑源码模式  -->
+                                                                            <TextBox
+                                                                                MaxHeight="450"
+                                                                                AcceptsReturn="True"
+                                                                                AcceptsTab="True"
+                                                                                Background="#141414"
+                                                                                BorderBrush="#0E639C"
+                                                                                BorderThickness="1"
+                                                                                FontFamily="{StaticResource MonoFont}"
+                                                                                FontSize="13"
+                                                                                Foreground="#DCDCDC"
+                                                                                HorizontalScrollBarVisibility="Disabled"
+                                                                                Text="{Binding AiAnalysis, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                                TextWrapping="Wrap"
+                                                                                VerticalScrollBarVisibility="Auto"
+                                                                                Visibility="{Binding IsEditingAi, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                                                        </Grid>
+                                                                    </Grid>
+                                                                </Border>
+                                                            </Grid>
+                                                        </Border>
+
+                                                    </ContentControl>
+                                                </Expander.Content>
+
+                                            </Expander>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+
+                        </Grid>
+
+                    </Grid>
+
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </Grid>
+
+</UserControl>

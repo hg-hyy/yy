@@ -1,0 +1,65 @@
+{
+  "module": "管控平台 · 协议采集联动（Modbus TCP / 西门子 S7）",
+  "cases": [
+    {
+      "id": "PT-01",
+      "name": "界面点位配置与 Modbus 寄存器实值对得上",
+      "priority": "P0",
+      "covers": "网关侧点位表 ↔ 协议侧寄存器：同一数据两个视图",
+      "tags": ["protocol", "live", "smoke"],
+      "parameterSets": [
+        { "网关IP": "192.168.18.149", "从站": "1", "寄存器": "0" }
+      ],
+      "steps": [
+        { "action": "切换页签：采集配置", "tool": "quick_navigate", "args": { "menuName": "设备与运行配置→采集配置" }, "expected": "进入采集配置" },
+        { "action": "取证界面已列出采集点位", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "点位" }, "expected": "点位表非空" },
+        { "action": "读网关 Modbus TCP 从站的保持寄存器", "tool": "protocol_call", "args": { "protocol": "modbus_tcp", "operation": "read_holding_registers", "connection": "sut", "host": "{{网关IP}}", "port": "502", "unitId": "{{从站}}", "address": "{{寄存器}}", "count": "4", "timeout": "6000", "output": "hr" }, "expected": "返回 4 个寄存器值并落进变量 hr" },
+        { "action": "读回同一点位（复用上一条链路，不重连）", "tool": "protocol_call", "args": { "protocol": "modbus_tcp", "operation": "read_holding_registers", "connection": "sut", "address": "{{寄存器}}", "count": "1" }, "expected": "两次读值一致" }
+      ]
+    },
+    {
+      "id": "PT-02",
+      "name": "协议侧写入的值界面能看到",
+      "priority": "P1",
+      "covers": "写通道（可写点位）与界面刷新",
+      "tags": ["protocol", "live"],
+      "parameterSets": [
+        { "网关IP": "192.168.18.149", "从站": "1", "寄存器": "100" }
+      ],
+      "steps": [
+        { "action": "向可写寄存器写 1234", "tool": "protocol_call", "args": { "protocol": "modbus_tcp", "operation": "write_register", "connection": "sut", "host": "{{网关IP}}", "port": "502", "unitId": "{{从站}}", "address": "{{寄存器}}", "value": "1234", "timeout": "6000" }, "expected": "写入成功" },
+        { "action": "读回写入值", "tool": "protocol_call", "args": { "protocol": "modbus_tcp", "operation": "read_holding_registers", "connection": "sut", "address": "{{寄存器}}", "count": "1" }, "expected": "读到 1234" },
+        { "action": "切到采集配置页核对界面值", "tool": "quick_navigate", "args": { "menuName": "设备与运行配置→采集配置" }, "expected": "进入采集配置" },
+        { "action": "界面已刷新出写入值", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "1234" }, "expected": "界面显示 1234；若网关方向不是采集而是下发，改这条的 expected" }
+      ]
+    },
+    {
+      "id": "PT-03",
+      "name": "对端不通时给诊断而不是挂死",
+      "priority": "P1",
+      "covers": "异常链路：超时/拒接的可读失败",
+      "tags": ["protocol", "negative"],
+      "parameterSets": [
+        { "网关IP": "192.168.18.149" }
+      ],
+      "steps": [
+        { "action": "连一个没人监听的端口", "tool": "protocol_call", "args": { "protocol": "modbus_tcp", "operation": "read_coils", "connection": "sut-bad", "host": "{{网关IP}}", "port": "15021", "address": "0", "count": "1", "timeout": "3000" }, "expected": "步骤判失败，文案含拒接/超时与常见原因" },
+        { "action": "未注册的协议键同样给可读清单", "tool": "protocol_call", "args": { "protocol": "opc_da", "operation": "read", "address": "Tag1" }, "expected": "提示未知协议并列出可用协议键" }
+      ]
+    },
+    {
+      "id": "PT-04",
+      "name": "西门子 S7 绝对寻址读取（走同一套步骤，不改代码）",
+      "priority": "P1",
+      "covers": "协议标准化：换一个协议只有 protocol/地址写法不同",
+      "tags": ["protocol", "live", "s7"],
+      "parameterSets": [
+        { "PLC IP": "192.168.100.10", "CPU": "S71200", "机架": "0", "槽号": "1", "地址": "DB1.DBX0.0" }
+      ],
+      "steps": [
+        { "action": "读 DB1 位区", "tool": "protocol_call", "args": { "protocol": "siemens_s7", "operation": "read", "connection": "s7", "host": "{{PLC IP}}", "port": "102", "cpuType": "{{CPU}}", "rack": "{{机架}}", "slot": "{{槽号}}", "address": "{{地址}}", "timeout": "6000", "output": "dbx" }, "expected": "读到该位的值；目标块开了优化访问会给出可读诊断" },
+        { "action": "读字节区（换地址不换步骤写法）", "tool": "protocol_call", "args": { "protocol": "siemens_s7", "operation": "read", "connection": "s7", "address": "MW10", "timeout": "6000" }, "expected": "复用上一条链路读 MW10" }
+      ]
+    }
+  ]
+}

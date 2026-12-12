@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TestStudio Agent 运行时架构 · 从输入到输出</title>
+<style>
+  :root{
+    --bg:#0e1117; --bg2:#131821; --panel:#181d28; --panel2:#1f2531;
+    --line:#2a3140; --line2:#3b4557; --fg:#e7ebf3; --dim:#98a3b6; --dim2:#6d798e;
+    --accent:#a78bfa; --accent-soft:rgba(167,139,250,.13);
+    --teal:#4fd1c5; --teal-soft:rgba(79,209,197,.10);
+    --warm:#f0a868; --warm-soft:rgba(240,168,104,.11);
+    --red:#f87171;  --red-soft:rgba(248,113,113,.11);
+    --green:#52d68a; --green-soft:rgba(82,214,138,.11);
+    --shadow:0 2px 12px rgba(0,0,0,.35);
+  }
+  html[data-theme="light"]{
+    --bg:#fafbfd; --bg2:#f2f5f9; --panel:#ffffff; --panel2:#f6f8fc;
+    --line:#e4e8f0; --line2:#cbd3e0; --fg:#1b2230; --dim:#586375; --dim2:#8b95a7;
+    --accent:#7c5ce0; --accent-soft:rgba(124,92,224,.09);
+    --teal:#0d9084; --teal-soft:rgba(13,144,132,.08);
+    --warm:#bd6f1b; --warm-soft:rgba(189,111,27,.09);
+    --red:#d14343;  --red-soft:rgba(209,67,67,.09);
+    --green:#1c8f4e; --green-soft:rgba(28,143,78,.09);
+    --shadow:0 2px 10px rgba(20,30,50,.07);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font:15px/1.78 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);width:0;z-index:99;transition:width .1s linear}
+
+  /* ── 侧栏目录 ── */
+  .toc{
+    position:fixed; left:0; top:0; bottom:0; width:278px; padding:26px 16px 40px;
+    overflow-y:auto; background:var(--bg2); border-right:1px solid var(--line); z-index:20;
+  }
+  .toc .brand{display:flex;align-items:center;gap:9px;padding:0 10px 16px}
+  .toc .dot{width:9px;height:9px;border-radius:3px;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+  .toc .brand b{font-size:13.5px;letter-spacing:.4px}
+  .toc .brand span{display:block;font-size:11px;color:var(--dim2);letter-spacing:.6px}
+  .toc a{
+    display:block; padding:5px 10px 5px 12px; margin:1px 0; border-radius:7px;
+    color:var(--dim); font-size:13.2px; text-decoration:none; border-left:2px solid transparent;
+    transition:background .12s,color .12s;
+  }
+  .toc a:hover{color:var(--fg); background:var(--panel)}
+  .toc a.sub{padding-left:26px; font-size:12.5px; color:var(--dim2)}
+  .toc a.active{color:var(--accent); background:var(--accent-soft); border-left-color:var(--accent)}
+  .toc .grp{margin:16px 10px 4px; font-size:10.5px; letter-spacing:1.2px; color:var(--dim2); text-transform:uppercase}
+
+  main{margin-left:278px; padding:40px 26px 140px}
+  main>*{max-width:1560px; margin-left:auto; margin-right:auto; width:100%}
+  .toggle{
+    position:fixed; right:20px; top:16px; z-index:30;
+    border:1px solid var(--line2); background:var(--panel); color:var(--dim);
+    border-radius:9px; padding:7px 12px; font-size:12.5px; cursor:pointer;
+    box-shadow:var(--shadow); font-family:inherit;
+  }
+  .toggle:hover{color:var(--fg); border-color:var(--accent)}
+
+  /* ── 标题 ── */
+  .hero{padding:8px 0 26px; border-bottom:1px solid var(--line); margin-bottom:8px}
+  .kicker{font-size:11.5px; letter-spacing:2px; color:var(--accent); text-transform:uppercase; margin-bottom:10px}
+  h1{font-size:36px; line-height:1.28; margin:0 0 12px; letter-spacing:-.3px}
+  .lede{font-size:16px; color:var(--dim); max-width:760px; margin:0}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:20px}
+  .chip{font-size:12px; color:var(--dim); background:var(--panel); border:1px solid var(--line);
+    padding:5px 11px; border-radius:20px}
+  .chip b{color:var(--fg); font-weight:600}
+
+  h2{font-size:25px; margin:66px 0 4px; letter-spacing:-.2px; display:flex; align-items:center; gap:12px; scroll-margin-top:24px}
+  h2 .num{font:700 12.5px/1 ui-monospace,Consolas,monospace; color:var(--accent);
+    background:var(--accent-soft); padding:7px 9px; border-radius:8px; letter-spacing:.5px}
+  h3{font-size:17px; margin:36px 0 6px; scroll-margin-top:24px}
+  h3 .h3n{color:var(--dim2); font-weight:600; margin-right:7px; font-variant-numeric:tabular-nums}
+  p{margin:10px 0}
+  .dim{color:var(--dim)}
+  b,strong{color:var(--fg); font-weight:650}
+  ul,ol{margin:10px 0; padding-left:22px}
+  li{margin:5px 0}
+  li::marker{color:var(--dim2)}
+
+  code{
+    font-family:ui-monospace,"Cascadia Code",Consolas,monospace; font-size:12.6px;
+    background:var(--panel2); border:1px solid var(--line); color:var(--teal);
+    padding:1px 5px; border-radius:5px; white-space:nowrap;
+  }
+  .k{font-size:11.5px;font-weight:600;color:var(--accent);letter-spacing:.4px}
+
+  /* ── 提示块 ── */
+  .note{border-left:3px solid var(--accent); background:var(--accent-soft);
+    padding:13px 17px; border-radius:0 9px 9px 0; margin:20px 0; font-size:14.3px}
+  .note.warn{border-left-color:var(--warm); background:var(--warm-soft)}
+  .note.bad{border-left-color:var(--red); background:var(--red-soft)}
+  .note.good{border-left-color:var(--green); background:var(--green-soft)}
+  .note .t{display:block;font-weight:650;margin-bottom:4px}
+  .note p{margin:4px 0}
+  .note code{background:transparent;border:none;padding:0}
+
+  /* ── 表格 ── */
+  table{width:100%; border-collapse:collapse; margin:20px 0; font-size:13.5px}
+  caption{caption-side:top; text-align:left; font-size:12px; color:var(--dim2); padding-bottom:8px; letter-spacing:.5px}
+  th{text-align:left; font-size:11.5px; letter-spacing:.7px; text-transform:uppercase;
+    color:var(--dim); background:var(--panel2); font-weight:650}
+  th,td{border-bottom:1px solid var(--line); padding:9px 12px; vertical-align:top}
+  tbody tr:hover{background:var(--panel)}
+  td code{font-size:12.2px}
+
+  /* ── 图 ── */
+  figure{margin:30px 0}
+  figure svg{
+    width:100%; height:auto; display:block; background:var(--panel);
+    border:1px solid var(--line); border-radius:13px; padding:6px;
+  }
+  figcaption{font-size:12.6px; color:var(--dim2); margin-top:10px; line-height:1.6}
+  figcaption b{color:var(--dim)}
+  svg text{font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif; fill:var(--fg); font-size:13px}
+  svg .s{font-size:11.4px; fill:var(--dim)}
+  svg .xs{font-size:10.6px; fill:var(--dim2)}
+  svg .ttl{font-size:13.6px; font-weight:650}
+  svg .lbl{font-size:11.4px; fill:var(--dim)}
+  svg .box{fill:var(--panel2); stroke:var(--line2); stroke-width:1.2}
+  svg .box-a{fill:var(--accent-soft); stroke:var(--accent); stroke-width:1.5}
+  svg .box-t{fill:var(--teal-soft); stroke:var(--teal); stroke-width:1.3}
+  svg .box-w{fill:var(--warm-soft); stroke:var(--warm); stroke-width:1.3}
+  svg .box-r{fill:var(--red-soft); stroke:var(--red); stroke-width:1.4; stroke-dasharray:5 4}
+  svg .box-g{fill:var(--green-soft); stroke:var(--green); stroke-width:1.3}
+  svg .edge{stroke:var(--dim2); stroke-width:1.4; fill:none}
+  svg .edge-d{stroke:var(--dim2); stroke-width:1.3; fill:none; stroke-dasharray:5 4}
+  svg .edge-a{stroke:var(--accent); stroke-width:1.5; fill:none}
+
+  /* ── 步骤列表 ── */
+  .steps{list-style:none; padding:0; margin:18px 0; counter-reset:st}
+  .steps li{position:relative; padding:2px 0 2px 40px; margin:10px 0}
+  .steps li::before{
+    counter-increment:st; content:counter(st);
+    position:absolute; left:0; top:2px; width:24px; height:24px; border-radius:7px;
+    background:var(--accent-soft); color:var(--accent); font:700 12px/24px ui-monospace,monospace;
+    text-align:center;
+  }
+  .steps li b{display:block}
+
+  .split{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:20px 0}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:11px; padding:15px 17px}
+  .card .h{font-size:12px; letter-spacing:.8px; color:var(--dim2); text-transform:uppercase; margin-bottom:8px}
+  .card p{margin:6px 0; font-size:13.8px}
+  .card.bad-c{border-left:3px solid var(--red)}
+  .card.good-c{border-left:3px solid var(--green)}
+
+  footer{margin-top:80px; padding-top:22px; border-top:1px solid var(--line); color:var(--dim2); font-size:12.4px}
+
+  @media (max-width:1080px){
+    .toc{position:static; width:auto; height:auto; border-right:none; border-bottom:1px solid var(--line); max-height:44vh}
+    main{margin-left:0; padding:30px 22px 90px}
+    .toggle{top:auto; bottom:18px; right:18px}
+    .split{grid-template-columns:1fr}
+    h1{font-size:28px}
+  }
+  @media print{
+    .toc,.toggle,.progress{display:none}
+    main{margin:0; padding:0; max-width:none}
+    main>*{max-width:none}
+    body{background:#fff;color:#111}
+    h2{page-break-after:avoid} figure{page-break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<button class="toggle" id="tg">◐ 切换主题</button>
+
+<nav class="toc" id="toc">
+  <div class="brand">
+    <div class="dot"></div>
+    <div><b>Agent 运行时</b><span>ARCHITECTURE · v2026-11-19</span></div>
+  </div>
+  <div class="grp">总览</div>
+  <a href="#overview">0 · 一页速览</a>
+  <a href="#layers">1 · 分层全景</a>
+  <a href="#layers-run" class="sub">1.1 run 的边界</a>
+  <div class="grp">一次请求的生命</div>
+  <a href="#input">2 · 输入：界面到入口</a>
+  <a href="#input-queue" class="sub">2.1 待发送队列</a>
+  <a href="#input-steer" class="sub">2.2 运行中插话</a>
+  <a href="#loop">3 · 主循环</a>
+  <a href="#loop-two" class="sub">3.1 两层循环</a>
+  <a href="#loop-gates" class="sub">3.2 七个判定点</a>
+  <a href="#loop-exit" class="sub">3.3 退出与结局</a>
+  <a href="#loop-single" class="sub">3.4 单飞闸门</a>
+  <div class="grp">三个子系统</div>
+  <a href="#context">4 · 上下文装配</a>
+  <a href="#context-order" class="sub">4.1 顺序即成本</a>
+  <a href="#context-tools" class="sub">4.2 工具路由</a>
+  <a href="#context-tools-all" class="sub">4.3 工具全景（24 组）</a>
+  <a href="#context-model" class="sub">4.4 交给哪个模型</a>
+  <a href="#tools">5 · 工具调用</a>
+  <a href="#tools-gates" class="sub">5.1 七道闸门</a>
+  <a href="#tools-approval" class="sub">5.2 审批三态</a>
+  <a href="#tools-truncate" class="sub">5.3 截断调用一律不执行</a>
+  <a href="#tools-prune" class="sub">5.4 剪枝与短路</a>
+  <a href="#retry">6 · 重试与恢复</a>
+  <a href="#history">7 · 历史与压缩</a>
+  <div class="grp">交互</div>
+  <a href="#ask">8 · 提问（AskUser）</a>
+  <a href="#queue">9 · 任务队列</a>
+  <a href="#output">10 · 输出与结局</a>
+  <div class="grp">扩展</div>
+  <a href="#subagent">11 · 子 Agent 委派</a>
+  <a href="#subagent-gate" class="sub">11.1 派给谁</a>
+  <a href="#subagent-edge" class="sub">11.2 九条硬边界</a>
+  <div class="grp">编排</div>
+  <a href="#orchestration">12 · 图还是工具</a>
+  <a href="#orch-generation" class="sub">12.1 生成链的图</a>
+  <a href="#orch-test" class="sub">12.2 执行链的图</a>
+  <div class="grp">附录</div>
+  <a href="#rules">13 · 判据速查</a>
+</nav>
+
+<main>
+
+<header class="hero">
+  <div class="kicker">TestStudio · Agent Runtime</div>
+  <h1>Agent 架构：一条消息怎么变成一个答案</h1>
+  <p class="lede">
+    这份文档描述的是本仓库 <code>src/Agent</code> 的真实链路：一次请求穿过哪五层、
+    while 循环里七个判定点的先后顺序、工具调用的七道闸门、上下文的排序为什么等于账单、
+    历史从事件日志里怎么被重新读出来，以及提问与队列在什么时机掐进这条流水线。
+    工具一侧补齐了按 24 个意图组收敛的全景，长任务则交给 8 个定义好的子 Agent。
+    每一节都对应可查的代码位置与门禁断言。
+  </p>
+  <div class="chips">
+    <span class="chip"><b>1</b> 个 run</span>
+    <span class="chip"><b>N</b> 次模型请求</span>
+    <span class="chip"><b>M</b> 次工具调用</span>
+    <span class="chip">预算 <b>40</b> 轮 / <b>120</b> 次 / <b>45</b> 分</span>
+    <span class="chip">审批上限 <b>60</b> 轮</span>
+    <span class="chip">意图组 <b>24</b> · 工具 <b>132</b></span>
+    <span class="chip">常驻 <b>25</b> · 挂载上限 <b>28</b></span>
+    <span class="chip">子 Agent <b>8</b> 个 · 深 <b>2</b> 层</span>
+  </div>
+</header>
+
+<!-- ══════════════════════════ 0 ══════════════════════════ -->
+<h2 id="overview"><span class="num">00</span>一页速览</h2>
+
+<p>如果把整套运行时压成一句话：<b>一个 while 循环反复问模型，把模型想做的动作先过七道闸门再执行，把结果塞回对话再来一遍，直到模型不再要求调工具、或者某个预算先耗尽。</b></p>
+
+<ol class="steps">
+  <li><b>输入</b>用户发一句话。运行中再发的消息不是排队，而是插话（steer）——在下一个工具边界并入本轮。</li>
+  <li><b>装配</b>每轮请求前，十几个 Provider 按「稳定 → 易变」顺序拼出 system 段，工具按意图挂载一个子集（上限 28 个）。</li>
+  <li><b>请求</b>流式发到模型端点。中间件在这一层做脱敏、请求指纹记账、失败分类重试。</li>
+  <li><b>判定</b>模型要么给正文，要么要调工具，要么要审批。审批会把控制权交回应用，人是同步阻塞的一环。</li>
+  <li><b>循环</b>工具结果回填成消息，回到第 3 步。七个判定点决定这一轮是「继续」「再答一轮」还是「收工」。</li>
+  <li><b>输出</b>正文流式进气泡，思考进折叠区，结构化的结局（停止原因 + 提示条）单独走一条通道。</li>
+</ol>
+
+<div class="note">
+  <span class="t">★ 先记住这一条：这是两层循环，不是一层</span>
+  <p><b>内层</b>在框架里（<code>FunctionInvokingChatClient</code>）：模型 → 工具 → 模型，直到没有工具调用为止，一次 <code>RunStreamingAsync</code> 里可能跑十几次模型请求。</p>
+  <p><b>外层</b>在 <code>AgentService</code> 里：处理审批、插话、自动续写、目标预算。之所以必须分两层，是因为<b>审批要人点按钮</b>——框架没法在流式回调里弹模态框，只能以 <code>ToolApprovalRequestContent</code> 结束这一轮，把控制权交回来。</p>
+</div>
+
+<!-- ══════════════════════════ 1 ══════════════════════════ -->
+<h2 id="layers"><span class="num">01</span>分层全景：一条消息被谁接住</h2>
+
+<figure>
+<svg viewBox="0 0 960 650" role="img" aria-label="Agent 五层架构图">
+  <defs>
+    <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--dim2)"/>
+    </marker>
+  </defs>
+
+  <!-- 层 1 -->
+  <rect class="box-a" x="80" y="34" width="520" height="84" rx="10"/>
+  <rect x="80" y="34" width="6" height="84" rx="3" fill="var(--accent)"/>
+  <text class="ttl" x="102" y="62">界面层 · ChatPanelViewModel</text>
+  <text class="s" x="102" y="84">发送 · 待发送队列 · 运行中插话 · 两条渲染流（正文 / 思考）</text>
+  <text class="s" x="102" y="103">「⏳ 等待审批」临时行 · 提问导航 · 结局提示条</text>
+
+  <!-- 层 2 -->
+  <rect class="box" x="80" y="150" width="520" height="84" rx="10"/>
+  <rect x="80" y="150" width="6" height="84" rx="3" fill="var(--teal)"/>
+  <text class="ttl" x="102" y="178">编排层 · AgentService</text>
+  <text class="s" x="102" y="200">会话与 run 边界 · while 主循环 · 审批裁决 · 结局产出</text>
+  <text class="s" x="102" y="219">流式与非流式两条路径，共用同一套判定</text>
+
+  <!-- 层 3 -->
+  <rect class="box" x="80" y="266" width="520" height="84" rx="10"/>
+  <rect x="80" y="266" width="6" height="84" rx="3" fill="var(--warm)"/>
+  <text class="ttl" x="102" y="294">管道层 · 中间件与运行期策略</text>
+  <text class="s" x="102" y="316">运行日志 · 工具执行闸门 · 端点净化与请求记账 · 模型重试</text>
+  <text class="s" x="102" y="335">顺序有语义：外层的闸门先说话</text>
+
+  <!-- 层 4 -->
+  <rect class="box" x="80" y="382" width="520" height="84" rx="10"/>
+  <rect x="80" y="382" width="6" height="84" rx="3" fill="var(--accent)"/>
+  <text class="ttl" x="102" y="410">装配层 · Provider 链 / 工具路由 / 历史</text>
+  <text class="s" x="102" y="432">上下文按变化频率排序（顺序即成本）· 工具按意图挂载子集</text>
+  <text class="s" x="102" y="451">历史真源＝事件日志；读 = 游标下探 + 回溯</text>
+
+  <!-- 层 5 -->
+  <rect class="box" x="80" y="498" width="520" height="84" rx="10"/>
+  <rect x="80" y="498" width="6" height="84" rx="3" fill="var(--dim2)"/>
+  <text class="ttl" x="102" y="526">外部 · 模型端点 / 工具实现 / 磁盘</text>
+  <text class="s" x="102" y="548">OpenAI 兼容 · GLM · DeepSeek ｜ shell · 文件 · 浏览器 · 子 Agent 进程</text>
+  <text class="s" x="102" y="567">会话日志 JSONL · 向量库 · 工作区产物</text>
+
+  <!-- 层间箭头 -->
+  <path class="edge" d="M340,118 L340,146" marker-end="url(#arrA)"/>
+  <path class="edge" d="M340,234 L340,262" marker-end="url(#arrA)"/>
+  <path class="edge" d="M340,350 L340,378" marker-end="url(#arrA)"/>
+  <path class="edge" d="M340,466 L340,494" marker-end="url(#arrA)"/>
+
+  <!-- 右侧横切面 -->
+  <text class="xs" x="660" y="126">横切面（贯穿各层）</text>
+
+  <rect class="box" x="660" y="140" width="272" height="62" rx="9"/>
+  <text class="s" x="676" y="164" style="fill:var(--fg)">会话事件日志</text>
+  <text class="xs" x="676" y="182">turn/start · turn/request · tool/call · leaf</text>
+
+  <rect class="box" x="660" y="218" width="272" height="62" rx="9"/>
+  <text class="s" x="676" y="242" style="fill:var(--fg)">预算与计量</text>
+  <text class="xs" x="676" y="260">RunBudgetGuard · TokenMeter · 缓存抖动</text>
+
+  <rect class="box" x="660" y="296" width="272" height="62" rx="9"/>
+  <text class="s" x="676" y="320" style="fill:var(--fg)">审批通道</text>
+  <text class="xs" x="676" y="338">ToolApprovalRequestContent ↔ 弹窗</text>
+
+  <rect class="box" x="660" y="374" width="272" height="62" rx="9"/>
+  <text class="s" x="676" y="398" style="fill:var(--fg)">门禁</text>
+  <text class="xs" x="676" y="416">31 套静态契约 + 单测类</text>
+
+  <rect class="box" x="660" y="452" width="272" height="62" rx="9"/>
+  <text class="s" x="676" y="476" style="fill:var(--fg)">安全与合规</text>
+  <text class="xs" x="676" y="494">PII 脱敏（带序号占位 + 还原）</text>
+
+  <path class="edge-d" d="M600,192 L656,171"/>
+  <path class="edge-d" d="M600,308 L656,249"/>
+  <path class="edge-d" d="M600,424 L656,327"/>
+  <path class="edge-d" d="M600,424 L656,405"/>
+  <path class="edge-d" d="M600,540 L656,483"/>
+
+  <text class="xs" x="80" y="622">run ＝ 一次 SendStreamingAsync 调用；内部可含 N 次模型请求与 M 次工具调用，只有它结束时才算「这一轮答完了」。</text>
+</svg>
+<figcaption><b>图 1</b> 五层 + 横切面。自上而下是「谁调用谁」，右侧虚线是「谁在旁听」。编排层是唯一知道「这一轮什么时候算结束」的地方。</figcaption>
+</figure>
+
+<h3 id="layers-run"><span class="h3n">1.1</span>run 的边界：为什么它比「一次请求」重要</h3>
+
+<p>一次用户消息触发一次 run。run 的开始不是随意选的，它要把四件事同时钉住：</p>
+
+<table>
+  <caption>AgentService.SendStreamingAsync 开头的四件事</caption>
+  <thead><tr><th style="width:24%">动作</th><th>钉住什么</th><th style="width:30%">不这么做会怎样</th></tr></thead>
+  <tbody>
+    <tr><td><code>RunBudgetGuard.Begin</code></td><td>循环预算与共享计数器</td><td>「无限自循环烧 token」只能靠事后熔断</td></tr>
+    <tr><td><code>AgentSessionLog</code> turn/start</td><td>这一轮的事件归属</td><td>日志里一堆永不闭合的 start</td></tr>
+    <tr><td><code>AgentRequestLog.Begin</code></td><td>请求指纹的作用域</td><td>子 Agent 的请求被记进父会话</td></tr>
+    <tr><td><code>TokenMeter.Begin</code></td><td>整轮的 token 总账</td><td>每轮刷一行明细，看不到总数</td></tr>
+  </tbody>
+</table>
+
+<div class="note warn">
+  <span class="t">★ 预算的父子关系是「共享计数、各自上限」</span>
+  <p>委派出去的子 Agent 复用父的<b>计数器</b>（调用总数 / 同参重复 / 墙钟 / 拦截数），但<b>轮次上限</b>用它自己的 <code>maxTurns</code>。反过来就会出事故：旧实现每个 Agent 各一份预算，主 40 + 子 40 + 孙 40，一条用户请求的真实上限被放大到 120 轮以上；而如果把父的 40 也套给子，子 Agent 定义里的 3～12 步就永远不生效。</p>
+</div>
+
+<!-- ══════════════════════════ 2 ══════════════════════════ -->
+<h2 id="input"><span class="num">02</span>输入：从界面到运行入口</h2>
+
+<p>界面层只有两个输入口：<b>发一条新消息</b>，和<b>在跑的时候再发一条</b>。两者走完全不同的路径，这是 2026-11-14 的一次行为变更。</p>
+
+<h3 id="input-queue"><span class="h3n">2.1</span>待发送队列：只处理「不在运行时」的消息</h3>
+
+<p><code>MessageQueue</code> 是 UI 上真正可见的那个队列（顶部横幅「📋 待发送队列（n）」），条目可以编辑、可以删。它的消费条件是 <code>!IsSending</code>，一轮结束后由 <code>DrainQueueAsync</code> 顺序取队首发送。</p>
+
+<ul>
+  <li><b>重入保护</b>：<code>_drainingQueue</code> 保证只有一个排空循环在跑；<code>SendChatMessageAsync</code> 的 finally 还会再调一次，避免「刚好在这一刻入队」的消息没人发。</li>
+  <li><b>用户按过停止就不自动续跑</b>：<code>_cts.IsCancellationRequested</code> 为真则整个循环退出。否则会出现「我停了它却继续发下一条」的意外。</li>
+  <li><b>非流式模式下插话不生效</b>：会明确告知「当前是非流式回复模式，消息已排队」，而不是让用户以为插话又一次无声失效。</li>
+</ul>
+
+<h3 id="input-steer"><span class="h3n">2.2</span>运行中插话：投给「下一个工具边界」</h3>
+
+<p>旧行为是排队：模型先把（可能已经错了的）计划跑完，你的话才生效。现在的行为是插话——<b>不取消当前轮，而是在下一个工具边界把话并进去</b>。所谓工具边界，就是「上一轮工具结果已提交、下一次模型请求还没发出」的那一瞬间。</p>
+
+<figure>
+<svg viewBox="0 0 960 470" role="img" aria-label="插话与队列的时序图">
+  <defs>
+    <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--dim2)"/>
+    </marker>
+    <marker id="arrGs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+
+  <!-- 泳道头 -->
+  <rect class="box" x="110" y="20" width="180" height="40" rx="8"/>
+  <text class="s" x="200" y="45" text-anchor="middle" style="fill:var(--fg)">用户 / 界面</text>
+
+  <rect class="box" x="330" y="20" width="180" height="40" rx="8"/>
+  <text class="s" x="420" y="45" text-anchor="middle" style="fill:var(--fg)">ChatPanel 队列</text>
+
+  <rect class="box-a" x="550" y="20" width="180" height="40" rx="8"/>
+  <text class="s" x="640" y="45" text-anchor="middle" style="fill:var(--fg)">AgentService（run）</text>
+
+  <rect class="box" x="770" y="20" width="160" height="40" rx="8"/>
+  <text class="s" x="850" y="45" text-anchor="middle" style="fill:var(--fg)">模型 · 工具</text>
+
+  <!-- 生命线 -->
+  <path class="edge-d" d="M200,60 L200,450"/>
+  <path class="edge-d" d="M420,60 L420,450"/>
+  <path class="edge-d" d="M640,60 L640,450"/>
+  <path class="edge-d" d="M850,60 L850,450"/>
+
+  <!-- 1 -->
+  <path class="edge-a" d="M200,104 L414,104" marker-end="url(#arrGs)"/>
+  <text class="lbl" x="206" y="98">运行时再发一条消息</text>
+
+  <!-- 2 -->
+  <path class="edge-a" d="M420,146 L634,146" marker-end="url(#arrGs)"/>
+  <text class="lbl" x="426" y="140">Steer(text) —— 成功则插话</text>
+
+  <!-- 3 -->
+  <path class="edge" d="M420,188 L200,188" marker-end="url(#arrG)"/>
+  <text class="lbl" x="230" y="182">失败则入 MessageQueue（可见 / 可编辑）</text>
+
+  <!-- 4 -->
+  <path class="edge" d="M640,244 L690,244 L690,272 L646,272" marker-end="url(#arrG)"/>
+  <text class="lbl" x="702" y="262">下一个工具边界并入本轮</text>
+
+  <!-- 5 -->
+  <path class="edge" d="M640,312 L844,312" marker-end="url(#arrG)"/>
+  <text class="lbl" x="646" y="306">AskUser(问题, 选项)</text>
+
+  <!-- 6 -->
+  <path class="edge-d" d="M850,352 L206,352" marker-end="url(#arrG)"/>
+  <text class="lbl" x="230" y="346">阻塞式弹窗（流在这里停住，不是服务端卡了）</text>
+
+  <!-- 7 -->
+  <path class="edge" d="M200,394 L844,394" marker-end="url(#arrG)"/>
+  <text class="lbl" x="206" y="388">选择 / 取消</text>
+
+  <!-- 8 -->
+  <path class="edge" d="M850,432 L646,432" marker-end="url(#arrG)"/>
+  <text class="lbl" x="652" y="426">回答文本，或「没答，基于现有信息继续」</text>
+</svg>
+<figcaption><b>图 2</b> 插话与提问都不打断 run：插话在工具边界并入，提问是工具自己阻塞。两者的共同要求是——<b>流停住时界面必须能解释原因</b>。</figcaption>
+</figure>
+
+<div class="note">
+  <span class="t">★ 插话的三个细节，每一个都是踩过的坑</span>
+  <p><b>① 竞态收口</b>：核心循环 break 前查过队列，但插话可能恰在「查完、返回前」到达。外壳在核心返回后再查一次，有残余就<b>再跑一轮</b>——绝不静默丢弃。</p>
+  <p><b>② 收尾清空</b>：<code>finally</code> 里把没被消费的插话清掉并记一条 warn。残留带进下一次运行，会出现「上一轮忘了消费的话悄悄出现在新对话开头」。</p>
+  <p><b>③ 回执不进正文</b>：插话生效的回执是用户气泡上的角标「↪ 已生效」，正文只保留模型说的话。否则复制、导出、重新打开会话都不一致（历史从库里重建，拼进正文的字不在）。</p>
+</div>
+
+<!-- ══════════════════════════ 3 ══════════════════════════ -->
+<h2 id="loop"><span class="num">03</span>主循环：一次 run 里发生了什么</h2>
+
+<h3 id="loop-two"><span class="h3n">3.1</span>两层循环，各管各的</h3>
+
+<div class="split">
+  <div class="card">
+    <div class="h">内层 · 框架</div>
+    <p><b>谁在跑：</b><code>FunctionInvokingChatClient</code></p>
+    <p><b>循环什么：</b>模型返回工具调用 → 执行 → 结果回填 → 再请求模型。</p>
+    <p><b>什么时候停：</b>模型这一轮不再要工具；或某个工具中间件把 <code>Terminate</code> 置真。</p>
+    <p class="dim">一次 <code>RunStreamingAsync</code> 里可能跑十几次模型请求，每次都真实计费。</p>
+  </div>
+  <div class="card">
+    <div class="h">外层 · 应用</div>
+    <p><b>谁在跑：</b><code>AgentService.SendStreamingCoreAsync</code></p>
+    <p><b>循环什么：</b>审批往返、插话消费、自动续写、目标轮次预算。</p>
+    <p><b>什么时候停：</b>正常收尾 + 六个异常出口，每个都带一个 <code>StopReason</code>（见 3.3）。</p>
+    <p class="dim">外层每转一圈，通常意味着「人做了一次决定」或「上一轮被截断了」。</p>
+  </div>
+</div>
+
+<p>为什么不能合成一层：审批需要<b>人点按钮</b>。框架的流式回调里弹模态框，等于在别人的执行栈里阻塞——所以它只能以 <code>ToolApprovalRequestContent</code> 结束这一轮、把控制权交回来，由应用裁决后带着答案再发起一轮。</p>
+
+<h3 id="loop-gates"><span class="h3n">3.2</span>七个判定点：顺序就是正确性</h3>
+
+<figure>
+<svg viewBox="0 0 960 860" role="img" aria-label="Agent 主循环状态机">
+  <defs>
+    <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--dim2)"/>
+    </marker>
+    <marker id="arrBa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+
+  <!-- N1 输入 -->
+  <rect class="box-a" x="230" y="26" width="300" height="42" rx="21"/>
+  <text class="s" x="380" y="52" text-anchor="middle" style="fill:var(--fg)">输入：用户消息 / 插话 / 审批结果</text>
+
+  <!-- N2 -->
+  <rect class="box" x="230" y="98" width="300" height="52" rx="9"/>
+  <text class="s" x="380" y="120" text-anchor="middle" style="fill:var(--fg)">① 组装本轮输入</text>
+  <text class="xs" x="380" y="138" text-anchor="middle">插话按「原有输入在前」并入</text>
+
+  <!-- N3 -->
+  <rect class="box" x="230" y="178" width="300" height="52" rx="9"/>
+  <text class="s" x="380" y="200" text-anchor="middle" style="fill:var(--fg)">② 目标轮次预算</text>
+  <text class="xs" x="380" y="218" text-anchor="middle">TryConsumeRound（事前而非事后）</text>
+
+  <!-- T1 目标耗尽 -->
+  <rect class="box-r" x="18" y="178" width="180" height="52" rx="9"/>
+  <text class="xs" x="108" y="199" text-anchor="middle">预算耗尽</text>
+  <text class="xs" x="108" y="216" text-anchor="middle" style="fill:var(--red)">结局：GoalBudgetExhausted</text>
+
+  <!-- N4 -->
+  <rect class="box-a" x="230" y="258" width="300" height="62" rx="9"/>
+  <text class="s" x="380" y="282" text-anchor="middle" style="fill:var(--fg)">③ 模型流式请求</text>
+  <text class="xs" x="380" y="301" text-anchor="middle">内层工具循环在框架里跑完</text>
+
+  <!-- N5 -->
+  <rect class="box" x="230" y="350" width="300" height="58" rx="9"/>
+  <text class="s" x="380" y="373" text-anchor="middle" style="fill:var(--fg)">④ 消费流</text>
+  <text class="xs" x="380" y="392" text-anchor="middle">正文 · 思考 · 工具调用 · 审批请求</text>
+
+  <!-- D1 菱形 -->
+  <path class="box-w" d="M380,450 L530,500 L380,550 L230,500 Z"/>
+  <text class="s" x="380" y="505" text-anchor="middle" style="fill:var(--fg)">有审批请求？</text>
+
+  <!-- R1 -->
+  <rect class="box-r" x="600" y="440" width="300" height="54" rx="9"/>
+  <text class="xs" x="750" y="461" text-anchor="middle">若 approvalRound &gt; 60</text>
+  <text class="xs" x="750" y="479" text-anchor="middle" style="fill:var(--red)">结局：ApprovalLimit（可回复「继续」）</text>
+
+  <!-- R2 -->
+  <rect class="box" x="600" y="520" width="300" height="66" rx="9"/>
+  <text class="xs" x="750" y="541" text-anchor="middle" style="fill:var(--fg)">⑤ 逐条 ResolveApproval</text>
+  <text class="xs" x="750" y="559" text-anchor="middle">Prohibited 拒 / Auto 放</text>
+  <text class="xs" x="750" y="576" text-anchor="middle">Default 问人（fail-closed）</text>
+
+  <!-- R3 -->
+  <rect class="box-r" x="600" y="620" width="300" height="52" rx="9"/>
+  <text class="xs" x="750" y="640" text-anchor="middle">若连续 3 轮全被拒</text>
+  <text class="xs" x="750" y="658" text-anchor="middle" style="fill:var(--red)">结局：DenialLoop</text>
+
+  <!-- R4 -->
+  <rect class="box" x="600" y="700" width="300" height="54" rx="9"/>
+  <text class="xs" x="750" y="721" text-anchor="middle" style="fill:var(--fg)">⑥ 审批结果 → 一条 User 消息</text>
+  <text class="xs" x="750" y="739" text-anchor="middle">（拒绝理由也在这里回给模型）</text>
+
+  <!-- N6 出口判定 -->
+  <rect class="box" x="230" y="588" width="300" height="54" rx="9"/>
+  <text class="s" x="380" y="610" text-anchor="middle" style="fill:var(--fg)">⑦ 退出判定</text>
+  <text class="xs" x="380" y="629" text-anchor="middle">残余插话 / 自动续写 / 截断</text>
+
+  <!-- N7 结局 -->
+  <rect class="box-t" x="230" y="676" width="300" height="48" rx="9"/>
+  <text class="s" x="380" y="697" text-anchor="middle" style="fill:var(--fg)">结局 AgentRunOutcome</text>
+  <text class="xs" x="380" y="715" text-anchor="middle">Status + StopReason + Notices</text>
+
+  <!-- N8 -->
+  <rect class="box" x="230" y="756" width="300" height="46" rx="9"/>
+  <text class="s" x="380" y="784" text-anchor="middle" style="fill:var(--fg)">回界面：正文 / 提示条 / 继续按钮</text>
+
+  <!-- 竖线箭头 -->
+  <path class="edge" d="M380,68 L380,94" marker-end="url(#arrB)"/>
+  <path class="edge" d="M380,150 L380,174" marker-end="url(#arrB)"/>
+  <path class="edge" d="M380,230 L380,254" marker-end="url(#arrB)"/>
+  <path class="edge" d="M380,320 L380,346" marker-end="url(#arrB)"/>
+  <path class="edge" d="M380,408 L380,446" marker-end="url(#arrB)"/>
+  <path class="edge" d="M380,550 L380,584" marker-end="url(#arrB)"/>
+  <path class="edge" d="M380,642 L380,672" marker-end="url(#arrB)"/>
+  <path class="edge" d="M380,724 L380,752" marker-end="url(#arrB)"/>
+
+  <!-- N3 -> T1 -->
+  <path class="edge" d="M230,204 L202,204" marker-end="url(#arrB)"/>
+  <text class="xs" x="212" y="196">否</text>
+
+  <!-- D1 是 -> R1 -->
+  <path class="edge" d="M530,500 L565,500 L565,467 L596,467" marker-end="url(#arrB)"/>
+  <text class="xs" x="540" y="492">是</text>
+
+  <!-- R1 -> R2 -->
+  <path class="edge" d="M750,494 L750,516" marker-end="url(#arrB)"/>
+  <text class="xs" x="758" y="510">否</text>
+
+  <!-- R2 -> R3 -->
+  <path class="edge" d="M750,586 L750,616" marker-end="url(#arrB)"/>
+
+  <!-- R3 -> R4 -->
+  <path class="edge" d="M750,672 L750,696" marker-end="url(#arrB)"/>
+  <text class="xs" x="758" y="690">否</text>
+
+  <!-- R4 回环到 N4 右侧 -->
+  <path class="edge-d" d="M900,727 L928,727 L928,289 L534,289" marker-end="url(#arrB)"/>
+  <text class="xs" x="836" y="283">下一轮请求</text>
+
+  <!-- D1 否 -> N6 -->
+  <path class="edge" d="M380,550 L380,584" marker-end="url(#arrB)"/>
+  <text class="xs" x="390" y="574">否</text>
+
+  <!-- N6 继续 -> N4 左侧 -->
+  <path class="edge-a" d="M230,615 L206,615 L206,289 L226,289" marker-end="url(#arrBa)"/>
+  <text class="xs" x="120" y="283">再答一轮</text>
+</svg>
+<figcaption><b>图 3</b> 外层循环七个判定点。注意两条回边的差别：左侧实线是「模型还要说话」（残余插话 / 自动续写），右侧虚线是「人在上一轮做了决定」。<b>它们都必须回到③之前</b>——回到别处就等于跳过了预算判定。</figcaption>
+</figure>
+
+<ol class="steps">
+  <li><b>插话在这里被消费</b>原有输入在前、插话在后拼成一条用户消息。发生在「工具结果已提交、下次请求未发出」之间，所以不丢上下文。</li>
+  <li><b>目标轮次预算提前扣</b>事前预算，不是事后熔断：耗尽就不发这次请求，直接给结局。另有一层 <code>RunBudgetGuard</code>，默认 <b>40 轮 / 120 次调用 / 3 次同参 / 45 分钟</b>。写死 <code>null</code> 会让预算写到 <code>&lt;sid&gt;.json</code> 却从 <code>default.json</code> 读，永远不生效——这是修过的一个真 bug。</li>
+  <li><b>请求发出，内层开始跑</b>流式枚举过程中做四件事：认 <code>FinishReason=length</code>、正文与思考分流、工具调用计数、审批请求收集。</li>
+  <li><b>审批分支优先于退出</b>只要有审批请求就绝不能 break，否则模型会停在「想调用但没调用」的半句话上。</li>
+  <li><b>审批计数必须在循环外</b><code>approvalRound</code> 写在循环里会被每轮重置，永远到不了 60，于是模型反复申请被拒工具时无限弹窗。</li>
+  <li><b>连续全拒才熔断</b>用户批准过的轮次说明任务在推进，不该被打断；只有「整轮全部被拒」才计一步，连续 3 次停。</li>
+  <li><b>退出判定有三问</b>还有残余插话吗？本轮撞上限且零工具且还有续写预算吗？都不是才收工。</li>
+</ol>
+
+<h3 id="loop-exit"><span class="h3n">3.3</span>退出与结局：六个异常出口，一个都不能沉默</h3>
+
+<table>
+  <caption>AgentStopReason —— 除 <code>None</code> 外每个出口都必须给用户一句话</caption>
+  <thead><tr><th style="width:26%">StopReason</th><th style="width:30%">触发</th><th>为什么必须显式告知</th></tr></thead>
+  <tbody>
+    <tr><td><code>None</code></td><td>模型自然说完</td><td>正常完成，只有正文</td></tr>
+    <tr><td><code>Cancelled</code></td><td>用户点停止</td><td>旧实现「点停止后气泡什么都没说」</td></tr>
+    <tr><td><code>OutputLength</code></td><td>撞 <code>max_tokens</code></td><td>句子断在半路，用户以为产品坏了</td></tr>
+    <tr><td><code>ApprovalLimit</code></td><td>审批轮数 &gt; 60</td><td>旧实现只写日志，回复停在半路零感知</td></tr>
+    <tr><td><code>DenialLoop</code></td><td>连续 3 轮全被拒</td><td>提示「调整指令后重试」而不是傻等</td></tr>
+    <tr><td><code>GoalBudgetExhausted</code></td><td>目标轮次用完</td><td>不带「继续」按钮——要人判断收工还是加预算</td></tr>
+    <tr><td><code>NoFinalAnswer</code></td><td>跑过工具但正文 0 字</td><td>工具被预算全拦下时，模型会回一条空 assistant 消息 + stop，用户在界面上看到「什么都没发生」</td></tr>
+  </tbody>
+</table>
+
+<div class="note bad">
+  <span class="t">★ 两个结局会撞车：先命中者优先，后判的只补真空</span>
+  <p>「截断 + 跑过工具 + 正文为空」是大参数工具调用撑满 <code>max_tokens</code> 的典型形态，它会<b>同时</b>命中 <code>OutputLength</code> 与 <code>NoFinalAnswer</code>。若两条都挂，UI 上「已达输出上限」的说法会凭空消失，用户失去唯一的线索。所以 <code>NoFinalAnswer</code> 的判据里有一条 <code>outcomeStopReason == None</code>。</p>
+</div>
+
+<p>提示条不是拼进正文的，而是 <code>AgentNotice</code> 列表单独走一条通道。原因很实在：拼进正文后，复制/导出要特判、重新打开会话又消失（历史从库里重建，拼进去的字不在）。多条时只有第一条显示，所以「更严重」的要 <code>Insert(0)</code> 到队首。</p>
+
+<h3 id="loop-single"><span class="h3n">3.4</span>一次会话只有一个 run</h3>
+
+<p>两个并发 run 会共用同一份 <code>_session</code> 与 <code>_currentRunId</code>，表现是串话——A 的回答出现在 B 的流里。所以入口处有一道单飞闸门：</p>
+
+<p><code>Interlocked.CompareExchange(ref _runGate, 1, 0)</code>，占不到就抛 <code>InvalidOperationException</code>。用 <code>int</code> 而不是 <code>volatile bool</code>，是因为布尔做不了「检查并占用」的原子操作，两个线程可能同时读到 false 然后都进去。</p>
+
+<table>
+  <caption>三个调用方，谁来保证不并发</caption>
+  <thead><tr><th style="width:26%">调用方</th><th>防并发靠什么</th></tr></thead>
+  <tbody>
+    <tr><td>聊天面板</td><td><code>IsSending</code> + <code>MessageQueue</code>（第二轮消息排队，不并发发）</td></tr>
+    <tr><td>定时任务 TaskAgent</td><td>独立实例，且调度器有 <code>Interlocked</code> 闸门防轮询重入</td></tr>
+    <tr><td>子 Agent</td><td>同 key 串行闸门（实例复用，见第 11 章）</td></tr>
+  </tbody>
+</table>
+
+<div class="note warn">
+  <span class="t">★ 语义是「拒绝」不是「排队」</span>
+  <p>Service 层排队会让消息顺序不可控，而调用方本来就该知道自己有没有在跑。这条闸门是<b>最后一道防线</b>：上面三条路径各自已经挡住了，它防的是「以后新增第四个入口时忘了这一层」。<code>SingleFlightGateTests</code> 静态钉住两个 Send 入口都过闸门。</p>
+</div>
+
+<!-- ══════════════════════════ 4 ══════════════════════════ -->
+<h2 id="context"><span class="num">04</span>上下文装配：顺序就是成本</h2>
+
+<p>每一轮请求前，十几个 <code>AIContextProvider</code> 依次被调用，返回的 Instructions 按<b>注册顺序拼成 system 段</b>。而提示词缓存是<b>前缀匹配</b>：第 3 段变了，第 1、2 段仍命中；第 1 段变了，后面全废。</p>
+
+<h3 id="context-order"><span class="h3n">4.1</span>按变化频率排序</h3>
+
+<figure>
+<svg viewBox="0 0 960 560" role="img" aria-label="上下文 Provider 链与缓存前缀">
+  <defs>
+    <marker id="arrD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--dim2)"/>
+    </marker>
+  </defs>
+
+  <text class="xs" x="60" y="26">Instructions 按此顺序自上而下拼接 → 缓存按前缀逐字节匹配</text>
+
+  <!-- ① 稳定块 -->
+  <rect class="box-g" x="60" y="38" width="560" height="104" rx="10"/>
+  <text class="s" x="78" y="62" style="fill:var(--green)">① 稳定块 —— 一次发布才变一次</text>
+  <text class="xs" x="78" y="84">promptProvider（SOP 稳定段 · 角色定义 · 占位符 · 工具挂载声明）</text>
+  <text class="xs" x="78" y="103">PlanModeContextProvider（关闭时为空，零成本挂载）</text>
+  <text class="xs" x="78" y="122">SkillLibraryContextProvider（技能库位置 + 已装清单，按模式过滤）</text>
+
+  <!-- ② 配置级 -->
+  <rect class="box-g" x="60" y="150" width="560" height="76" rx="10"/>
+  <text class="s" x="78" y="174" style="fill:var(--green)">② 配置级 —— 改一次设置才变一次</text>
+  <text class="xs" x="78" y="196">TestGeneration · AutomationPreferences · UserContext · envProvider</text>
+  <text class="xs" x="78" y="214" class="xs">换模型、改偏好才动，日常对话里恒定</text>
+
+  <!-- ③ 会话级 -->
+  <rect class="box-w" x="60" y="234" width="560" height="96" rx="10"/>
+  <text class="s" x="78" y="258" style="fill:var(--warm)">③ 会话级 —— 开一次会话变一次</text>
+  <text class="xs" x="78" y="280">ViewContext · AppContext · 单测记忆 · 总记忆</text>
+  <text class="xs" x="78" y="299">WorkingMemoryContextProvider（memory.md 回注）</text>
+  <text class="xs" x="78" y="318">每轮成功交换后追加一条，所以它在会话内是缓变的</text>
+
+  <!-- ④ 每问每步 -->
+  <rect class="box-r" x="60" y="338" width="560" height="152" rx="10"/>
+  <text class="s" x="78" y="362" style="fill:var(--red)">④ 每问 / 每步都变 —— 只能牺牲自己这一段</text>
+  <text class="xs" x="78" y="384">knowledgeProvider（RAG 检索：每问都变）</text>
+  <text class="xs" x="78" y="403">EngineStatus · TestBridge（每步都变）· LogContext · selectedLog</text>
+  <text class="xs" x="78" y="422">SopSectionContextProvider（按用户问题筛段落）</text>
+  <text class="xs" x="78" y="441">WorkflowHintsProvider（按问题 + 已挂载工具双过滤）</text>
+  <text class="xs" x="78" y="460">ProjectInstructionsContextProvider（AGENTS.md，绝对链尾）</text>
+  <text class="xs" x="78" y="479">★ 它们必须整体在尾部，否则前面十几个 Provider 攒的稳定前缀每问作废</text>
+
+  <!-- 括号：可缓存 -->
+  <path class="edge" d="M636,38 L652,38 L652,226 L636,226"/>
+  <text class="xs" x="660" y="122">这段没变</text>
+  <text class="xs" x="660" y="140">缓存就省下来</text>
+  <text class="xs" x="660" y="158" style="fill:var(--green)">命中 = 折扣计费</text>
+
+  <!-- 括号：每轮重算 -->
+  <path class="edge" d="M636,234 L652,234 L652,490 L636,490"/>
+  <text class="xs" x="660" y="330">从这里开始</text>
+  <text class="xs" x="660" y="348">每轮重算</text>
+  <text class="xs" x="660" y="372" style="fill:var(--red)">顺序错了不报错，</text>
+  <text class="xs" x="660" y="390" style="fill:var(--red)">只是账单变贵</text>
+
+  <text class="xs" x="660" y="440">看门人：ContextProviderOrderTests</text>
+  <text class="xs" x="660" y="458">＋ StabilityOrderTests（内容确定性）</text>
+
+  <text class="xs" x="60" y="524">历史消息不在这里——它由 HistoryProvider 单独提供，同样受「削头 / 摘要」的预算约束（见第 7 章）。</text>
+</svg>
+<figcaption><b>图 4</b> 同一个 Provider 被拆成两半：稳定段在链首、按问题筛的段落（<code>SopSectionContextProvider</code>）在链尾。共用同一个实例，只是为了复用「读文件 + 替换占位符 + 正则切分」的结果。</figcaption>
+</figure>
+
+<div class="note">
+  <span class="t">★ 「顺序即成本」的两个看门人，缺一不可</span>
+  <p><code>ContextProviderOrderTests</code> 管<b>顺序</b>：SOP 稳定段必须最先出现、AGENTS.md 必须绝对最后、RAG 必须在尾段。</p>
+  <p><code>StabilityOrderTests</code> 管<b>内容确定性</b>：稳定块的 Provider 不许读 <code>DateTime.Now</code> / <code>Guid.NewGuid</code> / <code>Random</code> / <code>Stopwatch</code> / 会话状态；纪律文本必须是 <code>const</code>；两次装配的字节必须相同。<b>顺序对了但内容每轮抖，同样全废</b>——而现象只是账单变贵，不会报错。</p>
+</div>
+
+<h3 id="context-tools"><span class="h3n">4.2</span>工具路由：只挂本轮用得上的</h3>
+
+<p>工具不是全量下发的。每次请求前按用户这句话匹配意图组，挂载一个子集：</p>
+
+<ul>
+  <li><b>常驻 25 个元工具</b>：<code>GetActiveToolsList</code> / <code>RequestTools</code> / 计划两件套 / 待办两件套 / 记忆三件套 / 目标四件套 / 长任务账三件套（<code>TaskBegin</code> / <code>TaskUpdate</code> / <code>TaskList</code>）/ 窗口笔记两件套（<code>ListContextNotes</code> / <code>ReadContextNote</code>）/ <code>AskUser</code> / <code>ReadWorkspace</code> / <code>PostWorkspace</code> / <code>SummarizeTree</code> / <code>SearchFiles</code> / <code>ListLogs</code> / <code>ListDeadLetters</code>。任何请求都挂。</li>
+  <li><b>挂载上限 28</b>：<code>MaxMounted</code>，超了按 LRU 摘。模型显式 <code>RequestTools</code> 加载的（<code>_activated</code>）优先占名额，且<b>本会话一直保留</b>。</li>
+  <li><b>单调化</b>：本会话挂载过的工具也算进 allowed，集合只增不减；输出仍按原序 ⇒ <code>tools</code> 数组只在尾部追加，换个话题不会让前缀缓存整段作废。</li>
+  <li><b>不认识的一律常挂</b>：MCP / A2A 这类非 <code>AIFunction</code>、或目录未收录的名字，不做选择，直接下发——宁可多几个 schema，也不能让工具莫名消失。</li>
+</ul>
+
+<div class="note warn">
+  <span class="t">★ 一次真实事故：32 个工具没进目录</span>
+  <p>测试模式专有的工具一度全部漏收录 <code>ToolRoutingCatalog.Groups</code>，于是走「不认识一律常挂」的兜底——每轮全量发 schema。这正是缓存前缀被判死的典型形态：<b>工具清单每轮重排或增减，前缀立刻失效</b>。门禁 <code>verify-tool-routing-coverage</code> 现在钉住「装配清单 0 漏收录、新组必须有触发词、MaxMounted 真的约束 Select」。</p>
+</div>
+
+<h3 id="context-tools-all"><span class="h3n">4.3</span>工具全景：24 个意图组，132 个工具</h3>
+
+<p>意图组写在 <code>ToolRoutingCatalog.Groups</code> 里，是「类别 → 工具名」的一张表。它同时被两个消费方读：<code>RequestTools</code> 的能力目录，以及 <code>ToolRouting</code> 的按意图挂载。两处共用同一份数据，是为了避免「提示词承诺了、能力却不存在」。</p>
+
+<table>
+  <caption>24 个意图组，按组内工具数降序（组内合计 146 处引用，去重后 132 个）</caption>
+  <thead><tr><th style="width:20%">意图组</th><th style="width:8%">数量</th><th>代表工具</th></tr></thead>
+  <tbody>
+    <tr><td>通用执行</td><td>26</td><td><code>ReadFile</code> · <code>CreateFile</code> · <code>RunShellCommand</code> · <code>SearchFiles</code></td></tr>
+    <tr><td>测试步进编排</td><td>13</td><td><code>ProceedToNextStep</code> · <code>SkipCurrentStep</code> · <code>ForceStepPass</code></td></tr>
+    <tr><td>网页自动化</td><td>11</td><td><code>QuickNavigate</code> · <code>SmartClick</code> · <code>SmartAssert</code></td></tr>
+    <tr><td>安全扫描</td><td>10</td><td><code>StartSecurityScan</code> · <code>GetScanReport</code> · <code>AnalyzeSecurityReport</code></td></tr>
+    <tr><td>文件读取</td><td>9</td><td><code>ReadFile</code> · <code>GlobalSearch</code> · <code>SearchDocs</code></td></tr>
+    <tr><td>测试资产生成</td><td>9</td><td><code>GenerateTestPlan</code> · <code>GenerateTestCases</code> · <code>GenerateReport</code></td></tr>
+    <tr><td>浏览器</td><td>7</td><td><code>BrowserOpen</code> · <code>BrowserEval</code> · <code>BrowserScreenshot</code></td></tr>
+    <tr><td>终端</td><td>6</td><td><code>ConnectHost</code> · <code>RemoteHostExec</code> · <code>RemoteHostCopy</code></td></tr>
+    <tr><td>命令执行</td><td>5</td><td><code>RunShellCommand</code> · <code>RunInTerminal</code> · <code>RunPythonSandbox</code></td></tr>
+    <tr><td>子 Agent</td><td>5</td><td><code>ListSubAgents</code> · <code>RunSubAgent</code> · <code>StartSubAgent</code></td></tr>
+    <tr><td>执行测试</td><td>5</td><td><code>RunSelectedTestCases</code> · <code>GetExecutionStatus</code></td></tr>
+    <tr><td>技能管理</td><td>5</td><td><code>ListSkills</code> · <code>InstallSkill</code> · <code>CreateSkill</code></td></tr>
+    <tr><td>计划待办</td><td>4</td><td><code>EnterPlanMode</code> · <code>ExitPlanMode</code> · <code>TodoWrite</code></td></tr>
+    <tr><td>目标</td><td>4</td><td><code>GoalBegin</code> · <code>GoalStatus</code> · <code>GoalComplete</code></td></tr>
+    <tr><td>MCP</td><td>4</td><td><code>ListMcpServers</code> · <code>ControlMcpServer</code></td></tr>
+    <tr><td>文件写入</td><td>3</td><td><code>CreateFile</code> · <code>WriteJsonFile</code> · <code>CreateProductVersion</code></td></tr>
+    <tr><td>GitHub</td><td>3</td><td><code>GitHubTopRepos</code> · <code>GitHubNewHotRepos</code> · <code>GitHubTrendingRepos</code></td></tr>
+    <tr><td>工作记忆</td><td>3</td><td><code>ReadWorkingMemory</code> · <code>AppendWorkingMemory</code></td></tr>
+    <tr><td>定时任务</td><td>3</td><td><code>ScheduleTask</code> · <code>ListScheduledTasks</code> · <code>CancelScheduledTask</code></td></tr>
+    <tr><td>视图</td><td>3</td><td><code>SwitchView</code> · <code>GetCurrentView</code> · <code>SetPanelStatus</code></td></tr>
+    <tr><td>资源选择</td><td>3</td><td><code>ListAvailableResources</code> · <code>SelectResource</code></td></tr>
+    <tr><td>联网搜索</td><td>2</td><td><code>WebSearch</code> · <code>ReadUrl</code></td></tr>
+    <tr><td>性能测试</td><td>2</td><td><code>RunPerformanceTest</code> · <code>GetPerformanceResult</code></td></tr>
+    <tr><td>思维导图</td><td>1</td><td><code>GenerateTestPlanMindMap</code></td></tr>
+  </tbody>
+</table>
+
+<div class="note bad">
+  <span class="t">✗ 最容易误解的一点：意图组是「发不发 schema」，不是「能不能调」</span>
+  <p>组只决定这一轮<b>告诉模型有哪些工具</b>。它能做什么由另外两层管：<code>ToolAccessPolicy</code>（Prohibited 红线，先于 <code>switch(mode)</code>）与审批闸门。把「这个组没挂上」当成「这个动作被禁止」会得出相反结论——挂载是省 token 的手段，不是权限边界。</p>
+  <p>反过来也成立：一个工具没被目录收录时<b>照样下发</b>（走「不认识一律常挂」兜底），所以「没在表里」不等于「调不到」，只等于「没被意图收敛过」。</p>
+</div>
+
+<h3 id="context-model"><span class="h3n">4.4</span>交给哪个模型：五个槽，构造期定死</h3>
+
+<p>选模型不是每轮做的事，是<b>构造 agent 时做一次</b>。<code>CreateChatAgent</code> 里 <code>CreateClientFor(AiTaskType.Chat)</code> 返回 <code>(client, modelName)</code>，之后整个会话都用这一条——运行期不切换。要换模型只能重建 agent，所以「换模型」在界面上表现为一次 agent 重装配。</p>
+
+<table>
+  <caption>五个槽各用各的激活配置，互不影响</caption>
+  <thead><tr><th style="width:16%">槽</th><th style="width:34%">谁在用</th><th>换它会影响什么</th></tr></thead>
+  <tbody>
+    <tr><td><code>Chat</code></td><td>对话主链 + <b>默认所有子 Agent</b></td><td>回复质量、首字延迟、长文能力</td></tr>
+    <tr><td><code>Test</code></td><td>执行链的 AI 自愈</td><td>失败时改定位的能力（要密集工具调用）</td></tr>
+    <tr><td><code>Generate</code></td><td>生成链：方案/用例/报告（<code>GenerateService</code>）+ <code>artifact-builder</code></td><td>结构化长文的产出稳定性</td></tr>
+    <tr><td><code>General</code></td><td><code>CreateGeneralAgent</code> 的默认槽 → CodegenAgent、电气生成/审计、AI 增强</td><td>这些旁路调用的模型与端点</td></tr>
+    <tr><td><code>OCR</code></td><td>RAG 入库时的 DOCX 图片识别（<b>不走 agent</b>，见下）</td><td>扫描件/截图类文档能否抽到文字</td></tr>
+  </tbody>
+</table>
+
+<p><code>OCR</code> 是唯一不构造 agent 的槽：<code>BuildOcrOptions</code> 直接产出一份端点/模型/Key，交给 <code>RagIndexer</code> → <code>DocxOcrExtractor</code> 逐图识别。所以 <code>CreateClientFor</code> 里找不到它——按 <code>AiTaskType.OCR</code> 搜只能搜到那一处回落。</p>
+
+<p>解析走 <code>AiModelResolver.Resolve</code> 的五级回退，顺序固定：</p>
+
+<ol class="steps">
+  <li><b>同类型激活</b>该槽下 <code>IsActive</code> 的模型</li>
+  <li><b>同类型 LastModelName</b>上次用过的那个</li>
+  <li><b>同类型首个</b>该槽里的第一条配置</li>
+  <li><b>跨类型 LastModelName</b>别的槽用过、这次拿来顶</li>
+  <li><b>跨类型首个</b>字典里的第一条</li>
+</ol>
+
+<div class="note warn">
+  <span class="t">★ 回退必须告警，否则「选错模型」长得像「代码坏了」</span>
+  <p>第 3～5 级都算回退，会写一条 warning 说明原因（未配置该类型 / 该类型下没有已激活的模型）、实际用的模型名、端点，以及「报 401/403 时先来激活模型」。</p>
+  <p>这条是真实事故逼出来的：AI 增强走的 General 槽没有任何激活模型时，静默落到某条令牌过期的配置，用户只看到一个原始 <code>403 InvalidToken</code>，日志里一个字都没有——分不清是模型选错还是代码有问题。同一类型只提示一次，避免重建 agent 时刷屏。</p>
+</div>
+
+<div class="note">
+  <span class="t">★ 子 Agent 的槽与模型是两个独立开关</span>
+  <p><b>槽</b>由定义的 <code>taskType:</code> 决定（<code>inherit</code> / <code>chat</code> / <code>test</code> / <code>generate</code> / <code>general</code> / <code>ocr</code>），
+  <b>模型名</b>由 <code>model:</code> 决定。<code>taskType: generate</code> 的 Worker 连端点和 Key 一起走生成槽——
+  这就是 <code>artifact-builder</code> 现在声明的那一行。</p>
+  <p>只写 <code>model:</code> 不写 <code>taskType:</code> 时，模型名换了但端点和 Key 仍跟 Chat，
+  所以「配了生成槽却还在用对话端点」是此前的一个真实缺口（<code>CreateSubAgent</code> 写死 <code>AiTaskType.Chat</code>）。</p>
+  <p>另外 <code>model:</code> 写成具体名字时，<b>输出上限要按模型名分档</b>（<code>AiModelLimits.MaxOutputTokensForName</code>）——
+  配置里的显式 <code>MaxOutputTokens</code> 属于父模型，张冠李戴会让子 Agent 的输出被截断，而报错指向的是「模型不听话」。</p>
+</div>
+
+<!-- ══════════════════════════ 5 ══════════════════════════ -->
+<h2 id="tools"><span class="num">05</span>工具调用：七道闸门</h2>
+
+<h3 id="tools-gates"><span class="h3n">5.1</span>七道闸门的顺序</h3>
+
+<p>模型说「我要跑这条命令」和执行这条命令之间，隔着七道判定。顺序不能改，因为每一道都在替后一道省钱。</p>
+
+<figure>
+<svg viewBox="0 0 960 730" role="img" aria-label="工具调用七道闸门">
+  <defs>
+    <marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--dim2)"/>
+    </marker>
+  </defs>
+
+  <rect class="box-a" x="50" y="24" width="400" height="42" rx="8"/>
+  <text class="s" x="250" y="50" text-anchor="middle" style="fill:var(--fg)">模型返回一批 tool_call</text>
+
+  <rect class="box" x="50" y="96" width="400" height="46" rx="8"/>
+  <text class="s" x="66" y="117" style="fill:var(--fg)">① 截断闸门</text>
+  <text class="xs" x="66" y="134">TruncatedToolCallGuard</text>
+
+  <rect class="box" x="50" y="170" width="400" height="46" rx="8"/>
+  <text class="s" x="66" y="191" style="fill:var(--fg)">② 预算闸门</text>
+  <text class="xs" x="66" y="208">RunBudgetGuard</text>
+
+  <rect class="box" x="50" y="244" width="400" height="46" rx="8"/>
+  <text class="s" x="66" y="265" style="fill:var(--fg)">③ 失败熔断</text>
+  <text class="xs" x="66" y="282">ToolFailureBreaker</text>
+
+  <rect class="box" x="50" y="318" width="400" height="46" rx="8"/>
+  <text class="s" x="66" y="339" style="fill:var(--fg)">④ 缓存清表</text>
+  <text class="xs" x="66" y="356">可变更工具执行前先清空只读缓存</text>
+
+  <rect class="box" x="50" y="392" width="400" height="46" rx="8"/>
+  <text class="s" x="66" y="413" style="fill:var(--fg)">⑤ 只读同参短路</text>
+  <text class="xs" x="66" y="430">ReadOnlyCallCache.TryHit</text>
+
+  <rect class="box-a" x="50" y="466" width="400" height="46" rx="8"/>
+  <text class="s" x="66" y="487" style="fill:var(--fg)">⑥ 执行</text>
+  <text class="xs" x="66" y="504">shell / 文件 / 浏览器 / 子 Agent …</text>
+
+  <rect class="box" x="50" y="540" width="400" height="46" rx="8"/>
+  <text class="s" x="66" y="561" style="fill:var(--fg)">⑦ 结果剪枝 + 记账</text>
+  <text class="xs" x="66" y="578">ToolResultPruner（头尾 + 落盘 + 指引）</text>
+
+  <rect class="box-t" x="50" y="614" width="400" height="44" rx="8"/>
+  <text class="s" x="250" y="641" text-anchor="middle" style="fill:var(--fg)">结果回填 → 模型再想一次</text>
+
+  <!-- 箭头 -->
+  <path class="edge" d="M250,66 L250,92" marker-end="url(#arrC)"/>
+  <path class="edge" d="M250,142 L250,166" marker-end="url(#arrC)"/>
+  <path class="edge" d="M250,216 L250,240" marker-end="url(#arrC)"/>
+  <path class="edge" d="M250,290 L250,314" marker-end="url(#arrC)"/>
+  <path class="edge" d="M250,364 L250,388" marker-end="url(#arrC)"/>
+  <path class="edge" d="M250,438 L250,462" marker-end="url(#arrC)"/>
+  <path class="edge" d="M250,512 L250,536" marker-end="url(#arrC)"/>
+  <path class="edge" d="M250,586 L250,610" marker-end="url(#arrC)"/>
+
+  <!-- 右侧说明 -->
+  <path class="edge-d" d="M450,119 L520,119"/>
+  <rect class="box-r" x="524" y="96" width="392" height="46" rx="8"/>
+  <text class="xs" x="540" y="117" style="fill:var(--red)">本轮被 max_tokens 截断 ⇒ 整批拒绝执行</text>
+  <text class="xs" x="540" y="134">半句话的参数可能完全合法，但它是半句话</text>
+
+  <path class="edge-d" d="M450,193 L520,193"/>
+  <rect class="box" x="524" y="162" width="392" height="62" rx="8"/>
+  <text class="xs" x="540" y="183" style="fill:var(--fg)">四道判据：轮次 40 · 调用 120</text>
+  <text class="xs" x="540" y="200">同参重复 3 · 墙钟 45 分钟</text>
+  <text class="xs" x="540" y="217">可置 Terminate：真的停，不是劝它停</text>
+
+  <path class="edge-d" d="M450,267 L520,267"/>
+  <rect class="box" x="524" y="244" width="392" height="46" rx="8"/>
+  <text class="xs" x="540" y="265" style="fill:var(--fg)">同一工具连续瞬时失败 ⇒ 暂停，回 Busy</text>
+  <text class="xs" x="540" y="282">只对超时 / 上游异常计数；参数错不计</text>
+
+  <path class="edge-d" d="M450,341 L520,341"/>
+  <rect class="box" x="524" y="318" width="392" height="46" rx="8"/>
+  <text class="xs" x="540" y="339" style="fill:var(--fg)">刚写完文件再读，参数可能一模一样</text>
+  <text class="xs" x="540" y="356">不清表就等于喂它旧内容</text>
+
+  <path class="edge-d" d="M450,415 L520,415"/>
+  <rect class="box" x="524" y="392" width="392" height="46" rx="8"/>
+  <text class="xs" x="540" y="413" style="fill:var(--fg)">同工具 + 同参 + 短窗口 ⇒ 不执行</text>
+  <text class="xs" x="540" y="430">告诉它「刚跑过、结果没变、上次在哪」</text>
+
+  <path class="edge-d" d="M450,563 L520,563"/>
+  <rect class="box" x="524" y="536" width="392" height="54" rx="8"/>
+  <text class="xs" x="540" y="557" style="fill:var(--fg)">只留头部会砍掉结论行</text>
+  <text class="xs" x="540" y="574">指引必须可执行：对 read_file 说「换选择器」＝死循环</text>
+
+  <rect class="box-w" x="524" y="614" width="392" height="76" rx="8"/>
+  <text class="xs" x="540" y="636" style="fill:var(--warm)">审批不在这一层</text>
+  <text class="xs" x="540" y="654">框架先以 ToolApprovalRequestContent 结束本轮，</text>
+  <text class="xs" x="540" y="671">AgentService 裁决（三态）后才带着答案回来。</text>
+</svg>
+<figcaption><b>图 5</b> 七道闸门的顺序即省钱顺序：先用零成本的判定挡掉，再去碰真正会执行的那一步。审批在这条链之外——因为它需要人。</figcaption>
+</figure>
+
+<div class="note">
+  <span class="t">★ 自愈窗口的预算按「异步流」隔离，不是按进程</span>
+  <p>AI 自愈有一个 15 次工具调用的窗口（<code>RepairToolCallBudget</code>）。这个窗口曾经是进程级 <code>static</code>，后果是<b>跨 agent 串味</b>：执行链在自愈时，用户同一时刻发来的聊天也计入这 15 次；反过来主 Agent 的长任务也能把自愈额度吃光。表现是「用例自愈失败」或「聊天突然被告知预算耗尽」，而真实原因与两者都无关。</p>
+  <p>现在用 <code>AsyncLocal</code> 存窗口（与 <code>TokenMeter</code> / <code>RunBudgetGuard</code> 同款），并带 <code>Parent</code> 链支持嵌套：内层自愈结束时还原到外层，而不是一律置空。<code>RepairCaptureIsolationTests</code> 用两个交错的异步流钉住「互不串味」。</p>
+</div>
+
+<h3 id="tools-approval"><span class="h3n">5.2</span>审批三态：为什么 Prohibited 必须先判</h3>
+
+<table>
+  <caption>ToolAccess 三档</caption>
+  <thead><tr><th style="width:18%">档位</th><th style="width:34%">含义</th><th>处理</th></tr></thead>
+  <tbody>
+    <tr><td><code>Prohibited</code></td><td>红线：即使你明确要求也拒绝</td><td>直接拒，日志 <code>[审批拒绝·禁止]</code>，<b>先于</b>模式判定</td></tr>
+    <tr><td><code>Explicit</code></td><td>需要授权：有副作用 / 不可逆</td><td>弹窗问，等明确 yes；一次批准只对这一动作用</td></tr>
+    <tr><td><code>Regular</code></td><td>只读或低风险</td><td>按模式放行</td></tr>
+  </tbody>
+</table>
+
+<div class="note bad">
+  <span class="t">★ 判定顺序不是风格问题：Auto 模式会连带关掉红线</span>
+  <p>Auto 模式是「用户图省事」的产物。如果把红线并进 <code>switch (mode)</code> 的某个分支，用户一开 Auto 就等于把「禁止 rm -rf」也一起关掉——<b>这正是二态模型的病根</b>。</p>
+  <p>另外两处同样容易写错：<b>① 拒绝必须带可执行替代</b>（<code>"{Reason} 替代方案：{Alternative}"</code>）——只说不行的拒绝，模型只会换个写法再来一次；<b>② 降级成文本时必须带 <code>reason=</code></b>——审批内容发给模型前必然降级成文本，<code>FunctionResultContent.Result</code> 才是真正的落点，不写在那里等于没写。</p>
+  <p><b>③ 红线正则不能用 <code>$</code> 收尾</b>：进来的是参数 JSON（<code>{"command":"rm -rf /"}</code>），<code>$</code> 只匹配整段末尾，于是 <code>rm -rf /</code> 全部漏判。要用 <code>(?![a-z0-9_])</code> 这样的负向前瞻。</p>
+</div>
+
+<h3 id="tools-truncate"><span class="h3n">5.3</span>截断的调用一律不执行</h3>
+
+<p>流式工具参数是分片到达、由框架「尽力抢救」式解析的。回复在 token 上限处被腰斩时，抢救出来的参数<b>可能完全合法</b>——能过 schema 校验、能点下去、能改文件——但它是半句话。所以策略是整批失败，让模型带着明确提示重发完整参数。</p>
+
+<p>这道闸门<b>只能</b>挂在工具执行层：<code>AgentService</code> 里那个 <code>FinishReason == Length</code> 判断是<b>事后</b>才知道的，那时工具早跑完了，副作用已经产生。</p>
+
+<h3 id="tools-prune"><span class="h3n">5.4</span>剪枝、短路与两个真实踩坑</h3>
+
+<div class="split">
+  <div class="card bad-c">
+    <div class="h">坑 1 · 只留头部会砍掉结论</div>
+    <p>电气 build/probe 的结论行（「异常 0 页，铁律违规 0 条」）在输出<b>末尾</b>。中间件砍到 800 字符后，AI 永远看不到结论，于是反复重跑或误判失败。</p>
+    <p>修法：<b>保留头尾 + 全文落盘 + 给 locator</b>。落盘失败不能把成功调用变成失败（尽力而为，退回原样输出）。</p>
+  </div>
+  <div class="card bad-c">
+    <div class="h">坑 2 · 不可执行的指引</div>
+    <p>旧文案「用更精确的选择器重取」用在 <code>read_file</code> 上没有对应参数，AI 只能原样重试同一调用——死循环。</p>
+    <p>修法：指引必须能落到下一次调用的参数上，或者直接告诉它「原始内容在哪」。</p>
+  </div>
+</div>
+
+<p>只读短路解决的是另一个形态：模型把同一条命令原样重跑，拿到被剪枝过的同样内容，于是换个目录再跑……一轮对话烧掉 20 多次请求（实测 318k 输入）。这里不「拦住它」（预算第 4 次才拦，前三照样真跑真发），而是<b>让重跑没有意义</b>。</p>
+
+<div class="note warn">
+  <span class="t">★ 只读缓存的三条边界</span>
+  <p><b>① 只读白名单</b>：任何写/执行类工具绝不缓存，副作用不可重放。<b>② 任何非缓存工具执行后整表清空</b>：模型刚写完文件再读，参数可能一模一样。宁可少省一点，也不能给错数据。<b>③ 失败结果不入缓存</b>：超时 / 网络错误要允许重试，缓存住等于把偶发故障钉成永久。</p>
+</div>
+
+<!-- ══════════════════════════ 6 ══════════════════════════ -->
+<h2 id="retry"><span class="num">06</span>重试与恢复</h2>
+
+<h3><span class="h3n">6.1</span>失败分类：把「该不该重试」变成有序判定</h3>
+
+<figure>
+<svg viewBox="0 0 960 600" role="img" aria-label="模型失败分类与崩溃恢复">
+  <defs>
+    <marker id="arrE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--dim2)"/>
+    </marker>
+  </defs>
+
+  <text class="xs" x="40" y="26">判定顺序：先认终态语义，再认瞬时故障</text>
+
+  <rect class="box-r" x="40" y="40" width="420" height="38" rx="8"/>
+  <text class="xs" x="56" y="64"><tspan style="fill:var(--red)">Cancelled</tspan> —— 取消 / 切会话：终态，绝不重试</text>
+
+  <rect class="box-r" x="40" y="88" width="420" height="38" rx="8"/>
+  <text class="xs" x="56" y="112"><tspan style="fill:var(--red)">Quota</tspan> —— 配额 / 计费 / 余额：等几秒不会充值</text>
+
+  <rect class="box-r" x="40" y="136" width="420" height="38" rx="8"/>
+  <text class="xs" x="56" y="160"><tspan style="fill:var(--red)">Auth</tspan> —— 401 / 403 / key 无效：要人处理</text>
+
+  <rect class="box-w" x="40" y="184" width="420" height="38" rx="8"/>
+  <text class="xs" x="56" y="208"><tspan style="fill:var(--warm)">ContextOverflow</tspan> —— 交压缩管线，不是重试</text>
+
+  <rect class="box-r" x="40" y="232" width="420" height="38" rx="8"/>
+  <text class="xs" x="56" y="256"><tspan style="fill:var(--red)">BadRequest</tspan> —— 400 / 422：原样重发必然再失败</text>
+
+  <rect class="box-g" x="40" y="280" width="420" height="38" rx="8"/>
+  <text class="xs" x="56" y="304"><tspan style="fill:var(--green)">Transient</tspan> —— 5xx / 限流 / 断流：可以重试</text>
+
+  <rect class="box" x="40" y="328" width="420" height="38" rx="8"/>
+  <text class="xs" x="56" y="352">Unknown —— 按<tspan style="fill:var(--fg)">不可重试</tspan>处理（宁可不重试）</text>
+
+  <rect class="box-a" x="40" y="386" width="420" height="62" rx="8"/>
+  <text class="xs" x="56" y="408" style="fill:var(--fg)">重试预算只在 Transient 上消耗</text>
+  <text class="xs" x="56" y="426">退避 + 上限；ModelRetry 是最内层，紧贴端点</text>
+  <text class="xs" x="56" y="443">所以摘要失败不会被叠成 4～16 次</text>
+
+  <path class="edge" d="M250,366 L250,382" marker-end="url(#arrE)"/>
+
+  <text class="xs" x="40" y="482" style="fill:var(--dim2)">★ 一条 "HTTP 429: quota exceeded" 若先落进「瞬时」，就会白烧一次重试预算。</text>
+
+  <!-- 右侧：恢复时间线 -->
+  <text class="xs" x="540" y="26">中断恢复：从日志算，不靠猜</text>
+
+  <path class="edge-d" d="M520,60 L520,470"/>
+
+  <circle cx="520" cy="72" r="4" fill="var(--teal)"/>
+  <text class="xs" x="540" y="68" style="fill:var(--fg)">turn/start</text>
+  <text class="xs" x="540" y="86">一轮 run 开始</text>
+
+  <circle cx="520" cy="128" r="4" fill="var(--teal)"/>
+  <text class="xs" x="540" y="124" style="fill:var(--fg)">tool/call（callId）</text>
+  <text class="xs" x="540" y="142">模型要求执行，副作用可能已经发生</text>
+
+  <circle cx="520" cy="192" r="4" fill="var(--red)"/>
+  <text class="xs" x="540" y="188" style="fill:var(--red)">✂ 进程退出 / 用户取消</text>
+  <text class="xs" x="540" y="206">日志停在「有 call 无 result」</text>
+
+  <circle cx="520" cy="262" r="4" fill="var(--warm)"/>
+  <text class="xs" x="540" y="258" style="fill:var(--fg)">CloseInterruptedRun 读日志</text>
+  <text class="xs" x="540" y="276">算出所有孤立 callId</text>
+
+  <circle cx="520" cy="326" r="4" fill="var(--warm)"/>
+  <text class="xs" x="540" y="322" style="fill:var(--fg)">按副作用分档给纪律</text>
+  <text class="xs" x="540" y="340">只读 ⇒ 可以直接重试</text>
+  <text class="xs" x="540" y="358">有副作用 ⇒ 可能已生效，先核实，别盲目重放</text>
+
+  <circle cx="520" cy="398" r="4" fill="var(--accent)"/>
+  <text class="xs" x="540" y="394" style="fill:var(--fg)">ToolCallRecovery 合成 error 结果</text>
+  <text class="xs" x="540" y="412">按 CallId 精确匹配，一次性消费</text>
+
+  <circle cx="520" cy="460" r="4" fill="var(--green)"/>
+  <text class="xs" x="540" y="456" style="fill:var(--fg)">下一次请求合法</text>
+  <text class="xs" x="540" y="474">tool_calls 必有配对，端点不再 400</text>
+</svg>
+<figcaption><b>图 6</b> 左边是「这一次失败要不要重试」，右边是「上一次运行死掉了怎么接着来」。两者都靠分类，不靠字符串直觉。</figcaption>
+</figure>
+
+<div class="note">
+  <span class="t">★ 两档纪律不能合成一句「状态未知」</span>
+  <p>只读工具中断了，正确的指令是「<b>可以直接重试</b>」；有副作用的工具中断了，正确的指令是「<b>可能已生效，别盲目重放，先核实</b>」。如果统一写成「状态未知」，模型会读成「那就再调一次」——于是副作用做了两遍。</p>
+  <p>所以 <code>ToolCallRecovery</code> 里存的是 <code>Dictionary&lt;string, string&gt;</code>（callId → 各自的措辞），而不是一个布尔标记。</p>
+</div>
+
+<p>另有一处容易混淆的分工：<code>ToolCallPairGuard</code> 处理「<b>压缩把中间某一侧删了</b>」——策略是成对删除，因为凭空造结果比缺结果更危险；<code>ToolCallRecovery</code> 处理「<b>上一次 run 被中断</b>」——调用确实发生过、结果永远不会有，补 error 结果才是诚实的表述。删掉调用会让模型以为自己没提过这个工具。</p>
+
+<!-- ══════════════════════════ 7 ══════════════════════════ -->
+<h2 id="history"><span class="num">07</span>历史与压缩：事件日志是唯一真源</h2>
+
+<p>历史的存储有两份：向量库 <code>chat_history.db</code>（按会话存消息）和会话事件日志 <code>&lt;sid&gt;.jsonl</code>（只追加的事件流）。真源是后者——因为只有它能表达「同一时刻有多条分支」。</p>
+
+<figure>
+<svg viewBox="0 0 960 720" role="img" aria-label="历史读取与压缩流水线">
+  <defs>
+    <marker id="arrF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--dim2)"/>
+    </marker>
+  </defs>
+
+  <rect class="box" x="90" y="30" width="400" height="56" rx="9"/>
+  <text class="s" x="108" y="53" style="fill:var(--fg)">会话事件日志 &lt;sid&gt;.jsonl</text>
+  <text class="xs" x="108" y="73">turn/start · message · tool/call · tool/result · leaf</text>
+
+  <rect class="box" x="90" y="118" width="400" height="56" rx="9"/>
+  <text class="s" x="108" y="141" style="fill:var(--fg)">读游标 session/leaf</text>
+  <text class="xs" x="108" y="161">记的是「我在哪条分支上」，不是末梢</text>
+
+  <rect class="box-a" x="90" y="206" width="400" height="58" rx="9"/>
+  <text class="s" x="108" y="229" style="fill:var(--fg)">AdvanceToTip：沿 parentId 下探到末梢</text>
+  <text class="xs" x="108" y="249">多子节点取最新；带 visited 防环</text>
+
+  <rect class="box" x="90" y="296" width="400" height="56" rx="9"/>
+  <text class="s" x="108" y="319" style="fill:var(--fg)">回溯成路径 ReadPath(sessionId, leafId)</text>
+  <text class="xs" x="108" y="339">断链就截断，不猜（猜出来的历史会喂错上下文）</text>
+
+  <path class="box-w" d="M290,394 L450,434 L290,474 L130,434 Z"/>
+  <text class="s" x="290" y="439" text-anchor="middle" style="fill:var(--fg)">超出字符预算？</text>
+
+  <rect class="box" x="90" y="500" width="400" height="54" rx="9"/>
+  <text class="s" x="108" y="522" style="fill:var(--fg)">TrimToBudget：从头部削</text>
+  <text class="xs" x="108" y="541">先挪代价上限，再做配对（否则削出孤儿）</text>
+
+  <rect class="box" x="90" y="582" width="400" height="54" rx="9"/>
+  <text class="s" x="108" y="604" style="fill:var(--fg)">CompactAsync：&lt;analysis&gt; + &lt;summary&gt;</text>
+  <text class="xs" x="108" y="623">强制禁工具；指纹混入工具结果原文</text>
+
+  <rect class="box-t" x="90" y="664" width="400" height="42" rx="9"/>
+  <text class="s" x="290" y="691" text-anchor="middle" style="fill:var(--fg)">发给模型</text>
+
+  <!-- 箭头 -->
+  <path class="edge" d="M290,86 L290,114" marker-end="url(#arrF)"/>
+  <path class="edge" d="M290,174 L290,202" marker-end="url(#arrF)"/>
+  <path class="edge" d="M290,264 L290,292" marker-end="url(#arrF)"/>
+  <path class="edge" d="M290,352 L290,390" marker-end="url(#arrF)"/>
+  <path class="edge" d="M290,474 L290,496" marker-end="url(#arrF)"/>
+  <text class="xs" x="298" y="490">是</text>
+  <path class="edge" d="M290,554 L290,578" marker-end="url(#arrF)"/>
+  <path class="edge" d="M290,636 L290,660" marker-end="url(#arrF)"/>
+
+  <!-- 绕过 -->
+  <path class="edge-d" d="M450,434 L500,434 L500,685 L494,685" marker-end="url(#arrF)"/>
+  <text class="xs" x="510" y="418">否（预算内，不摘要）</text>
+
+  <!-- 右侧说明 -->
+  <rect class="box" x="560" y="118" width="360" height="58" rx="9"/>
+  <text class="xs" x="576" y="140" style="fill:var(--fg)">回落路径：向量库 chat_history.db</text>
+  <text class="xs" x="576" y="158">ReadPath 为空（老会话 schema 1/2 没有 parentId）</text>
+  <text class="xs" x="576" y="174">才走行序，行为不变</text>
+  <path class="edge-d" d="M490,147 L556,147"/>
+
+  <rect class="box-w" x="560" y="206" width="360" height="58" rx="9"/>
+  <text class="xs" x="576" y="228" style="fill:var(--warm)">★ 游标真 bug</text>
+  <text class="xs" x="576" y="246">切换 leaf 后继续追加，第一次读只返回到切换点</text>
+  <text class="xs" x="576" y="262">——因为它记的是「分支」不是「末梢」</text>
+  <path class="edge-d" d="M490,235 L556,235"/>
+
+  <rect class="box-r" x="560" y="578" width="360" height="72" rx="9"/>
+  <text class="xs" x="576" y="600" style="fill:var(--red)">压缩必须挂在历史读取侧</text>
+  <text class="xs" x="576" y="618">挂回 chatClient 会触发 State.MessageGroups 全量重建</text>
+  <text class="xs" x="576" y="636">＋整份消息写进 StateBag</text>
+  <path class="edge-d" d="M490,609 L556,609"/>
+
+  <rect class="box-g" x="560" y="664" width="360" height="44" rx="9"/>
+  <text class="xs" x="576" y="691">之后才是业务逻辑：文档、写文件、跑测试……</text>
+</svg>
+<figcaption><b>图 7</b> 读历史不是「按行扫一遍」。行序只是追加顺序，父子关系才是结构；而游标要下探到末梢，否则分叉之后读到的永远是切换点。</figcaption>
+</figure>
+
+<h3><span class="h3n">7.1</span>数据一直是对的，错的是读法</h3>
+
+<p>日志里每条消息都带 <code>msgId</code> 与 <code>parentId</code>，从来没错过。错的是「按文件行序读」——那等于假设「追加顺序 = 对话顺序」，一旦用户回退到某条消息重问，两条分支的消息会交替出现，读出来就是一段根本没发生过的对话。</p>
+
+<div class="note">
+  <span class="t">★ 游标记「在哪条分支」，不记「末梢在哪」</span>
+  <p><code>session/leaf</code> 是一次「切到这条分支」的声明，只追加、不修改。所以读路径必须两步：<b>先沿 parentId 下探到末梢</b>（<code>AdvanceToTip</code>），<b>再从末梢回溯</b>。切到某个 leaf 之后又继续追加消息，如果只从 leaf 回溯，就会漏掉切换后新增的那几条——这是实现时抓到的真 bug。</p>
+</div>
+
+<p>分叉（fork）另有两条硬约束：<b>必须重新分配 <code>msgId</code></b>（复用会撞），<b>必须同步 <code>LastMessageIdByPath</code></b>（否则下一条消息挂到旧分支尾巴上，两条分支串线）。</p>
+
+<h3><span class="h3n">7.2</span>裁剪与摘要：先削头，再总结</h3>
+
+<ul>
+  <li><b>削头</b>（<code>TrimToBudget</code>）：从最早的消息开始丢，因为最近的上下文最有用。但要在配对之前先挪代价上限——否则会把一个 <code>tool_call</code> 削掉、留下它的 <code>tool_result</code>，下一轮直接被端点拒。</li>
+  <li><b>摘要</b>（<code>CompactAsync</code>）：<code>&lt;analysis&gt;</code> + <code>&lt;summary&gt;</code> 两段结构，<b>强制禁用工具</b>（摘要请求里挂工具，模型会把摘要任务做成一次工具调用）。</li>
+  <li><b>指纹</b>：<code>CompactionMemoCache</code> 只在「完全相同 / 追加且保留尾巴」时复用，且指纹必须混入 <code>FunctionResultContent.Result</code>——否则工具结果变了、摘要却还是老的。</li>
+  <li><b>修补</b>：压缩后由 <code>ToolCallPairGuard</code> 扫一遍孤儿结果与悬空调用，成对删除（不造结果）。</li>
+</ul>
+
+<!-- ══════════════════════════ 8 ══════════════════════════ -->
+<h2 id="ask"><span class="num">08</span>提问：把决定权交回人</h2>
+
+<p><code>AskUser(question, choices)</code> 是一个工具，不是界面按钮。这意味着「什么时候该问」由模型判断——方案需要拍板、缺关键信息、操作不可逆要确认——而不是写死流程。</p>
+
+<table>
+  <caption>提问的四条硬约束</caption>
+  <thead><tr><th style="width:30%">约束</th><th>原因</th></tr></thead>
+  <tbody>
+    <tr><td>每次 run 最多 8 次<br><code>MaxAsksPerRun</code></td><td>防止模型把「问清楚」变成「不动脑」。超限后返回「基于现有信息继续，请在正文里说明你的假设」。</td></tr>
+    <tr><td>免审批</td><td>提问本身无副作用。要两次弹窗（审批一次 + 提问一次）就没法用了。</td></tr>
+    <tr><td>取消的文案必须是「没答 + 继续」</td><td><b>绝不能写「失败 / 未获取」</b>——那会让模型以为提问失败、原样重试同一个问题，于是死循环。</td></tr>
+    <tr><td>多来源澄清合并成一次</td><td>同时派了三个子 Agent、每个都缺东西时，一次列清每个来源缺什么，而不是连问三次。</td></tr>
+  </tbody>
+</table>
+
+<div class="note warn">
+  <span class="t">★ 阻塞式弹窗会骗过看门狗</span>
+  <p>提问和审批都是同步阻塞的：用户不点，流式枚举就停在那里，<code>onChunk</code> 不再被调用。如果 30 秒无输出就报警「服务端卡了」，用户会在正看着弹窗的时候收到一条误导提示。所以 watchdog 有一个前置判断：<b>审批待定时视为有活动</b>，刷新计时，等审批结束再重新计 30 秒。</p>
+</div>
+
+<p>子 Agent 有自己独立的 <code>InteractionTools</code> 实例（署名自己的名字），所以「<b>子 Agent 问的问题你看得见是谁问的</b>」；而它看不到主对话，因此任务描述必须自包含——这也是「任务描述本身就是授权边界」那条纪律的由来。</p>
+
+<!-- ══════════════════════════ 9 ══════════════════════════ -->
+<h2 id="queue"><span class="num">09</span>任务队列：五个不同的队列，别混</h2>
+
+<p>「队列」在这个系统里指五件不同的事，它们的作用域、消费时机、失败后果都不一样。</p>
+
+<table>
+  <caption>五类队列</caption>
+  <thead><tr><th style="width:20%">队列</th><th style="width:26%">作用域</th><th style="width:26%">消费时机</th><th>失败后果</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><b>待发送队列</b><br><code>MessageQueue</code></td>
+      <td>UI，跨 run</td>
+      <td>当前 run 结束后按序发送</td>
+      <td>用户按过停止则不续跑；条目可编辑删除</td>
+    </tr>
+    <tr>
+      <td><b>插话队列</b><br><code>_steerQueue</code></td>
+      <td>单个 run 内</td>
+      <td>下一个工具边界（下次模型请求前）</td>
+      <td>晚于最后一个边界到达的会被清空并记 warn</td>
+    </tr>
+    <tr>
+      <td><b>审批轮</b><br><code>approvalRequests</code></td>
+      <td>一轮响应内，可含多条</td>
+      <td>逐条裁决后打包成一条 User 消息</td>
+      <td>超过 60 轮 → <code>ApprovalLimit</code>；连续 3 轮全拒 → <code>DenialLoop</code></td>
+    </tr>
+    <tr>
+      <td><b>异步子 Agent 任务</b><br><code>StartSubAgent</code></td>
+      <td>跨 run，进程内</td>
+      <td><code>CheckSubAgent</code> 拉取进度与结果</td>
+      <td>委派深度 ≤ 2（主 → 子 → 孙）；孙以下不再挂委派工具</td>
+    </tr>
+    <tr>
+      <td><b>待办清单</b><br><code>TodoWrite</code></td>
+      <td>会话内</td>
+      <td>模型自己读改写，进上下文当计划载体</td>
+      <td>只是文本，不驱动执行——真正驱动执行的是内层工具循环</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>把「待发送队列」做成队列、把「运行中插话」做成插话，是一个刻意的区分：<b>排队的语义是「等你说完」，插话的语义是「我现在就要改」</b>。旧实现只有前者，于是「发现方向错了」的唯一出路是点停止重发——前一轮产出全部作废。</p>
+
+<div class="note">
+  <span class="t">★ 子 Agent 实例是复用的，因为建 Agent 很贵</span>
+  <p>每次新建一个子 Agent，都要把整套工具 schema 重送一遍——这是委派路线上最主要的 token 开销。所以 <code>SubAgentHost</code> 按「定义 + 工具集」缓存实例。但复用带来一个新的坑：实例态（<code>_callTrace</code>、<code>_reportedSteps</code>）跨 run 只增不清，会导致第二次委派一次回调都不发。所以 <code>ResetPerRunState</code> 必须在 run 开头跑。</p>
+</div>
+
+<!-- ══════════════════════════ 10 ══════════════════════════ -->
+<h2 id="output"><span class="num">10</span>输出与结局：三条通道分开走</h2>
+
+<figure>
+<svg viewBox="0 0 960 420" role="img" aria-label="输出通道">
+  <defs>
+    <marker id="arrH" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--dim2)"/>
+    </marker>
+  </defs>
+
+  <text class="xs" x="40" y="52">三条通道分开的意义：</text>
+  <text class="xs" x="40" y="72">提示条混进正文后，复制要特判、导出要特判、</text>
+  <text class="xs" x="40" y="90">重新打开会话还会消失（历史从库里重建）。</text>
+  <text class="xs" x="40" y="116" style="fill:var(--dim2)">看门人：AgentRunOutcomeTests 钉住「正文只有模型说的话」。</text>
+
+  <rect class="box-a" x="40" y="150" width="240" height="80" rx="10"/>
+  <text class="s" x="160" y="182" text-anchor="middle" style="fill:var(--fg)">一次 run</text>
+  <text class="xs" x="160" y="203" text-anchor="middle">SendStreamingCoreAsync</text>
+
+  <rect class="box" x="380" y="34" width="250" height="66" rx="9"/>
+  <text class="s" x="398" y="57" style="fill:var(--fg)">onChunk · 正文</text>
+  <text class="xs" x="398" y="78">SplitThink 跨块切分，只留模型说的话</text>
+
+  <rect class="box" x="380" y="144" width="250" height="66" rx="9"/>
+  <text class="s" x="398" y="167" style="fill:var(--fg)">onReasoning · 思考</text>
+  <text class="xs" x="398" y="188">折叠区展示，不计入「无终答」判据</text>
+
+  <rect class="box-w" x="380" y="254" width="250" height="66" rx="9"/>
+  <text class="s" x="398" y="277" style="fill:var(--fg)">AgentNotice · 提示条</text>
+  <text class="xs" x="398" y="298">结构化、不进正文、可带「继续」按钮</text>
+
+  <rect class="box-t" x="700" y="144" width="220" height="66" rx="9"/>
+  <text class="s" x="718" y="167" style="fill:var(--fg)">AgentRunOutcome</text>
+  <text class="xs" x="718" y="188">Status + StopReason + Notices</text>
+
+  <path class="edge" d="M280,168 L316,168 L316,67 L376,67" marker-end="url(#arrH)"/>
+  <path class="edge" d="M280,177 L376,177" marker-end="url(#arrH)"/>
+  <path class="edge" d="M280,212 L316,212 L316,287 L376,287" marker-end="url(#arrH)"/>
+
+  <path class="edge-d" d="M160,230 L160,356 L810,356 L810,214" marker-end="url(#arrH)"/>
+  <text class="xs" x="172" y="342">run 结束时收口一次：结局与提示条同时产出</text>
+</svg>
+<figcaption><b>图 8</b> 正文、思考、提示条、结局是四条不同用途的流。混在一起时每一个下游功能都要特判，最后总有一处漏掉。</figcaption>
+</figure>
+
+<p>流式刷新还有一个必须记住的陷阱：<b>旧快照会覆盖收尾</b>。Background 优先级 <code>BeginInvoke</code> 排队的刷新，加上 <code>finally</code> 里 <code>InvokeAsync(Normal)</code> 的收尾，可能让「收尾先跑、旧快照后跑」——气泡停在半句，而库里是完整的。判据很好用：先看 <code>&lt;sid&gt;.messages.jsonl</code> 里 text 的长度，再判断是不是渲染层的问题。修法是代次闸门（<code>flushSeq</code> / <code>appliedSeq</code>），不能靠 FIFO。</p>
+
+<!-- ══════════════════════════ 11 ══════════════════════════ -->
+<h2 id="subagent"><span class="num">11</span>子 Agent 委派：把活交出去，控制权不交</h2>
+
+<p>委派被做成<b>一个工具</b>，不是把发言权交出去。主 Agent 调 <code>RunSubAgent</code>，子 Agent 跑完把结果当工具返回值交回来——用户看到的仍是一条对话，会话归属与审批署名都不用重做。框架的 Handoff / GroupChat 会把发言权转移，v1 刻意不碰。</p>
+
+<figure>
+<svg viewBox="0 0 960 400" role="img" aria-label="子 Agent 委派结构">
+  <defs>
+    <marker id="arrS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--dim2)"/>
+    </marker>
+  </defs>
+
+  <rect class="box-a" x="24" y="118" width="168" height="104" rx="10"/>
+  <rect x="24" y="118" width="5" height="104" rx="2.5" fill="var(--accent)"/>
+  <text class="ttl" x="42" y="146">主 Agent</text>
+  <text class="s" x="42" y="168">派不派，它自己定</text>
+  <text class="xs" x="42" y="190">RunSubAgent · 同步</text>
+  <text class="xs" x="42" y="208">StartSubAgent · 异步</text>
+
+  <rect class="box-w" x="232" y="88" width="200" height="164" rx="10"/>
+  <text class="ttl" x="250" y="114">委派闸门</text>
+  <text class="xs" x="250" y="138">授权池 ＝ 定义 tools:</text>
+  <text class="xs" x="250" y="160">深度 ≤ 2</text>
+  <text class="xs" x="250" y="182">同 key 串行（排队 5 分）</text>
+  <text class="xs" x="250" y="204">超时 12～25 分</text>
+  <text class="xs" x="250" y="226">maxTurns 代码级硬闸</text>
+
+  <rect x="470" y="24" width="468" height="284" rx="12" fill="none" stroke="var(--line2)" stroke-width="1.2" stroke-dasharray="6 5"/>
+  <text class="xs" x="486" y="44">8 个子 Agent · 定义即授权</text>
+
+  <rect class="box" x="486" y="52" width="210" height="48" rx="9"/>
+  <text class="s" x="500" y="72" style="fill:var(--fg)">test-executor</text>
+  <text class="xs" x="500" y="90">测试执行员 · 15 工具 · 12m</text>
+
+  <rect class="box" x="706" y="52" width="210" height="48" rx="9"/>
+  <text class="s" x="720" y="72" style="fill:var(--fg)">artifact-builder</text>
+  <text class="xs" x="720" y="90">产物工匠 · 14 工具 · 25m</text>
+
+  <rect class="box" x="486" y="106" width="210" height="48" rx="9"/>
+  <text class="s" x="500" y="126" style="fill:var(--fg)">security-scanner</text>
+  <text class="xs" x="500" y="144">安全扫描员 · 12 工具 · 20m</text>
+
+  <rect class="box" x="706" y="106" width="210" height="48" rx="9"/>
+  <text class="s" x="720" y="126" style="fill:var(--fg)">ops-runner</text>
+  <text class="xs" x="720" y="144">主机运维员 · 12 工具 · 15m</text>
+
+  <rect class="box" x="486" y="160" width="210" height="48" rx="9"/>
+  <text class="s" x="500" y="180" style="fill:var(--fg)">architecture-reader</text>
+  <text class="xs" x="500" y="198">架构阅读员 · 11 工具 · 15m</text>
+
+  <rect class="box" x="706" y="160" width="210" height="48" rx="9"/>
+  <text class="s" x="720" y="180" style="fill:var(--fg)">requirements-analyst</text>
+  <text class="xs" x="720" y="198">需求分析师 · 11 工具 · 15m</text>
+
+  <rect class="box" x="486" y="214" width="210" height="48" rx="9"/>
+  <text class="s" x="500" y="234" style="fill:var(--fg)">control-engineer</text>
+  <text class="xs" x="500" y="252">自控工程师 · 10 工具 · 20m</text>
+
+  <rect class="box-t" x="706" y="214" width="210" height="48" rx="9"/>
+  <text class="s" x="720" y="234" style="fill:var(--fg)">electrical-drafting</text>
+  <text class="xs" x="720" y="252">电气绘图员 · 7 工具 · 25m</text>
+
+  <text class="xs" x="486" y="292">每次委派重置会话 · 连败 2 次转人工 · 唯一持持久 shell 的是电气绘图员</text>
+
+  <path class="edge" d="M192,170 L228,170" marker-end="url(#arrS)"/>
+  <path class="edge" d="M432,170 L466,170" marker-end="url(#arrS)"/>
+
+  <path class="edge-d" d="M486,304 L486,344 L100,344 L100,226" marker-end="url(#arrS)"/>
+  <text class="xs" x="512" y="338">结果当工具返回值交回（异步则先写黑板，完成时叫醒父级）</text>
+
+  <text class="xs" x="40" y="380">「控制权不交」的判据：子 Agent 不能改父会话、不能替父回答、审批署自己的名。</text>
+</svg>
+<figcaption><b>图 9</b> 委派是三层同一份约束：闸门在中间，8 个定义在右边，回流在底部。左侧的主 Agent 始终持有「这一步做不做、派不派」的决定权。</figcaption>
+</figure>
+
+<h3 id="subagent-gate"><span class="h3n">11.1</span>派给谁：确定性判据，不是再问一次模型</h3>
+
+<p><code>SubAgentRoutePolicy.Recommend</code> 只做一件事：拿用户这句话，命中「工具路由组」与「词库委派意图」，算出建议派给哪几个 Worker。它<b>不调用模型</b>——让主 Agent 先花一次调用判断派谁，等于给每个任务加一轮完整推理加一次工具循环，而词表本来就是现成的。</p>
+
+<table>
+  <caption>三层路由的分工（共用同一份意图词表，新增第二份就会分叉）</caption>
+  <thead><tr><th style="width:16%">层</th><th style="width:24%">落点</th><th>产出</th><th style="width:18%">强制力</th></tr></thead>
+  <tbody>
+    <tr><td>意图路由</td><td><code>ToolRouting</code></td><td>本轮挂载哪些工具（≤ 28）</td><td>强制，直接改 <code>options.Tools</code></td></tr>
+    <tr><td>委派建议</td><td><code>SubAgentRoutePolicy</code></td><td><code>[委派路由]</code> 一句提示</td><td>只建议，不拦也不派</td></tr>
+    <tr><td>Worker 授权</td><td><code>AgentRegistry</code> 定义</td><td>该 Worker 的工具池</td><td>强制，装配期算定</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <span class="t">★ 建议的措辞是「多步、需要独立上下文的活优先派；一步能做完的自己做」</span>
+  <p>提示里点名了 <code>ListSubAgents</code> 的「本次不可用」标记：某个定义声明的工具全被否决或名字拼错时，<code>HasUsableTools</code> 会先把它筛掉——否则主 Agent 派出去再拿一句「缺工具」回来，白烧一整段委派。</p>
+  <p>推荐顺序按 <code>AllAgentKeys</code> 固定，不用 <code>HashSet</code> 的枚举顺序：提示词逐字进前缀缓存，同一句话每轮换序会把缓存打散。</p>
+</div>
+
+<h3 id="subagent-edge"><span class="h3n">11.2</span>九条硬边界：每一条都对应一次真实故障</h3>
+
+<table>
+  <caption>派活前必须知道的九条（委派链的判据全在定义文件与 <code>SubAgentHost</code>）</caption>
+  <thead><tr><th style="width:6%">#</th><th style="width:24%">边界</th><th>实际行为与后果</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>会话是干净的</td><td>每次委派 <code>ResetSession</code>，它看不到本对话；旧库行一并清掉，否则孤儿 key 把库撑大</td></tr>
+    <tr><td>2</td><td>同 key 串行</td><td>实例按定义缓存复用，同一 Worker 的多件活共用一把锁，排队超 5 分钟放弃</td></tr>
+    <tr><td>3</td><td>授权独立于父</td><td>按定义文件 <code>tools:</code> 算，不是父的白名单；<code>test-executor</code> 没有 shell、不能写文件</td></tr>
+    <tr><td>4</td><td>超时是硬闸</td><td>到点中止并可单独取消；55 条用例约 10 分钟，已贴近 12 分钟上限</td></tr>
+    <tr><td>5</td><td>深度上限 2</td><td>它能再往下派一层，再深被挡；别设计三层委派链</td></tr>
+    <tr><td>6</td><td>shell 归属</td><td>8 个里只有 <code>electrical-drafting</code> 持持久 shell，其余依赖 cwd 的连锁命令不可用</td></tr>
+    <tr><td>7</td><td>失败结构化</td><td>返回以 <code>[stopReason: error][isError: true]</code> 开头，父级不能当事实引用，也不能原样重派</td></tr>
+    <tr><td>8</td><td>连败 2 次转人工</td><td>文案从「要不要重派」改成「停下来转述给用户」；一次委派几分钟，不设闸会连烧十几分钟</td></tr>
+    <tr><td>9</td><td>读的是产品用例库</td><td><code>test-executor</code> 的 <code>RunSelectedTestCases</code> 读库里那批（<code>DEF-*</code>），不是 <code>cases/*.json</code>；派前先 <code>GetAvailableTestCases</code> 对名字</td></tr>
+  </tbody>
+</table>
+
+<div class="note warn">
+  <span class="t">★ 第 9 条是最容易踩的一条</span>
+  <p>同一批用例有两个副本、两个入口：脚本读 <code>cases/*.json</code>，Worker 读产品用例库。以为「派 worker 跑那 55 条」时，实际跑的是库里那份——数量对不上，而报告只写「按名字匹配到 N 条」，从报告里看不出是两套数据。</p>
+</div>
+
+<!-- ══════════════════════════ 12 ══════════════════════════ -->
+<h2 id="orchestration"><span class="num">12</span>编排：什么时候用图，什么时候用工具</h2>
+
+<p>这套系统里有<b>两条</b>编排路径，不是一条。选哪条看的不是「哪个更先进」，而是<b>下一步由谁决定</b>。</p>
+
+<table>
+  <caption>判据：能不能事先把阶段画出来</caption>
+  <thead><tr><th style="width:22%">形态</th><th style="width:26%">用什么</th><th>为什么</th></tr></thead>
+  <tbody>
+    <tr><td>阶段固定、有回环、要人在环卡一道</td><td><b>MAF <code>Workflow</code> 图</b></td><td>拓扑可以写死：谁接谁、打回回到哪个节点、超几次放弃。图能表达「环」，提示词不能</td></tr>
+    <tr><td>开放式：下一步取决于用户说什么</td><td><b>工具委派</b></td><td>画不出图。主 Agent 自己决定做还是派，用户随时插话改变方向</td></tr>
+  </tbody>
+</table>
+
+<h3 id="orch-generation"><span class="h3n">12.1</span>生成链：一张带两个环的图</h3>
+
+<p><code>GenerationWorkflow</code> 用 <code>WorkflowBuilder</code> 连边，四个 <code>Executor&lt;T&gt;</code> 是图节点，<code>InProcessExecution.RunStreamingAsync</code> 跑图。</p>
+
+<figure>
+<svg viewBox="0 0 960 320" role="img" aria-label="生成工作流的图结构">
+  <defs>
+    <marker id="arrW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--dim2)"/>
+    </marker>
+  </defs>
+
+  <rect class="box" x="30" y="80" width="150" height="56" rx="9"/>
+  <text class="s" x="105" y="102" text-anchor="middle" style="fill:var(--fg)">生成草稿</text>
+  <text class="xs" x="105" y="121" text-anchor="middle">GenerationDraft</text>
+
+  <rect class="box" x="210" y="80" width="150" height="56" rx="9"/>
+  <text class="s" x="285" y="102" text-anchor="middle" style="fill:var(--fg)">AI 审计</text>
+  <text class="xs" x="285" y="121" text-anchor="middle">评分 + 问题清单</text>
+
+  <rect class="box-w" x="390" y="80" width="150" height="56" rx="9"/>
+  <text class="s" x="465" y="102" text-anchor="middle" style="fill:var(--fg)">闸门</text>
+  <text class="xs" x="465" y="121" text-anchor="middle">PassScore / MaxAttempts</text>
+
+  <rect class="box-a" x="570" y="80" width="150" height="56" rx="9"/>
+  <text class="s" x="645" y="102" text-anchor="middle" style="fill:var(--fg)">人工端口</text>
+  <text class="xs" x="645" y="121" text-anchor="middle">仅 RequireHumanApproval</text>
+
+  <rect class="box-t" x="750" y="80" width="150" height="56" rx="9"/>
+  <text class="s" x="825" y="102" text-anchor="middle" style="fill:var(--fg)">决策 / 交付</text>
+  <text class="xs" x="825" y="121" text-anchor="middle">WithOutputFrom</text>
+
+  <path class="edge" d="M180,108 L206,108" marker-end="url(#arrW)"/>
+  <path class="edge" d="M360,108 L386,108" marker-end="url(#arrW)"/>
+  <path class="edge" d="M540,108 L566,108" marker-end="url(#arrW)"/>
+  <path class="edge" d="M720,108 L746,108" marker-end="url(#arrW)"/>
+
+  <path class="edge-d" d="M465,136 L465,196 L90,196 L90,140" marker-end="url(#arrW)"/>
+  <text class="xs" x="480" y="189">不达标 → 打回重生成</text>
+
+  <path class="edge-d" d="M825,136 L825,246 L130,246 L130,140" marker-end="url(#arrW)"/>
+  <text class="xs" x="600" y="238">人工打回也回到生成</text>
+
+  <text class="xs" x="30" y="292">两条回环都受 MaxAttempts 约束：超限时带着最后一次的问题清单返回失败，而不是无限重试。</text>
+</svg>
+<figcaption><b>图 10</b> 生成链的拓扑。<b>两个环是这张图存在的理由</b>——AI 自动打回与人工打回分别回到同一个起点，用提示词表达不了「回到第几步」。</figcaption>
+</figure>
+
+<div class="note">
+  <span class="t">★ 人工审批是「图里的一个节点」，不是外层 if</span>
+  <p><code>RequireHumanApproval</code> 为真时，图里插入 <code>GenerationReviewPort</code> 与 <code>GenerationDecisionExecutor</code>：<code>gate → port → decision → generator</code>。<code>WithOutputFrom(decision)</code> 指定出口，所以「谁算最终产物」由图决定，不由调用方猜。</p>
+  <p>这也解释了为什么它不能用工具委派实现：人工可能打回<b>第三次</b>，而「打回到哪」是拓扑信息，主 Agent 的对话里没有位置放它。</p>
+</div>
+
+<h3 id="orch-test"><span class="h3n">12.2</span>执行链：同一套图，节点换成步骤</h3>
+
+<p><code>TestWorkflow</code> 用同样的 <code>WorkflowBuilder</code>，但节点是执行期的阶段：</p>
+
+<table>
+  <caption>执行链的图节点（<code>ScriptRunnerExecutor</code> 起）</caption>
+  <thead><tr><th style="width:24%">节点</th><th>做什么</th><th style="width:26%">失败去哪</th></tr></thead>
+  <tbody>
+    <tr><td><code>ScriptRunner</code></td><td>按录制语句直接执行（不含 AI）</td><td>交给 <code>ReviewGate</code> 判性质</td></tr>
+    <tr><td><code>ReviewGate</code></td><td>判「定位类失败」还是「断言/业务不符」</td><td>定位类 → AiRepair；否则 → 人工</td></tr>
+    <tr><td><code>AiRepair</code></td><td>在 15 次工具预算内改定位，不改断言</td><td>仍失败 → 人工</td></tr>
+    <tr><td><code>HumanReview</code></td><td>等待人的决定（重试 / 重定向 / 跳过 / 强制通过）</td><td>无人值守时直接 Abort</td></tr>
+  </tbody>
+</table>
+
+<div class="note warn">
+  <span class="t">★ 为什么不再引入 MAF 的 Handoff / GroupChat</span>
+  <p>它们的共同前提是<b>交出控制权</b>：发言权在 agent 之间转移，会话归属、审批署名、插话语义都要跟着重做。这套系统的对话主链要求「用户始终只跟一个 Agent 说话」，所以那三套用不上。</p>
+  <p>用了的是 <b>图</b>（Workflow）——因为它不转移发言权，只是把「下一步是谁」写死；以及<b>工具委派</b>——因为它把子 Agent 变成一次函数调用，控制权仍在主 Agent 手里。两者都不破坏会话归属。</p>
+</div>
+
+<!-- ══════════════════════════ 13 ══════════════════════════ -->
+<h2 id="rules"><span class="num">13</span>判据速查</h2>
+
+<table>
+  <caption>改这块代码前最该先读的 18 条</caption>
+  <thead><tr><th style="width:26%">判据</th><th>一句话</th><th style="width:22%">看门人</th></tr></thead>
+  <tbody>
+    <tr><td>两层循环</td><td>审批要人点按钮，所以框架只能结束本轮；外层 while 是为此存在的</td><td>—</td></tr>
+    <tr><td>审批计数在循环外</td><td>写在循环内会被每轮重置，60 永远到不了 → 无限弹窗</td><td><code>verify-tool-approval</code> C4</td></tr>
+    <tr><td>Prohibited 先于 switch(mode)</td><td>否则 Auto 模式把红线一起关掉</td><td><code>ToolAccessPolicyTests</code></td></tr>
+    <tr><td>拒绝必须带替代</td><td>降级成文本时要带 <code>reason=</code>，那才是给模型的落点</td><td>S4x / S4y</td></tr>
+    <tr><td>红线正则不用 <code>$</code></td><td>进来是参数 JSON，<code>$</code> 只匹配整段末尾</td><td><code>ToolAccessPolicyTests</code></td></tr>
+    <tr><td>顺序即成本</td><td>Instructions 顺序拼接、缓存前缀匹配；RAG 必须在尾段</td><td><code>ContextProviderOrderTests</code></td></tr>
+    <tr><td>内容确定性</td><td>稳定块不许读时间 / 随机 / Guid / 会话状态；两次装配字节相同</td><td><code>StabilityOrderTests</code></td></tr>
+    <tr><td>一次物化再下发</td><td>量一遍再枚举一遍，会把只能枚举一次的序列喂成空</td><td>U23</td></tr>
+    <tr><td>三段指纹 + 分隔符</td><td>分隔符不可省：哈希会撞、字节不会</td><td>U22</td></tr>
+    <tr><td>两档副作用纪律</td><td>「状态未知」会被读成「再调一次」⇒ 副作用做两遍</td><td>U24</td></tr>
+    <tr><td>游标要下探</td><td>游标记「在哪条分支」，读路径必须 <code>AdvanceToTip</code></td><td>U25</td></tr>
+    <tr><td>压缩挂历史读取侧</td><td>挂回 chatClient ⇒ State.MessageGroups 全量重建</td><td><code>AgentRuntimeAuditBatch3Tests</code></td></tr>
+    <tr><td>父子共享计数、各自上限</td><td>共享上限会把子 Agent 的 maxTurns 吃掉</td><td><code>AgentRuntimeAuditBatch5Tests</code></td></tr>
+    <tr><td>不说就不会发生</td><td>代码只硬拦一部分，「先别去撞」只能靠提示词</td><td><code>verify-agent-discipline</code></td></tr>
+    <tr><td>工具组 ≠ 权限边界</td><td>组只管「发不发 schema」，拦不拦看 <code>ToolAccessPolicy</code> 与审批</td><td><code>verify-tool-routing-coverage</code></td></tr>
+    <tr><td>两套用例副本</td><td>脚本读 <code>cases/*.json</code>，Worker 读产品用例库（<code>DEF-*</code>）；派前先对名字与条数</td><td><code>verify-app-sop</code> A25</td></tr>
+    <tr><td>一次会话只有一个 run</td><td>并发 run 共用 <code>_session</code> ⇒ 串话；闸门语义是拒绝，不是排队</td><td><code>SingleFlightGateTests</code></td></tr>
+    <tr><td>自愈预算按异步流隔离</td><td><code>static</code> 会让聊天与自愈互相吃额度，表现为「自愈莫名失败」</td><td><code>RepairCaptureIsolationTests</code></td></tr>
+  </tbody>
+</table>
+
+<div class="note good">
+  <span class="t">这套结构里最值得带走的三句话</span>
+  <p><b>一、顺序是语义。</b>Provider 的顺序决定缓存成本，闸门的顺序决定浪费多少 token，审批判定的顺序决定红线还在不在。这些顺序都没有编译期保护，全靠门禁钉住。</p>
+  <p><b>二、沉默是最贵的 bug。</b>半句话的回复、停在半路的任务、被预算拦下后空空的回答——每一种都必须有一条结构化提示。用户看不到原因时，会以为产品坏了，然后重发一遍。</p>
+  <p><b>三、诚实优先于聪明。</b>结果未知就标未知、断链就截断不猜、中断的调用补 error 而不是假装成功。所有为了「看起来更顺」而编造的状态，最终都会变成一次错的动作。</p>
+</div>
+
+<footer>
+  依据代码：<code>src/Agent/Services/AgentService.cs</code> · <code>AgentFactory.cs</code> · <code>AgentRegistry.cs</code> · <code>SubAgentHost.cs</code> · <code>src/Agent/Tools/SubAgentTools.cs</code> · <code>SubAgentRoutePolicy.cs</code> · <code>ToolRoutingCatalog.cs</code> · <code>src/Agent/Middlewares/*</code> · <code>src/Agent/Providers/VectorChatHistoryProvider.cs</code> · <code>src/Agent/Templates/DefaultAgents/*.md</code> · <code>src/ChatModule/ViewModels/ChatPanelViewModel.cs</code><br>
+  相关文档：<code>docs/agent-runtime-audit-2026-11-15.md</code> · <code>docs/agent-discipline-2026-11-16.md</code> · <code>docs/multi-agent-design-v1.md</code><br>
+  生成于 2026-11-16 · 更新于 2026-11-19（补工具全景与子 Agent 委派两节，常驻工具 17→25、意图组 24 组 / 132 工具、门禁 19→31 套）· 纯静态页面，无外部依赖（可离线打开 / 直接打印）
+</footer>
+
+</main>
+
+<script>
+(function(){
+  var root=document.documentElement, tg=document.getElementById('tg');
+  var saved=null;
+  try{ saved=localStorage.getItem('ts-doc-theme'); }catch(e){}
+  if(saved) root.setAttribute('data-theme',saved);
+  tg.addEventListener('click',function(){
+    var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{ localStorage.setItem('ts-doc-theme',next); }catch(e){}
+  });
+
+  // 阅读进度
+  var prog=document.getElementById('prog');
+  function onScroll(){
+    var h=document.documentElement.scrollHeight-window.innerHeight;
+    var p=h>0?(window.scrollY/h*100):0;
+    prog.style.width=p+'%';
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  onScroll();
+
+  // 目录高亮
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  var map={};
+  links.forEach(function(a){ map[a.getAttribute('href').slice(1)]=a; });
+  var targets=[].slice.call(document.querySelectorAll('h2[id]'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){
+          links.forEach(function(l){ l.classList.remove('active'); });
+          var a=map[e.target.id];
+          if(a) a.classList.add('active');
+        }
+      });
+    },{rootMargin:'-20% 0px -70% 0px',threshold:0});
+    targets.forEach(function(t){ io.observe(t); });
+  }
+})();
+</script>
+</body>
+</html>

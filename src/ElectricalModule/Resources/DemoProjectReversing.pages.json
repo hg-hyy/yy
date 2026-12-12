@@ -1,0 +1,107 @@
+[
+  {
+    "id": "rev-cover",
+    "title": "项目封面",
+    "doc": "Cover",
+    "cells": 1,
+    "md5": "6e4123cc94e7"
+  },
+  {
+    "id": "rev-toc",
+    "title": "图纸目录",
+    "doc": "Contents",
+    "cells": 1,
+    "md5": "391ee5e743cd"
+  },
+  {
+    "id": "rev-bom",
+    "title": "部件汇总表",
+    "doc": "BOM",
+    "cells": 1,
+    "md5": "d08c21cb1f02"
+  },
+  {
+    "id": "rev-mat",
+    "title": "材料规格表",
+    "doc": "BOM",
+    "cells": 1,
+    "md5": "86b25276808f"
+  },
+  {
+    "id": "rev-cables",
+    "title": "电缆总览",
+    "doc": "Cables",
+    "cells": 1,
+    "md5": "c24a3dc75983"
+  },
+  {
+    "id": "rev-cablediag",
+    "title": "电缆图表",
+    "doc": "Cables",
+    "cells": 1,
+    "md5": "66d5b994297f"
+  },
+  {
+    "id": "rev-power",
+    "title": "380V 主电源进线与分配",
+    "doc": "EFS1",
+    "cells": 39,
+    "md5": "21cd2bdfe0e5"
+  },
+  {
+    "id": "rev-main",
+    "title": "电机主回路（正反转）",
+    "doc": "EFS1",
+    "cells": 83,
+    "md5": "eccfd57370bc"
+  },
+  {
+    "id": "rev-ctrl",
+    "title": "电机控制回路",
+    "doc": "EFS1",
+    "cells": 83,
+    "md5": "95ccde7e140e"
+  },
+  {
+    "id": "rev-install",
+    "title": "电机控制柜安装板布置",
+    "doc": "Plate",
+    "cells": 16,
+    "md5": "efbdf00ddb29"
+  },
+  {
+    "id": "rev-door",
+    "title": "电机控制柜前面板布置",
+    "doc": "Plate",
+    "cells": 7,
+    "md5": "45d3a527d5a7"
+  },
+  {
+    "id": "rev-terminals",
+    "title": "端子排总览",
+    "doc": "Terminals",
+    "cells": 1,
+    "md5": "a7b685fde577"
+  },
+  {
+    "id": "rev-termdiag",
+    "title": "端子图表",
+    "doc": "Terminals",
+    "cells": 1,
+    "md5": "5e82c7185cc1"
+  },
+  {
+    "id": "rev-struct",
+    "title": "结构标识符总览",
+    "doc": "Structure",
+    "cells": 1,
+    "md5": "50620f1a8f72"
+  },
+  {
+    "id": "rev-topo",
+    "title": "电机正反转系统电缆连接图",
+    "doc": "Topology",
+    "cells": 8,
+    "md5": "0c864867d879"
+  }
+]

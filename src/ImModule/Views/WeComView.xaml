@@ -1,0 +1,167 @@
+<UserControl x:Class="ImModule.Views.WeComView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:prism="http://prismlibrary.com/"
+             prism:ViewModelLocator.AutoWireViewModel="True">
+
+    <!--
+        企微机器人观察面板（2026-12-10，P4b）。
+        用 ItemsControl 而不是 DataGrid：DataGrid 自带的白底列头在深色主题下很突兀，
+        而这块面板只需要"一行一条记录"，自绘更可控。
+    -->
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 标题 -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+            <Button DockPanel.Dock="Right" Content="刷新" Padding="10,3"
+                    Command="{Binding RefreshCommand}" />
+            <TextBlock Text="企微机器人" FontSize="16" FontWeight="SemiBold"
+                       Foreground="#E8E8E8" VerticalAlignment="Center" />
+        </DockPanel>
+
+        <!-- 统计卡片 -->
+        <UniformGrid Grid.Row="1" Rows="1" Margin="0,0,0,10">
+            <Border Background="#1FFFFFFF" CornerRadius="4" Padding="10,8" Margin="0,0,6,0">
+                <StackPanel>
+                    <TextBlock Text="今日问答" Foreground="#9A9A9A" FontSize="11" />
+                    <TextBlock Text="{Binding TodayTurns}" Foreground="#E8E8E8"
+                               FontSize="20" FontWeight="SemiBold" />
+                </StackPanel>
+            </Border>
+            <Border Background="#1FFFFFFF" CornerRadius="4" Padding="10,8" Margin="0,0,6,0">
+                <StackPanel>
+                    <TextBlock Text="平均耗时" Foreground="#9A9A9A" FontSize="11" />
+                    <TextBlock Text="{Binding TodayAvg}" Foreground="#E8E8E8"
+                               FontSize="20" FontWeight="SemiBold" />
+                </StackPanel>
+            </Border>
+            <Border Background="#1FFFFFFF" CornerRadius="4" Padding="10,8" Margin="0,0,6,0">
+                <StackPanel>
+                    <TextBlock Text="失败" Foreground="#9A9A9A" FontSize="11" />
+                    <TextBlock Text="{Binding TodayFailures}" Foreground="#E8E8E8"
+                               FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Border>
+            <Border Background="#1FFFFFFF" CornerRadius="4" Padding="10,8">
+                <StackPanel>
+                    <TextBlock Text="今日用量" Foreground="#9A9A9A" FontSize="11" />
+                    <TextBlock Text="{Binding GroupQuota}" Foreground="#E8E8E8"
+                               FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- 配置摘要 -->
+        <Border Grid.Row="2" Background="#14FFFFFF" CornerRadius="4" Padding="10,8" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="BotID" Foreground="#9A9A9A"
+                           FontSize="12" Margin="0,0,10,2" />
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding BotId}" Foreground="#D4D4D4"
+                           FontSize="12" Margin="0,0,0,2" />
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="端点" Foreground="#9A9A9A"
+                           FontSize="12" Margin="0,0,10,2" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Endpoint}" Foreground="#D4D4D4"
+                           FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,0,0,2" />
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="白名单" Foreground="#9A9A9A"
+                           FontSize="12" Margin="0,0,10,0" />
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Allowed}" Foreground="#D4D4D4"
+                           FontSize="12" />
+            </Grid>
+        </Border>
+
+        <!-- 最近活动 -->
+        <TextBlock Grid.Row="3" Text="{Binding LastActivity}" Foreground="#8A8A8A"
+                   FontSize="12" Margin="2,0,0,8" />
+
+        <!-- 记录表 -->
+        <Border Grid.Row="4" Background="#10FFFFFF" CornerRadius="4" Padding="8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- 表头（列宽与行模板保持一致） -->
+                <Grid Grid.Row="0" Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="68" />
+                        <ColumnDefinition Width="46" />
+                        <ColumnDefinition Width="120" />
+                        <ColumnDefinition Width="90" />
+                        <ColumnDefinition Width="58" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="时间" Foreground="#7A7A7A" FontSize="11" />
+                    <TextBlock Grid.Column="1" Text="类型" Foreground="#7A7A7A" FontSize="11" />
+                    <TextBlock Grid.Column="2" Text="用户" Foreground="#7A7A7A" FontSize="11" />
+                    <TextBlock Grid.Column="3" Text="字符" Foreground="#7A7A7A" FontSize="11" />
+                    <TextBlock Grid.Column="4" Text="耗时" Foreground="#7A7A7A" FontSize="11" />
+                    <TextBlock Grid.Column="5" Text="结果" Foreground="#7A7A7A" FontSize="11" />
+                </Grid>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Recent}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="68" />
+                                        <ColumnDefinition Width="46" />
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="90" />
+                                        <ColumnDefinition Width="58" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding Time}"
+                                               Foreground="#9A9A9A" FontSize="12" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Chat}"
+                                               Foreground="#9A9A9A" FontSize="12" />
+                                    <TextBlock Grid.Column="2" Text="{Binding User}"
+                                               Foreground="#B8B8B8" FontSize="12"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="3" Text="{Binding Chars}"
+                                               Foreground="#9A9A9A" FontSize="12" />
+                                    <TextBlock Grid.Column="4" Text="{Binding Seconds}"
+                                               Foreground="#9A9A9A" FontSize="12" />
+                                    <TextBlock Grid.Column="5" Text="{Binding Result}"
+                                               Foreground="#B8B8B8" FontSize="12"
+                                               TextTrimming="CharacterEllipsis" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- 操作 -->
+        <StackPanel Grid.Row="5" Orientation="Horizontal" Margin="0,10,0,0">
+            <Button Content="打开配置" Padding="10,3" Command="{Binding OpenConfigCommand}" />
+            <Button Content="打开数据目录" Padding="10,3" Margin="8,0,0,0"
+                    Command="{Binding OpenDataFolderCommand}" />
+            <TextBlock Text="机器人由 AgentHost 的 wecom 模式运行；本面板只读它的落盘记录。"
+                       Foreground="#6A6A6A" FontSize="11" VerticalAlignment="Center"
+                       Margin="12,0,0,0" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+    </Grid>
+</UserControl>

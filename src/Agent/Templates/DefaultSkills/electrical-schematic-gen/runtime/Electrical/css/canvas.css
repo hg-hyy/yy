@@ -1,0 +1,761 @@
+/* ★ 构建标记：F12 用
+     getComputedStyle(document.documentElement).getPropertyValue("--eplan-css-build")
+   确认运行的是新 CSS（与 js/1.graph.js 的 window.EPLAN_JS_BUILD 配套，
+   防"修复无效实为缓存旧 CSS"）。改本文件务必同步改版本号。 */
+:root {
+    --eplan-css-build: "2026-10-17.3";
+}
+
+html,
+body,
+#container {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #0a0e1a;
+}
+
+.x6-widget-snapline-horizontal,
+.x6-widget-snapline-vertical {
+    border-color: #ec4899 !important;
+    border-style: dashed !important;
+}
+
+.cell-error rect,
+.cell-error circle {
+    stroke: #ef4444 !important;
+    stroke-width: 3 !important;
+    animation: blink 0.8s infinite;
+}
+
+/* ★ 关联参考跳转定位高亮（金色呼吸圈，与红色审计高亮区分） */
+.cell-jump-flash rect,
+.cell-jump-flash circle,
+.cell-jump-flash path {
+    stroke: #facc15 !important;
+    stroke-width: 3.5 !important;
+    animation: blink 0.5s infinite;
+}
+/* 确保框选矩形框清晰可见 */
+.x6-widget-selection-rubberband,
+.x6-widget-selection-rubberband-inner {
+    background-color: rgba(56, 189, 248, 0.15) !important;
+    border: 1.5px dashed #38bdf8 !important;
+    border-radius: 2px !important;
+    z-index: 99999 !important;
+}
+
+/* 选中元件的高亮外发光边框 */
+.x6-widget-selection-box {
+    border: 1.5px solid #38bdf8 !important;
+    border-radius: 4px !important;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.5) !important;
+    z-index: 999 !important;
+}
+
+/* 真实 PLC 驱动的通电带电效果
+   ★ 2026-10-25：必须排除命中框（data-selector="hitBox"）—— 它是为"可选中"加的透明矩形，
+     被这条 rect 规则命中后每个元件都会多出一圈 2.5px 荧光绿边框（用户报障"边框也在高亮"）。 */
+.cell-live-energized line:not([data-selector="hitBox"]):not([data-hit="1"]),
+.cell-live-energized rect:not([data-selector="hitBox"]):not([data-hit="1"]) {
+    stroke: #22c55e !important; /* 荧光绿 */
+    stroke-width: 2.5px !important;
+    filter: drop-shadow(0 0 6px #22c55e) !important;
+    transition: all 0.2s ease-in-out;
+}
+
+/* 命中框：永远透明、无描边、不发光、不参与任何动画（只负责接鼠标）
+   ★ 2026-10-25：嵌套子元素没有 data-selector，改用 data-hit（见 __ensureHitBox） */
+[data-selector="hitBox"],
+[data-hit="1"] {
+    fill: transparent !important;
+    stroke: none !important;
+    stroke-width: 0 !important;
+    filter: none !important;
+    animation: none !important;
+    opacity: 0 !important;
+    pointer-events: all !important;
+}
+
+/* ============ 专业 CAD 全屏十字光标样式 ============ */
+.cad-crosshair-line {
+    stroke: #fad026; /* 亮蓝准星线 (可改为 #94A3B8 或 #FACC15) */
+    stroke-width: 0.8px;
+    stroke-dasharray: 4, 4; /* 虚线准星 (若想要实线直接删除这行) */
+    opacity: 0.75;
+}
+
+.cad-crosshair-center {
+    fill: none;
+    stroke: #ec4899; /* 中心靶心小方框 (粉色) */
+    stroke-width: 1px;
+}
+
+#crosshair-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* 关键：必须完全穿透鼠标事件，绝不干扰画图、选框与拖拽 */
+    z-index: 99998; /* 浮在画布上方，但在框选框 (99999) 之下 */
+}
+
+
+/* ============ X6 官方 node-editor 节点编辑器样式 ============ */
+.x6-node-tool-editor {
+    background-color: #0A0E1A !important;
+    color: #38BDF8 !important;
+    border: 1.5px solid #38BDF8 !important;
+    border-radius: 3px !important;
+    padding: 2px 6px !important;
+    font-size: 11px !important;
+    font-family: Arial, sans-serif !important;
+    font-weight: bold !important;
+    outline: none !important;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.5) !important;
+    min-width: 60px !important;
+    min-height: 20px !important;
+    line-height: 1.2 !important;
+    box-sizing: border-box !important;
+}
+
+
+/* ============ 2D 安装板背景层（底板 / 导轨 / 线槽 / 柜门） ============ */
+/* 底板等背景元件：完全穿透鼠标事件，避免遮挡/拦截导轨上元件的选中与拖拽 */
+.x6-cell.x6-bg-layer,
+.x6-node.x6-bg-layer,
+.x6-bg-layer {
+    pointer-events: none !important;
+}
+
+.x6-bg-layer rect,
+.x6-bg-layer circle,
+.x6-bg-layer path,
+.x6-bg-layer line,
+.x6-bg-layer text,
+.x6-bg-layer image {
+    pointer-events: none !important;
+}
+
+/* 背景层端口也不允许被吸附，防止误连到底板 */
+.x6-bg-layer .x6-port,
+.x6-bg-layer .x6-port * {
+    pointer-events: none !important;
+}
+
+
+/* ============ 可点选的板件（安装板 / 前面板） ============ */
+/* 大板件需要在属性面板里改宽高，必须能被鼠标选中；
+   但端口依旧禁止吸附，避免导线误连到板件上 */
+.x6-bg-selectable .x6-port,
+.x6-bg-selectable .x6-port * {
+    pointer-events: none !important;
+}
+
+/* ★ 关键：只在板件的"描边"上接收鼠标，内部一律穿透。
+   底板是 800×600 的实心矩形，若让整个内部都可点选，
+   在底板上左键拖动就会变成"拖动底板"，框选元件 / 拉线全部失效
+   —— 这正是之前修过的"2D 安装板底板遮挡"问题。 */
+.x6-bg-selectable rect,
+.x6-bg-selectable path,
+.x6-bg-selectable line,
+.x6-bg-selectable circle,
+.x6-bg-selectable image {
+    pointer-events: stroke !important;
+}
+
+/* 板件上的铭牌文字可点选：直接点板件标题即可选中整块板，便于改尺寸 */
+.x6-bg-selectable text {
+    pointer-events: visiblePainted !important;
+}
+
+/* ★ 导轨 / 线槽：整体可点（点条身任意位置即可选中拖动）。
+   细长条不会像 800×600 底板那样形成整面遮挡；
+   双类选择器优先级高于上面的"仅描边"规则。 */
+.x6-bg-selectable.x6-bg-body-click rect,
+.x6-bg-selectable.x6-bg-body-click path,
+.x6-bg-selectable.x6-bg-body-click line,
+.x6-bg-selectable.x6-bg-body-click circle,
+.x6-bg-selectable.x6-bg-body-click polygon,
+.x6-bg-selectable.x6-bg-body-click image {
+    pointer-events: visiblePainted !important;
+}
+
+
+/* ============ 端子电位配色：N 零线为黑色，深色画布上补一层淡描边 ============ */
+/* 需求规定 N = 黑；纯黑在 #0a0e1a 背景上几乎看不见，这里加一圈浅灰发光保底可辨 */
+.x6-edge.wire-potential-dark path,
+.x6-edge.wire-potential-dark .x6-edge-line {
+    filter: drop-shadow(0 0 1.4px rgba(148, 163, 184, 0.75));
+    stroke-width: 1.6px !important;
+}
+
+
+/* ============ Round 12：浅色画布主题（EPLAN 纸面）的图层兜底配色 ============ */
+/* 端口层（ports/groups）的颜色写在端口配置里、不走 cell attrs，
+   主题切换不改动端口模型（避免破坏既有连线），这里用 CSS 覆盖文字色；
+   圆点 stroke 保持符号自身的 palette 色（浅底上仍可辨）。 */
+.theme-light .x6-port text,
+.theme-light .x6-port .x6-port-label {
+    fill: #475569 !important;
+}
+
+/* 浅色主题下的框选 / 高亮辅助色换成浅底可辨的深色 */
+.theme-light .x6-widget-selection-rubberband,
+.theme-light .x6-widget-selection-rubberband-inner {
+    background-color: rgba(3, 105, 161, 0.12) !important;
+    border: 1.5px dashed #0369a1 !important;
+}
+
+.theme-light .x6-widget-selection-box {
+    border: 1.5px solid #0369a1 !important;
+    box-shadow: 0 0 10px rgba(3, 105, 161, 0.35) !important;
+}
+
+
+/* ============ 选区大盒（多选外包矩形）不拦截点击 —— 修"导线无法选中/拖动后卡死" ============ */
+/* 根因（2026-10-17 真实页面实证 tools/_selprobe.tmp.html，用户 83 图元页）：
+   X6 Selection 插件的 .x6-widget-selection-inner 是「全部选中图元的外包矩形」
+   （实测多选 2 个元件时 363×24px），内联 pointer-events:auto，且其 mousedown
+   处理器里 stopPropagation —— 它盖在画布上，任何从这块区域掠过的导线都点不中：
+   elementFromPoint 返回的是这个 div（命中链 div.x6-widget-selection-inner < …），
+   点击被吞、不选中任何东西 → 用户看到的就是"框选/拖动之后导线再也选不中、像卡死"。
+   该 div 只在选中 ≥2 个图元时出现（bundle CSS：data-selection-length 0/1 → display:none）。
+   修法：只把这一层大盒设为 click-through（!important 压内联 auto）；
+   ★ 单图元的 .x6-widget-selection-box 必须保持可交互 —— 它承担"拖动整个选区"
+     （插件 startTranslating：拖任一所选结点的盒即整组平移），不能一起关。 */
+.x6-widget-selection-inner {
+    pointer-events: none !important;
+}
+
+
+/* ============ 端口显隐（Ribbon「显示端口」）：纯视觉开关 ============ */
+/* 只在画布根节点上加 .ports-hidden —— 端口 DOM / 坐标 / cell.ports 完全不动，
+   因此所有已连接的导线保持连接。
+   ★ 只隐藏"端口圆点"，端子号（.x6-port-label / text）始终保留：
+     端子号是接线时要看的关键信息，藏掉就不知道哪根线接哪个脚了。
+   隐藏的圆点保留命中面积，依旧可以从"看不见的端口"上继续拉线。 */
+.ports-hidden .x6-port > circle,
+.ports-hidden .x6-port .x6-port-body > circle,
+.ports-hidden .x6-port-body circle {
+    fill: transparent !important;
+    stroke: transparent !important;
+    /* 命中面积保留：隐藏端口仍可吸附/拉线（不然就成了"隐形陷阱"） */
+    pointer-events: all !important;
+}
+
+/* 端子号在隐藏模式下【不隐藏】，只是把改色/描边压掉，保证深色底上依然清晰 */
+.ports-hidden .x6-port .x6-port-label,
+.ports-hidden .x6-port text {
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+
+/* ============ 分布式 PLC IO：端口标签不绘制（2026-11-14 定版） ============ */
+/* 语义：**连接点代号 = 端口标签 = PLC 地址**（AIW16 / I0.0）。在这个符号上，代号已经由
+   丝印（addrText / aiw1+aiw2 / aqw1+aqw2）画在端口内侧那一行；端口标签再画一次，
+   同一行就是两份重叠的字（实测糊成 "AIW16AIW16"，旧版更糊成 "610.0"）。
+   数据保留（属性弹窗、通道寻址照旧读 port.attrs.text），只是不画。
+   ★★ 必须写在 CSS 里：只在 JS 里给**当时已存在**的元素设 display:none 是不够的 ——
+      新建 / 异步挂载的端口标签会晚于那次 JS 执行，照样漏出来（AI/AQ 双端口实测漏两个）。
+      类挂在节点容器上，后续新建的 .x6-port-label 自动被规则命中。 */
+.distributed-io-hide-port-label .x6-port-label {
+    display: none !important;
+}
+
+
+/* ============ 导线手动走向：拐点 / 线段手柄 ============ */
+/* ★ 手柄的全部尺寸/颜色参数不在 CSS 里，而在 js/5.interactions.js 顶部的
+   【走线手柄配置】区（WIRE_VERTEX_TOOL / WIRE_SEGMENT_TOOL 两个 const）——
+   X6 的工具是 JS 渲染的 SVG，attrs 才是真源。改那里，改完 Ctrl+Shift+R 即生效。
+   这里只保留 cursor 与"可选命中扩边"配方。
+
+   可选配方：手柄调小后嫌难点，取消下面这行的注释即可给线段方块一圈 8px
+   透明命中区（transparent stroke 默认不吃 pointer events，必须显式 all）：
+      .x6-edge-tool-segments rect {
+          stroke: transparent; stroke-width: 8; pointer-events: all;
+      }
+   注意这会让可见的 0.5px 蓝描边消失（stroke 只有一个值），想要描边就保留默认。 */
+.x6-edge-tool-vertices circle,
+.x6-edge-tool-segments rect {
+    cursor: move;
+}
+
+
+@keyframes blink {
+    0%,
+    100% {
+        filter: drop-shadow(0 0 2px #ef4444);
+    }
+
+    50% {
+        filter: drop-shadow(0 0 10px #ef4444);
+    }
+}
+
+
+/* ============ 符号库对话框（按 I 键弹出 · 三类型分栏 · 可拖动 · 可缩放） ============ */
+#symbol-lib-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 16, 0.6);
+    z-index: 100000;
+    display: block;
+    overflow: hidden;
+}
+
+#symbol-lib-dialog {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 880px;
+    height: 560px;
+    max-width: none;
+    max-height: none;
+    background: #0b1220;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(56, 189, 248, 0.12);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+}
+
+#symbol-lib-dialog .sl-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    /* ★ 与 WPF 主窗标题栏同色（App.xaml 的 titleBar.background = #77348b）：
+       这个"插入元件"对话框的标题栏必须和电气模块其它弹窗保持一致，
+       不要再是深灰蓝 #111827。 */
+    background: #77348b;
+    border-bottom: 1px solid #5d2a6d;
+    cursor: move;
+    user-select: none;
+}
+
+/* 三类型页签：电气符号 / 图形符号 / 系统符号 */
+#symbol-lib-dialog #sl-kinds {
+    display: flex;
+    gap: 4px;
+    flex: 0 0 auto;
+}
+
+#symbol-lib-dialog .sl-kind {
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 4px;
+    color: #f3e8ff;
+    font-size: 12px;
+    padding: 5px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+}
+
+#symbol-lib-dialog .sl-kind:hover {
+    color: #ffffff;
+    background: rgba(0, 0, 0, 0.34);
+    border-color: rgba(255, 255, 255, 0.45);
+}
+
+#symbol-lib-dialog .sl-kind.active {
+    background: #f3e8ff;
+    border-color: #f3e8ff;
+    color: #5b2170;
+    font-weight: 700;
+}
+
+/* 与当前图纸类型一致的那一栏加一个下划标记，便于一眼认出"能用的库" */
+#symbol-lib-dialog .sl-kind.sl-kind-current {
+    box-shadow: inset 0 -2px 0 #22c55e;
+}
+
+/* 强限定提示条 */
+#symbol-lib-dialog .sl-hint {
+    padding: 6px 12px;
+    font-size: 11.5px;
+    border-bottom: 1px solid #1e293b;
+    background: #0d1524;
+}
+
+#symbol-lib-dialog .sl-hint-ok {
+    color: #4ade80;
+}
+
+#symbol-lib-dialog .sl-hint-warn {
+    color: #fbbf24;
+    background: rgba(251, 191, 36, 0.08);
+}
+
+/* 右下角缩放手柄 */
+#symbol-lib-dialog #sl-resize {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 16px;
+    height: 16px;
+    cursor: nwse-resize;
+    background:
+        linear-gradient(135deg, transparent 0 46%, #475569 46% 54%, transparent 54% 100%),
+        linear-gradient(135deg, transparent 0 70%, #475569 70% 78%, transparent 78% 100%);
+}
+
+#symbol-lib-dialog #sl-resize:hover {
+    background:
+        linear-gradient(135deg, transparent 0 46%, #38bdf8 46% 54%, transparent 54% 100%),
+        linear-gradient(135deg, transparent 0 70%, #38bdf8 70% 78%, transparent 78% 100%);
+}
+
+#symbol-lib-dialog .sl-title {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+#symbol-lib-dialog #sl-search {
+    flex: 1 1 120px;
+    min-width: 110px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+    color: #ffffff;
+    font-size: 12px;
+    padding: 6px 10px;
+    outline: none;
+}
+
+#symbol-lib-dialog #sl-search::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+#symbol-lib-dialog #sl-search:focus {
+    border-color: #f3e8ff;
+    box-shadow: 0 0 6px rgba(243, 232, 255, 0.45);
+}
+
+#symbol-lib-dialog #sl-close {
+    background: transparent;
+    border: none;
+    color: #f3e8ff;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+#symbol-lib-dialog #sl-close:hover {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.12);
+}
+
+#symbol-lib-dialog .sl-body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+}
+
+#symbol-lib-dialog #sl-cats {
+    width: 132px;
+    margin: 0;
+    padding: 8px 6px;
+    list-style: none;
+    overflow-y: auto;
+    background: #0a0e1a;
+    border-right: 1px solid #1e293b;
+}
+
+#symbol-lib-dialog #sl-cats li {
+    color: #94a3b8;
+    font-size: 12px;
+    padding: 7px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+}
+
+#symbol-lib-dialog #sl-cats li:hover {
+    color: #e2e8f0;
+    background: rgba(56, 189, 248, 0.08);
+}
+
+#symbol-lib-dialog #sl-cats li.active {
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.15);
+    font-weight: 700;
+}
+
+#symbol-lib-dialog #sl-grid {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 8px;
+    align-content: start;
+}
+
+#symbol-lib-dialog .sl-tile {
+    background: #111827;
+    border: 1px solid #1e293b;
+    border-radius: 6px;
+    padding: 6px 4px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
+}
+
+#symbol-lib-dialog .sl-tile:hover {
+    border-color: #38bdf8;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+    transform: translateY(-1px);
+}
+
+/* ★ 强限定：当前图纸类型不符的符号置灰且不可放置 */
+#symbol-lib-dialog .sl-tile-disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+    filter: grayscale(0.7);
+}
+
+#symbol-lib-dialog .sl-tile-disabled:hover {
+    border-color: #1e293b;
+    box-shadow: none;
+    transform: none;
+}
+
+#symbol-lib-dialog .sl-preview-svg {
+    width: 72px;
+    height: 56px;
+    display: block;
+}
+
+#symbol-lib-dialog .sl-tile-name {
+    margin-top: 4px;
+    color: #cbd5e1;
+    font-size: 10.5px;
+    line-height: 1.25;
+    text-align: center;
+    word-break: break-all;
+    user-select: none;
+}
+
+#symbol-lib-dialog .sl-empty {
+    grid-column: 1 / -1;
+    color: #64748b;
+    font-size: 13px;
+    text-align: center;
+    padding: 48px 0;
+}
+
+#symbol-lib-dialog .sl-footer {
+    padding: 7px 24px 7px 12px;
+    background: #111827;
+    border-top: 1px solid #1e293b;
+    color: #64748b;
+    font-size: 11px;
+}
+
+
+/* ============ 工业级：全局 CAD 右键上下文菜单样式 ============ */
+#cad-context-menu {
+    position: fixed;
+    display: none;
+    z-index: 999999;
+    min-width: 150px;
+    background-color: #131929;
+    border: 1px solid #1E2D3D;
+    border-radius: 4px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+    padding: 4px 0;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    color: #E2E8F0;
+    user-select: none;
+}
+
+/* 菜单项 */
+.cad-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+    .cad-menu-item:hover {
+        background-color: #2563EB; /* 选中亮蓝 */
+        color: #FFFFFF;
+    }
+
+    .cad-menu-item .shortcut {
+        color: #64748B;
+        font-size: 9px;
+        margin-left: 15px;
+    }
+
+    .cad-menu-item:hover .shortcut {
+        color: #CBD5E1;
+    }
+
+/* 分割线 */
+.cad-menu-divider {
+    height: 1px;
+    background-color: #1E2D3D;
+    margin: 4px 0;
+}
+
+/* 红色警告操作 (如删除) */
+.cad-menu-item.danger:hover {
+    background-color: #DC2626;
+    color: #FFFFFF;
+}
+/* ══════════════════════════════════════════════════════════════════════════
+   ★ PLC 实时通电状态（2026-10-25 P1 仿真）
+   宿主把 OnSignalStateChanged 节流批量推给 window.applyPlcSignals(list)，
+   由 setCellViewClass 把 .cell-live-energized 挂到 X6 视图容器上。
+   视觉：带电=红色高亮+脉冲（国内电气惯例：带电警示红），失电=原色。
+   ══════════════════════════════════════════════════════════════════════════ */
+/* ★ X6 的 SVG 渲染器没有 .x6-cell-body 包装层：结构是
+     <g class="x6-cell x6-node ..." transform="translate(x,y)">  ← 外层，带定位
+       <g>                                                      ← 内层，装图形
+   动画/滤镜一律作用在「外层 > g」上；绝不能作用在外层（会覆盖 translate 让元件飞走）。 */
+/* ★ 2026-10-25 用户要求「元件取消浮动」：去掉透明度呼吸与上下位移动画，
+   带电只用**静态绿描边 + 柔和外发光**表达（不再闪、不再浮动）。 */
+.cell-live-energized > g > *:not([data-selector="hitBox"]):not([data-hit="1"]) {
+    filter: drop-shadow(0 0 4px rgba(74, 222, 128, .8));
+}
+/* ★ 2026-10-25 用户报障「SB1 启动这几个文字一直在发光」：文字不吃发光滤镜 */
+.cell-live-energized > g > text,
+.cell-btn-pressed > g > text {
+    filter: none !important;
+}
+.cell-live-energized > g > line,
+.cell-live-energized > g > path {
+    stroke: #4ADE80 !important;
+}
+@keyframes plc-energized-pulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: .72; }
+}
+
+/* ── 2026-10-25 PLC 动作动画（用户要求：UI 看到开关动作、电机运行）────────── */
+/* 电机运行：★ 只转元件内部的齿轮（不转整个元件，标签保持正立） */
+/* ★ 电机运行：兜底方案——给电机主圆加「虚线 + 旋转」，虚线图案转动 = 转子/齿轮在转
+   （JS 注入的 .motor-gear 若存在也一起转，两层保险） */
+.cell-live-motor .motor-gear {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: plc-motor-spin 1.4s linear infinite;
+}
+.cell-live-motor .x6-cell-body > circle:first-child,
+.cell-live-motor > g > circle:first-child {
+    stroke-dasharray: 3.2 2.2 !important;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: plc-motor-spin 1.6s linear infinite;
+}
+@keyframes plc-motor-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* 按钮：★ 2026-10-25 取消"一直上下按动"的动画（用户报障 SB2 一直像被按着）。
+   现在按钮只在真正按下时用 .cell-btn-pressed 泛黄光，通电不驱动任何动作。 */
+@keyframes plc-btn-press {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(2.5px); }
+}
+
+/* 接触器吸合：★ 2026-10-25 取消上下跳动（同"元件取消浮动"要求），
+   吸合只由动触点被拉直 + 绿描边表达。 */
+@keyframes plc-contactor-clack {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-1.5px); }
+}
+
+/* ── 导线通电：流动光效（信号可映射到 edge id）──────────────────────── */
+/* ★ 2026-10-27 铁律 61：电位色（静态）—— 只表示"该点有电压"，不流动、不发光。
+   位置必须在 .wire-live 之前：同一根线既有电位又有电流时，电流（流动绿）优先覆盖。 */
+.wire-potential path,
+.wire-potential polyline,
+.wire-potential line {
+    stroke: var(--pot-color, #38BDF8) !important;
+    stroke-width: 1.1 !important;
+    stroke-dasharray: none !important;
+    filter: none !important;
+    animation: none !important;
+}
+.cell-potential path,
+.cell-potential line,
+.cell-potential polyline,
+.cell-potential circle,
+.cell-potential rect:not([data-hit="1"]) {
+    stroke: var(--pot-color, #38BDF8) !important;
+    stroke-width: 2 !important;
+    filter: none !important;
+}
+
+/* ★★ 2026-10-27 用户报障「拐点、电位定义点、母线定义出现了端口圆圈」：
+   这些图元的端口只是吸附点，没有端子含义。上面的电位色/通电色会把子元素 stroke-width 提到 2
+   并染成电位色，端口圆点跟着被染 ⇒ 凭空多出个圈。这里永久透明化（命中区保留，仍可吸附）。
+   ⚠ 只对 JS 打了 no-port-dot 类的图元生效（端子/断路器/按钮的端口圆点照旧，仍可作为接线把手）。 */
+.x6-cell.no-port-dot .x6-port-body circle,
+.x6-cell.no-port-dot .x6-port > circle {
+    stroke: transparent !important;
+    stroke-width: 0 !important;
+    fill: transparent !important;
+    pointer-events: all !important;
+}
+
+/* ★ X6 的 edge 结构是 <g class="x6-edge wire-live"><path/></g>（无内层 g）→ 用后代选择器 */
+/* ★★ 2026-10-28 修「N / PE 干线不流」（用户反复报的重点 bug）：
+   一根回流干线同时带 .wire-potential（电位色）和 .wire-live（通电）两个类。
+   上面的 .wire-potential 规则用了 `animation: none !important` +
+   `stroke-dasharray: none !important` + `filter: none !important`，
+   而这里原来**没有 !important** ⇒ 电位色的 !important 全胜：
+   线虽然是绿的（stroke 两边都 !important，后者在后胜出），
+   但**虚线被抹平、流动动画被禁用、发光被去掉** —— 视觉上就是"不流动"。
+   （主回路 L1/L2/L3 没有电位色类，所以看着正常，掩盖了这个问题。）
+   通电优先级必须高于静态电位色 ⇒ 这三项都加 !important。 */
+.wire-live path,
+.wire-live polyline,
+.wire-live line {
+    stroke: #4ADE80 !important;
+    stroke-width: 1.1 !important;
+    stroke-dasharray: 7 5 !important;
+    filter: drop-shadow(0 0 4px rgba(74, 222, 128, .9)) !important;
+    animation: plc-wire-flow 0.9s linear infinite !important;
+}
+@keyframes plc-wire-flow { to { stroke-dashoffset: -24; } }
+
+/* ── 灯具通电：强发光 + 光晕扩散（比普通元件更亮）──────────────────── */
+.cell-live-lamp > g {
+    animation: plc-lamp-glow 1.1s ease-in-out infinite;
+}
+.cell-live-lamp > g > * {
+    filter: drop-shadow(0 0 8px rgba(250, 204, 21, .95))
+            drop-shadow(0 0 16px rgba(250, 204, 21, .6))
+            drop-shadow(0 0 26px rgba(250, 204, 21, .3));
+}
+@keyframes plc-lamp-glow {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.82; }
+}
+
+/* ── 按钮「按下」态：黄色高亮（手动操作反馈）──────────────────────── */
+.cell-btn-pressed > g > line,
+.cell-btn-pressed > g > path,
+.cell-btn-pressed > g > rect:not([data-hit="1"]),
+.cell-btn-pressed > g > circle,
+.cell-btn-pressed > g > polygon {
+    filter: drop-shadow(0 0 5px rgba(250, 204, 21, .95)) drop-shadow(0 0 10px rgba(250, 204, 21, .45));
+}

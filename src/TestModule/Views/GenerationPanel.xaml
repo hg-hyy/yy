@@ -1,0 +1,576 @@
+﻿<UserControl
+    x:Class="TestModule.Views.GenerationPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:behaviors="clr-namespace:Shared.Behaviors;assembly=Shared"
+    xmlns:prism="http://prismlibrary.com/"
+    Width="960"
+    Height="760"
+    prism:Dialog.WindowStyle="{StaticResource NonTopmostDialogStyle}"
+    prism:ViewModelLocator.AutoWireViewModel="True">
+    <UserControl.Resources>
+        <!--  穿梭箭头按钮  -->
+        <Style x:Key="TransButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#333" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#444" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Border
+        Width="900"
+        Height="700"
+        Margin="10"
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center"
+        Background="#0D1117"
+        BorderBrush="#312E81"
+        BorderThickness="1.2"
+        CornerRadius="16"
+        SnapsToDevicePixels="True"
+        UseLayoutRounding="True">
+        <Border.Effect>
+            <DropShadowEffect
+                BlurRadius="10"
+                Direction="0"
+                Opacity="0.3"
+                RenderingBias="Performance"
+                ShadowDepth="0"
+                Color="#fbd26a" />
+        </Border.Effect>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="35" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="35" />
+            </Grid.RowDefinitions>
+
+            <!--  标题栏  -->
+            <Border
+                Grid.Row="0"
+                behaviors:WindowDragBehavior.EnableDrag="True"
+                Background="#77348b"
+                CornerRadius="10,10,0,0">
+                <Grid Margin="16,0">
+                    <TextBlock
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        Foreground="#E2E8F0"
+                        Text="{Binding Title}" />
+                    <Button
+                        HorizontalAlignment="Right"
+                        Command="{Binding CancelCommand}"
+                        Content="&#xEA76;"
+                        FontFamily="{StaticResource Codicon}"
+                        FontSize="14"
+                        Foreground="white"
+                        Style="{StaticResource VSCodeSystemBtn}"
+                        ToolTip="关闭" />
+                </Grid>
+            </Border>
+
+            <!--  配置区  -->
+            <Grid Grid.Row="1" Background="#28284E">
+
+                <Grid.ColumnDefinitions>
+                    <!--  左：动态列表区  -->
+                    <ColumnDefinition Width="*" />
+                    <!--  中：操作按钮  -->
+                    <ColumnDefinition Width="50" />
+                    <!--  右：已选区  -->
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!--  左侧：按类型排列的资源区  -->
+                <Grid Grid.Column="0" Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="auto" />
+                    </Grid.RowDefinitions>
+
+                    <!--  搜索 / 排序工具条  -->
+                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0">
+                            <TextBox
+                                Height="26"
+                                Padding="24,0,22,0"
+                                Background="#1E1E3F"
+                                BorderBrush="#3F3F5A"
+                                BorderThickness="1"
+                                CaretBrush="#E2E8F0"
+                                FontSize="11"
+                                Foreground="#E2E8F0"
+                                VerticalContentAlignment="Center"
+                                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <TextBlock
+                                Margin="6,0,0,0"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                FontFamily="{StaticResource Codicon}"
+                                FontSize="12"
+                                Foreground="#6B7280"
+                                IsHitTestVisible="False"
+                                Text="&#xEA6D;" />
+
+                            <!--  占位提示：有输入时隐藏  -->
+                            <TextBlock
+                                Margin="24,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="11"
+                                Foreground="#6B7280"
+                                IsHitTestVisible="False"
+                                Text="搜索文档名称…"
+                                Visibility="{Binding HasSearchText, Converter={StaticResource InverseBoolToVis}}" />
+
+                            <!--  清空  -->
+                            <Button
+                                Width="18"
+                                Height="18"
+                                Margin="0,0,4,0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Command="{Binding ClearSearchCommand}"
+                                Content="&#xEA76;"
+                                Cursor="Hand"
+                                FontFamily="{StaticResource Codicon}"
+                                FontSize="10"
+                                Foreground="#9CA3AF"
+                                ToolTip="清空搜索"
+                                Visibility="{Binding HasSearchText, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                        </Grid>
+
+                        <CheckBox
+                            Grid.Column="1"
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Center"
+                            Content="按时间"
+                            IsChecked="{Binding SortByTime}"
+                            Style="{StaticResource DarkCheckBoxStyle}"
+                            ToolTip="按文档修改时间排序（没有时间信息的选项组保持原顺序）" />
+
+                        <Button
+                            Grid.Column="2"
+                            MinWidth="44"
+                            Height="24"
+                            Margin="6,0,0,0"
+                            VerticalAlignment="Center"
+                            Background="#2A2A45"
+                            BorderThickness="0"
+                            Command="{Binding ToggleSortDirectionCommand}"
+                            Content="{Binding SortDirectionText}"
+                            Cursor="Hand"
+                            FontSize="10"
+                            Foreground="#E2E8F0"
+                            IsEnabled="{Binding SortByTime}"
+                            ToolTip="切换升序 / 降序">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border
+                                        x:Name="Bd"
+                                        Background="{TemplateBinding Background}"
+                                        CornerRadius="3">
+                                        <ContentPresenter
+                                            Margin="6,2"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#3A3A5C" />
+                                        </Trigger>
+                                        <Trigger Property="IsEnabled" Value="False">
+                                            <Setter Property="Foreground" Value="#5A5A72" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </Grid>
+
+                    <!--  列表  -->
+
+                    <ItemsControl Grid.Row="1" ItemsSource="{Binding LeftGroups}">
+
+                        <!--  核心改动 1: 设置 ItemsPanel 为 UniformGrid  -->
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <!--  Columns="1" 表示单列，行数会自动根据子项数量均分  -->
+                                <UniformGrid Columns="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <!--  外层容器，使用转换器绑定边框颜色  -->
+                                <Border
+                                    Margin="0,0,0,15"
+                                    Background="#252526"
+                                    BorderBrush="{Binding Title, Converter={StaticResource CategoryToColorConverter}}"
+                                    BorderThickness="1"
+                                    CornerRadius="6">
+                                    <Grid>
+
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <!--  标题高度自适应  -->
+                                            <RowDefinition Height="*" />
+                                            <!--  ListBox 填充剩余所有高度  -->
+                                        </Grid.RowDefinitions>
+
+                                        <!--  类型标题  -->
+                                        <Border
+                                            Padding="8"
+                                            Background="Transparent"
+                                            BorderThickness="0">
+                                            <DockPanel>
+                                                <!--  计数：搜索时显示"命中/总数"  -->
+                                                <TextBlock
+                                                    Margin="6,0,0,0"
+                                                    Padding="0,1"
+                                                    DockPanel.Dock="Right"
+                                                    FontSize="10"
+                                                    Foreground="#6B7280"
+                                                    Text="{Binding CountText}" />
+
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock
+                                                        FontSize="12"
+                                                        Foreground="{Binding Title, Converter={StaticResource CategoryToColorConverter}}"
+                                                        Text="{Binding Title}" />
+
+                                                    <!--  显示单选/多选标注  -->
+                                                    <TextBlock
+                                                        Margin="5,0,0,0"
+                                                        VerticalAlignment="Center"
+                                                        FontSize="10"
+                                                        Foreground="#666"
+                                                        Text="{Binding SelectionTypeLabel}" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+
+                                        <!--  类型列表  -->
+                                        <ListBox
+                                            Grid.Row="1"
+                                            Margin="2"
+                                            Background="#1E1E3F"
+                                            BorderThickness="0"
+                                            DisplayMemberPath="Name"
+                                            ItemsSource="{Binding Items}"
+                                            SelectedItem="{Binding SelectedItem}"
+                                            SelectionMode="Extended">
+
+                                            <ListBox.InputBindings>
+                                                <MouseBinding Command="{Binding DataContext.MoveRightCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" MouseAction="LeftDoubleClick" />
+                                            </ListBox.InputBindings>
+
+                                            <ListBox.ItemContainerStyle>
+                                                <Style BasedOn="{StaticResource DarkListBoxItemStyle}" TargetType="ListBoxItem">
+                                                    <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="ListBoxItem">
+                                                                <Border
+                                                                    x:Name="Bd"
+                                                                    Padding="0"
+                                                                    Background="{TemplateBinding Background}"
+                                                                    CornerRadius="6">
+                                                                    <ContentPresenter />
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsSelected" Value="True">
+                                                                        <Setter TargetName="Bd" Property="Background" Value="#6126a5" />
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+
+                                            </ListBox.ItemContainerStyle>
+
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+
+                                                    <Grid Margin="10,0" HorizontalAlignment="Stretch">
+
+                                                        <Grid.InputBindings>
+                                                            <MouseBinding Command="{Binding DataContext.MoveRightCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" MouseAction="LeftDoubleClick" />
+                                                        </Grid.InputBindings>
+
+                                                        <Grid.ColumnDefinitions>
+                                                            <!--  图标  -->
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <!--  名称  -->
+                                                            <ColumnDefinition Width="*" />
+                                                            <!--  修改时间（按时间排序时更直观）  -->
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <!--  类别标签  -->
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <!--  根据类别显示不同图标  -->
+                                                        <TextBlock
+                                                            Margin="0,0,8,0"
+                                                            Padding="0,8"
+                                                            VerticalAlignment="Center"
+                                                            FontFamily="Segoe MDL2 Assets"
+                                                            Foreground="{Binding Category, Converter={StaticResource CategoryToColorConverter}}"
+                                                            Text="&#xE7C3;" />
+
+                                                        <TextBlock
+                                                            Grid.Column="1"
+                                                            Padding="0,8"
+                                                            VerticalAlignment="Center"
+                                                            Foreground="White"
+                                                            Text="{Binding Name}"
+                                                            TextTrimming="CharacterEllipsis"
+                                                            ToolTip="{Binding Name}" />
+
+                                                        <TextBlock
+                                                            Grid.Column="2"
+                                                            Margin="6,0,6,0"
+                                                            Padding="0,8"
+                                                            VerticalAlignment="Center"
+                                                            FontSize="10"
+                                                            Foreground="#7A7A93"
+                                                            Text="{Binding TimeText}" />
+
+                                                        <Border
+                                                            Grid.Column="3"
+                                                            Padding="0,8"
+                                                            CornerRadius="2">
+                                                            <TextBlock
+                                                                FontSize="10"
+                                                                Foreground="#888"
+                                                                Text="{Binding Category}" />
+                                                        </Border>
+                                                    </Grid>
+
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+
+                                        </ListBox>
+
+                                        <!--  空状态：搜索没命中 / 该类型下暂无文档  -->
+                                        <TextBlock
+                                            Grid.Row="1"
+                                            Margin="0,16"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            FontSize="10"
+                                            Foreground="#6B7280"
+                                            IsHitTestVisible="False"
+                                            Text="无匹配文档"
+                                            Visibility="{Binding HasVisibleItems, Converter={StaticResource InverseBoolToVis}}" />
+
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+
+
+                    <CheckBox
+                        Grid.Row="2"
+                        Content="是否生成思维导图"
+                        IsChecked="{Binding IsGenerateMindmap}"
+                        Style="{StaticResource DarkCheckBoxStyle}"
+                        Visibility="{Binding CurrentMode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=TestPlan}" />
+
+                    <StackPanel Grid.Row="2" Visibility="{Binding CurrentMode, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter='TestScenario,TestFlow'}">
+
+                        <!--  附加信息  -->
+                        <TextBlock
+                            Margin="0,5"
+                            Foreground="white"
+                            Text="附加信息" />
+                        <TextBox
+                            Height="50"
+                            Background="Transparent"
+                            BorderBrush="Gold"
+                            BorderThickness="1"
+                            Foreground="#888"
+                            Style="{StaticResource DarkTextBoxStyle}"
+                            Text="{Binding Addon, Mode=TwoWay}" />
+
+                    </StackPanel>
+
+                </Grid>
+
+                <!--  中间：穿梭按钮  -->
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <Button
+                        Background="#288603"
+                        Command="{Binding MoveRightCommand}"
+                        Content="&#xE76C;"
+                        FontFamily="Segoe MDL2 Assets"
+                        Style="{StaticResource TransButtonStyle}" />
+                    <Button
+                        Margin="0,20,0,0"
+                        Background="#e41286"
+                        Command="{Binding MoveLeftCommand}"
+                        Content="&#xE76B;"
+                        FontFamily="Segoe MDL2 Assets"
+                        Style="{StaticResource TransButtonStyle}" />
+                </StackPanel>
+
+                <!--  右侧配置清单  -->
+                <Border
+                    Grid.Column="2"
+                    Margin="10"
+                    BorderBrush="#3AD900"
+                    BorderThickness="1"
+                    CornerRadius="6">
+                    <!--  右侧：选中的汇总  -->
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Border Padding="8" Background="Transparent">
+                            <TextBlock
+                                FontSize="16"
+                                Foreground="#10B981"
+                                Text="配置清单" />
+                        </Border>
+                        <ListBox
+                            Grid.Row="1"
+                            Margin="2"
+                            Background="#1E1E3F"
+                            BorderThickness="0"
+                            ItemsSource="{Binding SelectedItems}"
+                            SelectedItem="{Binding RightSelected}"
+                            SelectionMode="Extended">
+                            <ListBox.ItemContainerStyle>
+                                <Style BasedOn="{StaticResource DarkListBoxItemStyle}" TargetType="ListBoxItem">
+                                    <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border
+                                                    x:Name="Bd"
+                                                    Padding="0"
+                                                    Background="{TemplateBinding Background}"
+                                                    CornerRadius="6">
+                                                    <ContentPresenter />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="Bd" Property="Background" Value="#002ea6" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Setter Property="BorderThickness" Value="1" />
+                                    <Setter Property="BorderBrush" Value="{Binding Category, Converter={StaticResource CategoryToColorConverter}}" />
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid HorizontalAlignment="Stretch">
+                                        <Grid.InputBindings>
+                                            <MouseBinding
+                                                Command="{Binding DataContext.MoveLeftCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                MouseAction="LeftDoubleClick" />
+                                        </Grid.InputBindings>
+
+                                        <DockPanel LastChildFill="True">
+                                            <TextBlock
+                                                Margin="8,0,0,0"
+                                                Padding="0,8"
+                                                VerticalAlignment="Center"
+                                                FontFamily="Segoe MDL2 Assets"
+                                                Foreground="{Binding Category, Converter={StaticResource CategoryToColorConverter}}"
+                                                Text="&#xE7C3;" />
+                                            <TextBlock
+                                                Margin="10,0"
+                                                Padding="8"
+                                                DockPanel.Dock="Right"
+                                                FontSize="10"
+                                                Foreground="#888"
+                                                Text="{Binding Category}" />
+                                            <TextBlock
+                                                Padding="8"
+                                                Foreground="White"
+                                                Text="{Binding Name}" />
+                                        </DockPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </Border>
+
+            </Grid>
+
+            <!--  底部操作按钮  -->
+            <Border
+                Grid.Row="2"
+                Background="#77348b"
+                BorderBrush="#333"
+                BorderThickness="0"
+                CornerRadius="0,0,16,16">
+                <DockPanel>
+                    <TextBlock
+                        Margin="10"
+                        VerticalAlignment="Center"
+                        Foreground="#dcdcdc"
+                        Text="提示：生成任务在后台运行，可在状态栏「后台任务」查看进度或取消" />
+                    <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                        <Button
+                            Width="80"
+                            Height="30"
+                            Background="#333"
+                            BorderThickness="0"
+                            Command="{Binding CancelCommand}"
+                            Content="取消"
+                            Foreground="White"
+                            Style="{StaticResource VSCodeToolButton}" />
+                        <Button
+                            Width="80"
+                            Height="30"
+                            Margin="20,0"
+                            BorderThickness="0"
+                            Command="{Binding GenerateCommand}"
+                            Content="生成"
+                            Foreground="White"
+                            Style="{StaticResource VSCodeToolButton}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+        </Grid>
+    </Border>
+
+</UserControl>

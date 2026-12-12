@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    dxf-block-check —— 「导出 DWG 后元件必须是块」的离线验证程序。
+
+    做三件事，全部走生产代码（ElectricalDxfWriter.Build），不重写任何逻辑：
+      1. 造一份含块的样本几何（2 条导线 + 1 个图框 + 2 个元件块），生成 DXF；
+      2. 用 netDxf（严格的第三方解析器）读回，断言块定义 / 块引用 / 块内实体数都对得上；
+      3. 如果能找到 OpenCADStudio.exe，再跑一次导出命令转 DWG，校验产物魔术字节。
+
+    netDxf 是"外部眼睛"：自己写的 DXF 自己读一定看不出问题，
+    第三方库能读通才说明结构（BLOCK_RECORD + BLOCK/ENDBLK + INSERT）是合规的。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>false</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>dxf-block-check</AssemblyName>
+    <RootNamespace>DxfBlockCheck</RootNamespace>
+    <NoWarn>
+      MAAI001;MEAI001;CS8600;CS8601;CS8602;CS8603;CS8604;
+      CS8618;CS8619;CS8622;CS8625;CS8629;CS0219;CS0414;
+      CS0108;CS8765;CS8766;CS4014;CS8620;CS8073;CS8714;NU1903
+    </NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\ElectricalModule.csproj" />
+  </ItemGroup>
+
+</Project>

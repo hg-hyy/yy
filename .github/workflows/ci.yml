@@ -1,0 +1,56 @@
+name: ci
+
+# 平台无关的入口是仓库根的 ci.ps1；这里只负责"在 Windows 上把它跑起来 + 存产物"。
+# 为什么必须 Windows：目标框架 net10.0-windows10.0.19041.0 + WPF，Linux runner 跑不了。
+
+on:
+  push:
+    branches: [ main, feature/agent-host-web ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # 门禁是 bash 脚本（verify-all.sh）。windows-latest 自带 Git Bash，
+      # 但要在 PowerShell 里调 bash 必须显式加进 PATH。
+      - name: Ensure bash on PATH
+        shell: pwsh
+        run: |
+          $gitBash = 'C:\Program Files\Git\bin'
+          if (Test-Path $gitBash) { "$gitBash" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8 }
+
+      - name: Cache NuGet
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/Directory.Build.props', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: CI (build + tests + gates)
+        shell: pwsh
+        run: ./ci.ps1
+
+      # 产物只在手动触发/打 tag 时生成：单文件包 ~400MB，每次 PR 都传会撑爆配额
+      - name: Publish (single-file)
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: ./ci.ps1 -Publish -OutDir "${{ runner.temp }}\artifacts\teststudio" -SkipBuild -SkipTests -SkipGates
+
+      - name: Upload artifact
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+        uses: actions/upload-artifact@v4
+        with:
+          name: teststudio-win-x64
+          path: ${{ runner.temp }}/artifacts/teststudio
+          retention-days: 7

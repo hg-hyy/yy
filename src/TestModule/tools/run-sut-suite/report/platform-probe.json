@@ -1,0 +1,34 @@
+{
+  "target": "https://192.168.3.246/login",
+  "generatedAt": "2026-10-29 10:23:27",
+  "total": 1,
+  "passed": 1,
+  "failed": 0,
+  "steps": 1,
+  "stepsPassed": 1,
+  "stepsFailed": 0,
+  "items": [
+    {
+      "id": "PL-P01",
+      "name": "PL-P01 探测内容区承载方式",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "探测内容区结构",
+          "tool": "evaluate",
+          "args": "{\"expression\":\"(() => { const out=[]; out.push('URL='+location.href); const fr=[...document.querySelectorAll('iframe')]; out.push('iframe数量='+fr.length); fr.forEach((f,i)=>{ const r=f.getBoundingClientRect(); out.push('  iframe['+i+'] name='+f.name+' id='+f.id+' src='+(f.src||'').slice(0,80)+' size='+Math.round(r.width)+'x'+Math.round(r.height)+' visible='+(r.width>50&&r.height>50)); }); const cands=['#app','#main-content','main','.app-main','.content','.el-main','#router-view','[class*=content]','[class*=main]']; cands.forEach(c=>{ const e=document.querySelector(c); if(e){ const r=e.getBoundingClientRect(); out.push('容器 '+c+' size='+Math.round(r.width)+'x'+Math.round(r.height)+' text='+(e.innerText||'').replace(/\\\\n/g,' / ').slice(0,200)); } }); out.push('body文本='+(document.body.innerText||'').replace(/\\\\n/g,' / ').slice(0,300)); return out.join('\\\\n'); })()\"}",
+          "expected": "看清内容区是 iframe 还是主框架路由",
+          "status": "Finish",
+          "passed": true,
+          "actual": "URL=https://192.168.3.246/index/\niframe数量=0\n容器 .content size=263x239 text=\n容器 [class*=content] size=263x239 text=\n容器 [class*=main] size=1532x973 text=富岛安全数采网关管控平台 / 网关监视 / 设备管理 / 运行配置 / 系统管理 / 个人中心 / 配置中心 / 超级管理员  / 消息\nbody文本=富岛安全数采网关管控平台 / 网关监视 / 设备管理 / 运行配置 / 系统管理 / 个人中心 / 配置中心 / 超级管理员  / 消息",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    }
+  ]
+}

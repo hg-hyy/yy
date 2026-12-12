@@ -1,0 +1,284 @@
+{
+  "target": "https://192.168.3.246/login",
+  "generatedAt": "2026-10-29 10:31:57",
+  "total": 8,
+  "passed": 6,
+  "failed": 2,
+  "steps": 16,
+  "stepsPassed": 13,
+  "stepsFailed": 3,
+  "items": [
+    {
+      "id": "PL-R01",
+      "name": "PL-R01 网关监视页正文",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：deviceStatus",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"网关监视\"}",
+          "expected": "进入网关监视",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 网关监视。状态: [SwitchToIframe] iframe 已刷新（URL 未变: https://192.168.3.246/scwg/#/deviceStatus），引用已更新",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取网关监视页正文",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "正文",
+          "status": "Finish",
+          "passed": true,
+          "actual": "设备总数\n2\n在线数量\n1\n采集异常\n1\n列筛选\n\t\t\t\t\t\t\t采集点数\t启动时间\tCPU使用(%)\t内存使用(%)\t磁盘使用(%)\t磁盘通电(天)\t磁盘写入(TB)\t接收速度(MB/s)\t发送速度(MB/s)\t备注\n\t\t\t\t\t\t\t13102\t2026-10-16 09:16:49\t\n1.5\n|\n0.4\n\t\n44.5\n|\n36.5\n\t\n19.0\n|\n16.2\n\t\n721.0\n|\n0\n\t\n79.9\n|\n0\n\t\n2.1\n|\n0.3\n\t\n1.6\n|\n0.3\n\t\n乐研2U PVE 1、USB隔离卡(250114) 2、银河麒麟+银河麒麟 3、上下位机均为富岛工控机ICPC03（4核） 上位机16G内存 下位机8G内存 4、25年7月15日安全隔离网关V3.0.250625版本升级后重新进行稳定性跟踪\n\n\t\t\t\t\t\t\t\t\t\n|\n\t\n|\n\t\n|\n\t\n|\n\t\n|\n\t\n|\n\t\n|\n\t\nUSB\n序号\t设备名称\t在线\t发布状态\t采集状态\t运行天数\tIP地址\t\t\t\t\t\t\t\t\t\t\n1\t\n网关136#\n\t\n\t\n正常\n\t\n正常\n\t\n13\n\t\n192.168.18.136\n\t\t\t\t\t\t\t\t\t\t\n2\t\n网关170#\n\t\n\t\n异常\n\t\n异常\n\t\n\t\n192.168.18.170\n\t\t\t\t\t\t\t\t\t\t\n共 2 条\n1\n前往页\n导出",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PL-R02",
+      "name": "PL-R02 网关状态页正文",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_sys_state",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→网关状态\"}",
+          "expected": "进入网关状态",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→网关状态。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame231']]），URL: https://192.168.3.246/scwg/#/historyData?ts=1793241080000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取网关状态页正文",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "正文",
+          "status": "Finish",
+          "passed": true,
+          "actual": "设备名称\n时间范围\n-\n间隔取数\n最近1小时\n最近8小时\n最近1天\n最近1周\n查询\nCPU使用率(%)\n上位机\n下位机\n10-29 09:31:21\n10-29 09:48:01\n10-29 10:04:41\n10-29 10:21:21\n0\n25\n50\n75\n100\n内存使用率(%)\n上位机\n下位机\n10-29 09:31:21\n10-29 09:48:01\n10-29 10:04:41\n10-29 10:21:21\n0\n25\n50\n75\n100\n磁盘使用率(%)\n上位机\n下位机\n10-29 09:31:21\n10-29 09:48:01\n10-29 10:04:41\n10-29 10:21:21\n0\n25\n50\n75\n100\n磁盘写入总量(TB)\n上位机\n下位机\n10-29 09:31:21\n10-29 09:48:01\n10-29 10:04:41\n10-29 10:21:21\n0\n50\n100\n150\n200\n250\n接收速度(MB/s)\n上位机\n下位机\n10-29 09:3…\n10-29 09:48:01\n10-29 10:04:41\n10-29 10:21:21\n0\n1\n2\n3\n发送速度(MB/s)\n上位机\n下位机\n10-29 09:3…\n10-29 09:48:01\n10-29 10:04:41\n10-29 10:21:21\n0\n1\n2",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PL-R03",
+      "name": "PL-R03 采集发布历史页正文",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_cj_state",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→采集发布历史\"}",
+          "expected": "进入采集发布历史",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→采集发布历史。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame236']]），URL: https://192.168.3.246/scwg/#/cjState?ts=1793241083000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取采集发布历史页正文",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "正文",
+          "status": "Finish",
+          "passed": true,
+          "actual": "设备名称\n时间范围\n-\n间隔取数\n最近1小时\n最近8小时\n最近1天\n最近1周\n查询\nUA采集（个）\nOPCUA采集正常个数\nOPCUA采集异常个数\n10-29 09:31:23\n10-29 09:48:03\n10-29 10:04:43\n10-29 10:21:23\n0\n2\n4\n6\n8\n10\nUA发布（个）\nOPCUA发布正常状态个数\nOPCUA发布异常状态个数\n10-29 09:31:23\n10-29 09:48:03\n10-29 10:04:43\n10-29 10:21:23\n0\n2\n4\n6\n8\n10\nDA采集（个）\nOPCDA采集正常个数\nOPCDA采集异常个数\n10-29 09:31:23\n10-29 09:48:03\n10-29 10:04:43\n10-29 10:21:23\n0\n2\n4\n6\n8\n10",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PL-R04",
+      "name": "PL-R04 查询设置页正文",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：queryConfig",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"运行配置→查询设置\"}",
+          "expected": "进入查询设置",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 运行配置→查询设置。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame232']]），URL: https://192.168.3.246/iotweb/queryConfig?ts=1793241084000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取查询设置页正文",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "正文",
+          "status": "Finish",
+          "passed": true,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PL-R05",
+      "name": "PL-R05 点位设置页正文",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：pointConfig",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"运行配置→点位设置\"}",
+          "expected": "进入点位设置",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 运行配置→点位设置。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame235']]），URL: https://192.168.3.246/iotweb/pointConfig?ts=1793241085000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取点位设置页正文",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "正文",
+          "status": "Finish",
+          "passed": true,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PL-R06",
+      "name": "PL-R06 审计日志页正文",
+      "status": "Failed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 1,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：audit",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统管理→审计日志\"}",
+          "expected": "进入审计日志",
+          "status": "Finish",
+          "passed": false,
+          "actual": "[人工跳过] 无人值守运行：自动跳过该步骤｜原始失败：录制步骤失败: 错误：在导航地图中找不到名为 [系统管理→审计日志] 的菜单。",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取审计日志页正文",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "正文",
+          "status": "Finish",
+          "passed": true,
+          "actual": "设备类型\n确 定\n数采网关\n总采集点数\nOPCUA发布正常状态个数\nOPCUA发布异常状态个数\nopcda采集正常个数\nopcda采集异常个数\nopcua采集正常个数\nopcua采集异常个数\n上位机开机时间\n下位机开机时间\n上位机cpu使用率\n上位机内存使用率\n上位机内存已使用\n上位机磁盘使用率\n上位机磁盘通电时间\n上位机磁盘总写入量\n下位机cpu使用率\n下位机内存使用率\n下位机内存已使用\n下位机磁盘使用率\n下位机磁盘通电时间\n下位机磁盘总写入量",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PL-R07",
+      "name": "PL-R07 权限审计页正文",
+      "status": "Failed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 2,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：permissionAudit",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统管理→权限审计\"}",
+          "expected": "进入权限审计",
+          "status": "Finish",
+          "passed": false,
+          "actual": "[人工跳过] 无人值守运行：自动跳过该步骤｜原始失败：录制步骤失败: [快速导航成功]: 已进入 系统管理→权限审计。状态: [SwitchToIframe] [失败]: 可见 iframe 共 0 个，索引 0 无效。当前 iframe: （无 iframe）",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取权限审计页正文",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "正文",
+          "status": "Finish",
+          "passed": false,
+          "actual": "[人工跳过] 无人值守运行：自动跳过该步骤｜原始失败：[SmartGetText] [获取文本失败]: Frame was detached\nCall log:\n  - waiting for Locator(\"body\")",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PL-R08",
+      "name": "PL-R08 设备配置页正文",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：deviceManage",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→设备配置\"}",
+          "expected": "进入设备配置",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→设备配置。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame233']]），URL: https://192.168.3.246/scwg/#/deviceManage?ts=1793241115000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取设备配置页正文",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "正文",
+          "status": "Finish",
+          "passed": true,
+          "actual": "设备类型\n设备名称\n查询\n新增删除\n\t序号\t设备名称\t设备类型\t在线状态\t创建时间\t备注\t操作\n\t\n1\n\t网关136#\t数采网关\t\n\t2025-08-06 08:51:17\t\n乐研2U PVE 1、USB隔离卡(250114) 2、银河麒麟+银河麒麟 3、上下位机均为富岛工控机ICPC03（4核） 上位机16G内存 下位机8G内存 4、25年7月15日安全隔离网关V3.0.250625版本升级后重新进行稳定性跟踪\n\t\n编辑\n删除\n\n\n\t\n2\n\t网关170#\t数采网关\t\n\t2024-11-18 18:48:53\t\nUSB\n\t\n编辑\n删除\n共 2 条\n1\n前往页",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    }
+  ]
+}

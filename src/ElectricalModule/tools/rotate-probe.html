@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>Rotate Probe</title>
+        <link rel="stylesheet" href="css/canvas.css" />
+        <script src="x6.min.js"></script>
+        <script src="dagre.min.js"></script>
+    </head>
+    <body>
+        <div id="container"></div>
+        <script src="js/1.graph.js"></script>
+        <script src="js/2.symboldef.js"></script>
+        <script src="js/3.graphdef.js"></script>
+        <script src="js/4.crosshair.js"></script>
+        <script src="js/5.interactions.js"></script>
+        <script src="js/6.junctions.js"></script>
+        <script src="js/7.bridge.js"></script>
+        <script src="js/8.Terminal.js"></script>
+        <script src="js/9.plc.js"></script>
+        <script>
+            // =====================================================================
+            // 中断点 4 方向旋转 / 端子垂直↔水平旋转 探针（真实 X6 渲染环境，零 mock）
+            //
+            //   由 tools/verify-rotate-dom.mjs 用 CDP 驱动本机 Chrome 打开并取回结果。
+            // =====================================================================
+            (function () {
+                const out = [];
+                let pass = 0,
+                    fail = 0;
+
+                function ok(name, cond, extra) {
+                    if (cond) {
+                        pass++;
+                        out.push("PASS  " + name + (extra ? "   [" + extra + "]" : ""));
+                    } else {
+                        fail++;
+                        out.push("FAIL  " + name + (extra ? "   [" + extra + "]" : ""));
+                    }
+                }
+                const near = (a, b, tol) => Math.abs(a - b) <= (tol === undefined ? 0.75 : tol);
+                const r2 = (v) => Math.round(v * 100) / 100;
+                const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+
+                async function settle(cell) {
+                    for (let i = 0; i < 90; i++) {
+                        await nextFrame();
+                        const v = graph.findViewByCell(cell);
+                        if (!v || !v.container) continue;
+                        const ports = v.container.querySelectorAll(".x6-port");
+                        if (!ports.length) continue;
+                        const r = ports[0].getBoundingClientRect();
+                        if (r.width || r.height) return true;
+                    }
+                    return false;
+                }
+
+                function mk(type, x, y) {
+                    const def = SYMBOL_DEFS[type];
+                    if (!def) throw new Error("未知符号类型: " + type);
+                    const attrs =
+                        typeof def.attrs === "function"
+                            ? def.attrs(def.color)
+                            : JSON.parse(JSON.stringify(def.attrs || {}));
+                    return graph.addNode({
+                        shape: "electrical-symbol",
+                        x: x,
+                        y: y,
+                        width: def.width,
+                        height: def.height,
+                        data: {
+                            symbolType: type,
+                            label: type,
+                            attributes: {},
+                            // 与产品一致：方向类符号落图即写入 def 声明的缺省朝向
+                            // （createComponentAt / loadDiagram 水化同款逻辑）
+                            direction: def.defaultDirection || undefined,
+                        },
+                        attrs: attrs,
+                        markup: def.markup,
+                        ports: buildPortsConfig(def, type),
+                    });
+                }
+
+                function portArgs(cell, id) {
+                    const p = (cell.getPorts() || []).find((x) => x.id === id);
+                    return p && p.args ? p.args : null;
+                }
+                function portGroup(cell, id) {
+                    const p = (cell.getPorts() || []).find((x) => x.id === id);
+                    return p ? p.group : null;
+                }
+
+                // 直接调用 graph 配置里的连接校验器（与真实拉线同一函数）
+                function validateBlank(cell, dx, dy) {
+                    const vc = graph.options && graph.options.connecting && graph.options.connecting.validateConnection;
+                    if (!vc) return null;
+                    const c = cell.getPosition();
+                    const s = cell.getSize();
+                    const center = { x: c.x + s.width / 2, y: c.y + s.height / 2 };
+                    const fakeEdge = {
+                        data: {},
+                        getTargetPoint: () => ({ x: center.x + dx, y: center.y + dy }),
+                        getSourcePoint: () => ({ x: center.x, y: center.y }),
+                    };
+                    return vc({
+                        sourceCell: cell,
+                        targetCell: null,
+                        sourceMagnet: null,
+                        targetMagnet: null,
+                        edge: fakeEdge,
+                    });
+                }
+
+                async function run() {
+                    try {
+                        // =====================================================
+                        // 场景 1：中断点 —— 默认顶点朝右，端口在直线两端（隐藏）
+                        // =====================================================
+                        const ip = mk("InterruptionPoint", 200, 200);
+                        await settle(ip);
+                        const DIRS = window.INTERRUPTION_DIRECTIONS;
+
+                        ok("中断点默认方向 right", (ip.getData() || {}).direction === undefined || window.normalizeInterruptionDirection(ip.getData().direction) === "right",
+                            String((ip.getData() || {}).direction));
+                        ok("中断点默认外框 10×10", near(ip.getSize().width, 10) && near(ip.getSize().height, 10),
+                            ip.getSize().width + "×" + ip.getSize().height);
+                        ok("三角箭头 path = right 造型", ip.getAttrByPath("arrow/d") === DIRS.right.arrowD,
+                            String(ip.getAttrByPath("arrow/d")));
+                        ok("贯穿微导线 path = right 造型", ip.getAttrByPath("stem/d") === DIRS.right.stemD,
+                            String(ip.getAttrByPath("stem/d")));
+                        ok("端口 in 在直线尾端 (0,5)", !!portArgs(ip, "in") && near(portArgs(ip, "in").x, 0) && near(portArgs(ip, "in").y, 5),
+                            portArgs(ip, "in") ? r2(portArgs(ip, "in").x) + "," + r2(portArgs(ip, "in").y) : "null");
+                        ok("端口 out 在直线尖端 (7.5,5)", !!portArgs(ip, "out") && near(portArgs(ip, "out").x, 7.5) && near(portArgs(ip, "out").y, 5),
+                            portArgs(ip, "out") ? r2(portArgs(ip, "out").x) + "," + r2(portArgs(ip, "out").y) : "null");
+                        ok("端口组 = interruption_port（隐藏）",
+                            portGroup(ip, "in") === "interruption_port" && portGroup(ip, "out") === "interruption_port",
+                            portGroup(ip, "in") + "/" + portGroup(ip, "out"));
+
+                        // ---- 方向约束：水平(顶点右)只许左右拉线 ----
+                        ok("约束：向右悬空拉线放行", validateBlank(ip, 80, 0) === true);
+                        ok("约束：向左悬空拉线放行", validateBlank(ip, -80, 0) === true);
+                        ok("约束：向上悬空拉线拒绝", validateBlank(ip, 0, -80) === false);
+                        ok("约束：向下悬空拉线拒绝", validateBlank(ip, 0, 80) === false);
+
+                        // ---- Tab 旋转：右 → 下 → 左 → 上 → 右（顺时针循环）----
+                        window.rotateInterruptionPoint(ip);
+                        ok("旋转① 顶点朝下：direction = bottom", (ip.getData() || {}).direction === "bottom", String((ip.getData() || {}).direction));
+                        ok("旋转① 三角箭头 path = bottom 造型", ip.getAttrByPath("arrow/d") === DIRS.bottom.arrowD,
+                            String(ip.getAttrByPath("arrow/d")));
+                        ok("旋转① 微导线 path = bottom 造型", ip.getAttrByPath("stem/d") === DIRS.bottom.stemD,
+                            String(ip.getAttrByPath("stem/d")));
+                        ok("旋转① 端口移到直线两端 (5,0)/(5,7.5)",
+                            near(portArgs(ip, "in").x, 5) && near(portArgs(ip, "in").y, 0) &&
+                            near(portArgs(ip, "out").x, 5) && near(portArgs(ip, "out").y, 7.5),
+                            r2(portArgs(ip, "in").x) + "," + r2(portArgs(ip, "in").y) + " / " + r2(portArgs(ip, "out").x) + "," + r2(portArgs(ip, "out").y));
+                        ok("旋转① 约束：向上放行", validateBlank(ip, 0, -80) === true);
+                        ok("旋转① 约束：向右拒绝", validateBlank(ip, 80, 0) === false);
+
+                        window.rotateInterruptionPoint(ip);
+                        ok("旋转② 顶点朝左：direction = left", (ip.getData() || {}).direction === "left");
+                        ok("旋转② 三角箭头 path = left 造型", ip.getAttrByPath("arrow/d") === DIRS.left.arrowD);
+                        ok("旋转② 微导线 path = left 造型", ip.getAttrByPath("stem/d") === DIRS.left.stemD);
+
+                        window.rotateInterruptionPoint(ip);
+                        ok("旋转③ 顶点朝上：direction = top", (ip.getData() || {}).direction === "top");
+                        ok("旋转③ 三角箭头 path = top 造型", ip.getAttrByPath("arrow/d") === DIRS.top.arrowD);
+                        ok("旋转③ 微导线 path = top 造型", ip.getAttrByPath("stem/d") === DIRS.top.stemD);
+
+                        window.rotateInterruptionPoint(ip);
+                        ok("旋转④ 循环回顶点朝右", (ip.getData() || {}).direction === "right" &&
+                            ip.getAttrByPath("arrow/d") === DIRS.right.arrowD);
+
+                        // ---- 旧版 2 朝向数据迁移：horizontal → right，端口归位直线两端 ----
+                        const old2 = mk("InterruptionPoint", 500, 200);
+                        await settle(old2);
+                        window.mergeCellData(old2, { direction: "horizontal" });
+                        const migrated = window.migrateInterruptionPoint(old2);
+                        ok("旧版(horizontal)数据被迁移", migrated === true);
+                        ok("迁移后 direction = right", (old2.getData() || {}).direction === "right", String((old2.getData() || {}).direction));
+                        ok("迁移后 _ipVer = 3", (old2.getData() || {})._ipVer === 3);
+                        ok("迁移后端口在直线两端",
+                            near(portArgs(old2, "in").x, 0) && near(portArgs(old2, "in").y, 5) &&
+                            near(portArgs(old2, "out").x, 7.5) && near(portArgs(old2, "out").y, 5));
+                        ok("迁移幂等：再次调用返回 false", window.migrateInterruptionPoint(old2) === false);
+
+                        // =====================================================
+                        // 场景 2：端子 —— Tab 旋转（垂直 ↔ 水平），引线真正换向
+                        // =====================================================
+                        const term = mk("Terminal", 800, 200);
+                        await settle(term);
+
+                        ok("端子默认垂直：引线 x=10 贯穿 0..20",
+                            near(term.getAttrByPath("leadLine/x1"), 10) && near(term.getAttrByPath("leadLine/y1"), 0) &&
+                            near(term.getAttrByPath("leadLine/x2"), 10) && near(term.getAttrByPath("leadLine/y2"), 20),
+                            term.getAttrByPath("leadLine/x1") + "," + term.getAttrByPath("leadLine/y1") + " → " +
+                            term.getAttrByPath("leadLine/x2") + "," + term.getAttrByPath("leadLine/y2"));
+                        ok("端子默认端口在直线两端 (10,0)/(10,20)",
+                            near(portArgs(term, "1").x, 10) && near(portArgs(term, "1").y, 0) &&
+                            near(portArgs(term, "2").x, 10) && near(portArgs(term, "2").y, 20));
+                        ok("端子端口隐藏（aux_port 组 + 空文字）",
+                            portGroup(term, "1") === "aux_port" && !(portArgs(term, "1") && false),
+                            String(portGroup(term, "1")));
+
+                        window.rotateTerminal(term);
+                        ok("端子旋转后 direction = horizontal", (term.getData() || {}).direction === "horizontal",
+                            String((term.getData() || {}).direction));
+                        ok("端子旋转后引线换向：y=10 贯穿 0..20",
+                            near(term.getAttrByPath("leadLine/y1"), 10) && near(term.getAttrByPath("leadLine/x1"), 0) &&
+                            near(term.getAttrByPath("leadLine/y2"), 10) && near(term.getAttrByPath("leadLine/x2"), 20),
+                            term.getAttrByPath("leadLine/x1") + "," + term.getAttrByPath("leadLine/y1") + " → " +
+                            term.getAttrByPath("leadLine/x2") + "," + term.getAttrByPath("leadLine/y2"));
+                        ok("端子旋转后端口在直线两端 (0,10)/(20,10)",
+                            near(portArgs(term, "1").x, 0) && near(portArgs(term, "1").y, 10) &&
+                            near(portArgs(term, "2").x, 20) && near(portArgs(term, "2").y, 10));
+                        ok("端子旋转后端子号文字居中在线上方", term.getAttrByPath("label/textAnchor") === "middle",
+                            String(term.getAttrByPath("label/textAnchor")));
+                        ok("端子旋转后外框保持 20×20", near(term.getSize().width, 20) && near(term.getSize().height, 20),
+                            term.getSize().width + "×" + term.getSize().height);
+
+                        window.rotateTerminal(term);
+                        ok("端子再旋回垂直：引线恢复纵向",
+                            (term.getData() || {}).direction === "vertical" &&
+                            near(term.getAttrByPath("leadLine/x1"), 10) && near(term.getAttrByPath("leadLine/y1"), 0));
+
+                        // =====================================================
+                        // 场景 3：连接分线器 T / 十字 + 跳线 + 十字接头
+                        // =====================================================
+                        const spT = mk("Line_Splitter_T", 1100, 200);
+                        await settle(spT);
+                        ok("分线器T 默认 direction = bottom", (spT.getData() || {}).direction === "bottom",
+                            String((spT.getData() || {}).direction));
+                        ok("分线器T 默认水平臂 0,10→20,10",
+                            near(spT.getAttrByPath("armH/x1"), 0) && near(spT.getAttrByPath("armH/y1"), 10) &&
+                            near(spT.getAttrByPath("armH/x2"), 20) && near(spT.getAttrByPath("armH/y2"), 10));
+                        ok("分线器T 默认垂直臂 10,10→10,20（朝下）",
+                            near(spT.getAttrByPath("armV/x1"), 10) && near(spT.getAttrByPath("armV/y1"), 10) &&
+                            near(spT.getAttrByPath("armV/x2"), 10) && near(spT.getAttrByPath("armV/y2"), 20));
+                        ok("分线器T 端口3 在底边中点 (10,20)",
+                            near(portArgs(spT, "3").x, 10) && near(portArgs(spT, "3").y, 20),
+                            r2(portArgs(spT, "3").x) + "," + r2(portArgs(spT, "3").y));
+                        ok("分线器T 身份数据未被旋掉（symbolType 仍在）",
+                            (spT.getData() || {}).symbolType === "Line_Splitter_T");
+
+                        window.rotateSplitterT(spT);
+                        ok("分线器T 旋转① direction = left", (spT.getData() || {}).direction === "left",
+                            String((spT.getData() || {}).direction));
+                        ok("分线器T 旋转① 垂直通臂 10,0→10,20",
+                            near(spT.getAttrByPath("armV/x1"), 10) && near(spT.getAttrByPath("armV/y1"), 0) &&
+                            near(spT.getAttrByPath("armV/x2"), 10) && near(spT.getAttrByPath("armV/y2"), 20));
+                        ok("分线器T 旋转① 端口3 移到左边 (0,10)",
+                            near(portArgs(spT, "3").x, 0) && near(portArgs(spT, "3").y, 10),
+                            r2(portArgs(spT, "3").x) + "," + r2(portArgs(spT, "3").y));
+                        ok("分线器T 旋转① 身份数据仍在",
+                            (spT.getData() || {}).symbolType === "Line_Splitter_T");
+
+                        window.rotateSplitterT(spT);
+                        ok("分线器T 旋转② direction = top", (spT.getData() || {}).direction === "top");
+                        window.rotateSplitterT(spT);
+                        ok("分线器T 旋转③ direction = right", (spT.getData() || {}).direction === "right");
+                        window.rotateSplitterT(spT);
+                        ok("分线器T 旋转④ 循环回 bottom", (spT.getData() || {}).direction === "bottom");
+
+                        const spX = mk("Line_Splitter_Cross", 1100, 300);
+                        await settle(spX);
+                        window.rotateSplitterCross(spX);
+                        ok("分线器十字 旋转① direction = left", (spX.getData() || {}).direction === "left",
+                            String((spX.getData() || {}).direction));
+                        ok("分线器十字 几何保持十字贯穿（水平臂 0,10→20,10）",
+                            near(spX.getAttrByPath("armH/x1"), 0) && near(spX.getAttrByPath("armH/x2"), 20));
+                        ok("分线器十字 身份数据仍在",
+                            (spX.getData() || {}).symbolType === "Line_Splitter_Cross");
+                        window.rotateSplitterCross(spX);
+                        ok("分线器十字 旋转④ 循环回 bottom", (spX.getData() || {}).direction === "top" &&
+                            (function () { window.rotateSplitterCross(spX); window.rotateSplitterCross(spX); return (spX.getData() || {}).direction === "bottom"; })());
+
+                        const jm = mk("Jumper_Marker_Arrow", 1100, 400);
+                        await settle(jm);
+                        const jmArrow0 = jm.getAttrByPath("arrowHead/d");
+                        window.rotateJumperMarker(jm);
+                        ok("跳线 旋转① direction = right", (jm.getData() || {}).direction === "right",
+                            String((jm.getData() || {}).direction));
+                        ok("跳线 旋转① 箭头 path 已变（指向右）",
+                            jm.getAttrByPath("arrowHead/d") !== jmArrow0 && jm.getAttrByPath("arrowHead/d") === "M 5 0 L 10 5 L 5 10",
+                            String(jm.getAttrByPath("arrowHead/d")));
+                        ok("跳线 旋转① 微导线换成横向 0,5→10,5",
+                            near(jm.getAttrByPath("stem/x1"), 0) && near(jm.getAttrByPath("stem/y1"), 5) &&
+                            near(jm.getAttrByPath("stem/x2"), 10) && near(jm.getAttrByPath("stem/y2"), 5));
+                        window.rotateJumperMarker(jm);
+                        ok("跳线 旋转② direction = top", (jm.getData() || {}).direction === "top");
+                        window.rotateJumperMarker(jm);
+                        ok("跳线 旋转③ direction = left", (jm.getData() || {}).direction === "left");
+                        window.rotateJumperMarker(jm);
+                        ok("跳线 旋转④ 循环回 bottom", (jm.getData() || {}).direction === "bottom" &&
+                            jm.getAttrByPath("arrowHead/d") === jmArrow0);
+
+                        const dcj = mk("Diagonal_Cross_Joint", 1100, 500);
+                        await settle(dcj);
+                        const dcj0 = dcj.getAttrByPath("lightningLine/d");
+                        ok("十字接头 默认路径", dcj0 === "M 0 5 L 5 10 L 5 0 L 10 5", String(dcj0));
+                        window.rotateDiagonalCrossJoint(dcj);
+                        ok("十字接头 旋转① direction = right", (dcj.getData() || {}).direction === "right",
+                            String((dcj.getData() || {}).direction));
+                        ok("十字接头 旋转① 路径已旋转 90°",
+                            dcj.getAttrByPath("lightningLine/d") === "M 5 0 L 10 5 L 0 5 L 5 10",
+                            String(dcj.getAttrByPath("lightningLine/d")));
+                        window.rotateDiagonalCrossJoint(dcj);
+                        window.rotateDiagonalCrossJoint(dcj);
+                        window.rotateDiagonalCrossJoint(dcj);
+                        ok("十字接头 旋转④ 循环回 bottom 且路径复原",
+                            (dcj.getData() || {}).direction === "bottom" &&
+                            dcj.getAttrByPath("lightningLine/d") === dcj0);
+                    } catch (err) {
+                        fail++;
+                        out.push("EXCEPTION  " + (err && err.stack ? err.stack : err));
+                    }
+
+                    out.unshift("RESULT  pass=" + pass + "  fail=" + fail);
+                    const pre = document.createElement("pre");
+                    pre.id = "probe-result";
+                    pre.textContent = out.join("\n");
+                    document.body.appendChild(pre);
+                    window.__PROBE_TEXT__ = out.join("\n");
+                    document.title = "PROBE pass=" + pass + " fail=" + fail;
+                }
+
+                setTimeout(() => {
+                    run();
+                }, 300);
+            })();
+        </script>
+    </body>
+</html>

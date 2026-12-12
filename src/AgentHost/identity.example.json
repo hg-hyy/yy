@@ -1,0 +1,21 @@
+{
+  "default": {
+    "dailyRequests": 100,
+    "dailyTokens": 200000
+  },
+  "users": [
+    {
+      "name": "alice",
+      "token": "REPLACE_WITH_ALICE_TOKEN",
+      "dailyRequests": 50,
+      "dailyTokens": 100000,
+      "apiKey": "",
+      "endpoint": "",
+      "model": ""
+    },
+    {
+      "name": "bob",
+      "token": "REPLACE_WITH_BOB_TOKEN"
+    }
+  ]
+}

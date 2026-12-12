@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>MindFlow 思维导图 / 流程图</title>
+    <script>
+        // 看图 / 改图壳（?view=1）：在首屏绘制前挂上标记类，外壳只加顶栏与文档列表，
+        // 交互能力与产品一致（不锁编辑）。外壳逻辑见 js/12.viewer.js；
+        // 不带 ?view=1 时这里什么都不做，产品行为不变。
+        if (new URLSearchParams(location.search).get("view") === "1") {
+            document.documentElement.classList.add("mf-viewer");
+        }
+    </script>
+    <!-- 资源带版本号：避免 WebView2 复用旧缓存（改前端后必须改这里，否则应用里看不到变化） -->
+    <link rel="stylesheet" href="css/mindflow.css?v=39">
+    <link rel="stylesheet" href="css/viewer.css?v=39">
+    <script src="x6.min.js?v=39"></script>
+    <script src="dagre.min.js?v=39"></script>
+</head>
+<body>
+    <!-- ═════════ Ribbon 功能区（Excel 风格：页签行 + 功能页页签 + 分组 + 组标题） ═════════ -->
+    <div id="ribbon">
+        <div class="rb-tabbar">
+            <button id="btn-mode-mind" class="rb-tab active" title="思维导图模式">思维导图</button>
+            <button id="btn-mode-flow" class="rb-tab" title="流程图模式">流程图</button>
+            <div class="rb-tab-spacer"></div>
+            <div class="rb-quick">
+                <button id="btn-undo" class="rb-qbtn" title="Ctrl+Z">↶ 撤销</button>
+                <button id="btn-redo" class="rb-qbtn" title="Ctrl+Y">↷ 重做</button>
+                <span class="rb-quick-sep"></span>
+                <button id="btn-save" class="rb-qbtn rb-save" title="Ctrl+S">保存</button>
+                <!-- 功能区最小化 / 展开（Office 风格：页签行常驻，内容区可收起） -->
+                <button id="rb-toggle" class="rb-qbtn rb-min" title="最小化功能区 (Ctrl+F1)">⌃</button>
+            </div>
+        </div>
+
+        <!-- 功能页页签（对齐 Excel：开始 / 样式 / 视图） -->
+        <div id="rb-pagebar" class="rb-pagebar">
+            <button class="rb-page-tab active" data-page="home">开始</button>
+            <button class="rb-page-tab" data-page="style">样式</button>
+            <button class="rb-page-tab" data-page="view">视图</button>
+        </div>
+
+        <div class="rb-body">
+            <!-- ═══ 功能页：开始 —— 文件 / 主题 / 布局连线 / 关联概要 / 节点内容 / 导出 / AI ═══ -->
+            <div id="rb-page-home" class="rb-page active">
+
+                <section id="rb-file" class="rb-group">
+                    <div class="rb-items rb-grid3">
+                        <div class="rb-row">
+                            <button id="btn-new" class="tb-btn" title="新建思维导图 / 流程图（画布清空，旧图保留在原文件，可撤销）">新建 ▾</button>
+                            <button id="btn-open" class="tb-btn" title="打开 .mindflow.json / .md 大纲">打开</button>
+                        </div>
+                        <div class="rb-row">
+                            <button id="btn-export-json" class="tb-btn" title="导出为 MindFlow JSON 文档（.mindflow.json，可再次打开）">JSON</button>
+                            <button id="btn-export-md" class="tb-btn" title="导出为 Markdown 大纲（.md，缩进层级）">Markdown</button>
+                            <button id="btn-export-vsdx" class="tb-btn" title="导出为 Visio 原生 .vsdx（Visio 2013+ 可直接打开编辑，不依赖 draw.io）">Visio</button>
+                        </div>
+                    </div>
+                    <div class="rb-cap">文件 · 导出</div>
+                </section>
+
+                <!-- 思维导图：主题增删 / 折叠 -->
+                <section id="tb-mind-ops" class="rb-group">
+                    <div class="rb-items rb-grid2">
+                        <div class="rb-row">
+                            <button id="btn-add-child" class="rb-big" title="Tab 添加子主题"><b>＋</b><span>子主题</span></button>
+                            <button id="btn-add-sibling" class="rb-big" title="Enter 添加同级主题"><b>＋</b><span>同级</span></button>
+                        </div>
+                        <div class="rb-row">
+                            <button id="btn-fold" class="rb-big" title="Space 折叠 / 展开子树"><b>⊟</b><span>折叠</span></button>
+                            <button id="btn-delete" class="rb-big" title="Delete 删除选中主题"><b>🗑</b><span>删除</span></button>
+                        </div>
+                    </div>
+                    <div class="rb-cap">主题</div>
+                </section>
+
+                <!-- 思维导图：布局 / 主题配色 / 连线 -->
+                <section id="tb-mind" class="rb-group">
+                    <div class="rb-items rb-grid2">
+                        <div class="rb-row">
+                            <select id="mind-layout" class="tb-select" title="布局">
+                                <option value="logic">逻辑结构图</option>
+                                <option value="mindmap" selected>思维导图</option>
+                                <option value="org">组织结构图</option>
+                            </select>
+                            <select id="mind-theme" class="tb-select" title="主题配色">
+                                <option value="ocean" selected>海洋</option>
+                                <option value="forest">森林</option>
+                                <option value="sunset">日落</option>
+                                <option value="grape">葡萄</option>
+                            </select>
+                        </div>
+                        <div class="rb-row">
+                            <select id="mind-edge-type" class="tb-select" title="连线类型">
+                                <option value="curve" selected>贝塞尔曲线</option>
+                                <option value="rounded">圆角折线</option>
+                                <option value="straight">直线</option>
+                            </select>
+                            <button id="btn-base-style" class="tb-btn" title="画布背景 / 连线 / 概要 / 关联线默认样式">基础样式</button>
+                        </div>
+                    </div>
+                    <div class="rb-cap">布局 · 连线</div>
+                </section>
+
+                <!-- 流程图：形状 -->
+                <section id="tb-flow" class="rb-group" style="display:none">
+                    <div class="rb-items rb-grid3">
+                        <div class="rb-row">
+                            <button class="tb-btn shape-btn" data-shape="terminator" title="开始/结束">开始/结束</button>
+                            <button class="tb-btn shape-btn" data-shape="process" title="处理步骤">过程</button>
+                            <button class="tb-btn shape-btn" data-shape="decision" title="判断">判断</button>
+                        </div>
+                        <div class="rb-row">
+                            <button class="tb-btn shape-btn" data-shape="data" title="输入/输出">输入/输出</button>
+                            <button class="tb-btn shape-btn" data-shape="circle" title="连接点">连接点</button>
+                            <button class="tb-btn shape-btn" data-shape="note" title="备注">备注</button>
+                        </div>
+                    </div>
+                    <div class="rb-cap">形状</div>
+                </section>
+
+                <!-- 流程图：布局 -->
+                <section id="tb-flow-layout" class="rb-group" style="display:none">
+                    <div class="rb-items rb-grid2">
+                        <div class="rb-row">
+                            <select id="flow-rankdir" class="tb-select" title="自动布局方向">
+                                <option value="TB" selected>自上而下</option>
+                                <option value="LR">自左向右</option>
+                            </select>
+                            <button id="btn-auto-layout" class="tb-btn">自动布局</button>
+                        </div>
+                        <div class="rb-row">
+                            <button id="btn-flow-rebind" class="tb-btn" title="按图形当前位置重新识别每条连线的两端归属（只改归属，不动线形）。拖动后连线没跟上、或版面大幅挪动后点这里">重绑连线</button>
+                        </div>
+                    </div>
+                    <div class="rb-cap">流程布局</div>
+                </section>
+
+                <!-- 流程图：连线 / 版面微调 -->
+                <section id="tb-flow-ops" class="rb-group" style="display:none">
+                    <div class="rb-items rb-grid3">
+                        <div class="rb-row">
+                            <select id="flow-edge-style" class="tb-select" title="流程图连线形态">
+                                <option value="straight" selected>直线</option>
+                                <option value="elbow">折线</option>
+                                <option value="smooth">曲线</option>
+                            </select>
+                            <button id="btn-flow-snap" class="tb-btn" title="拖动节点对齐画布网格（系统构成图用）">吸附</button>
+                            <button id="btn-flow-fit" class="tb-btn" title="按文字自动增高选中节点（未选中时处理全部）">文字适配</button>
+                        </div>
+                        <div class="rb-row">
+                            <button id="btn-flow-back" class="tb-btn" title="把选中节点移到最底层（分组框可作为背景）">置底</button>
+                            <button id="btn-flow-front" class="tb-btn" title="把选中节点移到最顶层">置顶</button>
+                            <button id="btn-flow-fit-all" class="tb-btn" title="对全部流程节点按文字自动适配高度">全部适配</button>
+                        </div>
+                    </div>
+                    <div class="rb-cap">连线 · 版面</div>
+                </section>
+
+                <!-- 架构图：风格 / 元素类别 / 流向类型（整合 arch-diagram / architecture-diagram / stack-diagram） -->
+                <section id="tb-arch" class="rb-group" style="display:none">
+                    <div class="rb-items rb-grid3">
+                        <div class="rb-row">
+                            <select id="arch-style" class="tb-select" title="架构图风格：终端蓝图 / 深色架构 / 工程图纸">
+                                <option value="blueprint" selected>终端蓝图</option>
+                                <option value="slate">深色架构</option>
+                                <option value="stack">工程图纸</option>
+                            </select>
+                            <button id="btn-arch-flowing" class="tb-btn" title="连线流光：光点沿每条连线移动">流光</button>
+                            <button id="btn-arch-legend" class="tb-btn active" title="图例：按当前元素 / 流向自动生成">图例</button>
+                        </div>
+                        <div class="rb-row">
+                            <select id="arch-kind" class="tb-select" title="给选中节点套用语义类别；未选中时设为新节点默认"></select>
+                            <select id="arch-flow" class="tb-select" title="给选中连线套用流向类型；未选中时设为新连线默认"></select>
+                            <select id="arch-group" class="tb-select" title="把选中节点设为区域 / 安全域 / 网络域 / 分组框"></select>
+                        </div>
+                    </div>
+                    <div class="rb-cap">架构 · 元素</div>
+                </section>
+
+                <!-- 架构图：图标瓦片 / 日志 / 套色 / 正交 / spec -->
+                <section id="tb-arch-ops" class="rb-group" style="display:none">
+                    <div class="rb-items rb-grid3">
+                        <div class="rb-row">
+                            <button id="btn-arch-tile" class="tb-btn" title="添加图标瓦片节点（stack-diagram 风格）">图标节点</button>
+                            <button id="btn-arch-icon" class="tb-btn" title="循环切换选中图标节点的内置图标">换图标</button>
+                            <button id="btn-arch-trace" class="tb-btn" title="追踪日志：按连线轮播实时事件">日志</button>
+                        </div>
+                        <div class="rb-row">
+                            <button id="btn-arch-apply" class="tb-btn" title="把当前风格的类别色套用到全部流程图元">套用全部</button>
+                            <button id="btn-arch-ortho" class="tb-btn" title="把选中连线转为经过顶点的正交折线">正交折线</button>
+                            <button id="btn-arch-spec" class="tb-btn" title="导入 arch-diagram 的 JSON spec">Spec 导入</button>
+                        </div>
+                    </div>
+                    <div class="rb-cap">架构 · 工具</div>
+                </section>
+
+                <section id="tb-arch-io" class="rb-group" style="display:none">
+                    <div class="rb-items">
+                        <div class="rb-row">
+                            <button id="btn-arch-mermaid" class="tb-btn" title="按当前流程图导出 Mermaid（.mmd）">Mermaid</button>
+                        </div>
+                    </div>
+                    <div class="rb-cap">导出</div>
+                    <input id="arch-spec-file" type="file" accept=".json,application/json" style="display:none" />
+                </section>
+
+                <!-- 思维导图：关联线 / 概要 -->
+                <section id="tb-mind-link" class="rb-group">
+                    <div class="rb-items">
+                        <div class="rb-row">
+                            <button id="btn-link-mode" class="tb-btn" title="点击起点主题，再点目标主题，创建虚线关联线">关联</button>
+                            <button id="btn-summary" class="tb-btn" title="Ctrl 多选同级主题后点击">概要</button>
+                        </div>
+                    </div>
+                    <div class="rb-cap">关联 · 概要</div>
+                </section>
+
+                <!-- 思维导图：节点内容（备注 / 代码 / 标签 / 图片）—— 入口在功能区，节点上的图标只是状态指示 -->
+                <section id="tb-mind-content" class="rb-group">
+                    <div class="rb-items rb-grid2">
+                        <div class="rb-row">
+                            <button id="btn-note" class="tb-btn" title="为选中主题添加 / 编辑备注（F3）">备注</button>
+                            <button id="btn-code" class="tb-btn" title="为选中主题添加 / 编辑代码块">代码</button>
+                        </div>
+                        <div class="rb-row">
+                            <button id="btn-tags" class="tb-btn" title="为选中主题添加 / 编辑标签">标签</button>
+                            <button id="btn-image" class="tb-btn tb-pop-anchor" title="为选中主题插入 / 更换图片（URL 或本地文件）">图片</button>
+                        </div>
+                    </div>
+                    <div class="rb-cap">节点内容</div>
+                </section>
+
+                <!-- AI 生成（两种模式共用）—— Excel 大按钮：占满两行，点击弹出对话框输入提示词 -->
+                <section class="rb-group rb-group-ai">
+                    <div class="rb-items">
+                        <button id="btn-ai" class="rb-ai-tall" title="打开 AI 对话框，输入提示词生成思维导图 / 流程图">
+                            <b>✨</b><span>AI 生成</span>
+                        </button>
+                    </div>
+                    <div class="rb-cap">AI 智能生成</div>
+                </section>
+            </div>
+
+            <!-- ═══ 功能页：样式 —— 节点样式 / 配色 / 分支色 · 图标 / 画布（原右侧属性面板收敛于此） ═══ -->
+            <div id="rb-page-style" class="rb-page">
+
+                <!-- 未选中主题时整体置灰（画布组除外，它不依赖选区） -->
+                <div id="rb-style-selwrap">
+                    <section id="tb-style-node" class="rb-group">
+                        <div class="rb-items">
+                            <div class="rb-row">
+                                <select id="pp-shape" class="tb-select" title="节点形状">
+                                    <option value="">跟随主题</option>
+                                    <option value="rounded">圆角矩形</option>
+                                    <option value="rect">直角矩形</option>
+                                    <option value="pill">胶囊</option>
+                                    <option value="ellipse">椭圆</option>
+                                    <option value="underline">下划线</option>
+                                </select>
+                                <select id="pp-fontsize" class="tb-select" title="字号">
+                                    <option value="">字号</option>
+                                    <option>12</option>
+                                    <option>13</option>
+                                    <option>14</option>
+                                    <option>16</option>
+                                    <option>18</option>
+                                    <option>20</option>
+                                    <option>24</option>
+                                </select>
+                                <select id="pp-borderwidth" class="tb-select" title="边框宽度">
+                                    <option value="">边框宽</option>
+                                    <option>1</option>
+                                    <option>1.4</option>
+                                    <option>2</option>
+                                    <option>3</option>
+                                </select>
+                            </div>
+                            <div class="rb-row">
+                                <button id="pp-bold" class="tb-btn rb-fmt" title="加粗">B</button>
+                                <button id="pp-italic" class="tb-btn rb-fmt rb-it" title="斜体">I</button>
+                                <button id="pp-underline" class="tb-btn rb-fmt" title="下划线">U</button>
+                                <select id="pp-radius" class="tb-select" title="圆角">
+                                    <option value="">圆角</option>
+                                    <option>0</option>
+                                    <option>4</option>
+                                    <option>8</option>
+                                    <option>12</option>
+                                    <option value="999">最大</option>
+                                </select>
+                                <select id="pp-borderdash" class="tb-select" title="边框线型">
+                                    <option value="">默认线型</option>
+                                    <option value="solid">实线</option>
+                                    <option value="dash">虚线</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="rb-cap">节点样式</div>
+                    </section>
+
+                    <!-- 一级分支左右位置（仅导图布局下显示，JS 控制） -->
+                    <section id="tb-style-side" class="rb-group">
+                        <div class="rb-items">
+                            <div class="rb-row">
+                                <button id="pp-side-l" class="tb-btn" title="把一级分支移到根的左侧">◀ 左侧</button>
+                                <button id="pp-side-r" class="tb-btn" title="把一级分支移到根的右侧">右侧 ▶</button>
+                            </div>
+                        </div>
+                        <div class="rb-cap">位置</div>
+                    </section>
+
+                    <!-- 节点配色：文字色 / 填充色（覆盖主题默认，✕ 清除覆盖） -->
+                    <section id="tb-style-colors" class="rb-group">
+                        <div class="rb-items">
+                            <div class="rb-row">
+                                <span class="rb-key">文字</span>
+                                <div id="pp-text-colors" class="pp-colors rb-swatches"></div>
+                            </div>
+                            <div class="rb-row">
+                                <span class="rb-key">填充</span>
+                                <div id="pp-fill-colors" class="pp-colors rb-swatches"></div>
+                            </div>
+                        </div>
+                        <div class="rb-cap">节点配色</div>
+                    </section>
+
+                    <!-- 边框色 / 连线色覆盖 -->
+                    <section id="tb-style-border" class="rb-group">
+                        <div class="rb-items">
+                            <div class="rb-row">
+                                <span class="rb-key">边框</span>
+                                <div id="pp-border-colors" class="pp-colors rb-swatches"></div>
+                            </div>
+                            <div class="rb-row">
+                                <span class="rb-key">连线</span>
+                                <div id="pp-line-colors" class="pp-colors rb-swatches"></div>
+                            </div>
+                        </div>
+                        <div class="rb-cap">颜色覆盖</div>
+                    </section>
+
+                    <!-- 分支色（应用到子树）/ 图标 -->
+                    <section id="tb-style-branch" class="rb-group">
+                        <div class="rb-items">
+                            <div class="rb-row">
+                                <span class="rb-key">分支</span>
+                                <div id="pp-colors" class="pp-colors rb-swatches"></div>
+                            </div>
+                            <div class="rb-row">
+                                <div id="pp-icons" class="pp-icons rb-icons"></div>
+                            </div>
+                        </div>
+                        <div class="rb-cap">分支色 · 图标</div>
+                    </section>
+                </div>
+
+                <!-- 画布：背景色 / 网格（不依赖选区，两种模式共用） -->
+                <section id="tb-canvas" class="rb-group">
+                    <div class="rb-items">
+                        <div class="rb-row">
+                            <span class="rb-key">背景</span>
+                            <input id="cv-bg" class="cv-color" type="color" value="#0A0E1A" title="画布背景色" />
+                            <div id="cv-bg-presets" class="cv-presets"></div>
+                        </div>
+                        <div class="rb-row">
+                            <button id="cv-grid" class="tb-btn active" title="显示 / 隐藏网格（跟随缩放）">网格</button>
+                            <select id="cv-grid-type" class="tb-select" title="网格样式">
+                                <option value="dot" selected>点阵</option>
+                                <option value="mesh">方格</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="rb-cap">画布</div>
+                </section>
+            </div>
+
+            <!-- ═══ 功能页：视图 —— 缩放 / 鼠标 / 面板开关 / 搜索 ═══ -->
+            <div id="rb-page-view" class="rb-page">
+
+                <section class="rb-group">
+                    <div class="rb-items rb-grid3">
+                        <div class="rb-row">
+                            <button id="btn-fit" class="tb-btn" title="缩放到合适大小">适应画布</button>
+                            <button id="btn-zin" class="tb-btn" title="放大">＋</button>
+                            <button id="btn-zout" class="tb-btn" title="缩小">－</button>
+                        </div>
+                    </div>
+                    <div class="rb-cap">缩放</div>
+                </section>
+
+                <!-- 鼠标功能（原状态栏收敛于此）：选择 / 框选 / 平移 -->
+                <section class="rb-group">
+                    <div class="rb-items">
+                        <div class="rb-row">
+                            <span id="mouse-modes" class="mm-group" title="鼠标左键行为：选择 / 框选 / 平移">
+                                <button class="mm-btn active" data-mode="select" title="选择：左键拖动平移画布，右键拖动框选主题（空白单击清选区）">选择</button>
+                                <button class="mm-btn" data-mode="box" title="框选：左键拖动框选主题，右键拖动平移画布">框选</button>
+                                <button class="mm-btn" data-mode="pan" title="平移：左键 / 右键拖动都平移画布，单击仍可选中主题">平移</button>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="rb-cap">鼠标</div>
+                </section>
+
+                <!-- 面板开关：大纲 / 小地图 / 水印 / 设置 -->
+                <section id="tb-view" class="rb-group">
+                    <div class="rb-items rb-grid2">
+                        <div class="rb-row">
+                            <button id="btn-outline" class="tb-btn" title="大纲面板：以树形列出全部主题，点击定位、双击改名">大纲</button>
+                            <button id="btn-minimap" class="tb-btn" title="显示 / 隐藏右下角小地图（全局缩略 + 视口框，点击跳转）">小地图</button>
+                        </div>
+                        <div class="rb-row">
+                            <button id="btn-watermark" class="tb-btn" title="显示 / 隐藏画布水印">水印</button>
+                            <button id="btn-settings" class="tb-btn" title="设置：节点 / 编辑 / 显示 / 交互">设置</button>
+                        </div>
+                    </div>
+                    <div class="rb-cap">视图</div>
+                </section>
+
+                <!-- 搜索（两种模式共用） -->
+                <section id="tb-search" class="rb-group">
+                    <div class="rb-items">
+                        <div class="rb-row">
+                            <input id="mf-search" class="tb-input rb-search" placeholder="搜索主题…" title="Enter 下一个 / Shift+Enter 上一个 / Esc 清除" />
+                            <span id="search-count" class="rb-count">0/0</span>
+                        </div>
+                        <div class="rb-row">
+                            <button id="search-prev" class="tb-btn" title="上一个 (Shift+Enter)">↑ 上一个</button>
+                            <button id="search-next" class="tb-btn" title="下一个 (Enter)">↓ 下一个</button>
+                        </div>
+                    </div>
+                    <div class="rb-cap">搜索</div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═════════ 文档页签：一张画布同时开多份图（右键批量关闭，双击空白新建） ═════════ -->
+    <div id="doc-tabs">
+        <div id="doc-tab-list" class="dt-list"></div>
+        <button id="doc-tab-new" class="dt-new" type="button" title="新建文档（按当前模式）">＋</button>
+    </div>
+
+    <div id="canvas-wrap">
+        <div id="canvas"></div>
+
+        <!-- 自研框选矩形（右键 / 左键拖动时绘制；官方 Selection 不支持右键起框） -->
+        <div id="mf-rubber"></div>
+
+        <!-- 功能区「图片」按钮的浮层：URL / 本地文件 / 移除（作用于当前选中主题） -->
+        <div id="tb-pop" style="display:none">
+            <div class="tbp-head">节点图片<span id="tbp-sub" class="tbp-sub"></span></div>
+            <div class="tbp-row">
+                <input id="tbp-url" class="tbp-input" placeholder="粘贴图片 URL" />
+                <button id="tbp-use-url" class="tb-btn">应用</button>
+            </div>
+            <div class="tbp-row">
+                <button id="tbp-local" class="tb-btn">选择本地图片…</button>
+                <button id="tbp-clear" class="tb-btn">移除图片</button>
+            </div>
+            <div class="tbp-preview"><img id="tbp-preview" alt="" /></div>
+            <input id="tbp-file" type="file" accept="image/*" style="display:none" />
+        </div>
+
+        <!-- 「新建」下拉：新建思维导图 / 流程图（画布清空 + 新文档 id；旧内容可撤销找回，原文件保留） -->
+        <div id="new-pop" style="display:none">
+            <button id="new-mind">思维导图</button>
+            <button id="new-flow">流程图</button>
+            <div id="new-hint">当前图仍保留在原文件，画布将清空（可撤销）</div>
+        </div>
+
+        <!-- 画布水印（可开关） -->
+        <div id="mf-watermark" aria-hidden="true"></div>
+
+        <!-- 架构图图例（左上角，按当前元素 / 流向自动生成） -->
+        <div id="arch-legend" aria-hidden="true"></div>
+
+        <!-- 架构图追踪日志（左下角，按连线轮播实时事件） -->
+        <div id="arch-trace" aria-hidden="true">
+            <div class="at-head"><span class="at-dot"></span>TRACE<span class="at-sub">live</span></div>
+            <div id="arch-trace-rows"></div>
+        </div>
+
+        <!-- 右下角小地图（可开关）：全局缩略 + 视口框，点击/拖动跳转 -->
+        <div id="minimap" style="display:none">
+            <svg id="mm-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+            <div id="mm-view"></div>
+        </div>
+
+        <!-- 大纲面板（左侧）：树形列出全部主题 -->
+        <aside id="outline-panel" style="display:none">
+            <div class="pp-head">
+                <span>大纲</span>
+                <span class="pp-head-right">
+                    <button id="ol-fold-toggle" class="pp-toggle" title="折叠全部 / 展开全部">⊟</button>
+                    <button id="ol-print" class="pp-toggle" title="打印大纲">🖨</button>
+                    <button id="ol-close" class="pp-toggle" title="关闭">×</button>
+                </span>
+            </div>
+            <div id="ol-body"></div>
+        </aside>
+
+        <!-- 内联文本编辑器（双击节点出现；流程图模式用） -->
+        <textarea id="text-editor" spellcheck="false"></textarea>
+
+        <!-- 富文本编辑器（思维导图模式双击主题出现，覆盖在节点上，所见即所得） -->
+        <div id="rich-editor" contenteditable="true" spellcheck="false"></div>
+
+        <!-- 概要文字内联编辑框（双击概要出现，像主题一样就地改名） -->
+        <input id="sum-editor" type="text" spellcheck="false" style="display:none" />
+
+        <!-- 关联线端点手柄（选中关联线时出现，拖动可调整连线走向 / 落点） -->
+        <div id="ml-handles"></div>
+
+        <!-- 富文本格式工具条（双击主题时浮在节点上方） -->
+        <div id="rt-toolbar">
+            <button class="rt-btn rt-b" data-cmd="bold" title="加粗">B</button>
+            <button class="rt-btn rt-i" data-cmd="italic" title="斜体">I</button>
+            <button class="rt-btn rt-u" data-cmd="underline" title="下划线">U</button>
+            <button class="rt-btn rt-s" data-cmd="strikeThrough" title="删除线">S</button>
+            <span class="rt-sep"></span>
+            <button id="rt-color" class="rt-btn rt-colorbtn" title="文字颜色">A</button>
+            <button id="rt-bg" class="rt-btn rt-colorbtn" title="背景颜色">▨</button>
+            <select id="rt-size" class="rt-select" title="字号">
+                <option value="">字号</option>
+                <option>12</option>
+                <option>13</option>
+                <option>14</option>
+                <option>16</option>
+                <option>18</option>
+                <option>20</option>
+                <option>24</option>
+                <option>28</option>
+            </select>
+            <button class="rt-btn" data-cmd="superscript" title="上标">x²</button>
+            <button class="rt-btn" data-cmd="subscript" title="下标">x₂</button>
+            <span class="rt-sep"></span>
+            <button id="rt-align" class="rt-btn" title="对齐（左 / 中 / 右 循环）">≡</button>
+            <button id="rt-clear" class="rt-btn" title="清除格式">⌫</button>
+        </div>
+        <div id="rt-color-pop" class="rt-pop" data-mf-keep="1"></div>
+        <div id="rt-bg-pop" class="rt-pop" data-mf-keep="1"></div>
+
+        <!-- 主题悬浮按钮：只保留 － 折叠子树（节点内部贴边；中心主题不显示）。
+             折叠后的节点显示数量徽标（圆圈内为子主题数，与边线相切） -->
+        <button id="nt-fold" class="nt-btn" title="折叠子树 (Space)">－</button>
+        <div id="nt-badges"></div>
+
+        <!-- 属性面板已移除：节点样式 / 配色 / 位置 / 分支色 / 图标全部收敛到功能区「样式」页 -->
+
+        <!-- 基础样式面板（画布背景 / 连线默认 / 概要 / 关联线） -->
+        <aside id="base-panel" style="display:none">
+            <div class="pp-head">
+                <span>基础样式</span>
+                <button id="bs-close" class="pp-toggle" title="关闭">×</button>
+            </div>
+            <div id="bs-body">
+                <label class="pp-label">画布背景</label>
+                <div id="bs-bg-colors" class="pp-colors"></div>
+                <div class="pp-sep"></div>
+                <label class="pp-label">连线</label>
+                <div id="bs-edge-colors" class="pp-colors"></div>
+                <div class="pp-row">
+                    <select id="bs-edge-width" class="pp-select">
+                        <option value="">粗细</option>
+                        <option>1</option>
+                        <option>1.4</option>
+                        <option>1.6</option>
+                        <option>2</option>
+                        <option>2.2</option>
+                        <option>3</option>
+                    </select>
+                    <select id="bs-edge-style" class="pp-select">
+                        <option value="">线型</option>
+                        <option value="solid">实线</option>
+                        <option value="dash">虚线</option>
+                    </select>
+                </div>
+                <div class="pp-sep"></div>
+                <label class="pp-label">概要</label>
+                <div id="bs-summary-colors" class="pp-colors"></div>
+                <div class="pp-row">
+                    <select id="bs-summary-width" class="pp-select">
+                        <option value="">粗细</option>
+                        <option>1</option>
+                        <option>2</option>
+                        <option>3</option>
+                        <option>4</option>
+                    </select>
+                </div>
+                <div class="pp-sep"></div>
+                <label class="pp-label">关联线</label>
+                <div id="bs-link-colors" class="pp-colors"></div>
+                <div class="pp-row">
+                    <select id="bs-link-width" class="pp-select">
+                        <option value="">粗细</option>
+                        <option>1</option>
+                        <option>2</option>
+                        <option>3</option>
+                    </select>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 备注/代码悬浮提示 -->
+        <div id="mf-tip" style="display:none"></div>
+
+        <!-- 轻提示：保存 / 导出 / 失败等用户主动动作的可见回执（状态栏太靠底部，容易看不见） -->
+        <div id="mf-toast" class="mf-toast"></div>
+    </div>
+
+    <div id="statusbar">
+        <span id="status-text">就绪</span>
+        <span class="st-sep">·</span>
+        <!-- 鼠标功能（选择 / 框选 / 平移）已收敛到功能区「视图」页 -->
+        <span class="st-spacer"></span>
+        <span id="status-doc">未命名</span>
+        <span class="st-sep">·</span>
+        <span id="status-count">0 节点</span>
+        <span class="st-sep">·</span>
+        <span id="status-zoom">100%</span>
+        <span class="st-sep">·</span>
+        <span id="status-build"></span>
+    </div>
+
+    <!-- ═════════ 节点内容：备注 / 标签 编辑弹窗（从功能区"节点内容"组打开） ═════════ -->
+    <div id="nc-mask" style="display:none">
+        <div id="nc-dialog">
+            <div id="nc-head">
+                <span id="nc-title">备注</span>
+                <span class="cd-spacer"></span>
+                <span id="nc-subject" class="cd-mode">未选中主题</span>
+                <button id="nc-x" class="cd-icon" title="关闭">×</button>
+            </div>
+            <div id="nc-body">
+                <textarea id="nc-text" spellcheck="false" placeholder="输入备注内容…"></textarea>
+                <div id="nc-hint" class="cd-info"></div>
+            </div>
+            <div id="nc-foot" class="cd-btns">
+                <button id="nc-ok" class="cd-btn cd-primary">保存</button>
+                <button id="nc-del" class="cd-btn cd-danger">删除</button>
+                <button id="nc-cancel" class="cd-btn">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═════════ 代码：预览 / 编辑对话框（功能区「代码」或双击节点上的 </> 打开） ═════════ -->
+    <div id="code-mask" style="display:none">
+        <div id="code-dialog">
+            <div id="cd-head">
+                <span id="cd-title">代码</span>
+                <span id="cd-mode" class="cd-mode">预览</span>
+                <span class="cd-spacer"></span>
+                <button id="cd-x" class="cd-icon" title="关闭">×</button>
+            </div>
+
+            <div id="cd-editbar" style="display:none">
+                <label class="cd-field">
+                    语言
+                    <select id="cd-lang">
+                        <option value="auto" selected>自动检测</option>
+                        <option value="javascript">JavaScript</option>
+                        <option value="typescript">TypeScript</option>
+                        <option value="json">JSON</option>
+                        <option value="html">HTML</option>
+                        <option value="css">CSS</option>
+                        <option value="python">Python</option>
+                        <option value="java">Java</option>
+                        <option value="csharp">C#</option>
+                        <option value="sql">SQL</option>
+                        <option value="bash">Bash</option>
+                    </select>
+                </label>
+                <label class="cd-field">
+                    主题
+                    <select id="cd-theme">
+                        <option value="github" selected>github（本地）</option>
+                        <option value="onedark">one dark</option>
+                        <option value="monokai">monokai</option>
+                        <option value="nord">nord</option>
+                    </select>
+                </label>
+                <span class="cd-spacer"></span>
+                <span id="cd-info" class="cd-info"></span>
+            </div>
+
+            <div id="cd-body">
+                <div id="cd-pane-view" class="cd-pane">
+                    <pre id="cd-pre"><code id="cd-code"></code></pre>
+                </div>
+                <div id="cd-pane-edit" class="cd-split" style="display:none">
+                    <textarea id="cd-text" spellcheck="false" placeholder="在此输入代码…"></textarea>
+                    <pre id="cd-live"><code id="cd-live-code"></code></pre>
+                </div>
+            </div>
+
+            <div id="cd-foot">
+                <div id="cd-foot-view" class="cd-btns">
+                    <button id="cd-switch" class="cd-btn cd-primary">切换到编辑</button>
+                    <button id="cd-copy" class="cd-btn">复制</button>
+                    <button id="cd-copy-img" class="cd-btn">复制为图片</button>
+                    <button id="cd-dl-img" class="cd-btn">下载为图片</button>
+                    <button id="cd-dl-svg" class="cd-btn">下载为SVG</button>
+                    <button id="cd-close" class="cd-btn">关闭</button>
+                </div>
+                <div id="cd-foot-edit" class="cd-btns" style="display:none">
+                    <button id="cd-ok" class="cd-btn cd-primary">更新</button>
+                    <button id="cd-del" class="cd-btn cd-danger">删除</button>
+                    <button id="cd-clear" class="cd-btn">清空</button>
+                    <button id="cd-copy-img2" class="cd-btn">复制为图片</button>
+                    <button id="cd-dl-img2" class="cd-btn">下载为图片</button>
+                    <button id="cd-dl-svg2" class="cd-btn">下载为SVG</button>
+                    <button id="cd-cancel" class="cd-btn">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═════════ 设置面板（右侧抽屉）：节点 / 编辑 / 显示 / 交互 ═════════ -->
+    <aside id="settings-panel" style="display:none">
+        <div class="pp-head">
+            <span>设置</span>
+            <span class="pp-head-right">
+                <button id="set-reset" class="pp-toggle" title="恢复默认设置">⟲</button>
+                <button id="set-close" class="pp-toggle" title="关闭">×</button>
+            </span>
+        </div>
+        <div id="set-body">
+            <div class="set-sec">节点</div>
+            <label class="set-row"><input id="set-rootFoldable" type="checkbox" /><span>根节点允许收起下级</span></label>
+            <label class="set-row"><input id="set-richTextEdit" type="checkbox" /><span>节点富文本编辑</span></label>
+            <label class="set-row"><input id="set-freeDrag" type="checkbox" /><span>节点自由拖拽</span></label>
+            <label class="set-row"><input id="set-edgeInherit" type="checkbox" /><span>节点连线样式继承祖先节点</span></label>
+            <label class="set-row"><input id="set-alwaysShowFold" type="checkbox" /><span>始终显示展开收起按钮</span></label>
+            <div class="set-slider">
+                <span class="set-name">展开收起按钮大小</span>
+                <input id="set-foldBtnSize" type="range" min="12" max="28" step="1" />
+                <output id="set-foldBtnSize-val" class="set-val"></output>
+            </div>
+            <div class="set-slider">
+                <span class="set-name">节点文本自动换行宽度</span>
+                <input id="set-maxTextWidth" type="range" min="120" max="800" step="20" />
+                <output id="set-maxTextWidth-val" class="set-val"></output>
+            </div>
+            <div class="set-slider">
+                <span class="set-name">节点内图片和文本的间距</span>
+                <input id="set-imgTextGap" type="range" min="0" max="24" step="1" />
+                <output id="set-imgTextGap-val" class="set-val"></output>
+            </div>
+            <div class="set-slider">
+                <span class="set-name">节点内各种内容的间距</span>
+                <input id="set-contentGap" type="range" min="0" max="16" step="1" />
+                <output id="set-contentGap-val" class="set-val"></output>
+            </div>
+
+            <div class="set-sec">编辑</div>
+            <label class="set-row"><input id="set-liveRender" type="checkbox" /><span>文本编辑实时渲染效果</span></label>
+            <label class="set-row"><input id="set-typeToEdit" type="checkbox" /><span>键盘输入时自动进入文本编辑</span></label>
+
+            <div class="set-sec">显示</div>
+            <label class="set-row"><input id="set-watermark" type="checkbox" /><span>显示水印</span></label>
+            <label class="set-row"><input id="set-minimap" type="checkbox" /><span>显示小地图</span></label>
+            <label class="set-row"><input id="set-gridVisible" type="checkbox" /><span>显示网格</span></label>
+
+            <div class="set-sec">交互</div>
+            <label class="set-row"><input id="set-autoSave" type="checkbox" /><span>自动保存（改动 1 秒后静默写盘）</span></label>
+            <label class="set-field">
+                鼠标滚轮行为
+                <select id="set-wheel">
+                    <option value="pan">上下移动视图</option>
+                    <option value="zoom">缩放画布</option>
+                </select>
+            </label>
+            <label class="set-field">
+                创建新节点的行为
+                <select id="set-create">
+                    <option value="edit">激活新节点及进入编辑</option>
+                    <option value="select">只激活新节点，不进入编辑</option>
+                    <option value="none">不激活新节点</option>
+                </select>
+            </label>
+            <div class="set-hint">设置随文档保存。</div>
+        </div>
+    </aside>
+
+    <!-- ═════════ AI 生成对话框（输入提示词后生成） ═════════ -->
+    <div id="ai-mask" style="display:none">
+        <div id="ai-dialog">
+            <div id="ai-head">
+                <span id="ai-title">✨ AI 生成</span>
+                <span class="cd-spacer"></span>
+                <button id="ai-x" class="cd-icon" title="关闭">×</button>
+            </div>
+            <div id="ai-body">
+                <div class="ai-row">
+                    <span class="ai-lab">生成到</span>
+                    <label class="ai-radio"><input type="radio" name="ai-mode" value="mind" /> 思维导图</label>
+                    <label class="ai-radio"><input type="radio" name="ai-mode" value="flow" /> 流程图</label>
+                    <span class="cd-spacer"></span>
+                    <label class="ai-check"><input id="ai-use-outline" type="checkbox" checked /> 附带当前图内容作参考</label>
+                </div>
+                <textarea id="ai-prompt" spellcheck="false" placeholder="输入提示词，例如：为「登录功能」设计测试用例思维导图，覆盖正常、异常、边界与安全场景"></textarea>
+                <div id="ai-presets" class="ai-presets"></div>
+                <div id="ai-hint" class="cd-info">Ctrl+Enter 直接生成 · Esc 关闭</div>
+            </div>
+            <div id="ai-foot" class="cd-btns">
+                <button id="ai-ok" class="cd-btn cd-primary">生成</button>
+                <button id="ai-cancel" class="cd-btn">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/1.core.js?v=39"></script>
+    <script src="js/2.mindmap.js?v=39"></script>
+    <script src="js/3.flowchart.js?v=39"></script>
+    <script src="js/4.ai.js?v=39"></script>
+    <script src="js/5.extra.js?v=39"></script>
+    <script src="js/6.richtext.js?v=39"></script>
+    <script src="js/7.search.js?v=39"></script>
+    <script src="js/8.code.js?v=39"></script>
+    <script src="js/9.ribbon.js?v=39"></script>
+    <script src="js/10.settings.js?v=39"></script>
+    <script src="js/11.arch.js?v=39"></script>
+    <script src="js/12.viewer.js?v=39"></script>
+    <script src="js/13.doctabs.js?v=39"></script>
+    <script src="js/14.vsdx.js?v=39"></script>
+</body>
+</html>

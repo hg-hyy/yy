@@ -1,0 +1,468 @@
+﻿<UserControl
+    x:Class="TestModule.Views.PerformanceView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:conv="clr-namespace:Shared.Converters;assembly=Shared"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:Shared.Helpers;assembly=Shared"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="clr-namespace:Core.Models;assembly=Core"
+    xmlns:prism="http://prismlibrary.com/"
+    d:DesignHeight="600"
+    d:DesignWidth="400"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+
+        <!--  ── 通用只读 TextBox ─────────  -->
+        <Style x:Key="ReadOnlyTextBox" TargetType="TextBox">
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="Transparent">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="false" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  ── 二级菜单行 DataTemplate ──  -->
+        <DataTemplate x:Key="MenuItemTemplate" DataType="{x:Type models:MenuTestItem}">
+            <Grid
+                x:Name="Row"
+                MinHeight="28"
+                Margin="0,1">
+                <Grid.ColumnDefinitions>
+                    <!--  状态图标  -->
+                    <ColumnDefinition Width="22" />
+                    <!--  菜单名  -->
+                    <ColumnDefinition Width="*" />
+                    <!--  耗时  -->
+                    <ColumnDefinition Width="60" />
+                </Grid.ColumnDefinitions>
+
+                <!--  状态图标  -->
+                <TextBlock
+                    Grid.Column="0"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontFamily="{StaticResource Codicon}"
+                    FontSize="12">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Text" Value="&#xea9c;" />
+                            <Setter Property="Foreground" Value="#475569" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Status}" Value="Running">
+                                    <Setter Property="Text" Value="&#xeada;" />
+                                    <Setter Property="Foreground" Value="#6366F1" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="Passed">
+                                    <Setter Property="Text" Value="&#xeab2;" />
+                                    <Setter Property="Foreground" Value="#10B981" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="Failed">
+                                    <Setter Property="Text" Value="&#xeab8;" />
+                                    <Setter Property="Foreground" Value="#EF4444" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="Skipped">
+                                    <Setter Property="Text" Value="&#xebb4;" />
+                                    <Setter Property="Foreground" Value="#475569" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <!--  菜单名 + 错误消息  -->
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock
+                        FontSize="12"
+                        TextTrimming="CharacterEllipsis"
+                        ToolTip="{Binding FullPath}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="#94A3B8" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Status}" Value="Running">
+                                        <Setter Property="Foreground" Value="#E2E8F0" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Status}" Value="Passed">
+                                        <Setter Property="Foreground" Value="#CBD5E1" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Status}" Value="Failed">
+                                        <Setter Property="Foreground" Value="#FCA5A5" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                        <Run Text="{Binding DisplayName, Mode=OneWay}" />
+                    </TextBlock>
+
+                    <!--  错误信息（仅 Failed 时显示）  -->
+                    <TextBox
+                        Margin="0,2,0,0"
+                        FontSize="10"
+                        Foreground="#EF4444"
+                        Style="{StaticResource ReadOnlyTextBox}"
+                        Text="{Binding ErrorMessage, Mode=OneWay}"
+                        TextWrapping="Wrap"
+                        Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}" />
+                </StackPanel>
+
+                <!--  耗时  -->
+                <TextBlock
+                    Grid.Column="2"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    FontSize="12"
+                    Foreground="{Binding Status, Converter={StaticResource StatusToColorConverter}}"
+                    Text="{Binding LoadTimeDisplay, Mode=OneWay}" />
+
+                <!--  Hover + Running 背景  -->
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#2a1f4a" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding Status}" Value="Running">
+                                <Setter Property="Background" Value="#1a2a4a" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Status}" Value="Failed">
+                                <Setter Property="Background" Value="#2a1010" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+            </Grid>
+        </DataTemplate>
+
+    </UserControl.Resources>
+
+    <Grid Background="#22224e">
+        <Grid.RowDefinitions>
+
+            <RowDefinition Height="auto" />
+            <!--  URL 栏  -->
+            <RowDefinition Height="auto" />
+            <!--  进度摘要  -->
+            <RowDefinition Height="auto" />
+            <!--  菜单分组列表  -->
+            <RowDefinition Height="*" />
+            <!--  操作按钮  -->
+            <RowDefinition Height="auto" />
+        </Grid.RowDefinitions>
+
+
+        <!--  ── WebsiteTitle 栏  -->
+
+        <Border
+            Grid.Row="0"
+            Height="30"
+            Background="Transparent">
+            <TextBox
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="Transparent"
+                BorderThickness="0"
+                CaretBrush="#6366F1"
+                FontFamily="{StaticResource MonoFont}"
+                FontSize="12"
+                Foreground="#E2E8F0"
+                IsEnabled="False"
+                Style="{StaticResource DarkTextBoxStyle}"
+                Text="{Binding WebsiteTitle, UpdateSourceTrigger=PropertyChanged}" />
+        </Border>
+
+        <!--  ── URL 栏  -->
+        <Grid Grid.Row="1" Margin="8,0,8,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="auto" />
+                <ColumnDefinition Width="*" />
+                <!--  ★ 2026-11-17：Lighthouse 可选导出开关（写穿到配置，默认关）  -->
+                <ColumnDefinition Width="auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <!--  ★ 2026-11-17：评分目标（留空 = 自动取最慢页），只在勾选评分时显示  -->
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock
+                Margin="0,0,5,0"
+                VerticalAlignment="Center"
+                FontSize="12"
+                Foreground="#475569"
+                Text="🌐" />
+
+            <Border
+                Grid.Column="1"
+                Height="30"
+                Background="#161633"
+                BorderBrush="#1E293B"
+                BorderThickness="1"
+                CornerRadius="6">
+                <TextBox
+                    Padding="10,0"
+                    VerticalContentAlignment="Center"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    CaretBrush="#6366F1"
+                    FontFamily="{StaticResource MonoFont}"
+                    FontSize="13"
+                    Foreground="#E2E8F0"
+                    Style="{StaticResource DarkTextBoxStyle}"
+                    Text="{Binding Url, UpdateSourceTrigger=PropertyChanged}" />
+            </Border>
+
+            <CheckBox
+                Grid.Column="2"
+                Margin="10,0,0,0"
+                VerticalAlignment="Center"
+                VerticalContentAlignment="Center"
+                Content="Lighthouse 评分"
+                FontSize="11"
+                Foreground="#94A3B8"
+                IsChecked="{Binding EnableLighthouse, Mode=TwoWay}"
+                ToolTip="跑完后追加一次 Lighthouse 性能评分（约 30~60 秒，需要本机有 Lighthouse）。用于对外交付报告。" />
+
+            <!--  评分目标：留空 = 自动取本次最慢的非出错页  -->
+            <Border
+                Grid.Row="1"
+                Grid.Column="1"
+                Grid.ColumnSpan="2"
+                Height="26"
+                Margin="0,6,0,0"
+                Background="#101024"
+                BorderBrush="#1E293B"
+                BorderThickness="1"
+                CornerRadius="6">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding EnableLighthouse}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBox
+                    Padding="8,0"
+                    VerticalContentAlignment="Center"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    CaretBrush="#6366F1"
+                    FontFamily="{StaticResource MonoFont}"
+                    FontSize="11"
+                    Foreground="#94A3B8"
+                    Style="{StaticResource DarkTextBoxStyle}"
+                    Text="{Binding LighthouseUrl, UpdateSourceTrigger=PropertyChanged}"
+                    ToolTip="Lighthouse 测哪一页。留空 = 自动取本次最慢的非出错页（推荐）；要登录页评分就填系统首页地址。" />
+            </Border>
+        </Grid>
+
+        <!--  ── 进度摘要条（运行时显示）  -->
+        <Border
+            Grid.Row="2"
+            Margin="8,0,8,4"
+            Padding="8,4"
+            Background="#161633"
+            CornerRadius="6">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock
+                    Margin="0,0,6,0"
+                    VerticalAlignment="Center"
+                    FontFamily="{StaticResource Codicon}"
+                    FontSize="12"
+                    Foreground="#6366F1"
+                    Text="&#xeada;" />
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontSize="11"
+                    Foreground="#94A3B8"
+                    Text="正在测试..." />
+            </StackPanel>
+        </Border>
+
+        <!--  ── 一级菜单分组列表 ────────  -->
+        <ListBox
+            Grid.Row="3"
+            Background="Transparent"
+            BorderThickness="0"
+            ItemsSource="{Binding MenuGroups}"
+            ScrollViewer.CanContentScroll="True"
+            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+            ScrollViewer.VerticalScrollBarVisibility="Auto">
+
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <ContentPresenter />
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type models:MenuGroupItem}">
+                    <Expander
+                        Margin="6,3"
+                        IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
+                        Style="{StaticResource ExpanderStyle}">
+
+                        <!--  ── 分组标题 ───  -->
+                        <Expander.Header>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <!--  分组状态图标  -->
+                                    <ColumnDefinition Width="20" />
+                                    <!--  名称  -->
+                                    <ColumnDefinition Width="*" />
+                                    <!--  统计  -->
+                                    <ColumnDefinition Width="auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <!--  分组状态图标  -->
+                                <TextBlock
+                                    Grid.Column="0"
+                                    VerticalAlignment="Center"
+                                    FontFamily="{StaticResource Codicon}"
+                                    FontSize="13">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="&#xea9c;" />
+                                            <Setter Property="Foreground" Value="#475569" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Status}" Value="Running">
+                                                    <Setter Property="Text" Value="&#xeada;" />
+                                                    <Setter Property="Foreground" Value="#6366F1" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Status}" Value="Passed">
+                                                    <Setter Property="Text" Value="&#xeab2;" />
+                                                    <Setter Property="Foreground" Value="#10B981" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Status}" Value="Failed">
+                                                    <Setter Property="Text" Value="&#xeab8;" />
+                                                    <Setter Property="Foreground" Value="#EF4444" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <!--  分组名称  -->
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Margin="4,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="13"
+                                    Text="{Binding GroupName}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="#CBD5E1" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Status}" Value="Running">
+                                                    <Setter Property="Foreground" Value="White" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <!--  统计摘要  -->
+                                <TextBlock
+                                    Grid.Column="2"
+                                    Margin="0,0,4,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="10"
+                                    Foreground="#475569"
+                                    Text="{Binding SummaryText, Mode=OneWay}" />
+                            </Grid>
+                        </Expander.Header>
+
+                        <!--  ── 二级菜单列表  -->
+                        <Border
+                            Margin="8,2,2,4"
+                            Background="#1a1a3a"
+                            CornerRadius="4">
+                            <ItemsControl
+                                Padding="4"
+                                ItemTemplate="{StaticResource MenuItemTemplate}"
+                                ItemsSource="{Binding Children}" />
+                        </Border>
+
+                    </Expander>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!--  ── 操作按钮 ──  -->
+        <Border Grid.Row="4" Padding="8">
+            <Border.Effect>
+                <DropShadowEffect
+                    BlurRadius="15"
+                    Opacity="0.05"
+                    ShadowDepth="1"
+                    Color="Black" />
+            </Border.Effect>
+
+            <UniformGrid Columns="2" Rows="1">
+                <Button
+                    x:Name="RunPerfButton"
+                    Width="110"
+                    Margin="10,0,0,0"
+                    local:ButtonHelper.BusyBackground="Orange"
+                    local:ButtonHelper.BusyIcon="&#xeb37;"
+                    local:ButtonHelper.BusyText="Running"
+                    local:ButtonHelper.Icon="&#xEb2c;"
+                    local:ButtonHelper.NormalText="RUN"
+                    Background="#094771"
+                    Command="{Binding RunPerfCommand}"
+                    IsEnabled="{Binding IsRunAllButtonEnable}"
+                    Style="{StaticResource CodiconButtonStyle}"
+                    ToolTip="点击运行性能测试" />
+
+                <Button
+                    x:Name="RunStopButton"
+                    Width="110"
+                    Margin="0,0,10,0"
+                    local:ButtonHelper.BusyBackground="Orange"
+                    local:ButtonHelper.BusyIcon="&#xeb37;"
+                    local:ButtonHelper.BusyText="{Binding StopButtonText}"
+                    local:ButtonHelper.Icon="&#xEad7;"
+                    local:ButtonHelper.NormalText="{Binding StopButtonText}"
+                    Background="#ff4771"
+                    Command="{Binding StopCommand}"
+                    IsEnabled="{Binding IsStopButtonEnable}"
+                    Style="{StaticResource CodiconButtonStyle}"
+                    ToolTip="点击停止性能测试" />
+
+            </UniformGrid>
+        </Border>
+
+    </Grid>
+
+</UserControl>

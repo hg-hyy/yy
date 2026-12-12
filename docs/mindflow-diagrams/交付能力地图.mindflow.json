@@ -1,0 +1,2412 @@
+{
+  "cells": [
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#0EA5E9",
+          "strokeWidth": 2.2,
+          "targetMarker": null,
+          "strokeDasharray": null
+        }
+      },
+      "id": "a4cb5833-69f7-4057-bb78-894ebbb9d645",
+      "connector": {
+        "name": "mind"
+      },
+      "data": {
+        "kind": "mind-edge",
+        "from": "mind-root",
+        "to": "mind-root-1"
+      },
+      "zIndex": 50,
+      "source": {
+        "cell": "mind-root",
+        "anchor": {
+          "name": "right"
+        }
+      },
+      "target": {
+        "cell": "mind-root-1",
+        "anchor": {
+          "name": "left"
+        }
+      }
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#0EA5E9",
+          "strokeWidth": 1.6,
+          "targetMarker": null,
+          "strokeDasharray": null
+        }
+      },
+      "id": "d2ce6e90-cbfe-49ff-8ec5-4de31bda5d49",
+      "connector": {
+        "name": "mind"
+      },
+      "data": {
+        "kind": "mind-edge",
+        "from": "mind-root-1",
+        "to": "mind-root-1-1"
+      },
+      "zIndex": 50,
+      "source": {
+        "cell": "mind-root-1",
+        "anchor": {
+          "name": "right"
+        }
+      },
+      "target": {
+        "cell": "mind-root-1-1",
+        "anchor": {
+          "name": "left"
+        }
+      }
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#0EA5E9",
+          "strokeWidth": 1.6,
+          "targetMarker": null,
+          "strokeDasharray": null
+        }
+      },
+      "id": "65871832-c0c9-40f8-b904-0e0c6462d22c",
+      "connector": {
+        "name": "mind"
+      },
+      "data": {
+        "kind": "mind-edge",
+        "from": "mind-root-1",
+        "to": "mind-root-1-2"
+      },
+      "zIndex": 50,
+      "source": {
+        "cell": "mind-root-1",
+        "anchor": {
+          "name": "right"
+        }
+      },
+      "target": {
+        "cell": "mind-root-1-2",
+        "anchor": {
+          "name": "left"
+        }
+      }
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#0EA5E9",
+          "strokeWidth": 1.6,
+          "targetMarker": null,
+          "strokeDasharray": null
+        }
+      },
+      "id": "3bdcd8d8-cc9c-47a2-bb17-5e624c4e63c3",
+      "connector": {
+        "name": "mind"
+      },
+      "data": {
+        "kind": "mind-edge",
+        "from": "mind-root-1",
+        "to": "mind-root-1-3"
+      },
+      "zIndex": 50,
+      "source": {
+        "cell": "mind-root-1",
+        "anchor": {
+          "name": "right"
+        }
+      },
+      "target": {
+        "cell": "mind-root-1-3",
+        "anchor": {
+          "name": "left"
+        }
+      }
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#8B5CF6",
+          "strokeWidth": 2.2,
+          "targetMarker": null,
+          "strokeDasharray": null
+        }
+      },
+      "id": "8f386eb2-f770-45a9-ba99-a0360675f969",
+      "connector": {
+        "name": "mind"
+      },
+      "data": {
+        "kind": "mind-edge",
+        "from": "mind-root",
+        "to": "mind-root-2"
+      },
+      "zIndex": 50,
+      "source": {
+        "cell": "mind-root",
+        "anchor": {
+          "name": "left"
+        }
+      },
+      "target": {
+        "cell": "mind-root-2",
+        "anchor": {
+          "name": "right"
+        }
+      }
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#8B5CF6",
+          "strokeWidth": 1.6,
+          "targetMarker": null,
+          "strokeDasharray": null
+        }
+      },
+      "id": "159c6986-df3f-440d-898b-ebea861e9ebd",
+      "connector": {
+        "name": "mind"
+      },
+      "data": {
+        "kind": "mind-edge",
+        "from": "mind-root-2",
+        "to": "mind-root-2-1"
+      },
+      "zIndex": 50,
+      "source": {
+        "cell": "mind-root-2",
+        "anchor": {
+          "name": "left"
+        }
+      },
+      "target": {
+        "cell": "mind-root-2-1",
+        "anchor": {
+          "name": "right"
+        }
+      }
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#8B5CF6",
+          "strokeWidth": 1.6,
+          "targetMarker": null,
+          "strokeDasharray": null
+        }
+      },
+      "id": "86947537-d851-4033-97be-a65a285c654b",
+      "connector": {
+        "name": "mind"
+      },
+      "data": {
+        "kind": "mind-edge",
+        "from": "mind-root-2",
+        "to": "mind-root-2-2"
+      },
+      "zIndex": 50,
+      "source": {
+        "cell": "mind-root-2",
+        "anchor": {
+          "name": "left"
+        }
+      },
+      "target": {
+        "cell": "mind-root-2-2",
+        "anchor": {
+          "name": "right"
+        }
+      }
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#8B5CF6",
+          "strokeWidth": 1.6,
+          "targetMarker": null,
+          "strokeDasharray": null
+        }
+      },
+      "id": "b8b6245d-3c87-4529-8fec-953c330ad216",
+      "connector": {
+        "name": "mind"
+      },
+      "data": {
+        "kind": "mind-edge",
+        "from": "mind-root-2",
+        "to": "mind-root-2-3"
+      },
+      "zIndex": 50,
+      "source": {
+        "cell": "mind-root-2",
+        "anchor": {
+          "name": "left"
+        }
+      },
+      "target": {
+        "cell": "mind-root-2-3",
+        "anchor": {
+          "name": "right"
+        }
+      }
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#F59E0B",
+          "strokeWidth": 2.2,
+          "targetMarker": null,
+          "strokeDasharray": null
+        }
+      },
+      "id": "5159e7d1-d024-4888-9c64-653682d5160b",
+      "connector": {
+        "name": "mind"
+      },
+      "data": {
+        "kind": "mind-edge",
+        "from": "mind-root",
+        "to": "mind-root-3"
+      },
+      "zIndex": 50,
+      "source": {
+        "cell": "mind-root",
+        "anchor": {
+          "name": "right"
+        }
+      },
+      "target": {
+        "cell": "mind-root-3",
+        "anchor": {
+          "name": "left"
+        }
+      }
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#F59E0B",
+          "strokeWidth": 1.6,
+          "targetMarker": null,
+          "strokeDasharray": null
+        }
+      },
+      "id": "c437e7c5-4e59-4cc1-b525-11f6397dc812",
+      "connector": {
+        "name": "mind"
+      },
+      "data": {
+        "kind": "mind-edge",
+        "from": "mind-root-3",
+        "to": "mind-root-3-1"
+      },
+      "zIndex": 50,
+      "source": {
+        "cell": "mind-root-3",
+        "anchor": {
+          "name": "right"
+        }
+      },
+      "target": {
+        "cell": "mind-root-3-1",
+        "anchor": {
+          "name": "left"
+        }
+      }
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#F59E0B",
+          "strokeWidth": 1.6,
+          "targetMarker": null,
+          "strokeDasharray": null
+        }
+      },
+      "id": "8c095bc2-f5a9-481c-85e5-6c3e970b019f",
+      "connector": {
+        "name": "mind"
+      },
+      "data": {
+        "kind": "mind-edge",
+        "from": "mind-root-3",
+        "to": "mind-root-3-2"
+      },
+      "zIndex": 50,
+      "source": {
+        "cell": "mind-root-3",
+        "anchor": {
+          "name": "right"
+        }
+      },
+      "target": {
+        "cell": "mind-root-3-2",
+        "anchor": {
+          "name": "left"
+        }
+      }
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#F59E0B",
+          "strokeWidth": 1.6,
+          "targetMarker": null,
+          "strokeDasharray": null
+        }
+      },
+      "id": "f983a44a-2bb3-42cc-8f09-83367a90da43",
+      "connector": {
+        "name": "mind"
+      },
+      "data": {
+        "kind": "mind-edge",
+        "from": "mind-root-3",
+        "to": "mind-root-3-3"
+      },
+      "zIndex": 50,
+      "source": {
+        "cell": "mind-root-3",
+        "anchor": {
+          "name": "right"
+        }
+      },
+      "target": {
+        "cell": "mind-root-3-3",
+        "anchor": {
+          "name": "left"
+        }
+      }
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#10B981",
+          "strokeWidth": 2.2,
+          "targetMarker": null,
+          "strokeDasharray": null
+        }
+      },
+      "id": "cdf9dc5c-87a6-4cd5-8e44-593da3bdf943",
+      "connector": {
+        "name": "mind"
+      },
+      "data": {
+        "kind": "mind-edge",
+        "from": "mind-root",
+        "to": "mind-root-4"
+      },
+      "zIndex": 50,
+      "source": {
+        "cell": "mind-root",
+        "anchor": {
+          "name": "left"
+        }
+      },
+      "target": {
+        "cell": "mind-root-4",
+        "anchor": {
+          "name": "right"
+        }
+      }
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#10B981",
+          "strokeWidth": 1.6,
+          "targetMarker": null,
+          "strokeDasharray": null
+        }
+      },
+      "id": "ff8fc890-de13-4a70-bdf2-81ebc09c4b33",
+      "connector": {
+        "name": "mind"
+      },
+      "data": {
+        "kind": "mind-edge",
+        "from": "mind-root-4",
+        "to": "mind-root-4-1"
+      },
+      "zIndex": 50,
+      "source": {
+        "cell": "mind-root-4",
+        "anchor": {
+          "name": "left"
+        }
+      },
+      "target": {
+        "cell": "mind-root-4-1",
+        "anchor": {
+          "name": "right"
+        }
+      }
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#10B981",
+          "strokeWidth": 1.6,
+          "targetMarker": null,
+          "strokeDasharray": null
+        }
+      },
+      "id": "0adc12c8-22fd-485d-a5ba-d60ac7325e39",
+      "connector": {
+        "name": "mind"
+      },
+      "data": {
+        "kind": "mind-edge",
+        "from": "mind-root-4",
+        "to": "mind-root-4-2"
+      },
+      "zIndex": 50,
+      "source": {
+        "cell": "mind-root-4",
+        "anchor": {
+          "name": "left"
+        }
+      },
+      "target": {
+        "cell": "mind-root-4-2",
+        "anchor": {
+          "name": "right"
+        }
+      }
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#10B981",
+          "strokeWidth": 1.6,
+          "targetMarker": null,
+          "strokeDasharray": null
+        }
+      },
+      "id": "9585f80b-aef7-409d-8ee2-49d20874da59",
+      "connector": {
+        "name": "mind"
+      },
+      "data": {
+        "kind": "mind-edge",
+        "from": "mind-root-4",
+        "to": "mind-root-4-3"
+      },
+      "zIndex": 50,
+      "source": {
+        "cell": "mind-root-4",
+        "anchor": {
+          "name": "left"
+        }
+      },
+      "target": {
+        "cell": "mind-root-4-3",
+        "anchor": {
+          "name": "right"
+        }
+      }
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#EF4444",
+          "strokeWidth": 2.2,
+          "targetMarker": null,
+          "strokeDasharray": null
+        }
+      },
+      "id": "d0582367-7df2-48dd-960b-1e18147d7428",
+      "connector": {
+        "name": "mind"
+      },
+      "data": {
+        "kind": "mind-edge",
+        "from": "mind-root",
+        "to": "mind-root-5"
+      },
+      "zIndex": 50,
+      "source": {
+        "cell": "mind-root",
+        "anchor": {
+          "name": "right"
+        }
+      },
+      "target": {
+        "cell": "mind-root-5",
+        "anchor": {
+          "name": "left"
+        }
+      }
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#EF4444",
+          "strokeWidth": 1.6,
+          "targetMarker": null,
+          "strokeDasharray": null
+        }
+      },
+      "id": "1fa905ec-80ca-432b-88ca-78685b7c1129",
+      "connector": {
+        "name": "mind"
+      },
+      "data": {
+        "kind": "mind-edge",
+        "from": "mind-root-5",
+        "to": "mind-root-5-1"
+      },
+      "zIndex": 50,
+      "source": {
+        "cell": "mind-root-5",
+        "anchor": {
+          "name": "right"
+        }
+      },
+      "target": {
+        "cell": "mind-root-5-1",
+        "anchor": {
+          "name": "left"
+        }
+      }
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#EF4444",
+          "strokeWidth": 1.6,
+          "targetMarker": null,
+          "strokeDasharray": null
+        }
+      },
+      "id": "21ae26b9-b51d-48ac-b535-004bc76c7139",
+      "connector": {
+        "name": "mind"
+      },
+      "data": {
+        "kind": "mind-edge",
+        "from": "mind-root-5",
+        "to": "mind-root-5-2"
+      },
+      "zIndex": 50,
+      "source": {
+        "cell": "mind-root-5",
+        "anchor": {
+          "name": "right"
+        }
+      },
+      "target": {
+        "cell": "mind-root-5-2",
+        "anchor": {
+          "name": "left"
+        }
+      }
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#EF4444",
+          "strokeWidth": 1.6,
+          "targetMarker": null,
+          "strokeDasharray": null
+        }
+      },
+      "id": "4f7f8ffe-d47c-4c9f-a019-a8cdde982782",
+      "connector": {
+        "name": "mind"
+      },
+      "data": {
+        "kind": "mind-edge",
+        "from": "mind-root-5",
+        "to": "mind-root-5-3"
+      },
+      "zIndex": 50,
+      "source": {
+        "cell": "mind-root-5",
+        "anchor": {
+          "name": "right"
+        }
+      },
+      "target": {
+        "cell": "mind-root-5-3",
+        "anchor": {
+          "name": "left"
+        }
+      }
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#1D4ED8",
+          "stroke": "#1D4ED8",
+          "strokeWidth": 0,
+          "rx": 12,
+          "ry": 12,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 34,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "交付能力",
+          "fontSize": 16,
+          "fontWeight": 700,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#FFFFFF",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "交付能力",
+        "parentId": null,
+        "side": "R",
+        "branch": 0,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": 0,
+      "y": 0,
+      "width": 132,
+      "height": 48
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#0EA5E9",
+          "stroke": "transparent",
+          "strokeWidth": 1.4,
+          "rx": 8,
+          "ry": 8,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 18,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "需求与规划",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#FFFFFF",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root-1",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "需求与规划",
+        "parentId": "mind-root",
+        "side": "R",
+        "branch": 0,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": 196,
+      "y": -247,
+      "width": 106,
+      "height": 38
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#16213A",
+          "stroke": "#0EA5E9",
+          "strokeWidth": 1.4,
+          "rx": 5,
+          "ry": 5,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 12,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "市场洞察",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#E2E8F0",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root-1-1",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "市场洞察",
+        "parentId": "mind-root-1",
+        "side": "R",
+        "branch": 0,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": 366,
+      "y": -285,
+      "width": 77,
+      "height": 30
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#16213A",
+          "stroke": "#0EA5E9",
+          "strokeWidth": 1.4,
+          "rx": 5,
+          "ry": 5,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 12,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "需求池",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#E2E8F0",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root-1-2",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "需求池",
+        "parentId": "mind-root-1",
+        "side": "R",
+        "branch": 0,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": 366,
+      "y": -243,
+      "width": 64,
+      "height": 30
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#16213A",
+          "stroke": "#0EA5E9",
+          "strokeWidth": 1.4,
+          "rx": 5,
+          "ry": 5,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 12,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "版本路线图",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#E2E8F0",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root-1-3",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "版本路线图",
+        "parentId": "mind-root-1",
+        "side": "R",
+        "branch": 0,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": 366,
+      "y": -201,
+      "width": 89,
+      "height": 30
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#8B5CF6",
+          "stroke": "transparent",
+          "strokeWidth": 1.4,
+          "rx": 8,
+          "ry": 8,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 18,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "研发与测试",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#FFFFFF",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root-2",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "研发与测试",
+        "parentId": "mind-root",
+        "side": "L",
+        "branch": 1,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": -172,
+      "y": -121,
+      "width": 108,
+      "height": 38
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#16213A",
+          "stroke": "#8B5CF6",
+          "strokeWidth": 1.4,
+          "rx": 5,
+          "ry": 5,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 12,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "架构设计",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#E2E8F0",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root-2-1",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "架构设计",
+        "parentId": "mind-root-2",
+        "side": "L",
+        "branch": 1,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": -313,
+      "y": -159,
+      "width": 77,
+      "height": 30
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#16213A",
+          "stroke": "#8B5CF6",
+          "strokeWidth": 1.4,
+          "rx": 5,
+          "ry": 5,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 12,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "持续集成",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#E2E8F0",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root-2-2",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "持续集成",
+        "parentId": "mind-root-2",
+        "side": "L",
+        "branch": 1,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": -314,
+      "y": -117,
+      "width": 78,
+      "height": 30
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#16213A",
+          "stroke": "#8B5CF6",
+          "strokeWidth": 1.4,
+          "rx": 5,
+          "ry": 5,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 12,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "自动化测试",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#E2E8F0",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root-2-3",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "自动化测试",
+        "parentId": "mind-root-2",
+        "side": "L",
+        "branch": 1,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": -326,
+      "y": -75,
+      "width": 90,
+      "height": 30
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#F59E0B",
+          "stroke": "transparent",
+          "strokeWidth": 1.4,
+          "rx": 8,
+          "ry": 8,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 18,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "交付与运维",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#FFFFFF",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root-3",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "交付与运维",
+        "parentId": "mind-root",
+        "side": "R",
+        "branch": 2,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": 196,
+      "y": 5,
+      "width": 106,
+      "height": 38
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#16213A",
+          "stroke": "#F59E0B",
+          "strokeWidth": 1.4,
+          "rx": 5,
+          "ry": 5,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 12,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "发布流水线",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#E2E8F0",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root-3-1",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "发布流水线",
+        "parentId": "mind-root-3",
+        "side": "R",
+        "branch": 2,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": 366,
+      "y": -33,
+      "width": 91,
+      "height": 30
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#16213A",
+          "stroke": "#F59E0B",
+          "strokeWidth": 1.4,
+          "rx": 5,
+          "ry": 5,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 12,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "监控告警",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#E2E8F0",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root-3-2",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "监控告警",
+        "parentId": "mind-root-3",
+        "side": "R",
+        "branch": 2,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": 366,
+      "y": 9,
+      "width": 77,
+      "height": 30
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#16213A",
+          "stroke": "#F59E0B",
+          "strokeWidth": 1.4,
+          "rx": 5,
+          "ry": 5,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 12,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "故障复盘",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#E2E8F0",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root-3-3",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "故障复盘",
+        "parentId": "mind-root-3",
+        "side": "R",
+        "branch": 2,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": 366,
+      "y": 51,
+      "width": 77,
+      "height": 30
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#10B981",
+          "stroke": "transparent",
+          "strokeWidth": 1.4,
+          "rx": 8,
+          "ry": 8,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 18,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "组织与流程",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#FFFFFF",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root-4",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "组织与流程",
+        "parentId": "mind-root",
+        "side": "L",
+        "branch": 3,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": -171,
+      "y": 131,
+      "width": 107,
+      "height": 38
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#16213A",
+          "stroke": "#10B981",
+          "strokeWidth": 1.4,
+          "rx": 5,
+          "ry": 5,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 12,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "角色职责",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#E2E8F0",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root-4-1",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "角色职责",
+        "parentId": "mind-root-4",
+        "side": "L",
+        "branch": 3,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": -312,
+      "y": 93,
+      "width": 77,
+      "height": 30
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#16213A",
+          "stroke": "#10B981",
+          "strokeWidth": 1.4,
+          "rx": 5,
+          "ry": 5,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 12,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "评审机制",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#E2E8F0",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root-4-2",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "评审机制",
+        "parentId": "mind-root-4",
+        "side": "L",
+        "branch": 3,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": -311,
+      "y": 135,
+      "width": 76,
+      "height": 30
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#16213A",
+          "stroke": "#10B981",
+          "strokeWidth": 1.4,
+          "rx": 5,
+          "ry": 5,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 12,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "度量体系",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#E2E8F0",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root-4-3",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "度量体系",
+        "parentId": "mind-root-4",
+        "side": "L",
+        "branch": 3,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": -312,
+      "y": 177,
+      "width": 77,
+      "height": 30
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#EF4444",
+          "stroke": "transparent",
+          "strokeWidth": 1.4,
+          "rx": 8,
+          "ry": 8,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 18,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "生态与集成",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#FFFFFF",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root-5",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "生态与集成",
+        "parentId": "mind-root",
+        "side": "R",
+        "branch": 4,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": 196,
+      "y": 257,
+      "width": 107,
+      "height": 38
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#16213A",
+          "stroke": "#EF4444",
+          "strokeWidth": 1.4,
+          "rx": 5,
+          "ry": 5,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 12,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "开放 API",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#E2E8F0",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root-5-1",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "开放 API",
+        "parentId": "mind-root-5",
+        "side": "R",
+        "branch": 4,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": 367,
+      "y": 219,
+      "width": 75,
+      "height": 30
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#16213A",
+          "stroke": "#EF4444",
+          "strokeWidth": 1.4,
+          "rx": 5,
+          "ry": 5,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 12,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "插件市场",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#E2E8F0",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root-5-2",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "插件市场",
+        "parentId": "mind-root-5",
+        "side": "R",
+        "branch": 4,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": 367,
+      "y": 261,
+      "width": 77,
+      "height": 30
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#16213A",
+          "stroke": "#EF4444",
+          "strokeWidth": 1.4,
+          "rx": 5,
+          "ry": 5,
+          "class": "mf-body",
+          "strokeDasharray": "none"
+        },
+        "image": {
+          "display": "none"
+        },
+        "icons": {
+          "display": "none"
+        },
+        "label": {
+          "x": 12,
+          "refX": 0,
+          "refY": "50.00%",
+          "text": "合作方接入",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "fill": "#E2E8F0",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "fontFamily": "Microsoft YaHei"
+        },
+        "noteIc": {
+          "display": "none"
+        },
+        "codeIc": {
+          "display": "none"
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "mind-root-5-3",
+      "zIndex": 100,
+      "data": {
+        "kind": "mind",
+        "text": "合作方接入",
+        "parentId": "mind-root-5",
+        "side": "R",
+        "branch": 4,
+        "folded": false
+      },
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "icons"
+        },
+        {
+          "tagName": "text",
+          "selector": "label"
+        },
+        {
+          "tagName": "text",
+          "selector": "noteIc"
+        },
+        {
+          "tagName": "text",
+          "selector": "codeIc"
+        }
+      ],
+      "x": 367,
+      "y": 303,
+      "width": 90,
+      "height": 30
+    }
+  ],
+  "mfDoc": {
+    "id": "mf-mvyosz1l-mnth",
+    "title": "交付能力地图",
+    "mode": "mind",
+    "flowManualLayout": true,
+    "flowEdgeStyle": "straight",
+    "flowSnap": false,
+    "arch": null,
+    "mindLayout": "mindmap",
+    "mindEdgeType": "curve",
+    "theme": "ocean",
+    "panelCollapsed": true,
+    "ribbonCollapsed": true,
+    "gridVisible": false,
+    "gridType": "dot",
+    "mouseMode": "select",
+    "outlineVisible": false,
+    "settings": {
+      "rootFoldable": false,
+      "richTextEdit": true,
+      "freeDrag": true,
+      "edgeInherit": true,
+      "alwaysShowFold": false,
+      "foldBtnSize": 18,
+      "maxTextWidth": 500,
+      "imgTextGap": 5,
+      "contentGap": 2,
+      "liveRender": true,
+      "typeToEdit": true,
+      "watermark": false,
+      "minimap": false,
+      "autoSave": false,
+      "wheel": "zoom",
+      "createBehavior": "edit",
+      "gridVisible": false
+    },
+    "baseStyle": {
+      "bg": "#FCFDFE",
+      "edgeColor": null,
+      "edgeWidth": null,
+      "edgeDash": false,
+      "summaryColor": "#C99A3E",
+      "summaryWidth": 2,
+      "linkColor": "#4472C4",
+      "linkWidth": 1.2
+    }
+  }
+}

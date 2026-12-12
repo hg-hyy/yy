@@ -1,0 +1,219 @@
+﻿<UserControl
+    x:Class="TestModule.Views.ZenTaoView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:behaviors="clr-namespace:Shared.Behaviors;assembly=Shared"
+    xmlns:helpers="clr-namespace:Shared.Helpers;assembly=Shared"
+    xmlns:prism="http://prismlibrary.com/"
+    Width="520"
+    prism:Dialog.WindowStartupLocation="CenterScreen"
+    prism:Dialog.WindowStyle="{StaticResource DialogStyle}"
+    prism:ViewModelLocator.AutoWireViewModel="True">
+
+    <UserControl.Resources />
+
+    <Grid Background="#1E1E2E">
+        <StackPanel Margin="14">
+            <!--  服务器配置  -->
+            <StackPanel Orientation="Horizontal">
+
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontSize="14"
+                    Style="{StaticResource VsLabelStyle}"
+                    Text="API 服务器地址" />
+
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontSize="12"
+                    Foreground="LawnGreen"
+                    Style="{StaticResource VsLabelStyle}"
+                    Text="示例：http://zentao.cn/api.php/v1" />
+            </StackPanel>
+
+            <TextBox Style="{StaticResource VsTextBoxStyle}" Text="{Binding Config.BaseUrl, UpdateSourceTrigger=PropertyChanged}" />
+
+            <!--  身份验证  -->
+            <Grid Margin="0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="*" />
+
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Style="{StaticResource VsLabelStyle}" Text="用户名 (Account)" />
+                    <TextBox Style="{StaticResource VsTextBoxStyle}" Text="{Binding Config.Account, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <TextBlock Style="{StaticResource VsLabelStyle}" Text="密码 (Password)" />
+                    <Grid>
+                        <PasswordBox
+                            x:Name="PassBox"
+                            Height="32"
+                            Padding="5,3"
+                            VerticalContentAlignment="Center"
+                            helpers:PasswordBoxHelper.Attach="True"
+                            helpers:PasswordBoxHelper.BoundPassword="{Binding Config.Password, Mode=TwoWay}"
+                            Background="#17172A"
+                            BorderBrush="#3C3C3C"
+                            BorderThickness="1"
+                            Foreground="#94A3B8"
+                            Style="{StaticResource PasswordBoxStyle}"
+                            Visibility="{Binding IsPasswordVisible, Converter={StaticResource InverseBoolToVis}}" />
+                        <TextBox
+                            Height="32"
+                            Margin="0"
+                            Padding="0,4"
+                            Background="#17172A"
+                            Style="{StaticResource DarkTextBoxStyle}"
+                            Text="{Binding Config.Password, Mode=TwoWay}"
+                            Visibility="{Binding IsPasswordVisible, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                        <Button
+                            Margin="0,0,8,0"
+                            HorizontalAlignment="Right"
+                            Command="{Binding TogglePasswordCommand}"
+                            Content="&#xEA70;"
+                            FontFamily="{StaticResource Codicon}"
+                            FontSize="14"
+                            Foreground="#64748B"
+                            Style="{StaticResource VSCodeTitleBtn}"
+                            ToolTip="显示/隐藏" />
+                    </Grid>
+                </StackPanel>
+            </Grid>
+
+
+            <TextBlock
+                FontSize="14"
+                Style="{StaticResource VsLabelStyle}"
+                Text="连接测试" />
+
+            <!--  状态反馈  -->
+            <Grid Margin="0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="auto" />
+                </Grid.ColumnDefinitions>
+                <Border
+                    Grid.Column="0"
+                    Background="#17172A"
+                    BorderBrush="#333"
+                    BorderThickness="1"
+                    CornerRadius="4">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse
+                            Width="10"
+                            Height="10"
+                            VerticalAlignment="Center"
+                            Fill="{Binding Config.StatusColor}" />
+                        <TextBlock
+                            Margin="10,0,0,0"
+                            VerticalAlignment="Center"
+                            Foreground="#94A3B8"
+                            Text="{Binding Config.ConnectionStatus}" />
+                    </StackPanel>
+                </Border>
+
+                <Button
+                    Grid.Column="1"
+                    Height="32"
+                    Margin="10,0,0,0"
+                    Padding="5"
+                    Command="{Binding TestConnectionCommand}"
+                    Content="连接"
+                    IsEnabled="{Binding IsTesting, Converter={StaticResource InverseBoolConverter}}"
+                    Style="{StaticResource VSCodeToolButton}" />
+            </Grid>
+
+
+            <StackPanel Orientation="Horizontal">
+
+                <TextBlock
+                    FontSize="14"
+                    Style="{StaticResource VsLabelStyle}"
+                    Text="选择产品" />
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontSize="12"
+                    Foreground="#999"
+                    Style="{StaticResource VsLabelStyle}"
+                    Text="测试连接成功后，请从下方列表中选择对应产品。" />
+            </StackPanel>
+
+            <Grid Margin="0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!--  显示当前的 ID (只读)  -->
+                <Border
+                    Grid.Column="0"
+                    Height="28"
+                    Margin="0,0,10,0"
+                    Padding="8,0"
+                    VerticalAlignment="Center"
+                    Background="#17172A"
+                    CornerRadius="2">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="14"
+                            Foreground="#dcdcdc"
+                            Text="ID: " />
+                        <TextBlock
+                            Margin="10,0"
+                            VerticalAlignment="Center"
+                            FontSize="14"
+                            FontWeight="Bold"
+                            Foreground="#569CD6"
+                            Text="{Binding Config.ProductId}" />
+                    </StackPanel>
+                </Border>
+
+                <!--  产品选择下拉框  -->
+                <ComboBox
+                    Grid.Column="1"
+                    Height="28"
+                    DisplayMemberPath="Name"
+                    IsEnabled="{Binding Products.Count, Converter={StaticResource IntToBoolConverter}}"
+                    ItemsSource="{Binding Products}"
+                    SelectedItem="{Binding SelectedProduct}"
+                    Style="{StaticResource ComboBoxStyle}" />
+            </Grid>
+
+            <!--  弹窗模式下没有全局保存入口，这里提供独立保存/取消  -->
+            <StackPanel
+                Margin="0,10,0,0"
+                HorizontalAlignment="Right"
+                Orientation="Horizontal"
+                Visibility="{Binding IsDialogMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <TextBlock
+                    Margin="0,0,10,0"
+                    VerticalAlignment="Center"
+                    FontSize="12"
+                    Foreground="#999"
+                    Text="选择产品后请保存配置" />
+                <Button
+                    Height="32"
+                    Margin="0,0,8,0"
+                    Padding="16,0"
+                    Command="{Binding CancelCommand}"
+                    Content="取消"
+                    Style="{StaticResource VSCodeToolButton}" />
+                <Button
+                    Height="32"
+                    Padding="16,0"
+                    Command="{Binding SaveConfigCommand}"
+                    Content="保存配置"
+                    Style="{StaticResource VSCodeToolButton}" />
+            </StackPanel>
+
+        </StackPanel>
+    </Grid>
+
+</UserControl>

@@ -1,0 +1,159 @@
+﻿<UserControl
+    x:Class="SoSModule.Views.CheckInDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:prism="http://prismlibrary.com/"
+    Background="#222244">
+    <Grid Margin="10" Background="#25254D">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <!--  选项  -->
+            <RowDefinition Height="*" />
+            <!--  注释  -->
+            <RowDefinition Height="Auto" />
+            <!--  Bug IDs  -->
+
+        </Grid.RowDefinitions>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!--  1. 选项  -->
+            <StackPanel Grid.Column="0" Margin="0,10,0,0">
+                <CheckBox
+                    Content="保持签出"
+                    Foreground="White"
+                    IsChecked="{Binding KeepCheckedOut}"
+                    Style="{StaticResource DarkCheckBoxStyle}" />
+                <CheckBox
+                    Margin="0,10,0,0"
+                    Content="删除本地副本"
+                    Foreground="White"
+                    IsChecked="{Binding RemoveLocalCopy}"
+                    Style="{StaticResource DarkCheckBoxStyle}" />
+                <CheckBox
+                    Margin="0,10,0,0"
+                    Content="包含子目录"
+                    Foreground="#666"
+                    IsEnabled="False"
+                    Style="{StaticResource DarkCheckBoxStyle}" />
+            </StackPanel>
+
+            <!--  2. 按钮区  -->
+            <StackPanel
+                Grid.Column="1"
+                HorizontalAlignment="Right"
+                Orientation="Vertical">
+                <Button
+                    Width="50"
+                    Background="#6366F1"
+                    Command="{Binding SaveCommand}"
+                    Content="确定"
+                    Style="{StaticResource VSCodeToolButton}" />
+                <Button
+                    Width="50"
+                    Margin="0,10,0,0"
+                    Command="{Binding CancelCommand}"
+                    Content="取消"
+                    Style="{StaticResource VSCodeToolButton}" />
+                <Button
+                    Width="50"
+                    Margin="0,10,0,0"
+                    Command="{Binding DiffCommand}"
+                    Content="差异"
+                    Style="{StaticResource VSCodeToolButton}" />
+            </StackPanel>
+
+
+        </Grid>
+        <!--  2. 注释  -->
+        <DockPanel Grid.Row="1" Margin="0,10,0,10">
+            <TextBlock
+                Margin="0,0,0,5"
+                DockPanel.Dock="Top"
+                Foreground="White"
+                Text="注释 (Comment):" />
+            <TextBox
+                VerticalContentAlignment="Top"
+                AcceptsReturn="True"
+                Background="#1E1E3F"
+                BorderBrush="#3D3D5C"
+                Foreground="White"
+                IsEnabled="{Binding IsAddComment}"
+                Text="{Binding Comment, UpdateSourceTrigger=PropertyChanged}"
+                TextWrapping="Wrap">
+                <TextBox.Style>
+                    <Style TargetType="TextBox">
+                        <!--  禁用时让背景变灰暗，增强视觉反馈  -->
+                        <Style.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5" />
+                                <Setter Property="Background" Value="#15152D" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBox.Style>
+            </TextBox>
+        </DockPanel>
+
+        <!--  3. Bug IDs (模拟)  -->
+        <GroupBox
+            Grid.Row="2"
+            Margin="0,0,0,15"
+            BorderBrush="#3D3D5C"
+            BorderThickness="0.2"
+            Foreground="#6366F1"
+            Header="更新 Bug IDs">
+            <Grid Margin="10">
+
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="auto" />
+                </Grid.RowDefinitions>
+
+                <Grid>
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox
+                        Grid.Column="0"
+                        Background="#1E1E3F"
+                        BorderBrush="#3D3D5C"
+                        IsEnabled="False" />
+                    <Button
+                        Grid.Column="1"
+                        Margin="5,0,0,0"
+                        Content="浏览..."
+                        IsEnabled="False"
+                        Style="{StaticResource VSCodeToolButton}" />
+                </Grid>
+
+                <!--  1. 选项  -->
+                <StackPanel
+                    Grid.Row="1"
+                    Margin="0,10,0,0"
+                    Orientation="Horizontal">
+                    <CheckBox
+                        Content="Resolve"
+                        Foreground="White"
+                        IsChecked="{Binding IsResolve}"
+                        Style="{StaticResource DarkCheckBoxStyle}" />
+                    <CheckBox
+                        Margin="10,0,0,0"
+                        Content="Add CheckIn Comment"
+                        Foreground="White"
+                        IsChecked="{Binding IsAddComment}"
+                        Style="{StaticResource DarkCheckBoxStyle}" />
+
+                </StackPanel>
+            </Grid>
+        </GroupBox>
+
+    </Grid>
+</UserControl>

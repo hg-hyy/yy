@@ -1,0 +1,21 @@
+{
+  "module": "管控平台结构探测（临时）",
+  "cases": [
+    {
+      "id": "PL-P01",
+      "name": "探测内容区承载方式",
+      "priority": "P0",
+      "covers": "结构探测",
+      "steps": [
+        {
+          "action": "探测内容区结构",
+          "tool": "evaluate",
+          "args": {
+            "expression": "(() => { const out=[]; out.push('URL='+location.href); const fr=[...document.querySelectorAll('iframe')]; out.push('iframe数量='+fr.length); fr.forEach((f,i)=>{ const r=f.getBoundingClientRect(); out.push('  iframe['+i+'] name='+f.name+' id='+f.id+' src='+(f.src||'').slice(0,80)+' size='+Math.round(r.width)+'x'+Math.round(r.height)+' visible='+(r.width>50&&r.height>50)); }); const cands=['#app','#main-content','main','.app-main','.content','.el-main','#router-view','[class*=content]','[class*=main]']; cands.forEach(c=>{ const e=document.querySelector(c); if(e){ const r=e.getBoundingClientRect(); out.push('容器 '+c+' size='+Math.round(r.width)+'x'+Math.round(r.height)+' text='+(e.innerText||'').replace(/\\n/g,' / ').slice(0,200)); } }); out.push('body文本='+(document.body.innerText||'').replace(/\\n/g,' / ').slice(0,300)); return out.join('\\n'); })()"
+          },
+          "expected": "看清内容区是 iframe 还是主框架路由"
+        }
+      ]
+    }
+  ]
+}

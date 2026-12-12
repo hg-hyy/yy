@@ -1,0 +1,53 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<UseWPF>true</UseWPF>
+		<NoWarn>
+			MAAI001;MEAI001;
+			CS8600;CS8601;CS8602;CS8603;CS8604;
+			CS8618;CS8619;CS8622;CS8625;CS8629;
+			CS0219;CS0414;CS0108;CS8765;CS8766;
+			CS4014;CS8620;CS8073;CS8714;NU1903
+		</NoWarn>
+		<ImplicitUsings>enable</ImplicitUsings>
+	</PropertyGroup>
+
+
+	<ItemGroup>
+		<PackageReference Include="AvalonEdit" Version="6.3.1.120" />
+		<PackageReference Include="Microsoft.Build.Tasks.Git" Version="10.0.401">
+		  <PrivateAssets>all</PrivateAssets>
+		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+		<PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.142" />
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+		<PackageReference Include="Prism.DryIoc" Version="9.0.537" />
+		<PackageReference Include="Prism.Wpf" Version="9.0.537" />
+		<!--<PackageReference Include="Json.Net" Version="1.0.33" />-->
+		<!--<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" />-->
+	</ItemGroup>
+
+
+	<ItemGroup>
+		<ProjectReference Include="..\Agent\Agent.csproj" />
+	</ItemGroup>
+
+
+	<ItemGroup>
+		<Compile Update="Views\DiffDialog.xaml.cs">
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\UploadFile.xaml.cs">
+			<SubType>Code</SubType>
+		</Compile>
+	</ItemGroup>
+
+  <ItemGroup>
+    <!-- 2026-12-06：Tools 不再引用 Shared，使用方改为直接引用 -->
+    <ProjectReference Include="..\Shared\Shared.csproj" />
+  </ItemGroup>
+
+</Project>

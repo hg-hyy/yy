@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>AI Generate Probe</title>
+        <link rel="stylesheet" href="css/canvas.css" />
+        <script src="x6.min.js"></script>
+        <script src="dagre.min.js"></script>
+    </head>
+    <body>
+        <div id="container"></div>
+        <script src="js/1.graph.js"></script>
+        <script src="js/2.symboldef.js"></script>
+        <script src="js/3.graphdef.js"></script>
+        <script src="js/4.crosshair.js"></script>
+        <script src="js/5.interactions.js"></script>
+        <script src="js/6.junctions.js"></script>
+        <script src="js/7.bridge.js"></script>
+        <script src="js/8.Terminal.js"></script>
+        <script src="js/9.plc.js"></script>
+        <script src="js/13.systemdef.js"></script>
+        <script>
+            // =====================================================================
+            // AI 生成入口（applyAiGeneratedDiagram）端到端渲染探针
+            //
+            //   验证一段 {nodes,edges} 语义 JSON 经 Dagre 自动排版后：
+            //     · applyAiGeneratedDiagram 不抛异常
+            //     · 节点/连线数量与输入一致
+            //     · 每个节点渲染出视图且 symbolType 正确
+            //     · 每条连线渲染出有效路径（端点有限）
+            //     · TextNote（无内置端子）连线端点贴住元件框，不出跑到远处 / NaN
+            //
+            //   由 tools/verify-aigen-dom.mjs 用 CDP 驱动本机 Chrome 打开并取回结果。
+            //   AI_JSON_TEXT 由运行器注入（模板里的占位符会被替换成 JSON 字符串字面量）。
+            // =====================================================================
+            const AI_JSON_TEXT = "__AI_GEN_JSON_PAYLOAD__";
+
+            (function () {
+                const out = [];
+                let pass = 0,
+                    fail = 0;
+                const ok = (n, c, x) => {
+                    if (c) {
+                        pass++;
+                        out.push("PASS  " + n + (x ? "   [" + x + "]" : ""));
+                    } else {
+                        fail++;
+                        out.push("FAIL  " + n + (x ? "   [" + x + "]" : ""));
+                    }
+                };
+                const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+                async function run() {
+                    try {
+                        const data = JSON.parse(AI_JSON_TEXT);
+                        const typeById = {};
+                        data.nodes.forEach((n) => (typeById[n.id] = n.type));
+
+                        let threw = null;
+                        try {
+                            window.applyAiGeneratedDiagram(AI_JSON_TEXT);
+                        } catch (e) {
+                            threw = e;
+                        }
+                        ok("applyAiGeneratedDiagram 不抛异常", !threw, threw ? String((threw && threw.message) || threw) : "");
+
+                        await sleep(800);
+
+                        const allNodes = graph.getNodes();
+                        const edges = graph.getEdges();
+                        // junction-dot 是导线 T 型汇合的渲染产物，不计入符号节点数
+                        const nodes = allNodes.filter((n) => n.shape === "electrical-symbol");
+                        const junctions = allNodes.filter((n) => n.shape === "junction-dot").length;
+                        ok("符号节点数量 = " + data.nodes.length, nodes.length === data.nodes.length, "实际 " + nodes.length);
+                        ok("连线数量 = " + data.edges.length, edges.length === data.edges.length, "实际 " + edges.length);
+                        out.push("INFO  导线 T 型汇合打点 junction-dot = " + junctions);
+
+                        const extraNodes = nodes
+                            .filter((n) => !typeById[n.id])
+                            .map((n) => n.id + "/" + ((n.getData && n.getData() && n.getData().symbolType) || "?"));
+                        out.push("INFO  非输入节点 = " + extraNodes.length + "  " + extraNodes.slice(0, 12).join(", "));
+
+                        let badType = 0,
+                            noView = 0,
+                            noBBox = 0;
+                        nodes.forEach((n) => {
+                            const st = n.getData() && n.getData().symbolType;
+                            if (st !== typeById[n.id]) badType++;
+                            const v = graph.findViewByCell(n);
+                            if (!v || !v.container) noView++;
+                            else {
+                                const b = n.getBBox();
+                                if (!(b.width > 0 && b.height > 0)) noBBox++;
+                            }
+                        });
+                        ok("全部节点 symbolType 与输入一致", badType === 0, "异常 " + badType);
+                        ok("全部节点都有渲染视图", noView === 0, "无视图 " + noView);
+                        ok("全部节点 bbox 尺寸有效", noBBox === 0, "无效 " + noBBox);
+
+                        let noPath = 0,
+                            nanEnd = 0;
+                        const badList = [];
+                        edges.forEach((e) => {
+                            const v = graph.findViewByCell(e);
+                            const p = v && v.container && v.container.querySelector("path");
+                            if (!p || !p.getTotalLength || p.getTotalLength() <= 0) {
+                                noPath++;
+                                badList.push(e.id);
+                                return;
+                            }
+                            const len = p.getTotalLength();
+                            const s = p.getPointAtLength(0);
+                            const t = p.getPointAtLength(len);
+                            if (!isFinite(s.x) || !isFinite(s.y) || !isFinite(t.x) || !isFinite(t.y)) {
+                                nanEnd++;
+                                badList.push(e.id);
+                            }
+                        });
+                        ok(
+                            "全部连线都渲染出有效路径",
+                            noPath === 0 && nanEnd === 0,
+                            "无路径 " + noPath + " NaN端点 " + nanEnd + (badList.length ? " e.g. " + badList.slice(0, 3).join(",") : ""),
+                        );
+
+                        const SYM_DEFS = window.SYMBOL_DEFS || {};
+                        const isPortless = (type) => {
+                            const d = SYM_DEFS[type];
+                            return !!d && (!d.ports || d.ports.length === 0);
+                        };
+                        const typeOf = (id) => {
+                            const c = graph.getCellById(id);
+                            return c && c.getData && c.getData() && c.getData().symbolType;
+                        };
+
+                        // 端点端口：应为「非空字符串」或「不存在」；绝不能是字面量字符串 "undefined"
+                        // 注意：连到元件体时 X6 会存 port = undefined，String(undefined) === "undefined"，
+                        // 所以必须用类型/严格比较，不能用 String(port) 判定。
+                        let badPort = 0;
+                        const badPortList = [];
+                        edges.forEach((e) => {
+                            [e.getSource(), e.getTarget()].forEach((term) => {
+                                if (!term || !term.cell) return;
+                                const p = term.port;
+                                if (p === undefined || p === null || p === "") return; // 连到元件体，合法
+                                if (typeof p !== "string" || p === "undefined") {
+                                    badPort++;
+                                    badPortList.push(e.id + ":" + String(p));
+                                }
+                            });
+                        });
+                        ok(
+                            '没有端点把端口写成字面量 "undefined"',
+                            badPort === 0,
+                            "异常 " + badPort + (badPortList.length ? " e.g. " + badPortList.slice(0, 3).join(",") : ""),
+                        );
+
+                        // ★ 无端子示意图符号（Sys_* / TextNote）端点必须「不携带端口号」——连到元件体，
+                        //   这正是"端子不会悬空"的正面证据。
+                        let portlessWithPort = 0;
+                        edges.forEach((e) => {
+                            [e.getSource(), e.getTarget()].forEach((term) => {
+                                if (!term || !term.cell) return;
+                                if (!isPortless(typeOf(term.cell))) return;
+                                if (term.port !== undefined && term.port !== null && term.port !== "") {
+                                    portlessWithPort++;
+                                }
+                            });
+                        });
+                        ok(
+                            "无端子示意图符号端点不携带端口号（连到元件体）",
+                            portlessWithPort === 0,
+                            "带端口 " + portlessWithPort,
+                        );
+
+                        // 无端子示意图符号（Sys_* / TextNote）：端点必须仍贴住元件外框（不飞到远处）
+                        let farEnd = 0;
+                        edges.forEach((e) => {
+                            const v = graph.findViewByCell(e);
+                            const p = v && v.container && v.container.querySelector("path");
+                            if (!p || !p.getTotalLength) return;
+                            const len = p.getTotalLength();
+                            [
+                                ["s", e.getSource(), p.getPointAtLength(0)],
+                                ["t", e.getTarget(), p.getPointAtLength(len)],
+                            ].forEach(([, term, pt]) => {
+                                if (!term || !term.cell) return;
+                                if (!isPortless(typeOf(term.cell))) return;
+                                if (!pt || !isFinite(pt.x) || !isFinite(pt.y)) { farEnd++; return; }
+                                const node = graph.getCellById(term.cell);
+                                const b = node.getBBox();
+                                const dx = Math.max(b.x - pt.x, 0, pt.x - (b.x + b.width));
+                                const dy = Math.max(b.y - pt.y, 0, pt.y - (b.y + b.height));
+                                if (Math.hypot(dx, dy) > 20) farEnd++;
+                            });
+                        });
+                        ok("无端子示意图符号连线端点贴住元件框（≤20px）", farEnd === 0, "偏离 " + farEnd);
+                    } catch (err) {
+                        fail++;
+                        out.push("EXCEPTION  " + (err && err.stack ? err.stack : err));
+                    }
+
+                    out.unshift("RESULT  pass=" + pass + "  fail=" + fail);
+                    const pre = document.createElement("pre");
+                    pre.id = "probe-result";
+                    pre.textContent = out.join("\n");
+                    document.body.appendChild(pre);
+                    window.__PROBE_TEXT__ = out.join("\n");
+                    document.title = "PROBE pass=" + pass + " fail=" + fail;
+                }
+
+                setTimeout(run, 400);
+            })();
+        </script>
+    </body>
+</html>

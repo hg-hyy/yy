@@ -1,0 +1,48 @@
+{
+  "target": "https://192.168.18.149/login",
+  "generatedAt": "2026-10-29 08:37:36",
+  "total": 2,
+  "passed": 2,
+  "failed": 0,
+  "notRun": 0,
+  "items": [
+    {
+      "id": "REC-10",
+      "name": "REC-10 读取本地存储中的菜单缓存",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "读取浏览器本地存储的键清单",
+          "tool": "evaluate",
+          "args": "{\"expression\":\"(() => { const out=[]; for (let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); const v=(localStorage.getItem(k)||''); out.push(k + ' :: len=' + v.length + ' :: ' + v.slice(0,160)); } return out.join('\\\\n'); })()\"}",
+          "expected": "拿到本地存储键清单与菜单缓存键名",
+          "status": "Finish",
+          "actual": "[人工跳过] 本地人工介入：放弃本步骤",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "REC-11",
+      "name": "REC-11 读取顶层菜单 DOM 结构",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "读取顶层菜单元素标记",
+          "tool": "evaluate",
+          "args": "{\"expression\":\"(() => { const sels=['.el-menu-item','.el-submenu__title','.el-menu > li','[class*=menu] li','[data-resource-id]']; const out=[]; sels.forEach(s=>{ const n=document.querySelectorAll(s); if(n.length) out.push(s+' => '+n.length+' :: '+[...n].slice(0,6).map(e=>(e.innerText||'').trim().split('\\\\n')[0]+'[attrs:'+[...e.attributes].map(a=>a.name+'='+a.value).join(',')+']').join(' | ')); }); return out.join('\\\\n'); })()\"}",
+          "expected": "拿到菜单元素选择器与属性，为编写菜单定位步骤做准备",
+          "status": "Finish",
+          "actual": "[人工跳过] 本地人工介入：放弃本步骤",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    }
+  ]
+}

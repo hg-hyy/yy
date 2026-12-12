@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>PORTSTYLE-PROBE</title>
+        <link rel="stylesheet" href="css/canvas.css" />
+        <script src="x6.min.js"></script>
+        <script src="dagre.min.js"></script>
+    </head>
+    <body>
+        <div id="container"></div>
+        <script src="js/1.graph.js"></script>
+        <script src="js/2.symboldef.js"></script>
+        <script src="js/3.graphdef.js"></script>
+        <script src="js/4.crosshair.js"></script>
+        <script src="js/5.interactions.js"></script>
+        <script src="js/6.junctions.js"></script>
+        <script src="js/7.bridge.js"></script>
+        <script src="js/8.Terminal.js"></script>
+        <script src="js/9.plc.js"></script>
+        <script>
+            // =================================================================
+            // 端口 / 矩形元件样式规范端到端探针（真实浏览器）
+            //   覆盖需求：内部透明、端口坐标 10 的倍数、端口内透明、端口线颜色、
+            //             线宽默认 0.5、端口标签字体 3.5、字号随缩放/线宽不缩放
+            //
+            //   ★ 断言前一律先 settle()：view:render 之后的排版是延后一帧执行的，
+            //     早一帧读到的是上一轮的旧布局（这里踩过坑）。
+            // =================================================================
+            (function () {
+                const out = [];
+                let pass = 0;
+                let fail = 0;
+                const r2 = (v) => Math.round(v * 10) / 10;
+                const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+                const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+                function ok(name, cond, detail) {
+                    if (cond) { pass += 1; out.push("PASS  " + name); }
+                    else { fail += 1; out.push("FAIL  " + name + (detail ? "   [" + detail + "]" : "")); }
+                }
+
+                const TRANSPARENT = (v) => {
+                    const s = String(v || "").replace(/\s+/g, "");
+                    return s === "transparent" || s === "rgba(0,0,0,0)" || s === "none";
+                };
+                // 10 的倍数判定：容差 0.6px（端口圆心取整 + 亚像素抗锯齿的余量）
+                const isMul10 = (v) => Math.abs(Number(v) - Math.round(Number(v) / 10) * 10) < 0.6;
+
+                function mk(type, x, y) {
+                    const def = SYMBOL_DEFS[type];
+                    const attrs = typeof def.attrs === "function"
+                        ? def.attrs(def.color)
+                        : JSON.parse(JSON.stringify(def.attrs || {}));
+                    return graph.addNode({
+                        shape: "electrical-symbol", x: x, y: y,
+                        width: def.width, height: def.height,
+                        data: { symbolType: type, label: type, attributes: {} },
+                        attrs: attrs, markup: def.markup,
+                        ports: buildPortsConfig(def, type),
+                    });
+                }
+
+                function labelSig(cell) {
+                    try {
+                        return JSON.stringify((cell.getPorts() || []).map((p) => [
+                            p.group,
+                            p.label && p.label.position ? p.label.position.name : null,
+                            (p.label && p.label.position && p.label.position.args) || null,
+                            p.attrs && p.attrs.circle ? p.attrs.circle.r : null,
+                        ]));
+                    } catch (e) { return "ERR"; }
+                }
+
+                async function settle(cell) {
+                    let prev = null;
+                    let stable = 0;
+                    for (let i = 0; i < 200; i += 1) {
+                        await nextFrame();
+                        const v = graph.findViewByCell(cell);
+                        if (!v || !v.container) continue;
+                        const ports = v.container.querySelectorAll(".x6-port");
+                        if (!ports.length) continue;
+                        if (!ports[0].getBoundingClientRect().width) continue;
+                        const sig = labelSig(cell);
+                        if (sig === prev) { stable += 1; if (stable >= 2) return true; }
+                        else { stable = 0; prev = sig; }
+                    }
+                    return false;
+                }
+
+                // 屏幕（CSS px）→ 图/世界坐标：用画布 viewport 的 getScreenCTM 求逆
+                function worldFromClient(x, y) {
+                    try {
+                        const svg = graph.container.querySelector("svg.x6-graph-svg");
+                        const vp = svg.querySelector(".x6-graph-svg-viewport");
+                        const ctm = (vp || svg).getScreenCTM();
+                        const p = new DOMPoint(x, y).matrixTransform(ctm.inverse());
+                        return { x: p.x, y: p.y };
+                    } catch (e) { return null; }
+                }
+
+                const SHELLS = ["body", "bg", "border", "frame", "shell", "panel"];
+                function shellEl(view) {
+                    for (let i = 0; i < SHELLS.length; i += 1) {
+                        let el = null;
+                        try { el = view.findOne(SHELLS[i]); } catch (e) { el = null; }
+                        if (!el) continue;
+                        const tag = String(el.tagName || "").toLowerCase();
+                        if (tag === "rect" || tag === "path") return el;
+                    }
+                    return null;
+                }
+
+                // 逐端口实测：世界坐标（相对节点原点）、填充、描边宽、字号
+                function portFacts(cell) {
+                    const view = graph.findViewByCell(cell);
+                    const pos = cell.getPosition();
+                    const facts = [];
+                    if (!view || !view.container) return facts;
+                    view.container.querySelectorAll(".x6-port").forEach((el) => {
+                        const cir = el.querySelector("circle");
+                        if (!cir) return;
+                        const id = cir.getAttribute("port") || el.getAttribute("port") || "?";
+                        const rect = cir.getBoundingClientRect();
+                        const w = worldFromClient(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                        const cs = getComputedStyle(cir);
+                        const txt = el.querySelector("text");
+                        facts.push({
+                            id: id,
+                            cx: w ? w.x - pos.x : NaN,
+                            cy: w ? w.y - pos.y : NaN,
+                            fill: cs.fill,
+                            stroke: cs.stroke,
+                            strokeWidth: parseFloat(cs.strokeWidth),
+                            fontSize: txt ? parseFloat(getComputedStyle(txt).fontSize) : NaN,
+                            text: txt ? (txt.textContent || "") : "",
+                        });
+                    });
+                    return facts;
+                }
+
+                const RECT_MODULES = ["VF", "QSR", "PowerSupply_24V", "PLC_Power", "PLC_Input", "PLC_Output", "PLC_Distributed_AI", "PLC_Distributed_AQ", "PLC_CPU_SR30"];
+                const ALL_TYPES = () => Object.keys(SYMBOL_DEFS).filter((t) => SYMBOL_DEFS[t] && SYMBOL_DEFS[t].ports && SYMBOL_DEFS[t].ports.length);
+
+                async function run() {
+                    try {
+                        // ---------- 0. 自检：断言器本身要先能分辨对错（反向验证） ----------
+                        out.push("== 0. 断言器自检 ==");
+                        ok("自检：23 被判定为不在 10 的倍数上", !isMul10(23));
+                        ok("自检：30 被判定为在 10 的倍数上", isMul10(30));
+                        ok("自检：transparent 被判定为透明", TRANSPARENT("transparent"));
+                        ok("自检：rgb(30, 41, 59) 不被判定为透明", !TRANSPARENT("rgb(30, 41, 59)"));
+
+                        // ---------- 1. 端口坐标必须是 10 的倍数 ----------
+                        out.push("");
+                        out.push("== 1. 端口坐标 10 的倍数（矩形元件） ==");
+                        for (const t of RECT_MODULES) {
+                            if (!SYMBOL_DEFS[t]) { ok(t + " 存在", false, "符号缺失"); continue; }
+                            graph.clearCells();
+                            const n = mk(t, 200, 200);
+                            const settled = await settle(n);
+                            const facts = portFacts(n);
+                            const bad = facts.filter((f) => !isMul10(f.cx) || !isMul10(f.cy))
+                                .map((f) => f.id + "(" + r2(f.cx) + "," + r2(f.cy) + ")");
+                            ok(t + " 端口全部落在 10 的倍数上（" + facts.length + " 个）", settled && facts.length > 0 && bad.length === 0, bad.join(" "));
+                        }
+
+                        // ---------- 2. 声明坐标必须被原样采用（X6 不能沿边均布） ----------
+                        out.push("");
+                        out.push("== 2. 声明坐标被原样采用（不再被沿边均布） ==");
+                        for (const t of RECT_MODULES) {
+                            if (!SYMBOL_DEFS[t]) continue;
+                            graph.clearCells();
+                            const n = mk(t, 200, 200);
+                            await settle(n);
+                            const facts = portFacts(n);
+                            const byId = {};
+                            facts.forEach((f) => { byId[f.id] = f; });
+                            const bad = [];
+                            (SYMBOL_DEFS[t].ports || []).forEach((g) => {
+                                (g.ids || []).forEach((id, i) => {
+                                    const f = byId[id];
+                                    if (!f) return;
+                                    const dx = Number((g.xs || [])[i]);
+                                    const dy = Number((g.ys || [])[i]);
+                                    if (isFinite(dx) && Math.abs(f.cx - dx) > 0.6) bad.push(id + " x" + r2(f.cx) + "≠" + dx);
+                                    if (isFinite(dy) && Math.abs(f.cy - dy) > 0.6) bad.push(id + " y" + r2(f.cy) + "≠" + dy);
+                                });
+                            });
+                            ok(t + " 每个端口都落在声明坐标上", bad.length === 0, bad.slice(0, 8).join(" "));
+                        }
+
+                        // ---------- 3. VF 具体坐标（回归：曾是 23/68/113/158） ----------
+                        out.push("");
+                        out.push("== 3. VF 端口坐标逐项核对 ==");
+                        graph.clearCells();
+                        const vf = mk("VF", 200, 200);
+                        await settle(vf);
+                        const vfFacts = portFacts(vf);
+                        const vfMap = {};
+                        vfFacts.forEach((f) => { vfMap[f.id] = f; });
+                        const vfWant = {
+                            R: [30, 0], S: [70, 0], T: [110, 0], PE: [150, 0],
+                            U: [10, 130], V: [50, 130], W: [90, 130], "UDC+": [130, 130], BRK: [170, 130],
+                            "+24V": [0, 10], DI1: [0, 30], DI2: [0, 50], DI3: [0, 70], COM: [0, 90], AI1: [0, 110],
+                            RO1A: [180, 20], RO1B: [180, 50], RO1C: [180, 80], AO1: [180, 110],
+                        };
+                        const vfBad = Object.keys(vfWant).map((id) => {
+                            const f = vfMap[id];
+                            if (!f) return id + " 缺失";
+                            const w = vfWant[id];
+                            if (Math.abs(f.cx - w[0]) > 0.6 || Math.abs(f.cy - w[1]) > 0.6) {
+                                return id + "(" + r2(f.cx) + "," + r2(f.cy) + ")≠(" + w[0] + "," + w[1] + ")";
+                            }
+                            return null;
+                        }).filter(Boolean);
+                        ok("VF 19 个端口坐标全部与设计一致", vfBad.length === 0, vfBad.join(" "));
+                        ok("VF 本体尺寸 = 180×130", Math.abs(vf.getSize().width - 180) < 0.01 && Math.abs(vf.getSize().height - 130) < 0.01,
+                            vf.getSize().width + "x" + vf.getSize().height);
+
+                        // ---------- 4. 所有端口圆内部透明 + 线宽 0.5 + 字号 3.5 ----------
+                        out.push("");
+                        out.push("== 4. 端口圆透明 / 线宽 0.5 / 字号 3.5（scale=1，全库） ==");
+                        const badFill = [], badSw = [], badFs = [];
+                        let portCount = 0;
+                        for (const t of ALL_TYPES()) {
+                            graph.clearCells();
+                            const n = mk(t, 200, 200);
+                            await settle(n);
+                            portFacts(n).forEach((f) => {
+                                portCount += 1;
+                                if (!TRANSPARENT(f.fill)) badFill.push(t + "." + f.id + "=" + f.fill);
+                                // ★ 只对「有可见描边」的端口做线宽断言：aux/中断点端口 stroke:none，
+                                //   computed strokeWidth 恒为浏览器默认 1，不该拿来做线宽契约。
+                                const visible = f.stroke && String(f.stroke).toLowerCase() !== "none";
+                                if (visible && !(Math.abs(f.strokeWidth - 0.5) < 1e-6)) badSw.push(t + "." + f.id + "=" + f.strokeWidth);
+                                if (!isNaN(f.fontSize) && Math.abs(f.fontSize - 3.5) > 1e-6) badFs.push(t + "." + f.id + "=" + f.fontSize);
+                            });
+                        }
+                        out.push("     共检查 " + portCount + " 个端口");
+                        ok("全部端口圆内部透明（无白底/深底实心圆）", badFill.length === 0, badFill.slice(0, 6).join(" "));
+                        ok("全部可见端口圆线宽 = 0.5", badSw.length === 0, badSw.slice(0, 6).join(" "));
+                        ok("全部端口标签字号 = 3.5", badFs.length === 0, badFs.slice(0, 6).join(" "));
+
+                        // ---------- 5. 矩形元件本体内部透明 ----------
+                        out.push("");
+                        out.push("== 5. 矩形元件本体内部透明 ==");
+                        const badBody = [];
+                        for (const t of RECT_MODULES) {
+                            if (!SYMBOL_DEFS[t]) continue;
+                            graph.clearCells();
+                            const n = mk(t, 200, 200);
+                            await settle(n);
+                            const view = graph.findViewByCell(n);
+                            const el = view ? shellEl(view) : null;
+                            if (!el) { badBody.push(t + " 找不到本体"); continue; }
+                            const cs = getComputedStyle(el);
+                            if (!TRANSPARENT(cs.fill)) badBody.push(t + "." + el.tagName.toLowerCase() + "=" + cs.fill);
+                        }
+                        ok("10 个矩形元件的本体填充都是透明", badBody.length === 0, badBody.join(" "));
+
+                        // ---------- 6. 缩放：字号随元件缩放、线宽不缩放 ----------
+                        out.push("");
+                        out.push("== 6. 缩放 2.2 倍：字号跟着放大、线宽恒定 ==");
+                        graph.clearCells();
+                        const sv = mk("VF", 200, 200);
+                        await settle(sv);
+                        const before = portFacts(sv);
+                        window.scaleComponentSize(sv.id, 2.2);
+                        await settle(sv);
+                        await sleep(60);
+                        await settle(sv);
+                        const after = portFacts(sv);
+                        const aMap = {};
+                        after.forEach((f) => { aMap[f.id] = f; });
+
+                        const scaleFs = before.length && after.length
+                            ? after.map((f) => f.fontSize).filter((v) => !isNaN(v)) : [];
+                        const fsOk = scaleFs.length > 0 && scaleFs.every((v) => Math.abs(v - 3.5 * 2.2) < 0.35);
+                        ok("放大 2.2 倍后端口标签字号 ≈ 7.7（随元件缩放）", fsOk, "实测 " + Array.from(new Set(scaleFs.map(r2))).join(","));
+
+                        const swBad = after.filter((f) => Math.abs(f.strokeWidth - 0.5) > 1e-6).map((f) => f.id + "=" + f.strokeWidth);
+                        ok("放大 2.2 倍后端口线宽仍是 0.5（不缩放）", after.length > 0 && swBad.length === 0, swBad.slice(0, 6).join(" "));
+
+                        // 元件内部图形的描边：attr × sqrt(|det(CTM)|) 折算到世界坐标后应恒为 1
+                        const viewS = graph.findViewByCell(sv);
+                        const bodyEl = viewS ? shellEl(viewS) : null;
+                        let artSw = NaN;
+                        if (bodyEl) {
+                            const m = bodyEl.getScreenCTM();
+                            const det = Math.abs(m.a * m.d - m.b * m.c);
+                            const attr = parseFloat(bodyEl.getAttribute("stroke-width"));
+                            artSw = (attr * Math.sqrt(det)) / graph.zoom();
+                        }
+                        ok("放大 2.2 倍后本体描边在世界坐标里仍是 0.5", isFinite(artSw) && Math.abs(artSw - 0.5) < 0.12, "实测 " + r2(artSw));
+
+                        const stillInside = after.length > 0 && after.every((f) => isFinite(f.cx));
+                        ok("放大后端口依然可定位（世界坐标有限值）", stillInside);
+
+                        // ---------- 7. 端口线颜色 ----------
+                        out.push("");
+                        out.push("== 7. 端口线颜色（六色 + 恢复默认） ==");
+                        ok("六色定义齐全（红蓝绿橙紫黄）",
+                            Array.isArray(window.PORT_LINE_COLORS) && window.PORT_LINE_COLORS.length === 6 &&
+                            window.PORT_LINE_COLORS.every((c) => /^#[0-9A-Fa-f]{6}$/.test(c.value)),
+                            JSON.stringify((window.PORT_LINE_COLORS || []).map((c) => c.value)));
+
+                        // 无选中时应当拒绝并给出提示
+                        const none = window.setPortLineColorToSelection("#EF4444");
+                        ok("没选中元件时给出提示而不是静默失败", none && none.ok === false && !!none.message, JSON.stringify(none));
+
+                        // 选中 VF（探针里直接替换选区取数口，绕开未装配的 Selection 插件）
+                        graph.clearCells();
+                        const cv = mk("VF", 200, 200);
+                        await settle(cv);
+                        const keysBefore = Object.keys(cv.getData() || {});
+                        const realPicker = window.getSelectedNodeCells;
+                        window.getSelectedNodeCells = () => [cv];
+                        let res = null;
+                        try { res = window.setPortLineColorToSelection("#EF4444"); } finally { /* 先拿结果，选区口在下面恢复 */ }
+                        await settle(cv);
+                        await sleep(60);
+                        const red = portFacts(cv);
+                        ok("设置红色后所有端口描边都是 #EF4444",
+                            red.length > 0 && red.every((f) => String(f.stroke).replace(/\s+/g, "").toLowerCase() === "rgb(239,68,68)"),
+                            Array.from(new Set(red.map((f) => f.stroke))).slice(0, 4).join(" "));
+                        ok("颜色写进了元件数据 portLineColor",
+                            (cv.getData() || {}).portLineColor === "#EF4444",
+                            String((cv.getData() || {}).portLineColor));
+                        // ★ mergeCellData 走的是 setData（整体替换）→ 必须验证旧字段一个都没丢
+                        const keysAfter = Object.keys(cv.getData() || {});
+                        const lost = keysBefore.filter((k) => keysAfter.indexOf(k) < 0);
+                        ok("写颜色没有丢掉元件数据原有字段（" + keysBefore.length + " 个）",
+                            lost.length === 0 && (cv.getData() || {}).symbolType === "VF",
+                            "丢失 " + lost.join(",") + " 现有 " + keysAfter.join(","));
+
+                        // 恢复默认色：必须回到符号自带色（VF 是 #06B6D4），而不是变成"没有描边"
+                        const cleared = window.setPortLineColorToSelection("");
+                        window.getSelectedNodeCells = realPicker;
+                        await settle(cv);
+                        await sleep(60);
+                        const back = portFacts(cv);
+                        ok("恢复默认后端口描边回到符号色 #06B6D4",
+                            cleared.ok === true && back.length > 0 &&
+                            back.every((f) => String(f.stroke).replace(/\s+/g, "").toLowerCase() === "rgb(6,182,212)"),
+                            Array.from(new Set(back.map((f) => f.stroke))).slice(0, 4).join(" "));
+                        ok("恢复默认后端口圆仍然存在（不是被删成没有描边）",
+                            back.length === red.length && back.every((f) => f.strokeWidth > 0));
+
+                        // ---------- 8. 端口标签字号仍然是 3.5（缩放后不会被别处改回去） ----------
+                        out.push("");
+                        out.push("== 8. 缩放回 1 倍后样式回落 ==");
+                        window.scaleComponentSize(cv.id, 1);
+                        await settle(cv);
+                        await sleep(60);
+                        await settle(cv);
+                        const norm = portFacts(cv);
+                        ok("缩回 1 倍后字号回到 3.5",
+                            norm.length > 0 && norm.every((f) => isNaN(f.fontSize) || Math.abs(f.fontSize - 3.5) < 0.05),
+                            Array.from(new Set(norm.map((f) => r2(f.fontSize)))).join(","));
+                        ok("缩回 1 倍后线宽仍是 0.5",
+                            norm.length > 0 && norm.every((f) => Math.abs(f.strokeWidth - 0.5) < 1e-6),
+                            Array.from(new Set(norm.map((f) => f.strokeWidth))).join(","));
+                    } catch (err) {
+                        fail += 1;
+                        out.push("FAIL  探针异常：" + (err && err.stack ? err.stack : err));
+                    }
+
+                    out.unshift("RESULT  pass=" + pass + "  fail=" + fail);
+                    window.__PROBE_TEXT__ = out.join("\n");
+                    document.title = "PORTSTYLE-PROBE " + pass + "/" + fail;
+                }
+
+                setTimeout(run, 300);
+            })();
+        </script>
+    </body>
+</html>

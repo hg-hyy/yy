@@ -1,0 +1,12 @@
+<Project>
+
+  <!-- 与 src/Directory.Build.props 的 FastDevBuild 同一开关（原因与实测写在那里）。
+       Tests 目录下原本没有 Directory.Build.props，所以开关只覆盖 src；
+       而 Test.csproj 是单个最大的编译单元（155 条 xUnit 分析器警告全出自它），
+       漏掉它等于少了一半收益。 -->
+  <PropertyGroup Condition="'$(FastDevBuild)' == 'true'">
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnableSourceLink>false</EnableSourceLink>
+  </PropertyGroup>
+
+</Project>

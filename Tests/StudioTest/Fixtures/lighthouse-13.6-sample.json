@@ -1,0 +1,171 @@
+{
+ "_comment": "真实 lighthouse 13.6.0 报告裁剪（只留解析用到的字段与 opportunity 项），供单测验证解析口径",
+ "lighthouseVersion": "13.6.0",
+ "requestedUrl": "http://127.0.0.1:8791/",
+ "finalUrl": "http://127.0.0.1:8791/",
+ "categories": {
+  "performance": {
+   "id": "performance",
+   "score": 0.96
+  }
+ },
+ "audits": {
+  "cumulative-layout-shift": {
+   "title": "Cumulative Layout Shift",
+   "numericValue": 0,
+   "details": {
+    "type": "debugdata",
+    "items": [
+     {
+      "cumulativeLayoutShiftMainFrame": 0,
+      "newEngineResult": {
+       "cumulativeLayoutShift": 0,
+       "cumulativeLayoutShiftMainFrame": 0
+      },
+      "newEngineResultDiffered": false
+     }
+    ]
+   }
+  },
+  "first-contentful-paint": {
+   "title": "First Contentful Paint",
+   "numericValue": 1097.5498499999999,
+   "details": null
+  },
+  "largest-contentful-paint": {
+   "title": "Largest Contentful Paint",
+   "numericValue": 1097.5498499999999,
+   "details": null
+  },
+  "redirects": {
+   "title": "Avoid multiple page redirects",
+   "numericValue": 0,
+   "details": {
+    "type": "opportunity",
+    "headings": [],
+    "items": [],
+    "overallSavingsMs": 0
+   }
+  },
+  "server-response-time": {
+   "title": "Initial server response time was short",
+   "numericValue": 5,
+   "details": {
+    "type": "opportunity",
+    "headings": [
+     {
+      "key": "url",
+      "valueType": "url",
+      "label": "URL"
+     },
+     {
+      "key": "responseTime",
+      "valueType": "timespanMs",
+      "label": "Time Spent"
+     }
+    ],
+    "items": [
+     {
+      "url": "http://127.0.0.1:8791/",
+      "responseTime": 5
+     }
+    ],
+    "overallSavingsMs": 0
+   }
+  },
+  "speed-index": {
+   "title": "Speed Index",
+   "numericValue": 1097.5498499999999,
+   "details": null
+  },
+  "total-blocking-time": {
+   "title": "Total Blocking Time",
+   "numericValue": 211.5,
+   "details": null
+  },
+  "unminified-css": {
+   "title": "Minify CSS",
+   "numericValue": 0,
+   "details": {
+    "type": "opportunity",
+    "headings": [],
+    "items": [],
+    "overallSavingsMs": 0,
+    "overallSavingsBytes": 0,
+    "sortedBy": [
+     "wastedBytes"
+    ],
+    "debugData": {
+     "type": "debugdata",
+     "metricSavings": {
+      "FCP": 0,
+      "LCP": 0
+     }
+    }
+   }
+  },
+  "unminified-javascript": {
+   "title": "Minify JavaScript",
+   "numericValue": 0,
+   "details": {
+    "type": "opportunity",
+    "headings": [],
+    "items": [],
+    "overallSavingsMs": 0,
+    "overallSavingsBytes": 0,
+    "sortedBy": [
+     "wastedBytes"
+    ],
+    "debugData": {
+     "type": "debugdata",
+     "metricSavings": {
+      "FCP": 0,
+      "LCP": 0
+     }
+    }
+   }
+  },
+  "unused-css-rules": {
+   "title": "Reduce unused CSS",
+   "numericValue": 0,
+   "details": {
+    "type": "opportunity",
+    "headings": [],
+    "items": [],
+    "overallSavingsMs": 0,
+    "overallSavingsBytes": 0,
+    "sortedBy": [
+     "wastedBytes"
+    ],
+    "debugData": {
+     "type": "debugdata",
+     "metricSavings": {
+      "FCP": 0,
+      "LCP": 0
+     }
+    }
+   }
+  },
+  "unused-javascript": {
+   "title": "Reduce unused JavaScript",
+   "numericValue": 0,
+   "details": {
+    "type": "opportunity",
+    "headings": [],
+    "items": [],
+    "overallSavingsMs": 0,
+    "overallSavingsBytes": 0,
+    "sortedBy": [
+     "wastedBytes"
+    ],
+    "debugData": {
+     "type": "debugdata",
+     "metricSavings": {
+      "FCP": 0,
+      "LCP": 0
+     }
+    }
+   }
+  }
+ }
+}

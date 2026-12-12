@@ -1,0 +1,521 @@
+{
+  "module": "系统概览 / 数据查询（架构文档 4.1、4.2）",
+  "cases": [
+    {
+      "id": "OV-01",
+      "name": "系统概览-设备信息区块",
+      "priority": "P0",
+      "covers": "4.1 设备信息：名称/版本号/运行时间/开机时间",
+      "steps": [
+        {
+          "action": "切换页签：scwg_sysgailang",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "系统概览"
+          },
+          "expected": "进入概览页"
+        },
+        {
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": {},
+          "expected": "回到外层文档"
+        },
+        {
+          "action": "断言概览页含设备信息区块",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "设备信息"
+          },
+          "expected": "概览页展示设备信息"
+        },
+        {
+          "action": "断言概览页含系统状态区块",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "系统状态"
+          },
+          "expected": "概览页展示系统状态"
+        }
+      ],
+      "tags": [
+        "smoke"
+      ]
+    },
+    {
+      "id": "OV-02",
+      "name": "系统概览-上下位机双值指标",
+      "priority": "P0",
+      "covers": "4.1 系统状态：cpu/内存/磁盘 双值显示（上位机|下位机）",
+      "steps": [
+        {
+          "action": "切换页签：scwg_sysgailang",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "系统概览"
+          },
+          "expected": "进入概览页"
+        },
+        {
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": {},
+          "expected": "回到外层文档"
+        },
+        {
+          "action": "断言概览页含 CPU 指标",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "CPU"
+          },
+          "expected": "展示 CPU 使用率"
+        },
+        {
+          "action": "断言概览页含内存指标",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "内存"
+          },
+          "expected": "展示内存使用率"
+        },
+        {
+          "action": "断言概览页标注上位机维度",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "上位机"
+          },
+          "expected": "区分上位机/下位机"
+        }
+      ],
+      "tags": [
+        "smoke"
+      ]
+    },
+    {
+      "id": "OV-03",
+      "name": "系统概览-采集发布状态",
+      "priority": "P1",
+      "covers": "4.1 采集发布状态：采集点数/发送时间",
+      "steps": [
+        {
+          "action": "切换页签：scwg_sysgailang",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "系统概览"
+          },
+          "expected": "进入概览页"
+        },
+        {
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": {},
+          "expected": "回到外层文档"
+        },
+        {
+          "action": "断言概览页含采集相关统计",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "采集"
+          },
+          "expected": "展示采集状态/点数"
+        }
+      ],
+      "tags": [
+        "regression"
+      ]
+    },
+    {
+      "id": "DQ-01",
+      "name": "点位查询-列表与分页",
+      "priority": "P0",
+      "covers": "4.2 点位查询：点名称/值/质量/时间",
+      "steps": [
+        {
+          "action": "切换页签：tagsSnapshot",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "数据查询→点位查询"
+          },
+          "expected": "进入点位查询"
+        },
+        {
+          "action": "断言存在数据表格",
+          "tool": "assert",
+          "args": {
+            "selector": ".el-table",
+            "type": "visible",
+            "expected": "true"
+          },
+          "expected": "点位列表表格可见"
+        },
+        {
+          "action": "断言分页统计形如「共 N 条」",
+          "tool": "assert",
+          "args": {
+            "selector": ".el-pagination__total",
+            "type": "regex",
+            "expected": "共\\s*\\d+\\s*条"
+          },
+          "expected": "分页统计真实渲染出总条数（不是空壳）"
+        },
+        {
+          "action": "表格 质量 / 原始时间 / 采集时间 三列按序出现（表头行证据）",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "regex",
+            "expected": "标签点[\\s\\S]{0,20}质量[\\s\\S]{0,20}原始时间[\\s\\S]{0,20}采集时间"
+          },
+          "expected": "表格 质量 / 原始时间 / 采集时间 三列按序出现（表头行证据）"
+        }
+      ],
+      "tags": [
+        "smoke"
+      ]
+    },
+    {
+      "id": "DQ-02",
+      "name": "点位查询-按名称检索",
+      "priority": "P0",
+      "covers": "4.2 点位查询：根据名称查询",
+      "steps": [
+        {
+          "action": "切换页签：tagsSnapshot",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "数据查询→点位查询"
+          },
+          "expected": "进入点位查询"
+        },
+        {
+          "action": "断言存在名称检索输入框",
+          "tool": "assert",
+          "args": {
+            "selector": ".el-input__inner",
+            "type": "visible",
+            "expected": "true"
+          },
+          "expected": "有检索输入框"
+        },
+        {
+          "action": "点击查询按钮",
+          "tool": "click_by_text",
+          "args": {
+            "text": "查询"
+          },
+          "expected": "触发查询"
+        },
+        {
+          "action": "断言查询后表格仍可见",
+          "tool": "assert",
+          "args": {
+            "selector": ".el-table",
+            "type": "visible",
+            "expected": "true"
+          },
+          "expected": "查询后表格可见"
+        }
+      ],
+      "tags": [
+        "smoke"
+      ]
+    },
+    {
+      "id": "DQ-03",
+      "name": "点位查询-空结果不报错",
+      "priority": "P1",
+      "covers": "4.2 点位查询：查询无结果时的空态",
+      "steps": [
+        {
+          "action": "切换页签：tagsSnapshot",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "数据查询→点位查询"
+          },
+          "expected": "进入点位查询"
+        },
+        {
+          "action": "断言存在采集源筛选维度",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "采集源"
+          },
+          "expected": "提供采集源筛选"
+        },
+        {
+          "action": "点击查询按钮",
+          "tool": "click_by_text",
+          "args": {
+            "text": "查询"
+          },
+          "expected": "触发查询"
+        },
+        {
+          "action": "断言无结果时分页统计仍给出条数",
+          "tool": "assert",
+          "args": {
+            "selector": ".el-pagination__total",
+            "type": "regex",
+            "expected": "共\\s*\\d+\\s*条"
+          },
+          "expected": "空结果时也显示「共 0 条」，不是白屏"
+        }
+      ],
+      "tags": [
+        "regression"
+      ]
+    },
+    {
+      "id": "DQ-08",
+      "name": "点位查询-按标签点检索输入框（文档 §4.2 的“名称”在实机对应“标签点”）",
+      "priority": "P0",
+      "covers": "§4.2 点位查询：按标签点查询配置的发布点状态（实机检索框 placeholder=请输入标签点；正文与表头均无“名称”字样）",
+      "steps": [
+        {
+          "action": "切换页签：tagsSnapshot",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "数据查询→点位查询"
+          },
+          "expected": "进入点位查询"
+        },
+        {
+          "action": "断言存在按标签点检索的输入框（placeholder 不含于 innerText，必须按属性断言）",
+          "tool": "assert",
+          "args": {
+            "selector": "input[placeholder*='标签点']",
+            "type": "exists"
+          },
+          "expected": "文档要求支持按点位检索发布点状态"
+        },
+        {
+          "action": "断言展示点位原始时间与采集时间",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "采集时间"
+          },
+          "expected": "实机同时提供原始时间与采集时间（可用于一致性比对）"
+        }
+      ],
+      "tags": [
+        "smoke"
+      ]
+    },
+    {
+      "id": "DQ-04",
+      "name": "历史查询-时间范围与快捷区间",
+      "priority": "P0",
+      "covers": "4.2 历史查询：开始/结束时间 + 快捷查询（最近一小时/8小时/一天/一周）",
+      "steps": [
+        {
+          "action": "切换页签：scwg_sjcx_historySearch",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "数据查询→历史查询"
+          },
+          "expected": "进入历史查询"
+        },
+        {
+          "action": "断言含快捷区间最近1小时",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "最近1小时"
+          },
+          "expected": "提供最近1小时快捷查询"
+        },
+        {
+          "action": "断言含时间范围输入",
+          "tool": "assert",
+          "args": {
+            "selector": ".el-date-editor input, .el-range-input",
+            "type": "visible",
+            "expected": "true"
+          },
+          "expected": "可输入起止时间"
+        }
+      ],
+      "tags": [
+        "smoke"
+      ]
+    },
+    {
+      "id": "DQ-05",
+      "name": "历史查询-取数间隔粒度",
+      "priority": "P0",
+      "covers": "4.2 历史查询：间隔取数 秒/分钟/小时",
+      "steps": [
+        {
+          "action": "切换页签：scwg_sjcx_historySearch",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "数据查询→历史查询"
+          },
+          "expected": "进入历史查询"
+        },
+        {
+          "action": "断言含取数间隔设置",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "间隔"
+          },
+          "expected": "提供取数间隔配置"
+        }
+      ],
+      "tags": [
+        "smoke"
+      ]
+    },
+    {
+      "id": "DQ-06",
+      "name": "历史查询-图形与表格双形态",
+      "priority": "P1",
+      "covers": "4.2 历史查询：可以图形和表格两种形式展示",
+      "steps": [
+        {
+          "action": "切换页签：scwg_sjcx_historySearch",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "数据查询→历史查询"
+          },
+          "expected": "进入历史查询"
+        },
+        {
+          "action": "断言提供图形展示形态",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "图形"
+          },
+          "expected": "提供图形展示"
+        },
+        {
+          "action": "断言提供数值表格形态",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "显示数值"
+          },
+          "expected": "提供表格展示"
+        }
+      ],
+      "tags": [
+        "regression"
+      ]
+    },
+    {
+      "id": "DQ-07",
+      "name": "标签点测试-导入与结果字段",
+      "priority": "P1",
+      "covers": "4.2 标签点测试：导入标签点，显示点名称/值/时间/质量",
+      "steps": [
+        {
+          "action": "切换页签：pointtest",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "数据查询→标签点测试"
+          },
+          "expected": "进入标签点测试"
+        },
+        {
+          "action": "断言存在导入采集点入口",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "导入采集点"
+          },
+          "expected": "提供导入能力"
+        },
+        {
+          "action": "断言提供模板下载",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "模板下载"
+          },
+          "expected": "提供导入模板下载"
+        },
+        {
+          "action": "断言提供开始测试与结果导出",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "开始测试"
+          },
+          "expected": "提供开始测试与结果导出"
+        }
+      ],
+      "tags": [
+        "regression"
+      ]
+    },
+    {
+      "id": "NAV-01",
+      "name": "菜单可达性-数据驱动（报警事件/报警历史/日志下载）",
+      "priority": "P0",
+      "covers": "菜单与页面可达性：报警管理、日志管理二级菜单",
+      "tags": [
+        "smoke",
+        "navigation"
+      ],
+      "parameterSets": [
+        {
+          "菜单": "报警事件",
+          "期望文案": "报警"
+        },
+        {
+          "菜单": "报警历史",
+          "期望文案": "时间"
+        },
+        {
+          "菜单": "日志下载",
+          "期望文案": "下载"
+        }
+      ],
+      "steps": [
+        {
+          "action": "切换页签：{{菜单}}",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "{{菜单}}"
+          },
+          "expected": "进入「{{菜单}}」页面"
+        },
+        {
+          "action": "断言「{{菜单}}」页含 {{期望文案}}",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "{{期望文案}}"
+          },
+          "expected": "页面含「{{期望文案}}」"
+        }
+      ]
+    }
+  ]
+}

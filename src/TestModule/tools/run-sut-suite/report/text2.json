@@ -1,0 +1,92 @@
+{
+  "target": "https://192.168.18.149/login",
+  "generatedAt": "2026-10-29 09:19:11",
+  "total": 2,
+  "passed": 1,
+  "failed": 1,
+  "steps": 5,
+  "stepsPassed": 3,
+  "stepsFailed": 2,
+  "items": [
+    {
+      "id": "TXT-16",
+      "name": "TXT-16 白名单规则页正文",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_fwkz",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→访问控制\"}",
+          "expected": "进入",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→访问控制。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame643']]），URL: https://192.168.18.149/scwg/#/accessControl?ts=1793236740000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取白名单规则页正文",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "正文",
+          "status": "Finish",
+          "passed": true,
+          "actual": "访问控制\n当前启用状态:\n是否开启:\n说明：开启时白名单和安全规则生效，禁用时配置不再生效\n是否重置:\n重置规则\n说明：重置规则将清空白名单和安全规则配置\n白名单IP管理安全规则\n添加可信IP\n序号\tIP地址/IP段\t类型\t描述\t创建时间\t更新时间\t\n1\n\t\n1.1.1.1\n\t\n单个IP\n\t\n\t\n2025-11-06 15:59:06\n\t\n2025-11-06 15:59:06\n\t\n\n2\n\t\n192.168.20.33\n\t\n单个IP\n\t\n\t\n2025-11-12 16:57:21\n\t\n2025-11-12 17:28:49\n\t\n\n3\n\t\n192.168.55.164\n\t\n单个IP\n\t\n\t\n2025-11-12 17:04:21\n\t\n2025-11-12 17:04:21\n\t\n\t\t\t\t\t\t操作\n\t\t\t\t\t\t\n编辑\n删除\n\n\t\t\t\t\t\t\n编辑\n删除\n\n\t\t\t\t\t\t\n编辑\n删除\n共 3 条\n1\n前往页\n配置工具访问控制\n允许所有\n说明：\n允许所有：将清除配置工具访问规则，允许所有IP访问\n增加规则后只有规则内的IP可以访问配置工具\n添加可信IP\n序号\tIP地址/IP段\t类型\t描述\t创建时间\t更新时间\t\n暂无数据\n\t\t\t\t\t\t操作\n前往页",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "TXT-17",
+      "name": "TXT-17 租户列表页正文",
+      "status": "Failed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 2,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：ZHLB",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统管理→租户→租户列表\"}",
+          "expected": "进入",
+          "status": "Finish",
+          "passed": false,
+          "actual": "[人工跳过] 无人值守运行：自动跳过该步骤｜原始失败：录制步骤失败: [快速导航成功]: 已进入 系统管理→租户→租户列表。状态: [SwitchToIframe] [失败]: 可见 iframe 共 0 个，索引 0 无效。当前 iframe: （无 iframe）",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "回主框架",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[聊天指令] 无人值守运行：自动跳过该步骤",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "读取租户列表页正文",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "正文",
+          "status": "Finish",
+          "passed": false,
+          "actual": "[人工跳过] 无人值守运行：自动跳过该步骤｜原始失败：[SmartGetText] [获取文本失败]: Frame was detached\nCall log:\n  - waiting for Locator(\"body\")",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    }
+  ]
+}

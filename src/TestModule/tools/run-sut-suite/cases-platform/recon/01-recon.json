@@ -1,0 +1,29 @@
+{
+  "module": "管控平台页面文案侦察（临时）",
+  "cases": [
+    { "id": "PL-R01", "name": "网关监视页正文", "priority": "P0", "covers": "侦察", "steps": [
+      { "action": "切换页签：deviceStatus", "tool": "quick_navigate", "args": { "menuName": "网关监视" }, "expected": "进入网关监视" },
+      { "action": "读取网关监视页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+    { "id": "PL-R02", "name": "网关状态页正文", "priority": "P0", "covers": "侦察", "steps": [
+      { "action": "切换页签：scwg_sbgl_sys_state", "tool": "quick_navigate", "args": { "menuName": "设备管理→网关状态" }, "expected": "进入网关状态" },
+      { "action": "读取网关状态页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+    { "id": "PL-R03", "name": "采集发布历史页正文", "priority": "P0", "covers": "侦察", "steps": [
+      { "action": "切换页签：scwg_cj_state", "tool": "quick_navigate", "args": { "menuName": "设备管理→采集发布历史" }, "expected": "进入采集发布历史" },
+      { "action": "读取采集发布历史页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+    { "id": "PL-R04", "name": "查询设置页正文", "priority": "P1", "covers": "侦察", "steps": [
+      { "action": "切换页签：queryConfig", "tool": "quick_navigate", "args": { "menuName": "运行配置→查询设置" }, "expected": "进入查询设置" },
+      { "action": "读取查询设置页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+    { "id": "PL-R05", "name": "点位设置页正文", "priority": "P1", "covers": "侦察", "steps": [
+      { "action": "切换页签：pointConfig", "tool": "quick_navigate", "args": { "menuName": "运行配置→点位设置" }, "expected": "进入点位设置" },
+      { "action": "读取点位设置页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+    { "id": "PL-R06", "name": "审计日志页正文", "priority": "P0", "covers": "侦察", "steps": [
+      { "action": "切换页签：audit", "tool": "quick_navigate", "args": { "menuName": "系统管理→审计日志" }, "expected": "进入审计日志" },
+      { "action": "读取审计日志页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+    { "id": "PL-R07", "name": "权限审计页正文", "priority": "P1", "covers": "侦察", "steps": [
+      { "action": "切换页签：permissionAudit", "tool": "quick_navigate", "args": { "menuName": "系统管理→权限审计" }, "expected": "进入权限审计" },
+      { "action": "读取权限审计页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+    { "id": "PL-R08", "name": "设备配置页正文", "priority": "P1", "covers": "侦察", "steps": [
+      { "action": "切换页签：deviceManage", "tool": "quick_navigate", "args": { "menuName": "设备管理→设备配置" }, "expected": "进入设备配置" },
+      { "action": "读取设备配置页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] }
+  ]
+}

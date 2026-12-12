@@ -1,0 +1,419 @@
+{
+  "module": "设备管理 / 系统管理（架构文档 4.6）",
+  "cases": [
+    {
+      "id": "DM-01",
+      "name": "系统状态-资源使用率历史曲线（CPU 曲线已出图）",
+      "priority": "P0",
+      "covers": "4.6 系统状态：CPU、内存、磁盘使用率历史曲线展示与查询（实测当前环境仅 CPU 容器出图，内存/磁盘容器为空 —— 数据依赖，待有数据再补断言）",
+      "steps": [
+        {
+          "action": "切换页签：scwg_sbgl_sys_state",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "设备管理→系统状态"
+          },
+          "expected": "进入系统状态"
+        },
+        {
+          "action": "断言图表容器已渲染出 SVG（Highcharts 矢量图，不是文字占位）",
+          "tool": "assert",
+          "args": {
+            "selector": ".chart-view svg",
+            "type": "exists"
+          },
+          "expected": "页面存在真实图表（SVG 已渲染）"
+        },
+        {
+          "action": "断言图表内有曲线（path 元素）",
+          "tool": "assert",
+          "args": {
+            "selector": ".chart-view svg path",
+            "type": "exists"
+          },
+          "expected": "曲线已绘制，不是空坐标系"
+        },
+        {
+          "action": "CPU 曲线带 上位机 图例（双机对照，不是单机占位）",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "regex",
+            "expected": "CPU使用率\\(%\\)[\\s\\S]{0,40}上位机"
+          },
+          "expected": "CPU 曲线带 上位机 图例"
+        },
+        {
+          "action": "断言同图含 下位机 序列",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "下位机"
+          },
+          "expected": "上位机/下位机 双序列可对照"
+        }
+      ]
+    },
+    {
+      "id": "DM-02",
+      "name": "系统状态-上下位机维度可分别查看",
+      "priority": "P0",
+      "covers": "4.6 / 架构 §6.2 隔离压力：监控『上位机 | 下位机』负载差值",
+      "steps": [
+        {
+          "action": "切换页签：scwg_sbgl_sys_state",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "设备管理→系统状态"
+          },
+          "expected": "进入系统状态"
+        },
+        {
+          "action": "断言可区分上位机",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "上位机"
+          },
+          "expected": "展示上位机维度负载"
+        },
+        {
+          "action": "断言可区分下位机",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "下位机"
+          },
+          "expected": "展示下位机维度负载"
+        }
+      ]
+    },
+    {
+      "id": "DM-03",
+      "name": "基础配置-设备名称与网络",
+      "priority": "P0",
+      "covers": "4.6 基础配置：上、下位机设备名称，网络",
+      "steps": [
+        {
+          "action": "切换页签：scwg_sbgl_jcpz",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "设备管理→基础配置"
+          },
+          "expected": "进入基础配置"
+        },
+        {
+          "action": "断言含设备名称配置",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "名称"
+          },
+          "expected": "可配置上下位机设备名称"
+        },
+        {
+          "action": "断言含上位机网络配置",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "上位机网络配置"
+          },
+          "expected": "可配置上位机网络参数"
+        },
+        {
+          "action": "断言含下位机网络配置",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "下位机网络配置"
+          },
+          "expected": "可配置下位机网络参数"
+        }
+      ]
+    },
+    {
+      "id": "DM-04",
+      "name": "基础配置-时间同步",
+      "priority": "P0",
+      "covers": "4.6 基础配置：时间同步配置",
+      "steps": [
+        {
+          "action": "切换页签：scwg_sbgl_jcpz",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "设备管理→基础配置"
+          },
+          "expected": "进入基础配置"
+        },
+        {
+          "action": "断言含时钟同步设置",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "时钟同步设置"
+          },
+          "expected": "提供时间同步配置"
+        }
+      ]
+    },
+    {
+      "id": "DM-05",
+      "name": "平台配置-接入管控平台",
+      "priority": "P0",
+      "covers": "4.6 平台配置：设备id，管控平台IP，是否同步平台",
+      "steps": [
+        {
+          "action": "切换页签：scwg_sbgl_platform",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "设备管理→平台配置"
+          },
+          "expected": "进入平台配置"
+        },
+        {
+          "action": "断言含管控平台地址配置",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "平台"
+          },
+          "expected": "可配置管控平台 IP"
+        },
+        {
+          "action": "断言含设备标识配置",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "设备"
+          },
+          "expected": "可配置设备 id"
+        }
+      ]
+    },
+    {
+      "id": "DM-06",
+      "name": "备份还原-备份/还原/恢复出厂",
+      "priority": "P1",
+      "covers": "4.6 备份还原：备份与还原配置，恢复出厂设置",
+      "steps": [
+        {
+          "action": "切换页签：scwg_sbgl_reset",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "设备管理→备份还原"
+          },
+          "expected": "进入备份还原"
+        },
+        {
+          "action": "断言含备份能力",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "备份"
+          },
+          "expected": "提供配置备份"
+        },
+        {
+          "action": "断言含还原能力",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "还原"
+          },
+          "expected": "提供配置还原"
+        },
+        {
+          "action": "断言含恢复出厂设置",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "出厂"
+          },
+          "expected": "提供恢复出厂设置"
+        }
+      ]
+    },
+    {
+      "id": "DM-07",
+      "name": "双机热备-主备配置",
+      "priority": "P1",
+      "covers": "4.6 双机热备：双机热备配置",
+      "steps": [
+        {
+          "action": "切换页签：scwg_sbgl_hotbak",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "设备管理→双机热备"
+          },
+          "expected": "进入双机热备"
+        },
+        {
+          "action": "断言含热备配置",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "热备"
+          },
+          "expected": "提供双机热备配置"
+        }
+      ]
+    },
+    {
+      "id": "DM-08",
+      "name": "访问控制-五元组精细控制",
+      "priority": "P0",
+      "covers": "4.6 访问控制：基于源IP、目的端口、传输协议（TCP/UDP）的五元组精细控制",
+      "steps": [
+        {
+          "action": "切换页签：scwg_sbgl_fwkz",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "设备管理→访问控制"
+          },
+          "expected": "进入访问控制"
+        },
+        {
+          "action": "切换到安全规则页签",
+          "tool": "click_by_text",
+          "args": {
+            "text": "安全规则"
+          },
+          "expected": "切到安全规则页签"
+        },
+        {
+          "action": "断言含源 IP 维度",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "源"
+          },
+          "expected": "可配置源 IP"
+        },
+        {
+          "action": "断言含目的端口维度",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "端口"
+          },
+          "expected": "可配置目的端口"
+        },
+        {
+          "action": "断言含传输协议维度",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "协议"
+          },
+          "expected": "可配置 TCP/UDP"
+        }
+      ]
+    },
+    {
+      "id": "DM-09",
+      "name": "访问控制-白名单 IP 管理",
+      "priority": "P1",
+      "covers": "4.6 访问控制：白名单IP管理",
+      "steps": [
+        {
+          "action": "切换页签：scwg_sbgl_fwkz",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "设备管理→访问控制"
+          },
+          "expected": "进入访问控制"
+        },
+        {
+          "action": "断言含白名单能力",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "白名单"
+          },
+          "expected": "提供白名单 IP 管理"
+        }
+      ]
+    },
+    {
+      "id": "SM-01",
+      "name": "系统管理-租户隔离",
+      "priority": "P1",
+      "covers": "多租户（租户列表）",
+      "steps": [
+        {
+          "action": "切换页签：ZHLB",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "系统管理→租户→租户列表"
+          },
+          "expected": "进入租户列表"
+        },
+        {
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": {},
+          "expected": "租户页不是 iframe 承载，需回主框架"
+        },
+        {
+          "action": "断言含租户标识",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "租户"
+          },
+          "expected": "存在租户管理"
+        }
+      ]
+    },
+    {
+      "id": "SM-02",
+      "name": "版本信息-版本与授权可追溯",
+      "priority": "P1",
+      "covers": "5 运行环境：版本/授权可查询（国产化适配追溯）",
+      "steps": [
+        {
+          "action": "切换页签：scwg_sysgailang",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "系统概览"
+          },
+          "expected": "进入概览页"
+        },
+        {
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": {},
+          "expected": "回到外层文档"
+        },
+        {
+          "action": "断言概览页含版本信息",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "版本"
+          },
+          "expected": "展示系统版本号"
+        }
+      ]
+    }
+  ]
+}

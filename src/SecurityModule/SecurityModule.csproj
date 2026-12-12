@@ -1,0 +1,75 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<UseWPF>true</UseWPF>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<NoWarn>
+			MAAI001;MEAI001;
+			CS8600;CS8601;CS8602;CS8603;CS8604;
+			CS8618;CS8619;CS8622;CS8625;CS8629;
+			CS0219;CS0414;CS0108;CS8765;CS8766;
+			CS4014;CS8620;CS8073;CS8714;NU1903
+		</NoWarn>
+	</PropertyGroup>
+
+
+	<ItemGroup>
+		<!--<PackageReference Include="Json.Net" Version="1.0.33" />-->
+		<PackageReference Include="Microsoft.Build.Tasks.Git" Version="10.0.401">
+		  <PrivateAssets>all</PrivateAssets>
+		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.142" />
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+		<PackageReference Include="Prism.DryIoc" Version="9.0.537" />
+		<PackageReference Include="Prism.Wpf" Version="9.0.537" />
+	</ItemGroup>
+
+
+	<ItemGroup>
+		<ProjectReference Include="..\Tools\Tools.csproj" />
+	</ItemGroup>
+
+
+	<ItemGroup>
+	  <Compile Update="Views\AppScanView.xaml.cs">
+	    <SubType>Code</SubType>
+	  </Compile>
+	  <Compile Update="Views\AwvsScanView.xaml.cs">
+	    <SubType>Code</SubType>
+	  </Compile>
+	  <Compile Update="Views\ClamAvView.xaml.cs">
+	    <SubType>Code</SubType>
+	  </Compile>
+	  <Compile Update="Views\HuorongView.xaml.cs">
+	    <SubType>Code</SubType>
+	  </Compile>
+	  <Compile Update="Views\NmapView.xaml.cs">
+	    <SubType>Code</SubType>
+	  </Compile>
+	  <Compile Update="Views\NucleiView.xaml.cs">
+	    <SubType>Code</SubType>
+	  </Compile>
+	  <Compile Update="Views\SecurityToolsView.xaml.cs">
+	    <SubType>Code</SubType>
+	  </Compile>
+	  <Compile Update="Views\UnifiedReportView.xaml.cs">
+	    <SubType>Code</SubType>
+	  </Compile>
+	</ItemGroup>
+
+  <ItemGroup>
+    <!-- 2026-11-20：允许单测访问 internal 的可测纯函数（如日志颜色/级别判定），
+         与 Tools 工程同款做法；不开放则这些"不报错的错"只能靠肉眼保证。 -->
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>Test</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 2026-12-06：Tools 不再引用 Shared，使用方改为直接引用 -->
+    <ProjectReference Include="..\Shared\Shared.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,200 @@
+[
+    {
+        "id": "VOLT-MIX-01",
+        "check": "code",
+        "severity": "error",
+        "title": "交直流混接",
+        "summary": "交流电位与直流电位不得在同一导通网络中直接相连",
+        "standard": "GB/T 5226.1",
+        "clause": "",
+        "verified": false,
+        "enabled": true
+    },
+    {
+        "id": "SHORT-01",
+        "check": "code",
+        "severity": "error",
+        "title": "不同电位短接",
+        "summary": "不同相线之间、相线与中性线之间、正负极之间不得在没有负载的情况下直接相连",
+        "standard": "",
+        "clause": "",
+        "verified": false,
+        "enabled": true
+    },
+    {
+        "id": "VOLT-LEVEL-01",
+        "check": "code",
+        "severity": "error",
+        "title": "负载额定电压与供电不符",
+        "summary": "线圈、指示灯等的额定电压（含交直流类别）应与实际接入的电位差一致",
+        "standard": "GB/T 5226.1",
+        "clause": "",
+        "verified": false,
+        "enabled": true
+    },
+    {
+        "id": "MOTOR-PROT-01",
+        "check": "code",
+        "severity": "error",
+        "title": "电动机回路缺少短路保护",
+        "summary": "电动机回路上游应有断路器或熔断器提供短路保护",
+        "standard": "GB/T 5226.1",
+        "clause": "",
+        "verified": false,
+        "enabled": true
+    },
+    {
+        "id": "MOTOR-OVERLOAD-01",
+        "check": "code",
+        "severity": "error",
+        "title": "电动机回路缺少过载保护",
+        "summary": "电动机应有过载保护：热继电器、电动机保护型断路器，或变频器/软启动器内置保护",
+        "standard": "GB/T 5226.1",
+        "clause": "",
+        "verified": false,
+        "enabled": true
+    },
+    {
+        "id": "MOTOR-SWITCH-01",
+        "check": "code",
+        "severity": "warning",
+        "title": "电动机回路无通断器件",
+        "summary": "电动机回路应有接触器或驱动器实现通断控制",
+        "standard": "",
+        "clause": "",
+        "verified": false,
+        "enabled": true
+    },
+    {
+        "id": "MOTOR-PHASE-01",
+        "check": "code",
+        "severity": "warning",
+        "title": "主回路相序交叉",
+        "summary": "主回路各相应一一对应连接；相序交叉需确认是否为正反转等换相回路",
+        "standard": "",
+        "clause": "",
+        "verified": false,
+        "enabled": true
+    },
+    {
+        "id": "SAFE-ESTOP-01",
+        "check": "code",
+        "severity": "error",
+        "title": "急停未切断接触器线圈",
+        "summary": "急停应以硬件方式切断接触器线圈供电；PLC 输出驱动的线圈不能仅靠程序实现急停",
+        "standard": "GB/T 5226.1；GB/T 16754",
+        "clause": "",
+        "verified": false,
+        "enabled": true
+    },
+    {
+        "id": "SAFE-OVERLOAD-02",
+        "check": "code",
+        "severity": "error",
+        "title": "热继电器保护触点未接入控制回路",
+        "summary": "热继电器的保护触点必须串入接触器线圈回路或接入 PLC 输入，过载时应能切断接触器",
+        "standard": "GB/T 5226.1",
+        "clause": "",
+        "verified": false,
+        "enabled": true
+    },
+    {
+        "id": "CTRL-INTERLOCK-01",
+        "check": "code",
+        "severity": "warning",
+        "title": "缺少接触器互锁",
+        "summary": "同一电机由多个接触器带动（正反转、星三角）时，各线圈回路应串入对方的常闭辅助触点",
+        "standard": "GB/T 5226.1",
+        "clause": "",
+        "verified": false,
+        "enabled": true
+    },
+    {
+        "id": "PE-01",
+        "check": "code",
+        "severity": "warning",
+        "title": "保护接地未连通",
+        "summary": "电动机的 PE 端子应连接到保护接地",
+        "standard": "GB/T 5226.1",
+        "clause": "",
+        "verified": false,
+        "enabled": true
+    },
+    {
+        "id": "CTRL-LOGIC-01",
+        "check": "ai",
+        "severity": "warning",
+        "title": "控制逻辑完备性",
+        "summary": "启动、自锁、停止是否完整；故障（过载、急停）动作后是否需要复位；断电恢复后是否会自行重启；是否存在可能同时通电的互斥动作",
+        "standard": "",
+        "clause": "",
+        "verified": false,
+        "enabled": true
+    },
+    {
+        "id": "SELECT-01",
+        "check": "ai",
+        "severity": "warning",
+        "title": "选型与工况是否匹配",
+        "summary": "已标注的器件额定值与负载、启动方式、使用环境是否匹配；指出明显偏大或偏小的选型",
+        "standard": "",
+        "clause": "",
+        "verified": false,
+        "enabled": true
+    },
+    {
+        "id": "PROT-MISSING-01",
+        "check": "ai",
+        "severity": "warning",
+        "title": "应有而缺失的保护或器件",
+        "summary": "控制回路的过流保护、控制电源的保护、感性负载的抑制等，规则库未覆盖但通常应具备的保护",
+        "standard": "",
+        "clause": "",
+        "verified": false,
+        "enabled": true
+    },
+    {
+        "id": "WIRE-IRON-01",
+        "check": "ai",
+        "severity": "error",
+        "title": "端口不对齐即删线",
+        "summary": "移动元件后导线两端端口在水平、垂直两个方向都不再对齐时，该导线必须删除；仍保留、或靠斜线/绕行桥接即为违反（适用范围：仅电气原理图；系统电缆连接图的电缆天然不对齐、允许正交弯折，不适用本条）",
+        "standard": "GB/T 4728 / EPLAN 走线规范",
+        "clause": "",
+        "verified": false,
+        "enabled": true
+    },
+    {
+        "id": "WIRE-IRON-02",
+        "check": "ai",
+        "severity": "error",
+        "title": "导线只允许水平或垂直",
+        "summary": "任一导线段出现斜线、弧线，或导线自身带折点/路径点（可被自由拖动改变位置）均为违反；导线位置只能由两端端口决定（适用范围：仅电气原理图；系统电缆连接图的电缆天然不对齐、允许正交弯折，不适用本条）",
+        "standard": "GB/T 4728 / EPLAN 走线规范",
+        "clause": "",
+        "verified": false,
+        "enabled": true
+    },
+    {
+        "id": "WIRE-IRON-03",
+        "check": "ai",
+        "severity": "error",
+        "title": "导线只通过端口自动连接",
+        "summary": "导线端点必须落在元件真实端子上；连到元件外框、图框、导线中段或任意坐标点为违反；任何导线都不得悬空（中断点也不例外）（适用范围：仅电气原理图；系统电缆连接图的电缆天然不对齐、允许正交弯折，不适用本条）",
+        "standard": "GB/T 4728 / EPLAN 走线规范",
+        "clause": "",
+        "verified": false,
+        "enabled": true
+    },
+    {
+        "id": "WIRE-IRON-04",
+        "check": "ai",
+        "severity": "error",
+        "title": "转向只能靠正交连接件",
+        "summary": "水平转垂直（或反向）必须经由 T 节点 / 拐角 / 条线 / 十字接头 / 连接分线器承担 90° 转向；导线自身直接折弯即为违反（适用范围：仅电气原理图；系统电缆连接图的电缆天然不对齐、允许正交弯折，不适用本条）",
+        "standard": "GB/T 4728 / EPLAN 走线规范",
+        "clause": "",
+        "verified": false,
+        "enabled": true
+    }
+]

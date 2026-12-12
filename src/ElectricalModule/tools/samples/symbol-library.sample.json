@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "kindTabs": [
+    { "kind": "schematic", "glyph": "⚡", "title": "电气符号" },
+    { "kind": "graphic", "glyph": "📦", "title": "图形符号" },
+    { "kind": "system", "glyph": "⛓", "title": "系统符号" }
+  ],
+  "categoryOrder": [
+    "系统图",
+    "安装类",
+    "电源类",
+    "保护类",
+    "控制类",
+    "操作面板",
+    "负载类",
+    "PLC",
+    "端子类",
+    "插座类",
+    "连接类",
+    "测量仪表",
+    "驱动/变频器",
+    "辅助类",
+    "警示类",
+    "指示类",
+    "控制箱",
+    "执行器",
+    "传感器/仪表",
+    "照明",
+    "负载",
+    "图框",
+    "自定义",
+    "其他"
+  ],
+  "symbols": [
+    {
+      "id": "Fan",
+      "name": "风机/风扇 (FAN)",
+      "category": "负载类",
+      "kind": "schematic"
+    },
+    {
+      "id": "Sys_Cabinet",
+      "name": "控制箱 (箱)",
+      "category": "控制箱",
+      "kind": "system"
+    },
+    {
+      "id": "MyPump",
+      "name": "自定义增压泵",
+      "category": "负载类",
+      "kind": "schematic",
+      "panel": { "def": "Graph_KM_Contactor", "rail": 2 }
+    }
+  ],
+  "panelDeviceMap": {
+    "MyPump": { "def": "Graph_KM_Contactor", "rail": 2 },
+    "Terminal": { "def": "Graph_Terminal", "rail": 3, "strip": true },
+    "Socket": { "def": "Graph_Socket", "device": true }
+  },
+  "cablePresets": [
+    "5*10mm² (AC380V主电源)",
+    "5*4mm² (增压泵配电)",
+    "5*2.5mm² (电机动力)",
+    "3*4mm² (空调动力)",
+    "3*2.5mm² (照明/加热)",
+    "3*6mm² (仪表电源)",
+    "6*1.0mm² (可燃气/毒气信号)",
+    "2*2*1.5mm² (电磁阀/报警信号)",
+    "2*1.5mm² (流量信号 4-20mA)",
+    "6*2*1.5mm² (操作柱多芯线)"
+  ]
+}

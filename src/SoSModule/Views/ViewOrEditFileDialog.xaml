@@ -1,0 +1,117 @@
+﻿<UserControl
+    x:Class="SoSModule.Views.ViewOrEditFileDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:prism="http://prismlibrary.com/"
+    Background="#222244">
+
+    <Grid Margin="10" Background="Transparent">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <!--  选项  -->
+            <RowDefinition Height="Auto" />
+            <!--  编辑器选择器  -->
+            <RowDefinition Height="Auto" />
+            <!--  Shift 设置  -->
+            <RowDefinition Height="*" />
+            <!--  按钮  -->
+        </Grid.RowDefinitions>
+
+        <!--  1. 操作模式  -->
+        <StackPanel Grid.Row="0" Margin="0,10,0,20">
+            <RadioButton
+                Margin="0"
+                Content="查看服务器副本 (只读模式)"
+                Foreground="White"
+                GroupName="Mode"
+                IsChecked="{Binding IsViewMode}"
+                Style="{StaticResource DarkRadioButtonStyle}" />
+            <RadioButton
+                Margin="0,10,0,0"
+                Content="签出并在工作区中编辑 (编辑模式)"
+                Foreground="White"
+                GroupName="Mode"
+                IsChecked="{Binding IsEditMode}"
+                Style="{StaticResource DarkRadioButtonStyle}" />
+        </StackPanel>
+
+        <!--  2. 编辑器设置  -->
+        <GroupBox
+            Grid.Row="1"
+            BorderBrush="#666"
+            BorderThickness="0.2"
+            Foreground="#6366F1"
+            Header="选择外部编辑器">
+            <StackPanel Margin="10">
+                <RadioButton
+                    Content="使用系统默认程序"
+                    Foreground="White"
+                    GroupName="Editor"
+                    IsChecked="{Binding UseDefaultApp}"
+                    Style="{StaticResource DarkRadioButtonStyle}" />
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <RadioButton
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Content="使用: "
+                        Foreground="White"
+                        GroupName="Editor"
+                        IsChecked="{Binding UseCustomApp}"
+                        Style="{StaticResource DarkRadioButtonStyle}" />
+                    <TextBox
+                        Grid.Column="1"
+                        Margin="5,0"
+                        VerticalContentAlignment="Center"
+                        Background="#1E1E3F"
+                        BorderBrush="#3D3D5C"
+                        Foreground="White"
+                        IsEnabled="{Binding UseCustomApp}"
+                        Text="{Binding ExternalEditorPath}" />
+                    <Button
+                        Grid.Column="2"
+                        Padding="10,2"
+                        Command="{Binding BrowseCommand}"
+                        Content="浏览..."
+                        IsEnabled="{Binding UseCustomApp}"
+                        Style="{StaticResource VSCodeToolButton}" />
+                </Grid>
+            </StackPanel>
+        </GroupBox>
+
+        <!--  3. Shift 键逻辑  -->
+        <CheckBox
+            Grid.Row="2"
+            Margin="0,15,0,0"
+            Content="仅当按下 Shift 键时才显示此对话框"
+            FontSize="13"
+            Foreground="#999"
+            IsChecked="{Binding OnlyShowOnShift}"
+            Style="{StaticResource DarkCheckBoxStyle}" />
+
+        <!--  4. 确定/取消  -->
+        <StackPanel
+            Grid.Row="3"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            Orientation="Horizontal">
+            <Button
+                Width="80"
+                Height="28"
+                Command="{Binding SaveCommand}"
+                Content="确定"
+                Style="{StaticResource VSCodeToolButton}" />
+            <Button
+                Width="80"
+                Height="28"
+                Margin="10,0,0,0"
+                Command="{Binding CancelCommand}"
+                Content="取消"
+                Style="{StaticResource VSCodeToolButton}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

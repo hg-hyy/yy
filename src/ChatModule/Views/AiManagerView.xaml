@@ -1,0 +1,1874 @@
+﻿<UserControl
+    x:Class="ChatModule.Views.AiManagerView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:behaviors="clr-namespace:Shared.Behaviors;assembly=Shared"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:helpers="clr-namespace:Shared.Helpers;assembly=Shared"
+    xmlns:local="clr-namespace:Shared.Helpers;assembly=Shared"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:prism="http://prismlibrary.com/"
+    Width="1060"
+    Height="760"
+    d:DesignHeight="700"
+    d:DesignWidth="1000"
+    prism:Dialog.WindowStartupLocation="CenterScreen"
+    prism:Dialog.WindowStyle="{StaticResource NonTopmostDialogStyle}"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        <helpers:BindingProxy x:Key="VmProxy" Data="{Binding}" />
+
+        <!--  App.xaml 或资源字典中的 VSCodeComboBox 样式  -->
+        <Style x:Key="VSCodeComboBox" TargetType="ComboBox">
+            <Setter Property="Background" Value="#0F0F1E" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#3D3D5C" />
+            <Setter Property="BorderThickness" Value="1" />
+            <!--  ✅ 确保可编辑文本框前景色也是白色  -->
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border
+                                x:Name="Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="24" />
+                                </Grid.ColumnDefinitions>
+                                <!--  ✅ 可编辑文本框，前景色继承  -->
+                                <TextBox
+                                    x:Name="PART_EditableTextBox"
+                                    Grid.Column="0"
+                                    Margin="8,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    CaretBrush="White"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    IsReadOnly="{TemplateBinding IsReadOnly}" />
+                                <!--  下拉箭头  -->
+                                <ToggleButton
+                                    x:Name="ToggleButton"
+                                    Grid.Column="1"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Focusable="False"
+                                    IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        FontFamily="{StaticResource Codicon}"
+                                        FontSize="12"
+                                        Foreground="#64748B"
+                                        Text="&#xEAB4;" />
+                                </ToggleButton>
+                            </Grid>
+                            <Popup
+                                x:Name="PART_Popup"
+                                AllowsTransparency="True"
+                                IsOpen="{TemplateBinding IsDropDownOpen}"
+                                Placement="Bottom"
+                                PopupAnimation="Slide">
+                                <Border
+                                    MinWidth="{TemplateBinding ActualWidth}"
+                                    MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                    Background="#1E1E2E"
+                                    BorderBrush="#3D3D5C"
+                                    BorderThickness="1"
+                                    CornerRadius="4">
+                                    <ScrollViewer>
+                                        <ItemsPresenter />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <!--  下拉项样式  -->
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Foreground" Value="#E2E8F0" />
+                        <Setter Property="Padding" Value="10,6" />
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#2D2D4A" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#3D3D5C" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  ★ 四个页签固定单行：缩小内边距，禁止 WrapPanel 换行  -->
+        <Style x:Key="AiManagerTabRadioStyle" TargetType="RadioButton" BasedOn="{StaticResource RadioButtonStyle}">
+            <Setter Property="Padding" Value="9,5" />
+            <Setter Property="Margin" Value="0,0,4,0" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+
+        <!--  状态颜色转换器  -->
+        <Style x:Key="StatusDot" TargetType="Ellipse">
+            <Setter Property="Width" Value="8" />
+            <Setter Property="Height" Value="8" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+
+    </UserControl.Resources>
+    <Border
+        Width="1000"
+        Height="700"
+        Margin="10"
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center"
+        Background="#0D1117"
+        BorderBrush="#312E81"
+        BorderThickness="1.2"
+        CornerRadius="16"
+        SnapsToDevicePixels="True"
+        UseLayoutRounding="True">
+        <Border.Effect>
+            <DropShadowEffect
+                BlurRadius="10"
+                Direction="0"
+                Opacity="0.3"
+                RenderingBias="Performance"
+                ShadowDepth="0"
+                Color="#fbd26a" />
+        </Border.Effect>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="35" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="35" />
+            </Grid.RowDefinitions>
+
+            <!--  顶部标题栏  -->
+            <Border
+                Grid.Row="0"
+                behaviors:WindowDragBehavior.EnableDrag="True"
+                Background="#77348b"
+                BorderBrush="#313244"
+                BorderThickness="0,0,0,1"
+                CornerRadius="16,16,0,0">
+                <Grid Margin="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+
+                        <TextBlock
+                            Margin="8,0,8,0"
+                            VerticalAlignment="Center"
+                            FontSize="18"
+                            Foreground="white"
+                            Text="🔌" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="16"
+                            Foreground="#CDD6F4"
+                            Text="MCP &amp; SKILLS" />
+
+                    </StackPanel>
+
+                    <StackPanel
+                        Grid.Column="1"
+                        Margin="20,0,10,0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+                        <Button
+                            Command="{Binding CancelCommand}"
+                            Content="&#xEA76;"
+                            FontFamily="{StaticResource Codicon}"
+                            FontSize="14"
+                            Foreground="white"
+                            Style="{StaticResource VSCodeSystemBtn}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!--  主内容区  -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition
+                        Width="420"
+                        MinWidth="380"
+                        MaxWidth="460" />
+                    <ColumnDefinition Width="0" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!--  左侧列表  -->
+                <Border Grid.Column="0" Background="#181825">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="auto" />
+                        </Grid.RowDefinitions>
+
+                        <!--  Tab 切换  -->
+                        <Border
+                            Grid.Row="0"
+                            Padding="12,8"
+                            Background="#1E1E2E">
+                            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                <RadioButton
+                                    Content="Model 配置"
+                                    GroupName="Tab"
+                                    IsChecked="{Binding IsModelTab}"
+                                    Style="{StaticResource AiManagerTabRadioStyle}" />
+                                <RadioButton
+                                    Content="MCP 配置"
+                                    GroupName="Tab"
+                                    IsChecked="{Binding IsMcpTab}"
+                                    Style="{StaticResource AiManagerTabRadioStyle}" />
+                                <RadioButton
+                                    Content="Skill 配置"
+                                    GroupName="Tab"
+                                    IsChecked="{Binding IsSkillTab}"
+                                    Style="{StaticResource AiManagerTabRadioStyle}" />
+                                <RadioButton
+                                    Content="A2A 配置"
+                                    GroupName="Tab"
+                                    IsChecked="{Binding IsA2ATab}"
+                                    Style="{StaticResource AiManagerTabRadioStyle}" />
+                                <RadioButton
+                                    Content="AG-UI"
+                                    GroupName="Tab"
+                                    IsChecked="{Binding IsAgUiTab}"
+                                    Style="{StaticResource AiManagerTabRadioStyle}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!--  model  -->
+                        <Grid Grid.Row="1" Visibility="{Binding IsModelTab, Converter={StaticResource BoolVis}}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="auto" />
+                            </Grid.RowDefinitions>
+
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding ModelItems}">
+                                    <ItemsControl.ItemTemplate>
+
+                                        <DataTemplate>
+                                            <!--  使用 Button 原生承载 Command，100%触发  -->
+                                            <Button
+                                                Command="{Binding Data.SelectModelCommand, Source={StaticResource VmProxy}}"
+                                                CommandParameter="{Binding}"
+                                                Cursor="Hand">
+
+                                                <Button.Style>
+                                                    <Style TargetType="Button">
+                                                        <Setter Property="Background" Value="Transparent" />
+                                                        <Setter Property="Foreground" Value="#CDD6F4" />
+                                                        <Setter Property="Template">
+                                                            <Setter.Value>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <!--  外层 Border 放在这里  -->
+                                                                    <Border
+                                                                        Background="{TemplateBinding Background}"
+                                                                        BorderBrush="#313244"
+                                                                        BorderThickness="0,0,0,1">
+
+                                                                        <!--  右键菜单  -->
+                                                                        <Border.ContextMenu>
+                                                                            <ContextMenu>
+                                                                                <MenuItem
+                                                                                    Height="26"
+                                                                                    Command="{Binding Data.SetActiveModelCommand, Source={StaticResource VmProxy}}"
+                                                                                    CommandParameter="{Binding}"
+                                                                                    Header="设为激活" />
+                                                                            </ContextMenu>
+                                                                        </Border.ContextMenu>
+
+                                                                        <ContentPresenter />
+                                                                    </Border>
+                                                                </ControlTemplate>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                        <!--  选中状态的背景色  -->
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                <Setter Property="Background" Value="#6126a5" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+
+                                                <!--  内部 Grid 内容保持不变，加了一句 Background="Transparent" 防止缝隙穿透  -->
+                                                <Grid Margin="16,12" Background="Transparent">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <!--  左侧名称与信息  -->
+                                                    <StackPanel Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock
+                                                                FontSize="13"
+                                                                FontWeight="Medium"
+                                                                Foreground="#CDD6F4"
+                                                                Text="{Binding ConfigName}" />
+
+                                                            <!--  激活状态圆点标识  -->
+                                                            <Border
+                                                                Margin="6,0,0,0"
+                                                                Padding="6,1"
+                                                                VerticalAlignment="Center"
+                                                                Background="#2EA043"
+                                                                CornerRadius="8"
+                                                                Visibility="{Binding Ai.IsActive, Converter={StaticResource BoolVis}}">
+                                                                <TextBlock
+                                                                    FontSize="10"
+                                                                    Foreground="White"
+                                                                    Text="Active" />
+                                                            </Border>
+                                                        </StackPanel>
+
+                                                        <!--  任务类型与 Endpoint  -->
+                                                        <StackPanel Margin="0,4,0,0" Orientation="Horizontal">
+                                                            <Border
+                                                                Margin="0,0,6,0"
+                                                                Padding="4,1"
+                                                                Background="#45475A"
+                                                                CornerRadius="3">
+                                                                <TextBlock
+                                                                    FontSize="10"
+                                                                    Foreground="#CDD6F4"
+                                                                    Text="{Binding Ai.Protocol}" />
+                                                            </Border>
+                                                            <Border
+                                                                Margin="0,0,6,0"
+                                                                Padding="4,1"
+                                                                Background="#313244"
+                                                                CornerRadius="3">
+                                                                <TextBlock
+                                                                    FontSize="10"
+                                                                    Foreground="#A6ADC8"
+                                                                    Text="{Binding Ai.TaskType}" />
+                                                            </Border>
+                                                            <TextBlock
+                                                                VerticalAlignment="Center"
+                                                                FontSize="11"
+                                                                Foreground="#6C7086"
+                                                                Text="{Binding Ai.Endpoint}"
+                                                                TextTrimming="CharacterEllipsis" />
+                                                        </StackPanel>
+                                                    </StackPanel>
+
+                                                    <!--  右侧删除按钮  -->
+                                                    <Button
+                                                        Grid.Column="1"
+                                                        VerticalAlignment="Center"
+                                                        Command="{Binding Data.DeleteModelCommand, Source={StaticResource VmProxy}}"
+                                                        CommandParameter="{Binding}"
+                                                        Content="&#xea81;"
+                                                        FontFamily="{StaticResource Codicon}"
+                                                        Foreground="#eb13bc"
+                                                        Style="{StaticResource VSCodeIconBtn}" />
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <Button
+                                Grid.Row="1"
+                                Margin="8,0,8,8"
+                                Command="{Binding AddModelCommand}"
+                                Content="＋ MODEL"
+                                Style="{StaticResource PrimaryButtonStyle}" />
+                        </Grid>
+
+                        <!--  mcp  -->
+                        <Grid Grid.Row="1" Visibility="{Binding IsMcpTab, Converter={StaticResource BoolVis}}">
+                            <Grid.RowDefinitions>
+
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="auto" />
+
+                            </Grid.RowDefinitions>
+
+                            <!--  MCP 列表  -->
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding McpItems}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border
+                                                BorderBrush="#313244"
+                                                BorderThickness="0,0,0,1"
+                                                Cursor="Hand">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="Transparent" />
+                                                        <Style.Triggers>
+
+                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                <Setter Property="Background" Value="#6126a5" />
+                                                            </DataTrigger>
+
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <Border.InputBindings>
+                                                    <MouseBinding
+                                                        Command="{Binding DataContext.SelectMcpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        MouseAction="LeftClick" />
+                                                </Border.InputBindings>
+                                                <Grid Margin="16,12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <!--  状态指示点  -->
+                                                            <!--  直接绑定 Fill 属性，转换器返回的是 Brush 对象  -->
+                                                            <Ellipse
+                                                                Width="8"
+                                                                Height="8"
+                                                                Fill="{Binding Status, Converter={StaticResource McpStatusColorConverter}}"
+                                                                Style="{StaticResource StatusDot}" />
+                                                            <TextBlock
+                                                                FontSize="13"
+                                                                FontWeight="Medium"
+                                                                Foreground="#CDD6F4"
+                                                                Text="{Binding Name}" />
+                                                        </StackPanel>
+                                                        <TextBlock
+                                                            Margin="14,2,0,0"
+                                                            FontSize="11"
+                                                            Foreground="{Binding Status, Converter={StaticResource McpStatusColorConverter}}"
+                                                            Text="{Binding StatusText}" />
+                                                        <TextBlock
+                                                            Margin="14,2,0,0"
+                                                            FontSize="11"
+                                                            Foreground="#F38BA8"
+                                                            Text="{Binding ErrorMessage}"
+                                                            TextWrapping="Wrap"
+                                                            Visibility="{Binding HasError, Converter={StaticResource BoolVis}}" />
+                                                    </StackPanel>
+                                                    <!--  启动/停止按钮  -->
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                        <Button
+                                                            Margin="0,0,4,0"
+                                                            Command="{Binding DataContext.ToggleMcpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Content="{Binding ToggleIcon}"
+                                                            FontFamily="{StaticResource Codicon}"
+                                                            FontSize="12"
+                                                            Foreground="{Binding Status, Converter={StaticResource McpStatusColorConverter}}"
+                                                            Style="{StaticResource VSCodeIconBtn}"
+                                                            ToolTip="{Binding ToggleTooltip}" />
+                                                        <Button
+                                                            Command="{Binding DataContext.DeleteMcpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Content="&#xea81;"
+                                                            FontFamily="{StaticResource Codicon}"
+                                                            FontSize="12"
+                                                            Foreground="#eb13bc"
+                                                            Style="{StaticResource VSCodeIconBtn}" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <Border VerticalAlignment="Bottom">
+
+                                <Button
+                                    Margin="8,0,8,8"
+                                    Command="{Binding AddMcpCommand}"
+                                    Content="＋ MCP"
+                                    Style="{StaticResource PrimaryButtonStyle}" />
+                            </Border>
+
+                        </Grid>
+
+                        <!--  A2A  -->
+                        <Grid Grid.Row="1" Visibility="{Binding IsA2ATab, Converter={StaticResource BoolVis}}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="auto" />
+                            </Grid.RowDefinitions>
+
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding A2AItems}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border
+                                                BorderBrush="#313244"
+                                                BorderThickness="0,0,0,1"
+                                                Cursor="Hand">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="Transparent" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                <Setter Property="Background" Value="#6126a5" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <Border.InputBindings>
+                                                    <MouseBinding
+                                                        Command="{Binding DataContext.SelectA2ACommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        MouseAction="LeftClick" />
+                                                </Border.InputBindings>
+                                                <Grid Margin="16,12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Ellipse
+                                                                Width="8"
+                                                                Height="8"
+                                                                Fill="{Binding StateColor}"
+                                                                Style="{StaticResource StatusDot}" />
+                                                            <TextBlock
+                                                                FontSize="13"
+                                                                FontWeight="Medium"
+                                                                Foreground="#CDD6F4"
+                                                                Text="{Binding Name}" />
+                                                        </StackPanel>
+                                                        <TextBlock
+                                                            Margin="14,2,0,0"
+                                                            FontSize="11"
+                                                            Foreground="{Binding StateColor}"
+                                                            Text="{Binding StateText}" />
+                                                        <TextBlock
+                                                            Margin="14,2,0,0"
+                                                            FontSize="10"
+                                                            Foreground="#6C7086"
+                                                            Text="{Binding Url}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                        <Button
+                                                            Margin="0,0,4,0"
+                                                            Command="{Binding DataContext.ToggleA2ACommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Content="{Binding ToggleIcon}"
+                                                            FontFamily="{StaticResource Codicon}"
+                                                            FontSize="12"
+                                                            Foreground="{Binding StateColor}"
+                                                            Style="{StaticResource VSCodeIconBtn}"
+                                                            ToolTip="{Binding ToggleTooltip}" />
+                                                        <Button
+                                                            Command="{Binding DataContext.DeleteA2ACommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Content="&#xea81;"
+                                                            FontFamily="{StaticResource Codicon}"
+                                                            FontSize="12"
+                                                            Foreground="#eb13bc"
+                                                            Style="{StaticResource VSCodeIconBtn}" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <Border VerticalAlignment="Bottom">
+                                <Button
+                                    Margin="8,0,8,8"
+                                    Command="{Binding AddA2ACommand}"
+                                    Content="＋ A2A AGENT"
+                                    Style="{StaticResource PrimaryButtonStyle}" />
+                            </Border>
+                        </Grid>
+
+                        <!--  AG-UI（独立 AgentHost 管理）  -->
+                        <Grid Grid.Row="1" Visibility="{Binding IsAgUiTab, Converter={StaticResource BoolVis}}" Margin="16">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <!-- 服务状态 -->
+                            <Border Grid.Row="0" Padding="12" Background="#181825" CornerRadius="4">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="10" Height="10" Margin="0,0,8,0"
+                                                 Fill="{Binding AgUiIsRunning, Converter={StaticResource BoolToBrushConverter}, FallbackValue=#F38BA8}" />
+                                        <TextBlock FontSize="14" FontWeight="Bold" Foreground="White" Text="{Binding AgUiStatus}" />
+                                    </StackPanel>
+                                    <TextBlock Margin="0,6,0,0" FontSize="11" Foreground="#A6ADC8"
+                                               Text="{Binding AgUiStatusDetail}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 模型 -->
+                            <StackPanel Grid.Row="1" Margin="0,16,0,0">
+                                <TextBlock FontSize="12" Foreground="#BAC2DE" Text="对话模型（新会话生效，不打断正在跑的任务）" />
+                                <ComboBox Margin="0,6,0,0" Height="30"
+                                          ItemsSource="{Binding AgUiModels}"
+                                          SelectedItem="{Binding AgUiSelectedModel}"
+                                          Style="{StaticResource VSCodeComboBox}" />
+                            </StackPanel>
+
+                            <!-- 工作区 -->
+                            <StackPanel Grid.Row="2" Margin="0,12,0,0">
+                                <TextBlock FontSize="12" Foreground="#BAC2DE" Text="工作区（新会话生效）" />
+                                <ComboBox Margin="0,6,0,0" Height="30"
+                                          ItemsSource="{Binding AgUiWorkspaces}"
+                                          SelectedItem="{Binding AgUiSelectedWorkspace}"
+                                          Style="{StaticResource VSCodeComboBox}" />
+                            </StackPanel>
+
+                            <!-- 操作 -->
+                            <StackPanel Grid.Row="3" Margin="0,16,0,0" Orientation="Horizontal">
+                                <Button Margin="0,0,8,0" Padding="12,6" Command="{Binding RefreshAgUiCommand}"
+                                        Content="刷新状态" Style="{StaticResource PrimaryButtonStyle}" />
+                                <Button Margin="0,0,8,0" Padding="12,6" Command="{Binding StartAgUiCommand}"
+                                        Content="启动服务" Style="{StaticResource PrimaryButtonStyle}" />
+                                <Button Margin="0,0,8,0" Padding="12,6" Command="{Binding StopAgUiCommand}"
+                                        Content="停止服务" Style="{StaticResource PrimaryButtonStyle}" />
+                                <Button Padding="12,6" Command="{Binding OpenAgUiCommand}"
+                                        Content="打开 Web UI" Style="{StaticResource PrimaryButtonStyle}" />
+                            </StackPanel>
+
+                            <TextBlock Grid.Row="4" Margin="0,16,0,0" FontSize="11" Foreground="#6C7086"
+                                       Text="{Binding AgUiNote}" TextWrapping="Wrap" VerticalAlignment="Top" />
+                        </Grid>
+
+                        <!--  skill  -->
+                        <Grid Grid.Row="1" Visibility="{Binding IsSkillTab, Converter={StaticResource BoolVis}}">
+                            <Grid.RowDefinitions>
+
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="auto" />
+
+                            </Grid.RowDefinitions>
+
+                            <!--  技能列表  -->
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding SkillItems}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border
+                                                BorderBrush="#313244"
+                                                BorderThickness="0,0,0,1"
+                                                Cursor="Hand">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="Transparent" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                <Setter Property="Background" Value="#6126a5" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <Border.InputBindings>
+                                                    <MouseBinding
+                                                        Command="{Binding DataContext.SelectSkillCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        MouseAction="LeftClick" />
+                                                </Border.InputBindings>
+                                                <Grid Margin="16,12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <!--  启用开关  -->
+                                                    <CheckBox
+                                                        Grid.Column="0"
+                                                        Margin="0,0,10,0"
+                                                        VerticalAlignment="Center"
+                                                        Command="{Binding DataContext.ToggleSkillEnabledCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                                                        Style="{StaticResource DarkCheckBoxStyle}" />
+                                                    <StackPanel Grid.Column="1">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock
+                                                                Margin="0,0,6,0"
+                                                                VerticalAlignment="Center"
+                                                                FontFamily="{StaticResource Codicon}"
+                                                                FontSize="14"
+                                                                Foreground="white"
+                                                                Text="{Binding Icon}" />
+                                                            <TextBlock
+                                                                FontSize="13"
+                                                                FontWeight="Medium"
+                                                                Foreground="#CDD6F4"
+                                                                Text="{Binding Name}" />
+                                                        </StackPanel>
+                                                        <StackPanel Margin="0,2,0,0" Orientation="Horizontal">
+                                                            <Border
+                                                                Margin="0,0,4,0"
+                                                                Padding="4,1"
+                                                                Background="#313244"
+                                                                CornerRadius="3">
+                                                                <TextBlock
+                                                                    FontSize="10"
+                                                                    Foreground="#89B4FA"
+                                                                    Text="{Binding ImplementationType}" />
+                                                            </Border>
+                                                            <TextBlock
+                                                                MaxWidth="160"
+                                                                FontSize="11"
+                                                                Foreground="#6C7086"
+                                                                Text="{Binding Description}"
+                                                                TextTrimming="CharacterEllipsis" />
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                    <Button
+                                                        Grid.Column="2"
+                                                        Command="{Binding DataContext.DeleteSkillCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        Content="&#xea81;"
+                                                        FontFamily="{StaticResource Codicon}"
+                                                        FontSize="12"
+                                                        Foreground="#eb13bc"
+                                                        Style="{StaticResource VSCodeIconBtn}" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <Border Grid.Row="1">
+
+                                <Button
+                                    Margin="8,0,8,8"
+                                    Command="{Binding AddSkillCommand}"
+                                    Content="＋ SKILL"
+                                    Style="{StaticResource PrimaryButtonStyle}" />
+
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!--  分割线  -->
+                <GridSplitter
+                    Grid.Column="1"
+                    Width="4"
+                    HorizontalAlignment="Stretch"
+                    Style="{StaticResource VerticalGridSplitter}" />
+
+                <!--  右侧编辑区  -->
+                <Border
+                    Grid.Column="2"
+                    Padding="10"
+                    Background="#1E1E2E">
+                    <Grid>
+
+                        <!--  Model 编辑面板  -->
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding IsModelEditorVisible, Converter={StaticResource BoolVis}}">
+                            <StackPanel>
+                                <TextBlock
+                                    Margin="0,0,0,20"
+                                    FontSize="18"
+                                    FontWeight="Bold"
+                                    Foreground="#CDD6F4"
+                                    Text="{Binding ModelFormTitle}" />
+
+                                <TextBlock
+                                    Margin="0,0,0,4"
+                                    FontSize="12"
+                                    Foreground="#6C7086"
+                                    Text="配置名称" />
+                                <TextBox
+                                    Margin="0,0,0,12"
+                                    Background="#0F0F1E"
+                                    IsEnabled="{Binding IsModelNameEnabled}"
+                                    Style="{StaticResource DarkTextBoxStyle}"
+                                    Text="{Binding AiModelConfigName, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <TextBlock
+                                    Margin="0,0,0,4"
+                                    FontSize="12"
+                                    Foreground="#6C7086"
+                                    Text="模型" />
+
+                                <ComboBox
+                                    Height="34"
+                                    Margin="0,0,0,12"
+                                    VerticalContentAlignment="Center"
+                                    Background="#0F0F1E"
+                                    BorderBrush="#3D3D5C"
+                                    Foreground="White"
+                                    IsEditable="True"
+                                    ItemsSource="{Binding PresetModelNames}"
+                                    Style="{StaticResource VSCodeComboBox}"
+                                    Text="{Binding ModelName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <!--  ★ 2026-12-07：接口协议。决定请求路径与鉴权头，
+                                      选错的表现是 401/404，看不出是协议问题，所以放在最前面。  -->
+                                <TextBlock
+                                    Margin="0,0,0,4"
+                                    FontSize="12"
+                                    Foreground="#6C7086"
+                                    Text="协议" />
+                                <ComboBox
+                                    Height="34"
+                                    Margin="0,0,0,4"
+                                    VerticalContentAlignment="Center"
+                                    Background="#0F0F1E"
+                                    BorderBrush="#3D3D5C"
+                                    Foreground="White"
+                                    ItemsSource="{Binding AvailableProtocols}"
+                                    SelectedItem="{Binding Protocol, Mode=TwoWay}"
+                                    Style="{StaticResource VSCodeComboBox}" />
+                                <TextBlock
+                                    Margin="0,0,0,12"
+                                    FontSize="11"
+                                    Foreground="#6C7086"
+                                    Text="OpenAI＝兼容 /chat/completions（DeepSeek/Qwen/GLM/one-api）；OpenAI Responses＝/v1/responses；Gemini、Anthropic 走各自原生接口"
+                                    TextWrapping="Wrap" />
+
+                                <TextBlock
+                                    Margin="0,0,0,4"
+                                    FontSize="12"
+                                    Foreground="#6C7086"
+                                    Text="API 地址" />
+                                <TextBox
+                                    Margin="0,0,0,12"
+                                    Background="#0F0F1E"
+                                    Style="{StaticResource DarkTextBoxStyle}"
+                                    Text="{Binding EndPoint, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <TextBlock
+                                    Margin="0,0,0,4"
+                                    FontSize="12"
+                                    Foreground="#6C7086"
+                                    Text="API Key" />
+                                <Grid Margin="0,0,0,16">
+                                    <TextBox
+                                        Style="{StaticResource DarkTextBoxStyle}"
+                                        Text="{Binding ApiKey, UpdateSourceTrigger=PropertyChanged}"
+                                        Visibility="{Binding IsPasswordVisible, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                    <PasswordBox
+                                        x:Name="KeyBox"
+                                        Height="36"
+                                        Padding="10,0"
+                                        VerticalContentAlignment="Center"
+                                        helpers:PasswordBoxHelper.Attach="True"
+                                        local:PasswordBoxHelper.BoundPassword="{Binding ApiKey, Mode=TwoWay}"
+                                        Background="#0F0F1E"
+                                        BorderBrush="#3D3D5C"
+                                        BorderThickness="1"
+                                        FontSize="13"
+                                        Foreground="White"
+                                        Style="{StaticResource PasswordBoxStyle}"
+                                        Visibility="{Binding IsPasswordVisible, Converter={StaticResource InverseBoolToVis}}" />
+                                    <Button
+                                        Margin="0,0,5,0"
+                                        HorizontalAlignment="Right"
+                                        Command="{Binding TogglePasswordCommand}"
+                                        Content="👁"
+                                        Style="{StaticResource VSCodeIconBtn}" />
+                                </Grid>
+
+                                <!--  任务类型  -->
+                                <TextBlock
+                                    Margin="0,0,0,4"
+                                    FontSize="12"
+                                    Foreground="#6C7086"
+                                    Text="任务类型" />
+                                <ComboBox
+                                    Height="34"
+                                    Margin="0,0,0,12"
+                                    VerticalContentAlignment="Center"
+                                    Background="#0F0F1E"
+                                    BorderBrush="#3D3D5C"
+                                    Foreground="White"
+                                    IsEditable="True"
+                                    ItemsSource="{Binding AvailableTaskTypes}"
+                                    Style="{StaticResource VSCodeComboBox}"
+                                    Text="{Binding TaskType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <TextBlock
+                                    Margin="0,0,0,4"
+                                    FontSize="12"
+                                    Foreground="#6C7086"
+                                    Text="描述" />
+                                <TextBox
+                                    Margin="0,0,0,12"
+                                    Background="#0F0F1E"
+                                    Style="{StaticResource DarkTextBoxStyle}"
+                                    Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <!--
+                                    ★ 2026-11-14：预算可配（留空 = 默认值，见 AiModelLimits）。
+                                    · 单次输出上限：调小可复现「回复被截断 → 结局提示 → 继续生成」；
+                                    · 回放历史 条数/字符：调大记得更多（吃输入 token），调小更早忘事；
+                                    · 这三项在**建 Agent 时**写进 ChatOptions/HistoryProvider，改完要点「重建 Agent」。
+                                -->
+                                <TextBlock
+                                    Margin="0,0,0,4"
+                                    FontSize="12"
+                                    Foreground="#6C7086"
+                                    Text="单次输出上限（token，留空 = GLM 32768 / 其他 8192）" />
+                                <TextBox
+                                    Margin="0,0,0,10"
+                                    Background="#0F0F1E"
+                                    Style="{StaticResource DarkTextBoxStyle}"
+                                    Text="{Binding MaxOutputTokensText, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
+                                        Grid.Column="0"
+                                        FontSize="12"
+                                        Foreground="#6C7086"
+                                        Text="回放历史条数（留空 = 60）" />
+                                    <TextBlock
+                                        Grid.Column="2"
+                                        FontSize="12"
+                                        Foreground="#6C7086"
+                                        Text="回放字符预算（留空 = 12000）" />
+                                </Grid>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox
+                                        Grid.Column="0"
+                                        Background="#0F0F1E"
+                                        Style="{StaticResource DarkTextBoxStyle}"
+                                        Text="{Binding HistoryMessageLimitText, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBox
+                                        Grid.Column="2"
+                                        Background="#0F0F1E"
+                                        Style="{StaticResource DarkTextBoxStyle}"
+                                        Text="{Binding HistoryCharBudgetText, UpdateSourceTrigger=PropertyChanged}" />
+                                </Grid>
+
+                                <TextBlock
+                                    Margin="0,0,0,4"
+                                    FontSize="12"
+                                    Foreground="#6C7086"
+                                    Text="提前轮换触发比例 %（留空 = 75；100 = 关闭，撞满预算才裁）" />
+                                <TextBox
+                                    Margin="0,0,0,10"
+                                    Background="#0F0F1E"
+                                    Style="{StaticResource DarkTextBoxStyle}"
+                                    Text="{Binding HistoryRotationTriggerPercentText, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <TextBlock
+                                    Margin="0,0,0,10"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Foreground="#A6ADC8"
+                                    Text="上下文压缩（长会话，留空 = 默认）" />
+
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
+                                        Grid.Column="0"
+                                        FontSize="12"
+                                        Foreground="#6C7086"
+                                        Text="折叠工具结果（消息数，7）" />
+                                    <TextBlock
+                                        Grid.Column="2"
+                                        FontSize="12"
+                                        Foreground="#6C7086"
+                                        Text="摘要触发（token，16384）" />
+                                </Grid>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox
+                                        Grid.Column="0"
+                                        Background="#0F0F1E"
+                                        Style="{StaticResource DarkTextBoxStyle}"
+                                        Text="{Binding CompactionToolResultMessagesText, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBox
+                                        Grid.Column="2"
+                                        Background="#0F0F1E"
+                                        Style="{StaticResource DarkTextBoxStyle}"
+                                        Text="{Binding CompactionSummarizeTokensText, UpdateSourceTrigger=PropertyChanged}" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
+                                        Grid.Column="0"
+                                        FontSize="12"
+                                        Foreground="#6C7086"
+                                        Text="滑动窗口（保留轮数，10）" />
+                                    <TextBlock
+                                        Grid.Column="2"
+                                        FontSize="12"
+                                        Foreground="#6C7086"
+                                        Text="紧急截断（token，32768）" />
+                                </Grid>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox
+                                        Grid.Column="0"
+                                        Background="#0F0F1E"
+                                        Style="{StaticResource DarkTextBoxStyle}"
+                                        Text="{Binding CompactionSlidingTurnsText, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBox
+                                        Grid.Column="2"
+                                        Background="#0F0F1E"
+                                        Style="{StaticResource DarkTextBoxStyle}"
+                                        Text="{Binding CompactionTruncateTokensText, UpdateSourceTrigger=PropertyChanged}" />
+                                </Grid>
+
+                                <TextBlock
+                                    Margin="0,0,0,12"
+                                    FontSize="11"
+                                    Foreground="#7F849C"
+                                    Text="以上各项都在建 Agent 时生效：点「保存」即自动重建（正在生成的这一轮不受影响，下一轮起用新值）。压缩按「折叠 → 摘要 → 滑动窗口 → 截断」由轻到重递进；紧急截断填得比摘要还小会被自动抬到摘要 ×2。"
+                                    TextWrapping="Wrap" />
+
+                                <!--  激活状态 (设为默认)  -->
+                                <CheckBox
+                                    Margin="0,0,0,20"
+                                    VerticalContentAlignment="Center"
+                                    Content="设为该类型的激活模型"
+                                    Foreground="#CDD6F4"
+                                    IsChecked="{Binding IsActive, Mode=TwoWay}"
+                                    Style="{StaticResource DarkCheckBoxStyle}" />
+
+                                <Button
+                                    HorizontalAlignment="Right"
+                                    Command="{Binding SaveModelCommand}"
+                                    Content="💾 保存"
+                                    Style="{StaticResource PrimaryButtonStyle}" />
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!--  MCP 编辑面板  -->
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding IsMcpEditorVisible, Converter={StaticResource BoolVis}}">
+                            <StackPanel>
+                                <TextBlock
+                                    Margin="0,0,0,20"
+                                    FontSize="18"
+                                    FontWeight="Bold"
+                                    Foreground="#CDD6F4"
+                                    Text="MCP 服务器配置" />
+
+                                <!--  ★ 2026-11-28：粘贴标准 mcpServers JSON 即导入  -->
+                                <TextBlock
+                                    Margin="0,0,0,8"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Foreground="#89B4FA"
+                                    Text="快速导入（粘贴 JSON）" />
+                                <TextBlock
+                                    Margin="0,0,0,8"
+                                    FontSize="11"
+                                    Foreground="#6C7086"
+                                    Text="支持 { &quot;mcpServers&quot;: { ... } }，也支持直接粘贴单个服务器配置；command / args / env 与 url / headers 自动识别" />
+                                <TextBox
+                                    x:Name="McpPasteJsonBox"
+                                    Height="120"
+                                    Margin="0,0,0,4"
+                                    AcceptsReturn="True"
+                                    Style="{StaticResource DarkTextBoxStyle}"
+                                    Tag="把 mcpServers 配置 JSON 粘贴到这里，然后点击「解析并导入」"
+                                    Text="{Binding McpPasteJson, UpdateSourceTrigger=PropertyChanged}"
+                                    VerticalScrollBarVisibility="Auto" />
+                                <TextBlock
+                                    Margin="0,0,0,8"
+                                    FontSize="11"
+                                    Foreground="#F38BA8"
+                                    Text="{Binding McpPasteError}"
+                                    Visibility="{Binding HasMcpPasteError, Converter={StaticResource BoolVis}}" />
+                                <Button
+                                    Margin="0,0,0,16"
+                                    HorizontalAlignment="Right"
+                                    Command="{Binding ImportMcpJsonCommand}"
+                                    Content="⬇ 解析并导入"
+                                    Style="{StaticResource PrimaryButtonStyle}" />
+
+                                <!--  ★ 2026-11-28：服务端知识库 HTTP 直连（不需要 MCP / Python 脚本） -->
+                                <Border
+                                    Margin="0,0,0,20"
+                                    Padding="12"
+                                    Background="#161625"
+                                    BorderBrush="#3D3D5C"
+                                    BorderThickness="1"
+                                    CornerRadius="8">
+                                    <StackPanel>
+                                        <TextBlock
+                                            Margin="0,0,0,4"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Foreground="#A6E3A1"
+                                            Text="HTTP 直连知识库（无需 MCP）" />
+                                        <TextBlock
+                                            Margin="0,0,0,10"
+                                            FontSize="11"
+                                            Foreground="#6C7086"
+                                            Text="Agent 直接调 /capabilities → /search → /read → /verify；委托 dgt_ 优先，密钥 agt_ 兼容。凭据只放请求头，明文存于 config.json。"
+                                            TextWrapping="Wrap" />
+
+                                        <TextBlock
+                                            Margin="0,0,0,4"
+                                            FontSize="11"
+                                            Foreground="#6C7086"
+                                            Text="Base URL" />
+                                        <TextBox
+                                            Margin="0,0,0,8"
+                                            Style="{StaticResource DarkTextBoxStyle}"
+                                            Tag="http://127.0.0.1:8010/api/v1/agent/kb"
+                                            Text="{Binding KbBaseUrl, UpdateSourceTrigger=PropertyChanged}" />
+
+                                        <TextBlock
+                                            Margin="0,0,0,4"
+                                            FontSize="11"
+                                            Foreground="#6C7086"
+                                            Text="委托令牌 X-Delegation（dgt_…，推荐，可本人撤销）" />
+                                        <TextBox
+                                            Margin="0,0,0,8"
+                                            Style="{StaticResource DarkTextBoxStyle}"
+                                            Text="{Binding KbDelegation, UpdateSourceTrigger=PropertyChanged}" />
+
+                                        <TextBlock
+                                            Margin="0,0,0,4"
+                                            FontSize="11"
+                                            Foreground="#6C7086"
+                                            Text="兼容密钥 Authorization Bearer（agt_…，客户范围 *，慎用）" />
+                                        <TextBox
+                                            Margin="0,0,0,8"
+                                            Style="{StaticResource DarkTextBoxStyle}"
+                                            Text="{Binding KbApiKey, UpdateSourceTrigger=PropertyChanged}" />
+
+                                        <TextBlock
+                                            Margin="0,0,0,4"
+                                            FontSize="11"
+                                            Foreground="#6C7086"
+                                            Text="超时（秒，默认 90）" />
+                                        <TextBox
+                                            Margin="0,0,0,8"
+                                            Style="{StaticResource DarkTextBoxStyle}"
+                                            Text="{Binding KbTimeoutText, UpdateSourceTrigger=PropertyChanged}" />
+
+                                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                                            <Button
+                                                Margin="0,0,8,0"
+                                                Command="{Binding TestKbConnectionCommand}"
+                                                Content="测试连接"
+                                                Style="{StaticResource PrimaryButtonStyle}" />
+                                            <Button
+                                                Command="{Binding SaveKbConfigCommand}"
+                                                Content="保存配置"
+                                                Style="{StaticResource PrimaryButtonStyle}" />
+                                        </StackPanel>
+
+                                        <TextBlock
+                                            Margin="0,8,0,0"
+                                            FontSize="11"
+                                            Foreground="#F9E2AF"
+                                            Text="{Binding KbStatus}"
+                                            TextWrapping="Wrap"
+                                            Visibility="{Binding HasKbStatus, Converter={StaticResource BoolVis}}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!--  基础信息  -->
+                                <TextBlock
+                                    Margin="0,0,0,8"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Foreground="#89B4FA"
+                                    Text="基础信息" />
+                                <StackPanel Margin="0,0,0,8">
+                                    <TextBlock
+                                        Grid.Row="0"
+                                        Margin="0,0,0,8"
+                                        FontSize="12"
+                                        Foreground="#6C7086"
+                                        Text="名称" />
+                                    <TextBox
+                                        Grid.Row="1"
+                                        Style="{StaticResource DarkTextBoxStyle}"
+                                        Text="{Binding EditingMcp.Name, UpdateSourceTrigger=PropertyChanged}" />
+
+
+                                    <TextBlock
+                                        Grid.Row="2"
+                                        Margin="0,8"
+                                        FontSize="12"
+                                        Foreground="#6C7086"
+                                        Text="描述" />
+                                    <TextBox
+                                        Grid.Row="3"
+                                        Height="100"
+                                        Style="{StaticResource DarkTextBoxStyle}"
+                                        Text="{Binding EditingMcp.Description, UpdateSourceTrigger=PropertyChanged}" />
+
+                                </StackPanel>
+
+                                <!--  传输类型  -->
+                                <TextBlock
+                                    Margin="0,0,0,8"
+                                    FontSize="12"
+                                    Foreground="#6C7086"
+                                    Text="传输方式" />
+
+                                <StackPanel Margin="0,0,0,16" Orientation="Horizontal">
+                                    <RadioButton
+                                        Margin="0,0,20,0"
+                                        Content="stdio（本地进程）"
+                                        Foreground="#CDD6F4"
+                                        GroupName="Transport"
+                                        IsChecked="{Binding IsStdioTransport}" />
+                                    <RadioButton
+                                        Content="SSE（远程 HTTP）"
+                                        Foreground="#CDD6F4"
+                                        GroupName="Transport"
+                                        IsChecked="{Binding IsSseTransport}" />
+                                </StackPanel>
+
+                                <!--  stdio 配置  -->
+                                <StackPanel Visibility="{Binding IsStdioTransport, Converter={StaticResource BoolVis}}">
+                                    <TextBlock
+                                        Margin="0,0,0,4"
+                                        FontSize="12"
+                                        Foreground="#6C7086"
+                                        Text="命令 / 可执行文件路径" />
+                                    <Grid Margin="0,0,0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox
+                                            Grid.Column="0"
+                                            VerticalAlignment="Center"
+                                            BorderThickness="1"
+                                            Style="{StaticResource DarkTextBoxStyle}"
+                                            Tag="如: npx 或 C:\path\to\server.exe"
+                                            Text="{Binding EditingMcp.McpServer.Command, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button
+                                            Grid.Column="1"
+                                            Margin="8,0,0,0"
+                                            Command="{Binding BrowseExeCommand}"
+                                            Content="浏览"
+                                            Style="{StaticResource SecondaryButtonStyle}" />
+                                        <Button
+                                            Grid.Column="2"
+                                            Margin="8,0,0,0"
+                                            Command="{Binding DetectCommandCommand}"
+                                            Content="检测"
+                                            Style="{StaticResource SecondaryButtonStyle}" />
+                                    </Grid>
+                                    <!--  命令检测结果  -->
+                                    <TextBlock
+                                        Margin="0,2,0,12"
+                                        FontSize="11"
+                                        Foreground="{Binding CommandDetectColor}"
+                                        Text="{Binding CommandDetectResult}"
+                                        Visibility="{Binding HasCommandDetectResult, Converter={StaticResource BoolVis}}" />
+
+                                    <TextBlock
+                                        Margin="0,8,0,4"
+                                        FontSize="12"
+                                        Foreground="#6C7086"
+                                        Text="启动参数（每行一个）" />
+                                    <TextBox
+                                        Height="80"
+                                        Margin="0,0,0,16"
+                                        AcceptsReturn="True"
+                                        Style="{StaticResource DarkTextBoxStyle}"
+                                        Tag="-y&#x0a;@modelcontextprotocol/server-filesystem&#x0a;C:\workspace"
+                                        Text="{Binding EditingMcpArgs, UpdateSourceTrigger=PropertyChanged}"
+                                        VerticalScrollBarVisibility="Auto" />
+                                </StackPanel>
+
+                                <!--  SSE 配置  -->
+                                <StackPanel Visibility="{Binding IsSseTransport, Converter={StaticResource BoolVis}}">
+                                    <TextBlock
+                                        Margin="0,0,0,8"
+                                        FontSize="12"
+                                        Foreground="#6C7086"
+                                        Text="SSE Endpoint URL" />
+                                    <TextBox
+                                        Margin="0,0,0,4"
+                                        Style="{StaticResource DarkTextBoxStyle}"
+                                        Tag="http://your-server:3000/sse"
+                                        Text="{Binding EditingMcp.McpServer.Url, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock
+                                        Margin="0,0,0,8"
+                                        FontSize="11"
+                                        Foreground="#F38BA8"
+                                        Text="{Binding McpUrlError}"
+                                        Visibility="{Binding HasMcpUrlError, Converter={StaticResource BoolVis}}" />
+                                    <!--  新增 Headers 配置  -->
+                                    <TextBlock
+                                        Margin="0,0,0,8"
+                                        FontSize="12"
+                                        Foreground="#6C7086"
+                                        Text="HTTP Headers (JSON 格式)" />
+                                    <TextBox
+                                        Height="100"
+                                        VerticalContentAlignment="Top"
+                                        AcceptsReturn="True"
+                                        Style="{StaticResource DarkTextBoxStyle}"
+                                        Tag="示例：{ &quot;token&quot;: &quot;your-api-token&quot;, &quot;Authorization&quot;: &quot;Bearer ...&quot; }"
+                                        Text="{Binding EditingMcpHeadersJson, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock
+                                        Margin="0,4,0,0"
+                                        FontSize="11"
+                                        Foreground="#F38BA8"
+                                        Text="{Binding HeadersJsonError}"
+                                        Visibility="{Binding HasHeadersJsonError, Converter={StaticResource BoolVis}}" />
+                                </StackPanel>
+
+                                <!--  环境变量  -->
+                                <TextBlock
+                                    Margin="0,8,0,0"
+                                    FontSize="12"
+                                    Foreground="#6C7086"
+                                    Text="环境变量（可选）" />
+
+                                <TextBox
+                                    Height="100"
+                                    Margin="0,8"
+                                    AcceptsReturn="True"
+                                    Style="{StaticResource DarkTextBoxStyle}"
+                                    Tag="示例：{&quot;API_KEY&quot;:&quot;your-key&quot;}"
+                                    Text="{Binding EditingMcpEnvJson, UpdateSourceTrigger=PropertyChanged}"
+                                    VerticalScrollBarVisibility="Auto" />
+
+                                <TextBlock
+                                    Margin="0,2,0,16"
+                                    FontSize="11"
+                                    Foreground="#F38BA8"
+                                    Text="{Binding EnvJsonError}"
+                                    Visibility="{Binding HasEnvJsonError, Converter={StaticResource BoolVis}}" />
+
+
+                                <!--  当前工具列表（已连接时显示）  -->
+                                <TextBlock
+                                    Margin="0,10"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Foreground="#89B4FA"
+                                    Text="已加载工具" />
+
+                                <ScrollViewer
+                                    Height="300"
+                                    VerticalScrollBarVisibility="Auto"
+                                    Visibility="{Binding HasMcpTools, Converter={StaticResource BoolVis}}">
+                                    <ItemsControl ItemsSource="{Binding McpToolList}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border
+                                                    Margin="0,0,0,4"
+                                                    Padding="12,8"
+                                                    Background="#313244"
+                                                    CornerRadius="6">
+                                                    <StackPanel>
+                                                        <TextBlock
+                                                            FontSize="13"
+                                                            FontWeight="Medium"
+                                                            Foreground="#A6E3A1"
+                                                            Text="{Binding Name}" />
+                                                        <TextBlock
+                                                            Margin="0,2,0,0"
+                                                            FontSize="11"
+                                                            Foreground="#6C7086"
+                                                            Text="{Binding Description}" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+
+                                </ScrollViewer>
+
+                                <!--  操作按钮  -->
+                                <StackPanel
+                                    Margin="0,24,0,0"
+                                    HorizontalAlignment="Right"
+                                    Orientation="Horizontal">
+                                    <Button
+                                        Margin="0,0,8,0"
+                                        Command="{Binding SaveMcpCommand}"
+                                        Content="💾 保存"
+                                        Style="{StaticResource PrimaryButtonStyle}" />
+                                    <Button
+                                        Margin="0,0,8,0"
+                                        Command="{Binding ToggleEditingMcpCommand}"
+                                        Content="{Binding EditingMcp.Icon}"
+                                        Style="{StaticResource SecondaryButtonStyle}" />
+                                    <Button
+                                        Command="{Binding ReloadMcpToolsCommand}"
+                                        Content="🔄 重新加载工具"
+                                        Style="{StaticResource SecondaryButtonStyle}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!--  Skill 编辑面板  -->
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding IsSkillEditorVisible, Converter={StaticResource BoolVis}}">
+                            <StackPanel Margin="0">
+                                <TextBlock
+                                    Margin="0,0,0,20"
+                                    FontSize="18"
+                                    FontWeight="Bold"
+                                    Foreground="#CDD6F4"
+                                    Text="SKILL 配置" />
+
+                                <Grid Margin="0,0,0,16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="16" />
+                                        <ColumnDefinition Width="160" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock
+                                            Margin="0,0,0,4"
+                                            FontSize="12"
+                                            Foreground="#6C7086"
+                                            Text="名称" />
+                                        <TextBox Style="{StaticResource DarkTextBoxStyle}" Text="{Binding EditingSkill.Name, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                        <TextBlock
+                                            Margin="0,0,0,4"
+                                            FontSize="12"
+                                            Foreground="#6C7086"
+                                            Text="类型" />
+                                        <ComboBox
+                                            Height="36"
+                                            ItemsSource="{Binding ImplementationTypes}"
+                                            SelectedItem="{Binding EditingSkill.ImplementationType}"
+                                            Style="{StaticResource ComboBoxStyle}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock
+                                    Margin="0,0,0,4"
+                                    FontSize="12"
+                                    Foreground="#6C7086"
+                                    Text="描述" />
+                                <TextBox
+                                    Margin="0,0,0,16"
+                                    Style="{StaticResource DarkTextBoxStyle}"
+                                    Text="{Binding EditingSkill.Description, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <!--  脚本内容  -->
+                                <StackPanel Visibility="{Binding IsScriptSkill, Converter={StaticResource BoolVis}}">
+                                    <Grid Margin="0,0,0,5">
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            FontSize="12"
+                                            Foreground="#6C7086"
+                                            ToolTip="选择文件">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="脚本内容" />
+
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsFileReference}" Value="True">
+                                                            <Setter Property="Text" Value="文件引用" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <StackPanel
+                                            Margin="0,0,2,0"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Orientation="Horizontal">
+
+                                            <ToggleButton IsChecked="{Binding IsFileReference}" Style="{StaticResource ToggleButtonStyle}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <!--  内联脚本  -->
+                                    <TextBox
+                                        Height="200"
+                                        Margin="0,0,0,16"
+                                        AcceptsReturn="True"
+                                        FontFamily="{StaticResource MonoFont}"
+                                        FontSize="13"
+                                        Style="{StaticResource DarkTextBoxStyle}"
+                                        Tag="# Python 脚本内容&#x0a;import os&#x0a;print(os.environ.get('WORKSPACE_ROOT'))"
+                                        Text="{Binding EditingSkill.ImplementationScript, UpdateSourceTrigger=PropertyChanged}"
+                                        VerticalScrollBarVisibility="Auto"
+                                        Visibility="{Binding IsInlineScript, Converter={StaticResource BoolVis}}" />
+
+
+                                    <!--  文件引用  -->
+                                    <Grid Margin="0,0,0,16" Visibility="{Binding IsFileReference, Converter={StaticResource BoolVis}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox
+                                            Grid.Column="0"
+                                            Style="{StaticResource DarkTextBoxStyle}"
+                                            Tag="count_files.py"
+                                            Text="{Binding EditingSkill.ImplementationScript, UpdateSourceTrigger=PropertyChanged}" />
+
+                                        <!--  选择文件  -->
+                                        <Button
+                                            Grid.Column="1"
+                                            Margin="8,0,0,0"
+                                            Command="{Binding SelectScriptCommand}"
+                                            Content="选择文件"
+                                            Style="{StaticResource SecondaryButtonStyle}" />
+
+                                        <Button
+                                            Grid.Column="2"
+                                            Margin="8,0,0,0"
+                                            Command="{Binding OpenScriptsFolderCommand}"
+                                            Content="打开 Scripts 目录"
+                                            Style="{StaticResource SecondaryButtonStyle}" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <!--  Tool Definition JSON  -->
+                                <Grid Margin="0,0,0,5">
+
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="auto" />
+                                        <ColumnDefinition Width="auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        FontSize="12"
+                                        Foreground="#6C7086"
+                                        Text="工具定义 (JSON)" />
+                                    <Button
+                                        Grid.Column="1"
+                                        HorizontalAlignment="Right"
+                                        Command="{Binding InputToolDefCommand}"
+                                        Content="填入模板"
+                                        Style="{StaticResource ButtonStyle}" />
+                                    <Button
+                                        Grid.Column="2"
+                                        Margin="10,0,0,0"
+                                        Command="{Binding FormatToolDefCommand}"
+                                        Content="格式化"
+                                        Style="{StaticResource ButtonStyle}" />
+                                </Grid>
+                                <TextBox
+                                    Height="200"
+                                    Margin="0,0,0,4"
+                                    AcceptsReturn="True"
+                                    FontFamily="{StaticResource MonoFont}"
+                                    FontSize="12"
+                                    Style="{StaticResource DarkTextBoxStyle}"
+                                    Tag="{}{'type:'function','function':{'name':'count_file','description':'统计文件数量'}}"
+                                    Text="{Binding EditingToolDefJson, UpdateSourceTrigger=PropertyChanged}"
+                                    VerticalScrollBarVisibility="Auto" />
+                                <TextBlock
+                                    Margin="0,2,0,16"
+                                    FontSize="11"
+                                    Foreground="#F38BA8"
+                                    Text="{Binding ToolDefJsonError}"
+                                    Visibility="{Binding HasToolDefJsonError, Converter={StaticResource BoolVis}}" />
+
+                                <!--  知识内容（Markdown 技能）  -->
+                                <StackPanel Visibility="{Binding IsMarkdownSkill, Converter={StaticResource BoolVis}}">
+                                    <TextBlock
+                                        Margin="0,0,0,4"
+                                        FontSize="12"
+                                        Foreground="#6C7086"
+                                        Text="知识内容（Markdown）" />
+                                    <TextBox
+                                        Height="200"
+                                        Margin="0,0,0,16"
+                                        AcceptsReturn="True"
+                                        FontFamily="{StaticResource MonoFont}"
+                                        FontSize="13"
+                                        Style="{StaticResource DarkTextBoxStyle}"
+                                        Text="{Binding EditingSkill.Content, UpdateSourceTrigger=PropertyChanged}"
+                                        VerticalScrollBarVisibility="Auto" />
+                                </StackPanel>
+
+                                <StackPanel
+                                    Margin="0,8,0,0"
+                                    HorizontalAlignment="Right"
+                                    Orientation="Horizontal">
+                                    <Button
+                                        Margin="0,0,8,0"
+                                        Command="{Binding SaveSkillCommand}"
+                                        Content="💾 保存"
+                                        Style="{StaticResource PrimaryButtonStyle}" />
+                                    <Button
+                                        Command="{Binding TestSkillCommand}"
+                                        Content="🧪 测试运行"
+                                        Style="{StaticResource SecondaryButtonStyle}" />
+                                </StackPanel>
+
+                                <!--  测试结果  -->
+                                <Border
+                                    Margin="0,16,0,0"
+                                    Padding="12"
+                                    Background="#181825"
+                                    CornerRadius="6"
+                                    Visibility="{Binding HasTestResult, Converter={StaticResource BoolVis}}">
+                                    <StackPanel>
+                                        <TextBlock
+                                            Margin="0,0,0,8"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Foreground="#89B4FA"
+                                            Text="测试结果" />
+                                        <TextBox
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            FontFamily="{StaticResource MonoFont}"
+                                            FontSize="12"
+                                            Foreground="#A6E3A1"
+                                            IsReadOnly="True"
+                                            Text="{Binding SkillTestResult}"
+                                            TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!--  A2A 编辑面板  -->
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding IsA2AEditorVisible, Converter={StaticResource BoolVis}}">
+                            <StackPanel>
+                                <TextBlock
+                                    Margin="0,0,0,20"
+                                    FontSize="18"
+                                    FontWeight="Bold"
+                                    Foreground="#CDD6F4"
+                                    Text="A2A Agent 配置" />
+
+                                <TextBlock
+                                    Margin="0,0,0,8"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Foreground="#89B4FA"
+                                    Text="远端 Agent" />
+
+                                <TextBlock
+                                    Margin="0,0,0,4"
+                                    FontSize="12"
+                                    Foreground="#6C7086"
+                                    Text="名称" />
+                                <TextBox
+                                    Style="{StaticResource DarkTextBoxStyle}"
+                                    Text="{Binding EditingA2A.Name, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <TextBlock
+                                    Margin="0,8,0,4"
+                                    FontSize="12"
+                                    Foreground="#6C7086"
+                                    Text="Agent 基地址（自动发现 /.well-known/agent-card.json）" />
+                                <TextBox
+                                    Margin="0,0,0,4"
+                                    Style="{StaticResource DarkTextBoxStyle}"
+                                    Tag="http://localhost:5000/"
+                                    Text="{Binding EditingA2A.Url, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <TextBlock
+                                    Margin="0,8,0,4"
+                                    FontSize="12"
+                                    Foreground="#6C7086"
+                                    Text="描述（给模型看的用途说明；留空则用 AgentCard 的描述）" />
+                                <TextBox
+                                    Height="80"
+                                    Margin="0,0,0,12"
+                                    AcceptsReturn="True"
+                                    Style="{StaticResource DarkTextBoxStyle}"
+                                    Text="{Binding EditingA2A.Description, UpdateSourceTrigger=PropertyChanged}"
+                                    VerticalScrollBarVisibility="Auto" />
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                        <TextBlock
+                                            Margin="0,0,0,4"
+                                            FontSize="12"
+                                            Foreground="#6C7086"
+                                            Text="协议绑定" />
+                                        <ComboBox
+                                            Height="34"
+                                            VerticalContentAlignment="Center"
+                                            ItemsSource="{Binding A2ABindingOptions}"
+                                            SelectedItem="{Binding EditingA2A.PreferredBinding, UpdateSourceTrigger=PropertyChanged}"
+                                            Style="{StaticResource ComboBoxStyle}" />
+                                    </StackPanel>
+                                    <CheckBox
+                                        Grid.Column="1"
+                                        VerticalAlignment="Bottom"
+                                        Margin="0,0,0,6"
+                                        Content="启用（参与对话工具集）"
+                                        Foreground="#CDD6F4"
+                                        IsChecked="{Binding EditingA2A.IsEnabled}"
+                                        Style="{StaticResource DarkCheckBoxStyle}" />
+                                </Grid>
+
+                                <TextBlock
+                                    Margin="0,8,0,4"
+                                    FontSize="12"
+                                    Foreground="#6C7086"
+                                    Text="HTTP Headers (JSON 格式，鉴权等)" />
+                                <TextBox
+                                    Height="100"
+                                    Margin="0,0,0,4"
+                                    AcceptsReturn="True"
+                                    Style="{StaticResource DarkTextBoxStyle}"
+                                    Tag="示例：{ &quot;Authorization&quot;: &quot;Bearer ...&quot; }"
+                                    Text="{Binding A2AHeadersJson, UpdateSourceTrigger=PropertyChanged}"
+                                    VerticalScrollBarVisibility="Auto" />
+                                <TextBlock
+                                    Margin="0,0,0,12"
+                                    FontSize="11"
+                                    Foreground="#F38BA8"
+                                    Text="{Binding A2AHeadersJsonError}"
+                                    Visibility="{Binding HasA2AHeadersJsonError, Converter={StaticResource BoolVis}}" />
+
+                                <!--  连接测试结果  -->
+                                <Border
+                                    Margin="0,4,0,0"
+                                    Padding="12,10"
+                                    Background="#181825"
+                                    BorderBrush="#313244"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Visibility="{Binding HasA2ATestResult, Converter={StaticResource BoolVis}}">
+                                    <TextBlock
+                                        FontFamily="{StaticResource MonoFont}"
+                                        FontSize="12"
+                                        Foreground="{Binding A2ATestColor}"
+                                        Text="{Binding A2ATestResult}"
+                                        TextWrapping="Wrap" />
+                                </Border>
+
+                                <StackPanel
+                                    Margin="0,24,0,0"
+                                    HorizontalAlignment="Right"
+                                    Orientation="Horizontal">
+                                    <Button
+                                        Margin="0,0,8,0"
+                                        Command="{Binding TestA2ACommand}"
+                                        Content="{Binding A2ATestButtonText}"
+                                        Style="{StaticResource SecondaryButtonStyle}" />
+                                    <Button
+                                        Command="{Binding SaveA2ACommand}"
+                                        Content="💾 保存"
+                                        Style="{StaticResource PrimaryButtonStyle}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!--  空状态  -->
+                        <StackPanel
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Visibility="{Binding IsEmptyState, Converter={StaticResource BoolVis}}">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                FontSize="48"
+                                Foreground="#313244"
+                                Text="←" />
+                            <TextBlock
+                                Margin="0,12,0,0"
+                                FontSize="14"
+                                Foreground="#45475A"
+                                Text="左侧选择项目进行配置" />
+                        </StackPanel>
+                    </Grid>
+
+                </Border>
+            </Grid>
+
+            <!--  底部部标题栏  -->
+            <Border
+                Grid.Row="2"
+                Background="#77348b"
+                BorderBrush="#313244"
+                BorderThickness="0,0,0,0"
+                CornerRadius="0,0,16,16">
+                <Grid Margin="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal" />
+
+                    <StackPanel
+                        Grid.Column="1"
+                        Margin="20,0,10,0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+                        <Button
+                            Command="{Binding CancelCommand}"
+                            Content="关闭"
+                            FontFamily="{StaticResource Codicon}"
+                            FontSize="14"
+                            Foreground="white"
+                            Style="{StaticResource VSCodeSystemBtn}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+        </Grid>
+    </Border>
+</UserControl>

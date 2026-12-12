@@ -1,0 +1,2 @@
+time	target	version	passed	failed	total	report
+2026-11-18 19:38	gateway	V3.0.260612	49	6	55	regression-20261118-1928-gateway.md

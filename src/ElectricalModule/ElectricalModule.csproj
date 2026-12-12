@@ -1,0 +1,74 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+		<UseWPF>true</UseWPF>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<!-- 保持与主程序一致的警告屏蔽 -->
+		<NoWarn>
+			MAAI001;MEAI001;CS8600;CS8601;CS8602;CS8603;CS8604;
+			CS8618;CS8619;CS8622;CS8625;CS8629;CS0219;CS0414;
+			CS0108;CS8765;CS8766;CS4014;CS8620;CS8073;CS8714;NU1903
+		</NoWarn>
+	</PropertyGroup>
+
+	<!--  ★ tools/ 下是导出/测试脚本，其中 tools/scl-cli 是一个**独立**的控制台工程
+	      （ProjectReference 引用本模块，用于离线跑 TIA SCL 导出链路）。
+	      必须排除，否则本工程的 **/*.cs 通配会把它的 Program.cs 与 obj 下生成的
+	      AssemblyInfo 一起编译进来，触发 CS0579「特性重复」。 -->
+	<ItemGroup>
+		<Compile Remove="tools\**\*.cs" />
+		<None Remove="tools\**" />
+		<Page Remove="tools\**" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <None Remove="Resources\Prompts\audit_rules.json" />
+	  <None Remove="Resources\Prompts\component.md" />
+	  <None Remove="Resources\Prompts\multisheet_generation.md" />
+	  <None Remove="Resources\Prompts\plc.md" />
+	  <None Remove="Resources\Prompts\plc_tia_scl.md" />
+	  <None Remove="Resources\Prompts\system.md" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <EmbeddedResource Include="Resources\Prompts\audit_rules.json"></EmbeddedResource>
+	  <EmbeddedResource Include="Resources\Prompts\component.md"></EmbeddedResource>
+	  <EmbeddedResource Include="Resources\Prompts\generation.md"></EmbeddedResource>
+	  <EmbeddedResource Include="Resources\Prompts\multisheet_generation.md"></EmbeddedResource>
+	  <EmbeddedResource Include="Resources\Prompts\plc.md"></EmbeddedResource>
+	  <EmbeddedResource Include="Resources\Prompts\plc_tia_scl.md"></EmbeddedResource>
+	  <EmbeddedResource Include="Resources\Prompts\postrule.md"></EmbeddedResource>
+	  <EmbeddedResource Include="Resources\Prompts\system.md">
+	    <LogicalName>ElectricalModule.Resources.Prompts.system.md</LogicalName>
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </EmbeddedResource>
+	  <!--  ★ 内置演示项目模板（由 tools/build-demo-project.mjs 生成，勿手改）。
+	        以嵌入资源发布：无论如何都不会因为漏拷文件而"演示项目不见了"。  -->
+	  <EmbeddedResource Include="Resources\DemoProject.elecproj">
+	    <LogicalName>ElectricalModule.Resources.DemoProject.elecproj</LogicalName>
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </EmbeddedResource>
+	  <!--  ★ 第二个内置演示项目「电机正反转」（由 tools/build-demo-project-reversing.mjs
+	        生成，勿手改）—— 与第一个演示工程并列播种，工作区启动时两个都会出现。  -->
+	  <EmbeddedResource Include="Resources\DemoProjectReversing.elecproj">
+	    <LogicalName>ElectricalModule.Resources.DemoProjectReversing.elecproj</LogicalName>
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </EmbeddedResource>
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- 引入 Prism 框架及 WebView2 -->
+		<PackageReference Include="netDxf.netstandard" Version="3.0.1" />
+		<PackageReference Include="Prism.Wpf" Version="9.0.537" />
+		<PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- 引用你项目已有的基础工程 -->
+		<ProjectReference Include="..\Shared\Shared.csproj" />
+	</ItemGroup>
+
+</Project>

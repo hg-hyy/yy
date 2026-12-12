@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>EPLAN 穿越相交自动捕获 · 出图</title>
+        <link rel="stylesheet" href="css/canvas.css" />
+        <script src="x6.min.js"></script>
+        <script src="dagre.min.js"></script>
+        <style>
+            html, body { margin: 0; height: 100%; background: #0A0E1A; overflow: hidden; }
+            #container { position: absolute; inset: 0; }
+            #caption {
+                position: absolute; left: 14px; top: 12px; z-index: 9;
+                font: 12px/1.7 "Microsoft YaHei", "PingFang SC", sans-serif;
+                color: #E2E8F0; background: rgba(11, 18, 32, .82);
+                border: 1px solid #1E293B; border-left: 3px solid #2563EB;
+                border-radius: 6px; padding: 8px 12px; pointer-events: none;
+            }
+            #caption b { color: #38BDF8; }
+            #caption i { color: #94A3B8; font-style: normal; }
+        </style>
+    </head>
+    <body>
+        <div id="container"></div>
+        <div id="cad-context-menu" style="display:none;"></div>
+        <div id="caption">
+            <b>EPLAN 级「穿越相交自动捕获」</b><br />
+            ① 电缆定义线横穿 3 根导线 → 交点自动打线色标 <b>BK / BN / GNYE</b>，并按实测芯数自动改规格<br />
+            ② 电位定义点按电位名自动配色（L1 红 / PE 黄绿 / N 蓝），圆心锁网格步长<br />
+            ③ 设备连接点双击改标号（-U1:1 → 自动拆 设备标识符 + 连接点代号）<br />
+            ④ 端子排穿越线一划 → 交点处成排生成 <b>XT:1 / XT:2 / XT:3</b><br />
+            <i>蓝线压住的导线保持笔直（注释图元已从 manhattan 避障障碍图中排除）<br />
+               对照：右侧 XT 端子是真实元件，导线仍会正常绕开它们 —— 只有注释图元不挡路</i>
+        </div>
+        <script src="js/1.graph.js"></script>
+        <script src="js/2.symboldef.js"></script>
+        <script src="js/3.graphdef.js"></script>
+        <script src="js/4.crosshair.js"></script>
+        <script src="js/5.interactions.js"></script>
+        <script src="js/6.junctions.js"></script>
+        <script src="js/7.bridge.js"></script>
+        <script src="js/8.Terminal.js"></script>
+        <script src="js/9.plc.js"></script>
+        <script src="js/10.placement.js"></script>
+        <script src="js/11.shortcuts.js"></script>
+        <script src="js/12.rightmenu.js"></script>
+        <script src="js/13.systemdef.js"></script>
+        <script>
+            (function () {
+                const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+                // 竖直导线（★ 用生产环境默认的 manhattan 路由，才能证明"压不弯"）
+                const mkWire = (x, y1, y2, stroke) => graph.addEdge({
+                    source: { x: x, y: y1 },
+                    target: { x: x, y: y2 },
+                    router: window.manhattanWireRouter(),
+                    connector: { name: "rounded", args: { radius: 4 } },
+                    attrs: {
+                        line: {
+                            stroke: stroke || window.WIRE_DEFAULT_STROKE,
+                            strokeWidth: 1, targetMarker: null, sourceMarker: null,
+                        },
+                    },
+                });
+
+                window.addEventListener("load", () => setTimeout(async () => {
+                    try {
+                        window.setSheetKind("schematic");
+                        const PC = window.POTENTIAL_COLORS;
+
+                        // ── ① 电缆定义线横穿三相动力回路 ───────────────────────────
+                        // 导线 x = 340 / 400 / 460，y 从 140 拉到 520
+                        mkWire(340, 140, 520);
+                        mkWire(400, 140, 520);
+                        mkWire(460, 140, 520);
+                        // 电缆定义线：420×56 节点，蓝线世界 y = pos.y+46、x ∈ [pos.x+180, pos.x+420]
+                        // 取 pos=(120,300) → 蓝线 y=346、x ∈ [300,540] → 正好压住三根导线
+                        const cable = createComponentAt("Cable_Definition_Line", 330, 328);
+
+                        // ── ④ 端子排穿越线：一划成排生成端子 ───────────────────────
+                        const tw = [[820, PC.L1.stroke], [880, PC.L2.stroke], [940, PC.L3.stroke]];
+                        tw.forEach(([x, c]) => mkWire(x, 140, 520, c));
+                        // 先落一条临时导线当作"划过的轨迹"，再换成真实的端子排生成
+                        window.createTerminalsByCrossingLine(760, 346, 1000, 346, "XT");
+
+                        // ── ② 电位定义点：按电位名自动配色 ─────────────────────────
+                        const pdpL1 = createComponentAt("Potential_Definition_Point", 350, 640);
+                        window.updatePotentialPoint(pdpL1.id, "L1", "AC400V", "2.5mm²", "BK");
+                        const pdpPE = createComponentAt("Potential_Definition_Point", 580, 640);
+                        window.updatePotentialPoint(pdpPE.id, "PE", "—", "2.5mm²", "GNYE");
+                        const pdpN = createComponentAt("Potential_Definition_Point", 810, 640);
+                        window.updatePotentialPoint(pdpN.id, "N", "AC230V", "2.5mm²", "BU");
+
+                        // ── ③ 设备连接点：默认 -U1:1，双击可改 ──────────────────────
+                        const dcp = createComponentAt("Device_Connection_Point", 1030, 640);
+                        const dp = dcp.getPosition();
+                        mkWire(dp.x + 10, dp.y - 70, dp.y);
+
+                        // 等路由/求交/标签重绘全部落定（实测标签重绘 150~300ms）
+                        await sleep(700);
+                        if (typeof window.refreshAllCableDefinitionLines === "function") {
+                            window.refreshAllCableDefinitionLines();
+                        }
+                        await sleep(300);
+
+                        // 构图（平移是绝对赋值 → 交给 zoomToFitAndSync，别自己 translate）
+                        try {
+                            window.zoomToFitAndSync({ padding: 56, maxScale: 1.4 });
+                        } catch (e) {
+                            if (typeof graph.zoomToFit === "function") {
+                                graph.zoomToFit({ padding: 56, maxScale: 1.4 });
+                            }
+                        }
+                        await sleep(300);
+                    } catch (e) {
+                        document.title = "SHOT ERROR: " + (e && e.message ? e.message : e);
+                    }
+                    window.__SHOT_READY__ = true;
+                }, 320));
+            })();
+        </script>
+    </body>
+</html>

@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>Connect Probe</title>
+        <link rel="stylesheet" href="css/canvas.css" />
+        <script src="x6.min.js"></script>
+        <script src="dagre.min.js"></script>
+    </head>
+    <body>
+        <div id="container"></div>
+        <script src="js/1.graph.js"></script>
+        <script src="js/2.symboldef.js"></script>
+        <script src="js/3.graphdef.js"></script>
+        <script src="js/4.crosshair.js"></script>
+        <script src="js/5.interactions.js"></script>
+        <script src="js/6.junctions.js"></script>
+        <script src="js/7.bridge.js"></script>
+        <script src="js/8.Terminal.js"></script>
+        <script src="js/9.plc.js"></script>
+        <!-- ★ 尺寸标注（createDimensionEdgeConfig 等）定义在 14.sharps.js：
+             本探针下半段要测"标注边端点吸附 / 走线"，必须把该文件也载进来，
+             否则会 ReferenceError（14.sharps.js 顶层只挂 window.* 与受
+             CURRENT_DRAW_TOOL 保护的空转监听，加载它不会影响上半段的旋转/连接用例）。 -->
+        <script src="js/14.sharps.js"></script>
+        <script>
+            // =====================================================================
+            // 换方向旋转重基准化 + 导线连接点无缝 探针（真实 X6 渲染环境，零 mock）
+            //
+            //   1. 中断点旋转：resize 不得被 bindSizeToScale 误判为缩放
+            //      （旧缺陷：40×20 → 20×40 被反推出 scale(0.5 2)，视觉长度 80）；
+            //   2. 导线连接点：端点必须落在端口中心（引线端点），不得被默认
+            //      boundary 推到隐藏端口透明圆边缘造成"连接处断开"。
+            //
+            //   由 tools/verify-connect-dom.mjs 用 CDP 驱动本机 Chrome 打开并取回结果。
+            // =====================================================================
+            (function () {
+                const out = [];
+                let pass = 0,
+                    fail = 0;
+
+                function ok(name, cond, extra) {
+                    if (cond) {
+                        pass++;
+                        out.push("PASS  " + name + (extra ? "   [" + extra + "]" : ""));
+                    } else {
+                        fail++;
+                        out.push("FAIL  " + name + (extra ? "   [" + extra + "]" : ""));
+                    }
+                }
+                const near = (a, b, tol) => Math.abs(a - b) <= (tol === undefined ? 0.75 : tol);
+                const r2 = (v) => Math.round(v * 100) / 100;
+                const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+
+                async function settle(cell) {
+                    for (let i = 0; i < 90; i++) {
+                        await nextFrame();
+                        const v = graph.findViewByCell(cell);
+                        if (!v || !v.container) continue;
+                        if (cell.isEdge && cell.isEdge()) {
+                            const p = v.container.querySelector("path");
+                            if (p && p.getTotalLength && p.getTotalLength() > 0) return true;
+                            continue;
+                        }
+                        const ports = v.container.querySelectorAll(".x6-port");
+                        if (!ports.length) continue;
+                        const r = ports[0].getBoundingClientRect();
+                        if (r.width || r.height) return true;
+                    }
+                    return false;
+                }
+
+                function mk(type, x, y) {
+                    const def = SYMBOL_DEFS[type];
+                    if (!def) throw new Error("未知符号类型: " + type);
+                    const attrs =
+                        typeof def.attrs === "function"
+                            ? def.attrs(def.color)
+                            : JSON.parse(JSON.stringify(def.attrs || {}));
+                    return graph.addNode({
+                        shape: "electrical-symbol",
+                        x: x,
+                        y: y,
+                        width: def.width,
+                        height: def.height,
+                        data: { symbolType: type, label: type, attributes: {} },
+                        attrs: attrs,
+                        markup: def.markup,
+                        ports: buildPortsConfig(def, type),
+                    });
+                }
+
+                function contentTransform(cell) {
+                    const view = graph.findViewByCell(cell);
+                    if (!view) return "<no-view>";
+                    const g = window.resolveContentGroup(view);
+                    if (!g) return "<no-group>";
+                    return g.getAttribute("transform") || "";
+                }
+
+                /** 边渲染路径在画布本地坐标系里的两个端点 */
+                function edgePathEnds(edge) {
+                    const view = graph.findViewByCell(edge);
+                    if (!view || !view.container) return null;
+                    const p = view.container.querySelector("path");
+                    if (!p || !p.getTotalLength) return null;
+                    const len = p.getTotalLength();
+                    if (!len) return null;
+                    const s = p.getPointAtLength(0);
+                    const t = p.getPointAtLength(len);
+                    return { start: { x: s.x, y: s.y }, end: { x: t.x, y: t.y } };
+                }
+
+                /** 端口中心在画布本地坐标系里的位置（节点位置 + 端口 args） */
+                function portCanvasCenter(cell, id) {
+                    const a = (cell.getPorts() || []).find((p) => p.id === id);
+                    if (!a || !a.args) return null;
+                    const pos = cell.getPosition();
+                    return { x: pos.x + a.args.x, y: pos.y + a.args.y };
+                }
+
+                async function run() {
+                    try {
+                        // =====================================================
+                        // 场景 1：中断点旋转（1:1）—— 内容不得被拉伸
+                        // =====================================================
+                        const ip = mk("InterruptionPoint", 200, 200);
+                        await settle(ip);
+
+                        window.rotateInterruptionPoint(ip);   // right → bottom
+                        let d = ip.getData() || {};
+                        // ★ 几何真源 = 2.symboldef.js 的 INTERRUPTION_DIRECTIONS：
+                        //   Round 7 把中断点从旧 20×40 收敛成 10×10 紧凑几何（arrowD 2.5~7.5 / stemD 0~2.5）。
+                        ok("旋转到 bottom：外框 10×10",
+                            near(ip.getSize().width, 10) && near(ip.getSize().height, 10),
+                            ip.getSize().width + "×" + ip.getSize().height);
+                        ok("旋转到 bottom：scaleX/scaleY 仍为 1",
+                            near(d.scaleX || 1, 1) && near(d.scaleY || 1, 1),
+                            "scale=" + r2(d.scaleX) + "×" + r2(d.scaleY));
+                        ok("旋转到 bottom：contentGroup 无缩放矩阵", contentTransform(ip) === "", contentTransform(ip) || "(空)");
+                        ok("旋转到 bottom：基准尺寸 = 新方向固有 10×10",
+                            near(d.baseWidth, 10) && near(d.baseHeight, 10),
+                            "base=" + r2(d.baseWidth) + "×" + r2(d.baseHeight));
+
+                        // ★ 真实 DOM：贯穿直线/箭头的渲染尺寸必须与新几何一致（旧缺陷是 40/80 被拉伸）
+                        //   （X6 的 selector 存在 Store 里不写进 DOM，按 markup 顺序取第 2 个 path = axis）
+                        await settle(ip);
+                        const axisView = graph.findViewByCell(ip);
+                        let axisLen = null;
+                        if (axisView && axisView.container) {
+                            const paths = axisView.container.querySelectorAll("path");
+                            if (paths.length >= 2) {
+                                const bb = paths[1].getBBox();
+                                axisLen = Math.max(bb.width, bb.height);
+                            }
+                        }
+                        ok("★ DOM 实测：贯穿直线渲染长度 = 5（新几何 arrowD 高 5，旧缺陷是被拉成 40/80）",
+                            axisLen !== null && near(axisLen, 5, 1.5), "len=" + r2(axisLen));
+
+                        // 转回 right 再量一次
+                        window.rotateInterruptionPoint(ip);
+                        await settle(ip);
+                        ok("旋转回 right：外框 10×10 且无缩放矩阵",
+                            near(ip.getSize().width, 10) && near(ip.getSize().height, 10) && contentTransform(ip) === "",
+                            ip.getSize().width + "×" + ip.getSize().height + " " + (contentTransform(ip) || "(空)"));
+
+                        // =====================================================
+                        // 场景 2：中断点旋转（用户已放大 2 倍）—— 缩放保留在系数上
+                        // =====================================================
+                        const ip2 = mk("InterruptionPoint", 600, 200);
+                        await settle(ip2);
+                        window.scaleComponentSize(ip2.id, 2);
+                        await settle(ip2);
+                        window.rotateInterruptionPoint(ip2);   // right → bottom
+                        let d2 = ip2.getData() || {};
+                        ok("放大2倍后旋转：外框 = 10×2 × 10×2 = 20×20",
+                            near(ip2.getSize().width, 20) && near(ip2.getSize().height, 20),
+                            ip2.getSize().width + "×" + ip2.getSize().height);
+                        ok("放大2倍后旋转：scaleX/scaleY 仍为 2",
+                            near(d2.scaleX, 2) && near(d2.scaleY, 2),
+                            "scale=" + r2(d2.scaleX) + "×" + r2(d2.scaleY));
+                        ok("放大2倍后旋转：contentGroup = scale(2 2)",
+                            contentTransform(ip2).indexOf("scale(2 2)") >= 0, contentTransform(ip2));
+                        ok("放大2倍后旋转：端口 = 自然坐标 × 2",
+                            near((ip2.getPorts().find(p => p.id === "in").args || {}).x, 10) &&
+                            near((ip2.getPorts().find(p => p.id === "in").args || {}).y, 0),
+                            "in=" + r2((ip2.getPorts().find(p => p.id === "in").args || {}).x) + "," +
+                            r2((ip2.getPorts().find(p => p.id === "in").args || {}).y));
+
+                        // =====================================================
+                        // 场景 3：端子 → 端子 导线：连接点必须落在引线端点（无缝）
+                        // =====================================================
+                        const t1 = mk("Terminal", 900, 300);   // 垂直端子，port2 在 (10,20)
+                        const t2 = mk("Terminal", 900, 500);   // 垂直端子，port1 在 (10,0)
+                        await settle(t1);
+                        await settle(t2);
+
+                        const wire = graph.addEdge({
+                            source: { cell: t1.id, port: "2" },
+                            target: { cell: t2.id, port: "1" },
+                            attrs: { line: { stroke: "#38BDF8", strokeWidth: 1, targetMarker: null, sourceMarker: null } },
+                        });
+                        await settle(wire);
+                        const ends = edgePathEnds(wire);
+                        const p1 = portCanvasCenter(t1, "2");   // (910, 320)
+                        const p2 = portCanvasCenter(t2, "1");   // (910, 500)
+                        ok("★ 导线起点落在端子引线端点上（无缝）",
+                            !!ends && !!p1 && near(ends.start.x, p1.x, 1.5) && near(ends.start.y, p1.y, 1.5),
+                            ends && p1 ? "path=" + r2(ends.start.x) + "," + r2(ends.start.y) + "  port=" + r2(p1.x) + "," + r2(p1.y) : "null");
+                        ok("★ 导线终点落在对端引线端点上（无缝）",
+                            !!ends && !!p2 && near(ends.end.x, p2.x, 1.5) && near(ends.end.y, p2.y, 1.5),
+                            ends && p2 ? "path=" + r2(ends.end.x) + "," + r2(ends.end.y) + "  port=" + r2(p2.x) + "," + r2(p2.y) : "null");
+
+                        // 中断点直线端端口同样无缝
+                        const ip3 = mk("InterruptionPoint", 1100, 400);   // right：in(0,10) out(40,10)
+                        await settle(ip3);
+                        const wire2 = graph.addEdge({
+                            source: { cell: t1.id, port: "2" },
+                            target: { cell: ip3.id, port: "in" },
+                            attrs: { line: { stroke: "#38BDF8", strokeWidth: 1, targetMarker: null, sourceMarker: null } },
+                        });
+                        await settle(wire2);
+                        const ends2 = edgePathEnds(wire2);
+                        const ipIn = portCanvasCenter(ip3, "in");   // (1100, 410)
+                        ok("★ 导线端点落在中断点直线端点上（无缝）",
+                            !!ends2 && !!ipIn && near(ends2.end.x, ipIn.x, 1.5) && near(ends2.end.y, ipIn.y, 1.5),
+                            ends2 && ipIn ? "path=" + r2(ends2.end.x) + "," + r2(ends2.end.y) + "  port=" + r2(ipIn.x) + "," + r2(ipIn.y) : "null");
+
+                        // =====================================================
+                        // 场景 4：连到元件体（无端口）仍贴外框边界，不钻进中心
+                        // =====================================================
+                        const qf = mk("Breaker_3P", 1300, 300);
+                        await settle(qf);
+                        const wire3 = graph.addEdge({
+                            source: { cell: t2.id, port: "2" },
+                            target: { cell: qf.id },
+                            attrs: { line: { stroke: "#38BDF8", strokeWidth: 1, targetMarker: null, sourceMarker: null } },
+                        });
+                        await settle(wire3);
+                        const ends3 = edgePathEnds(wire3);
+                        const qb = qf.getPosition();
+                        const qs = qf.getSize();
+                        if (ends3) {
+                            const e = ends3.end;
+                            // 端点必须贴在（或非常接近）节点外框边界上
+                            const dxEdge = Math.max(qb.x - e.x, 0, e.x - (qb.x + qs.width));
+                            const dyEdge = Math.max(qb.y - e.y, 0, e.y - (qb.y + qs.height));
+                            const distToBBox = Math.hypot(dxEdge, dyEdge);
+                            const cx = qb.x + qs.width / 2, cy = qb.y + qs.height / 2;
+                            const distToCenter = Math.hypot(e.x - cx, e.y - cy);
+                            ok("连到元件体：端点贴外框边界（不钻进中心）",
+                                distToBBox <= 6 && distToCenter > Math.min(qs.width, qs.height) / 2,
+                                "bbox距=" + r2(distToBBox) + " 中心距=" + r2(distToCenter));
+                        } else {
+                            ok("连到元件体：端点贴外框边界（不钻进中心）", false, "no-path");
+                        }
+
+                        // =====================================================
+                        // 场景 5：尺寸标注箭头不得越过元件边界进入内部
+                        //   （旧缺陷：marker offset:0 时 target 箭尖越过端点 3px）
+                        //   断言 marker 路径内容 bbox：source [0..6]，target [-6..0]
+                        //   —— 箭尖恰在端点(0)，箭身完全落在标注线上。
+                        // =====================================================
+                        const qd = mk("Breaker_3P", 1500, 300);
+                        await settle(qd);
+                        const db = qd.getPosition(), dsz = qd.getSize();
+                        const dcy = db.y + dsz.height / 2;
+                        const dimEdge = graph.addEdge(createDimensionEdgeConfig(
+                            { x: db.x - 80, y: dcy },                                     // 自由点
+                            toTerminal({ type: "node", node: qd, x: db.x + dsz.width, y: dcy }) // 右边界中点
+                        ));
+                        await settle(dimEdge);
+
+                        // 1) 标注线端点必须精确落在元件右边界上
+                        const dimEnds = edgePathEnds(dimEdge);
+                        out.push("DEBUG  dim end=" + (dimEnds ? r2(dimEnds.end.x) + "," + r2(dimEnds.end.y) : "null")
+                            + "  bboxRight=" + r2(db.x + dsz.width) + " dcy=" + r2(dcy)
+                            + "  size=" + dsz.width + "x" + dsz.height
+                            + "  src=" + JSON.stringify(dimEdge.getSource())
+                            + "  tgt=" + JSON.stringify(dimEdge.getTarget()));
+                        if (dimEnds) {
+                            const gap = Math.abs(dimEnds.end.x - (db.x + dsz.width));
+                            ok("尺寸标注：终点精确落在元件边界上", gap <= 1.2, "gap=" + r2(gap));
+                        } else {
+                            ok("尺寸标注：终点精确落在元件边界上", false, "no-path");
+                        }
+
+                        // 2) marker 内容几何：解析 defs 中 marker 路径的 d 求bbox
+                        let lineEl = null;
+                        const allPaths = graph.findViewByCell(dimEdge)?.container?.querySelectorAll("path") || [];
+                        for (const p of allPaths) {
+                            if (p.getAttribute("marker-start") || p.getAttribute("marker-end")) { lineEl = p; break; }
+                        }
+                        out.push("DEBUG  marker-start=" + (lineEl?.getAttribute("marker-start") || "none")
+                            + "  marker-end=" + (lineEl?.getAttribute("marker-end") || "none"));
+                        const parseMarkerBBox = (markerAttr) => {
+                            if (!markerAttr || markerAttr === "none" || markerAttr === "null") return null;
+                            const id = String(markerAttr).replace(/^url\(#/, "").replace(/\)$/, "");
+                            const mEl = document.querySelector(`marker[id="${id}"]`);
+                            const pEl = mEl && mEl.querySelector("path");
+                            if (!pEl || !pEl.getAttribute("d")) return null;
+                            const nums = (pEl.getAttribute("d").match(/-?\d*\.?\d+(?:e[-+]?\d+)?/gi) || []).map(Number);
+                            const xs = [];
+                            for (let i = 0; i + 1 < nums.length; i += 2) xs.push(nums[i]);
+                            if (!xs.length) return null;
+                            let box = { min: Math.min(...xs), max: Math.max(...xs) };
+                            // targetMarker 的 path 带 transform="rotate(180)"（绕原点翻转）
+                            const tf = pEl.getAttribute("transform") || "";
+                            if (/rotate\(\s*-?180\s*\)/.test(tf)) {
+                                box = { min: -box.max, max: -box.min };
+                            }
+                            return box;
+                        };
+                        const lineEl2 = lineEl;
+                        const srcBox = parseMarkerBBox(lineEl2?.getAttribute("marker-start"));
+                        const tgtBox = parseMarkerBBox(lineEl2?.getAttribute("marker-end"));
+                        // 箭宽 6：箭尖在 0（=端点），箭身朝标注线方向
+                        ok("尺寸标注：source 箭尖恰在端点（bbox 0..6，不外飘）",
+                            srcBox && Math.abs(srcBox.min) <= 0.15 && Math.abs(srcBox.max - 6) <= 0.15,
+                            srcBox ? JSON.stringify(srcBox) : "null");
+                        ok("★ 尺寸标注：target 箭尖恰在端点（bbox -6..0，不戳进元件）",
+                            tgtBox && Math.abs(tgtBox.max) <= 0.15 && Math.abs(tgtBox.min + 6) <= 0.15,
+                            tgtBox ? JSON.stringify(tgtBox) : "null");
+
+                        // =====================================================
+                        // 场景 6：圆标注（半径 R / 直径 Ø），数值取圆几何、
+                        //         缩放圆后自动更新（cell:change:size 监听）
+                        // =====================================================
+                        const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+                        const circ = graph.addNode({
+                            shape: "ellipse",
+                            x: 1700, y: 700, width: 80, height: 80, zIndex: 5,
+                            attrs: {
+                                body: { cx: 40, cy: 40, r: 40, fill: "rgba(245,158,11,0.05)", stroke: "#F59E0B", strokeWidth: 1.5 },
+                                label: { text: "仪表1", refX: "50%", refY: "50%", fill: "#F59E0B", fontSize: 11, textAnchor: "middle", textVerticalAnchor: "middle" },
+                            },
+                            data: { isGeometricPrimitive: true, primitiveType: "circle", label: "仪表1" },
+                        });
+                        await settle(circ);
+                        const g0 = getCircleGeom(circ);
+                        ok("圆几何解析：中心(1740,740) 半径40",
+                            g0 && g0.cx === 1740 && g0.cy === 740 && g0.rx === 40 && g0.ry === 40,
+                            g0 ? `(${g0.cx},${g0.cy}) r=${g0.rx}` : "null");
+
+                        const rDim = graph.addEdge(createDimensionEdgeConfig(
+                            toTerminal({ type: "node", node: circ, x: 1740, y: 740 }),
+                            toTerminal({ type: "node", node: circ, x: 1780, y: 740 })));
+                        rDim.setData({ ...(rDim.getData() || {}), isDimension: true, dim: { kind: "radius", circleId: circ.id } });
+                        await sleep(100);           // 等视图渲染出路径
+                        refreshDimensionLabels();   // 手动触发（等价 change 事件路径）
+                        await sleep(40);
+                        const parseMM = (t) => { const m = /(-?\d+)/.exec(t || ""); return m ? +m[1] : null; };
+                        const rText = rDim.getLabels()[0]?.attrs?.label?.text;
+                        ok("半径标注文字 = R 40 mm", parseMM(rText) === 40, rText || "null");
+
+                        circ.resize(120, 120);
+                        await sleep(120);
+                        const rText2 = rDim.getLabels()[0]?.attrs?.label?.text;
+                        ok("★ 缩放圆后半径文字实时更新 = R 60 mm", parseMM(rText2) === 60, rText2 || "null");
+
+                        const g1 = getCircleGeom(circ);
+                        const dDim = graph.addEdge(createDimensionEdgeConfig(
+                            toTerminal({ type: "node", node: circ, x: g1.cx + g1.rx, y: g1.cy }),
+                            toTerminal({ type: "node", node: circ, x: g1.cx - g1.rx, y: g1.cy })));
+                        dDim.setData({ ...(dDim.getData() || {}), isDimension: true, dim: { kind: "diameter", circleId: circ.id } });
+                        await sleep(100);
+                        refreshDimensionLabels();
+                        await sleep(40);
+                        const dText = dDim.getLabels()[0]?.attrs?.label?.text;
+                        ok("直径标注文字 = Ø 120 mm", parseMM(dText) === 120, dText || "null");
+
+                        // =====================================================
+                        // 场景 7：线性标注 —— 尺寸界线绘制 + 移动元件后距离实时更新
+                        // =====================================================
+                        const qc = mk("Breaker_3P", 200, 700);
+                        await settle(qc);
+                        const qcb = qc.getPosition(), qcs = qc.getSize();
+                        const cyq = qcb.y + qcs.height / 2;
+                        const linDim = graph.addEdge(createDimensionEdgeConfig(
+                            toTerminal({ type: "node", node: qc, x: qcb.x + qcs.width, y: cyq }),
+                            { x: qcb.x + qcs.width + 100, y: cyq }));
+                        linDim.setData({
+                            ...(linDim.getData() || {}), isDimension: true, measuredDistance: 100, customText: "100 mm",
+                            dim: { kind: "linear", horizontal: true, offSource: { x: 0, y: 0 }, offTarget: { x: 0, y: 40 } },
+                        });
+                        refreshDimensionLabels();
+                        await sleep(60);
+                        const linA = linDim.getSourcePoint(), linB = linDim.getTargetPoint();
+                        const qcView = graph.findViewByCell(qc);
+                        const qcBB = qcView && qcView.getBBoxOfElement ? qcView.getBBoxOfElement(qcView.container) : null;
+                        out.push("DEBUG  lin a=" + r2(linA.x) + "," + r2(linA.y) + " b=" + r2(linB.x) + "," + r2(linB.y)
+                            + "  qcb=" + r2(qcb.x) + "," + r2(qcb.y) + " size=" + qcs.width + "x" + qcs.height
+                            + "  renderedBB=" + (qcBB ? r2(qcBB.x) + "," + r2(qcBB.y) + " " + r2(qcBB.width) + "x" + r2(qcBB.height) : "null")
+                            + "  srcT=" + JSON.stringify(linDim.getSource()));
+                        try {
+                            const linView = graph.findViewByCell(linDim);
+                            const sm = linView && linView.sourceMagnet;
+                            const smBB = sm && sm.getBoundingClientRect ? (() => { const r = sm.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; })() : null;
+                            const pathEnd = edgePathEnds(linDim);
+                            out.push("DEBUG2 sm=" + (sm ? sm.tagName + "/sel=" + (sm.getAttribute("data-selector") || sm.getAttribute("port") || "?") + " rect=" + JSON.stringify(smBB) : "null")
+                                + "  pathStart=" + (pathEnd ? r2(pathEnd.start.x) + "," + r2(pathEnd.start.y) : "null"));
+                        } catch (e2) { out.push("DEBUG2 EXC " + e2); }
+                        await sleep(100);           // 等视图渲染出路径
+                        refreshDimensionLabels();   // 手动触发（等价 change 事件路径）
+                        await sleep(40);
+                        const extD = linDim.getAttrByPath("extTarget/d");
+                        ok("尺寸界线已绘制（自由端完整界线）", typeof extD === "string" && extD.startsWith("M"), extD || "null");
+                        const linBefore = parseMM(linDim.getLabels()[0]?.attrs?.label?.text);
+                        qc.translate(50, 0);
+                        await sleep(120);
+                        const linAfter = parseMM(linDim.getLabels()[0]?.attrs?.label?.text);
+                        ok("★ 移动元件后标注距离实时更新 100→50 mm",
+                            linBefore !== null && Math.abs(linBefore - 100) <= 2 &&
+                            linAfter !== null && Math.abs(linAfter - 50) <= 2,
+                            linBefore + " → " + linAfter);
+
+                        // =====================================================
+                        // 场景 8：对象捕捉（端点 / 中点 / 圆心）
+                        // =====================================================
+                        const sw = graph.addEdge({
+                            source: { x: 100, y: 900 }, target: { x: 300, y: 900 },
+                            attrs: { line: { stroke: "#38BDF8", strokeWidth: 1, sourceMarker: null, targetMarker: null } },
+                        });
+                        await settle(sw);
+                        const endSnap = getSnapPoint(graph.localToClient({ x: 100, y: 900 }));
+                        ok("★ 端点捕捉：吸附到导线起点 (ratio 0)",
+                            endSnap?.type === "edgePoint" && endSnap.ratio === 0,
+                            JSON.stringify({ type: endSnap?.type, ratio: endSnap?.ratio }));
+                        const midSnap = getSnapPoint(graph.localToClient({ x: 200, y: 900 }));
+                        ok("★ 中点捕捉：吸附到导线中点 (ratio 0.5)",
+                            midSnap?.type === "edgePoint" && midSnap.ratio === 0.5,
+                            JSON.stringify({ type: midSnap?.type, ratio: midSnap?.ratio }));
+                        const g2 = getCircleGeom(circ);
+                        const cSnap = getSnapPoint(graph.localToClient({ x: g2.cx, y: g2.cy }));
+                        ok("★ 圆心捕捉", cSnap?.circleKind === "center",
+                            JSON.stringify({ kind: cSnap?.circleKind, type: cSnap?.type }));
+
+                        // =====================================================
+                        // 场景 9：直线-直线尺寸标注（拖动直线 → 距离实时更新）
+                        // =====================================================
+                        const mkLine = (x1, y1, x2, y2) => graph.addEdge({
+                            source: { x: x1, y: y1 }, target: { x: x2, y: y2 },
+                            router: { name: "normal" }, connector: { name: "normal" },
+                            attrs: { line: { stroke: "#38BDF8", strokeWidth: 1.5, targetMarker: null } },
+                            data: { isGeometricPrimitive: true, primitiveType: "line" },
+                        });
+                        const lineA = mkLine(100, 1000, 100, 1100);   // 竖直线 A（x=100）
+                        const lineB = mkLine(300, 1000, 300, 1100);   // 竖直线 B（x=300）
+                        await settle(lineA);
+                        await settle(lineB);
+                        const linDim2 = graph.addEdge(createDimensionEdgeConfig(
+                            toTerminal({ type: "edge", edge: lineA, x: 100, y: 1050, ratio: 0.5 }),
+                            toTerminal({ type: "edge", edge: lineB, x: 300, y: 1050, ratio: 0.5 })));
+                        linDim2.setData({ ...(linDim2.getData() || {}), isDimension: true });
+                        await settle(linDim2);
+                        refreshDimensionLabels();
+                        await sleep(120);
+                        const ld1 = parseMM(linDim2.getLabels()[0]?.attrs?.label?.text);
+                        ok("直线-直线标注初始距离 = 200 mm", ld1 !== null && Math.abs(ld1 - 200) <= 2, String(ld1));
+
+                        // 拖动直线 B 右移 60 → 距离应变 260
+                        // ★ 不手动调 refresh —— 回归"边平移事件漏听导致数值 frozen"缺陷
+                        lineB.translate(60, 0);
+                        await sleep(250);
+                        const ld2 = parseMM(linDim2.getLabels()[0]?.attrs?.label?.text);
+                        const le2 = getPathEnds(graph.findViewByCell(linDim2));
+                        const gapMoved = le2 ? Math.abs(le2.b.x - 360) : null;
+                        ok("★ 拖动直线后标注端点跟随（b.x=360）", gapMoved !== null && Math.abs(gapMoved) <= 2.5, "gap=" + gapMoved);
+                        ok("★ 拖动直线后标注距离实时更新 200→260 mm",
+                            ld2 !== null && Math.abs(ld2 - 260) <= 2.5, String(ld2));
+
+                        // =====================================================
+                        // 场景 10：导轨 / 线槽可选中（CSS 事件通道断言）
+                        // =====================================================
+                        const rail = mk("Panel_DinRail", 2000, 200);
+                        await settle(rail);
+                        const railCls = graph.findViewByCell(rail)?.container?.getAttribute("class") || "";
+                        ok("★ 导轨可选中：挂 x6-bg-selectable + x6-bg-body-click（整体可点）",
+                            railCls.includes("x6-bg-selectable") && railCls.includes("x6-bg-body-click"),
+                            railCls);
+                        const duct = mk("Panel_CableDuct", 2000, 300);
+                        await settle(duct);
+                        const ductCls = graph.findViewByCell(duct)?.container?.getAttribute("class") || "";
+                        ok("★ 线槽可选中：同样整体可点",
+                            ductCls.includes("x6-bg-selectable") && ductCls.includes("x6-bg-body-click"),
+                            ductCls);
+                        // 框选过滤：导轨/线槽仍不参与橡皮筋框选（点选/拖动即可）
+                        ok("导轨/线槽不参与框选（isBackgroundSymbol 保留）",
+                            window.isBackgroundSymbol(rail) && window.isBackgroundSymbol(duct), "");
+
+                        // =====================================================
+                        // 场景 11：连续绘制直线（松开不退出 + 末端接续换向）
+                        // =====================================================
+                        const edgeCount0 = graph.getEdges().filter(x => x.getData()?.isGeometricPrimitive && x.getData()?.primitiveType === "line").length;
+                        const toC = (lx, ly) => { const c = graph.localToClient({ x: lx, y: ly }); return { clientX: c.x, clientY: c.y, bubbles: true, button: 0, cancelable: true }; };
+                        const container2 = document.getElementById("container");
+                        window.startDrawPrimitive("line");
+
+                        // 第一段：(3000,100) → (3120,100)（水平）
+                        container2.dispatchEvent(new MouseEvent("mousedown", toC(3000, 100)));
+                        container2.dispatchEvent(new MouseEvent("mousemove", toC(3060, 100)));
+                        container2.dispatchEvent(new MouseEvent("mousemove", toC(3120, 100)));
+                        window.dispatchEvent(new MouseEvent("mouseup", {}));
+                        await sleep(40);
+                        const chain1 = window.DRAW_LINE_CHAIN_END;
+                        ok("★ 直线画完不退出工具，记住末端 (3120,100)",
+                            window.CURRENT_DRAW_TOOL === "line" && chain1 && chain1.x === 3120 && chain1.y === 100,
+                            JSON.stringify(chain1) + " tool=" + window.CURRENT_DRAW_TOOL);
+                        const selPlug1 = graph.getPlugin && graph.getPlugin("selection");
+                        const selCount1 = selPlug1 && selPlug1.getSelectedCells ? selPlug1.getSelectedCells().length : -1;
+                        ok("★ CAD 行为：画完的直线不被自动选中",
+                            selCount1 === 0, "selected=" + selCount1);
+
+                        // 第二段：从未端接续向下（换方向）(3120,100) → (3120,220)
+                        container2.dispatchEvent(new MouseEvent("mousedown", toC(3120, 104)));
+                        out.push("DEBUG sess-after-md2=" + JSON.stringify(window.DRAW_SESSION));
+                        container2.dispatchEvent(new MouseEvent("mousemove", toC(3120, 220)));
+                        window.dispatchEvent(new MouseEvent("mouseup", {}));
+                        await sleep(40);
+                        const lines = graph.getEdges().filter(x => x.getData()?.isGeometricPrimitive && x.getData()?.primitiveType === "line");
+                        const seg2 = lines[lines.length - 1];
+                        const s2b = seg2.getSource();
+                        const t2b = seg2.getTarget();
+                        ok("★ 第二段从未端接续并换向（source≈(3120,100) → target=(3120,220)）",
+                            Math.abs(s2b.x - 3120) <= 1 && Math.abs(s2b.y - 100) <= 1 &&
+                            Math.abs(t2b.x - 3120) <= 1 && Math.abs(t2b.y - 220) <= 1,
+                            JSON.stringify(s2b) + " → " + JSON.stringify(t2b));
+                        ok("★ 连续绘制产出两段直线",
+                            lines.length === edgeCount0 + 2, lines.length + "/" + (edgeCount0 + 2));
+
+                        // 点在别处 → 另起独立直线，链断开
+                        container2.dispatchEvent(new MouseEvent("mousedown", toC(2600, 400)));
+                        window.dispatchEvent(new MouseEvent("mouseup", {}));
+                        await sleep(20);
+                        ok("★ 点在别处断开链条（不接续）",
+                            window.DRAW_LINE_CHAIN_END === null,
+                            JSON.stringify(window.DRAW_LINE_CHAIN_END));
+                        window.cancelDrawPrimitive();
+
+                        // =====================================================
+                        // 场景 12：电位深色类挂视图容器（回归 edge.removeClass 崩溃）
+                        // =====================================================
+                        const tN = mk("Terminal", 3000, 600);
+                        await settle(tN);
+                        window.mergeCellData(tN, { potential: "N" });
+                        const wN = graph.addEdge({
+                            source: { cell: tN.id }, target: { x: 3160, y: 700 },
+                            attrs: { line: { stroke: "#38BDF8", strokeWidth: 1, sourceMarker: null, targetMarker: null } },
+                        });
+                        await settle(wN);
+                        window.applyPotentialColors(true);
+                        const wNView = graph.findViewByCell(wN);
+                        const hasDark = !!(wNView && wNView.container &&
+                            wNView.container.classList.contains("wire-potential-dark"));
+                        const strokeN = wN.getAttrByPath("line/stroke");
+                        // ★ 配色真源 = 1.graph.js 的 POTENTIAL_STYLES.N = { stroke: "#2563EB", dark: false }
+                        //   （Round 6 起：纯黑 #000000 在深色画布上与背景融为一体 → 改为高对比宝蓝）
+                        ok("★ N 电位：导线宝蓝 #2563EB 且不挂 wire-potential-dark（模型无 addClass 不再崩）",
+                            !hasDark && strokeN === "#2563EB",
+                            "dark=" + hasDark + " stroke=" + strokeN);
+                    } catch (err) {
+                        fail++;
+                        out.push("EXCEPTION  " + (err && err.stack ? err.stack : err));
+                    }
+
+                    out.unshift("RESULT  pass=" + pass + "  fail=" + fail);
+                    const pre = document.createElement("pre");
+                    pre.id = "probe-result";
+                    pre.textContent = out.join("\n");
+                    document.body.appendChild(pre);
+                    window.__PROBE_TEXT__ = out.join("\n");
+                    document.title = "PROBE pass=" + pass + " fail=" + fail;
+                }
+
+                setTimeout(() => {
+                    run();
+                }, 300);
+            })();
+        </script>
+    </body>
+</html>

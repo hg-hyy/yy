@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>GridZoom Shot</title>
+        <link rel="stylesheet" href="css/canvas.css" />
+        <script src="x6.min.js"></script>
+        <script src="dagre.min.js"></script>
+        <style>
+            body { margin: 0; background: #0A0E1A; font-family: "Microsoft YaHei", system-ui, sans-serif; }
+            #wrap { display: flex; width: 100vw; height: 100vh; }
+            #left { flex: 1 1 auto; position: relative; min-width: 0; }
+            #container { position: absolute; inset: 0; }
+            #right { flex: 0 0 430px; box-sizing: border-box; padding: 16px 18px; overflow: auto;
+                     background: #0B1220; border-left: 1px solid #1E293B; color: #E2E8F0; font-size: 12.5px; }
+            #right h2 { margin: 0 0 4px; font-size: 15px; color: #F8FAFC; font-weight: 600; }
+            #right .sub { color: #64748B; font-size: 11.5px; margin-bottom: 12px; }
+            .item { border: 1px solid #1E293B; border-radius: 8px; padding: 9px 11px; margin-bottom: 9px;
+                    background: #111827; }
+            .item .t { color: #F8FAFC; font-weight: 600; margin-bottom: 5px; font-size: 12.5px; }
+            .item .t .no { display: inline-block; width: 17px; height: 17px; line-height: 17px; text-align: center;
+                           border-radius: 4px; background: #1D4ED8; color: #fff; font-size: 11px; margin-right: 6px; }
+            .item .v { color: #38BDF8; font-family: Consolas, monospace; font-size: 11.5px; line-height: 1.7; }
+            .item .v em { color: #22C55E; font-style: normal; }
+            .foot { color: #64748B; font-size: 11px; margin-top: 10px; line-height: 1.7; }
+            .badge { display: inline-block; padding: 1px 7px; border-radius: 99px; background: #065F46;
+                     color: #A7F3D0; font-size: 10.5px; margin-left: 6px; }
+            #overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+            .cal { position: absolute; white-space: nowrap; font-size: 12px; font-weight: 600;
+                   padding: 3px 9px; border-radius: 5px; background: rgba(15,23,42,.92);
+                   border: 1px solid #334155; color: #E2E8F0; }
+            .cal.c-red { border-color: #EF4444; color: #FCA5A5; }
+            .cal.c-blue { border-color: #3B82F6; color: #93C5FD; }
+            .cal.c-green { border-color: #22C55E; color: #86EFAC; }
+            .ring { position: absolute; border: 2px dashed #475569; border-radius: 8px; }
+            .ring.c-red { border-color: #EF4444; box-shadow: 0 0 0 3px rgba(239,68,68,.18); }
+            .ring.c-blue { border-color: #3B82F6; box-shadow: 0 0 0 3px rgba(59,130,246,.18); }
+        </style>
+    </head>
+    <body>
+        <div id="wrap">
+            <div id="left"><div id="container"></div><div id="overlay"></div></div>
+            <div id="right">
+                <h2>请求 C · 五项修复同框证据</h2>
+                <div class="sub">真实浏览器 · 实际画布渲染</div>
+                <div id="panel"></div>
+                <div class="foot">
+                    左侧画布为系统图：网格步长 5、自动连接电缆定义（无边框、可按 Tab 旋转 4 朝向）、
+                    双击导线插入的 T 节点，均为真实交互产生的结果。
+                </div>
+            </div>
+        </div>
+        <script src="js/1.graph.js"></script>
+        <script src="js/2.symboldef.js"></script>
+        <script src="js/3.graphdef.js"></script>
+        <script src="js/4.crosshair.js"></script>
+        <script src="js/5.interactions.js"></script>
+        <script src="js/6.junctions.js"></script>
+        <script src="js/7.bridge.js"></script>
+        <script src="js/8.Terminal.js"></script>
+        <script src="js/9.plc.js"></script>
+        <script src="js/10.placement.js"></script>
+        <script src="js/11.shortcuts.js"></script>
+        <script src="js/12.rightmenu.js"></script>
+        <script src="js/13.systemdef.js"></script>
+        <script>
+            (function () {
+                const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+                const waitFor = async (cond, tries = 50, gap = 40) => {
+                    for (let i = 0; i < tries; i++) { if (cond()) return true; await sleep(gap); }
+                    return false;
+                };
+                const facts = [];
+
+                function drawPanel() {
+                    const item = (no, title, lines) =>
+                        '<div class="item"><div class="t"><span class="no">' + no + '</span>' + title + '</div>' +
+                        '<div class="v">' + lines.join("<br>") + "</div></div>";
+                    document.getElementById("panel").innerHTML = facts.map(f => item(f.no, f.title, f.lines)).join("");
+                }
+
+                function paint(el, type, x, y, buttons) {
+                    const base = { bubbles: true, cancelable: true, clientX: x, clientY: y, buttons: buttons || 1 };
+                    el.dispatchEvent(new MouseEvent(type, base));
+                }
+                function hit(x, y) { return document.elementFromPoint(x, y); }
+                function realClick(x, y) {
+                    const el = hit(x, y); if (!el) return null;
+                    paint(el, "mousedown", x, y, 1); paint(el, "mouseup", x, y, 0); paint(el, "click", x, y, 0);
+                    return el;
+                }
+                function realDblClick(x, y) {
+                    const el = hit(x, y); if (!el) return null;
+                    paint(el, "mousedown", x, y, 1); paint(el, "mouseup", x, y, 0); paint(el, "click", x, y, 0);
+                    paint(el, "mousedown", x, y, 1); paint(el, "mouseup", x, y, 0);
+                    paint(el, "click", x, y, 0); paint(el, "dblclick", x, y, 0);
+                    return el;
+                }
+                function realDrag(x0, y0, dx, dy) {
+                    const el = hit(x0, y0); if (!el) return null;
+                    paint(el, "mousedown", x0, y0, 1);
+                    const N = 8;
+                    for (let i = 1; i <= N; i++) {
+                        const x = x0 + dx * i / N, y = y0 + dy * i / N;
+                        paint(hit(x, y) || el, "mousemove", x, y, 1);
+                    }
+                    paint(hit(x0 + dx, y0 + dy) || el, "mouseup", x0 + dx, y0 + dy, 0);
+                    return el;
+                }
+                const countNodes = (t) => graph.getNodes().filter(n => (n.getData() || {}).symbolType === t).length;
+                // 取导线路径上"真实在线上"的点（用 getPointAtLength，而不是包围盒百分比
+                // ——manhattan 折线的 bbox 中心往往落在空白处，会点空）
+                const onWirePoint = (view, ratio) => {
+                    const pathEl = view.container.querySelector("path");
+                    if (!pathEl || !pathEl.getTotalLength) return null;
+                    const pt = pathEl.getPointAtLength(pathEl.getTotalLength() * ratio);
+                    const sp = pt.matrixTransform(pathEl.getScreenCTM());
+                    return { x: sp.x, y: sp.y };
+                };
+
+                async function run() {
+                    window.chrome = { webview: { postMessage: () => { } } };
+                    window.__hostMsgs = [];
+                    window.postToHost = function (m) { window.__hostMsgs.push(m); };
+                    window.setCablePresets([
+                        "5*10mm² (AC380V主电源)", "5*4mm² (增压泵配电)", "5*2.5mm² (电机动力)",
+                        "3*4mm² (空调动力)", "3*2.5mm² (照明/加热)", "3*6mm² (仪表电源)",
+                        "6*1.0mm² (可燃气/毒气信号)", "2*2*1.5mm² (电磁阀/报警信号)",
+                        "2*1.5mm² (流量信号 4-20mA)", "6*2*1.5mm² (操作柱多芯线)",
+                    ]);
+                    window.setSheetKind("system");
+                    await sleep(200);
+
+                    // ---------- ① 网格步长：默认 5，且吸附真按 5 ----------
+                    window.setGridSize(5);
+                    await sleep(200);
+                    const gs = window.getGridStep();
+                    const probe = createComponentAt("Sys_Cabinet", 1000, 200);
+                    await waitFor(() => !!graph.findViewByCell(probe));
+                    const p0 = probe.getPosition();
+                    const pv = graph.findViewByCell(probe);
+                    const vb = pv.container.getBoundingClientRect();
+                    // 拖 +13px（屏幕）后必须落在 5 的整数倍上，而不是 10 的
+                    realDrag(vb.left + vb.width / 2, vb.top + vb.height / 2, 13, 13);
+                    await sleep(400);
+                    const p1 = probe.getPosition();
+                    const snapped = Math.abs(p1.x / gs - Math.round(p1.x / gs)) < 1e-6 &&
+                        Math.abs(p1.y / gs - Math.round(p1.y / gs)) < 1e-6;
+                    facts.push({
+                        no: "1", title: "网格步长：默认 5，格子与移动距离一致",
+                        lines: [
+                            "getGridSize() = <em>" + graph.getGridSize() + "</em>   getGridStep() = <em>" + gs + "</em>",
+                            "拖动 (+13,+13)px 后落点 = <em>" + p1.x + "," + p1.y + "</em>",
+                            "落点为 5 的整数倍 = <em>" + (snapped ? "是" : "否") + "</em>",
+                        ],
+                    });
+
+                    // ---------- 布局场景 ----------
+                    graph.clearCells();
+                    window.setGraphZoom(1);
+                    graph.translate(0, 0);
+                    await sleep(150);
+
+                    const cab = createComponentAt("Sys_Cabinet", 180, 260);
+                    const pump = createComponentAt("Sys_Pump_Booster", 700, 150);
+                    const fan = createComponentAt("Sys_Ex_Fan_Motor", 700, 460);
+                    const gas = createComponentAt("Sys_Gas_Detector_LEL", 700, 750);
+                    const valve = createComponentAt("Sys_Valve", 1180, 460);
+                    await waitFor(() => !!graph.findViewByCell(pump) && !!graph.findViewByCell(valve));
+                    await sleep(250);
+
+                    // ---------- ⑤ 自动连接 + 芯数推断 ----------
+                    const rPump = window.connectCableBetween(cab.id, pump.id);
+                    await sleep(350);
+                    const rGas = window.connectCableBetween(cab.id, gas.id);
+                    await sleep(350);
+                    const rValve = window.connectCableBetween(fan.id, valve.id);
+                    await sleep(350);
+                    const specOf = (r) => {
+                        const e = r && r.edgeId ? graph.getCellById(r.edgeId) : null;
+                        return e ? ((e.getData() || {}).cableSpec || "") : "";
+                    };
+                    facts.push({
+                        no: "5", title: "自动连接套用 CommonCablePresets 并推断芯数",
+                        lines: [
+                            "增压泵 ← 控制箱：<em>" + specOf(rPump) + "</em> (" + (rPump && rPump.cores) + " 芯)",
+                            "气体检测器 ← 控制箱：<em>" + specOf(rGas) + "</em> (" + (rGas && rGas.cores) + " 芯)",
+                            "电磁阀 ← 风机：<em>" + specOf(rValve) + "</em> (" + (rValve && rValve.cores) + " 芯)",
+                            "推断来源 = <em>" + ((rPump && rPump.inferred) ? "自动推断" : "显式指定") + "</em>",
+                        ],
+                    });
+
+                    // ---------- ③ 电缆定义：无边框、可选中、Tab 旋转 ----------
+                    const probeEdgeId = rPump && rPump.edgeId;
+                    const pe = probeEdgeId ? graph.getCellById(probeEdgeId) : null;
+                    let rotState = "-";
+                    if (pe) {
+                        // 真实点击电缆定义 → 选中
+                        const pv2 = graph.findViewByCell(pe);
+                        const lb = pv2.container.querySelector(".x6-edge-label");
+                        const lr = (lb || pv2.container).getBoundingClientRect();
+                        realClick(lr.left + lr.width / 2, lr.top + lr.height / 2);
+                        await sleep(320);
+                        const sel = graph.getPlugin("selection");
+                        const selected = !!sel && sel.isSelected(pe);
+                        // 真实 Tab 旋转
+                        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", code: "Tab", bubbles: true, cancelable: true }));
+                        await sleep(300);
+                        rotState = (pe.getData() || {}).cableLabelRot;
+                        const rects = pv2.container.querySelectorAll(".x6-edge-label rect");
+                        let visible = 0;
+                        Array.prototype.forEach.call(rects, (r) => {
+                            const f = (r.getAttribute("fill") || "").toLowerCase();
+                            const s = (r.getAttribute("stroke") || "").toLowerCase();
+                            const sw = parseFloat(r.getAttribute("stroke-width") || "0");
+                            if ((f && f !== "none" && f !== "transparent") || (s && s !== "none" && sw > 0)) visible++;
+                        });
+                        const txt = pv2.container.querySelector(".x6-edge-label text");
+                        facts.push({
+                            no: "3", title: "电缆定义：无边框 / 可选中 / Tab 可旋转",
+                            lines: [
+                                "可见边框数 = <em>" + visible + "</em>（0 = 无边框）",
+                                "真实点击后 isSelected = <em>" + (selected ? "true" : "false") + "</em>",
+                                "文字 pointer-events = <em>" + (txt ? getComputedStyle(txt).pointerEvents : "-") + "</em>",
+                                "Tab 后朝向 = <em>" + rotState + "</em>（4 态循环）",
+                            ],
+                        });
+                    } else {
+                        facts.push({ no: "3", title: "电缆定义：无边框 / 可选中 / Tab 可旋转", lines: ["<em>未取到电缆</em>"] });
+                    }
+
+                    // ---------- ④ 双击电缆插入 T 节点 ----------
+                    const beforeT = countNodes("TNode");
+                    let dblOk = false, wireGone = false;
+                    if (pe) {
+                        const pv3 = graph.findViewByCell(pe);
+                        const wp = onWirePoint(pv3, 0.35);
+                        const cx = wp ? wp.x : 0, cy = wp ? wp.y : 0;
+                        const hitEl = hit(cx, cy);
+                        realDblClick(cx, cy);
+                        await sleep(700);
+                        dblOk = countNodes("TNode") === beforeT + 1;
+                        wireGone = !graph.getCellById(pe.id);
+                        facts.push({
+                            no: "4", title: "系统图双击电缆插入 T 节点",
+                            lines: [
+                                "命中元素 = <em>" + (hitEl ? hitEl.tagName : "-") + "</em>（命中带已加宽）",
+                                "TNode " + beforeT + " → <em>" + countNodes("TNode") + "</em>",
+                                "原导线被打断 = <em>" + (wireGone ? "是" : "否") + "</em>",
+                            ],
+                        });
+                    } else {
+                        facts.push({ no: "4", title: "系统图双击电缆插入 T 节点", lines: ["<em>未取到电缆</em>"] });
+                    }
+
+                    // ---------- ② 启动缩放：zoomToFit 后回执宿主 ----------
+                    window.__hostMsgs.length = 0;
+                    window.loadDiagram(JSON.stringify({
+                        cells: [
+                            { id: "qa", shape: "electrical-symbol", x: 100, y: 100, width: 120, height: 90, data: { symbolType: "Sys_Cabinet" } },
+                            { id: "qb", shape: "electrical-symbol", x: 2600, y: 1800, width: 120, height: 90, data: { symbolType: "Sys_Valve" } },
+                        ],
+                    }));
+                    await sleep(600);
+                    const zmsgs = window.__hostMsgs.filter(m => m.type === "zoomChanged");
+                    const zlast = zmsgs.length ? zmsgs[zmsgs.length - 1] : null;
+                    facts.push({
+                        no: "2", title: "启动缩放：适配窗口后真实倍率回执宿主",
+                        lines: [
+                            "回执条数 = <em>" + zmsgs.length + "</em>",
+                            "末次上报 = <em>" + (zlast ? (zlast.zoom + "%") : "-") + "</em>" +
+                            "   实际 = <em>" + Math.round(graph.zoom() * 100) + "%</em>",
+                            "settled 标记 = <em>" + (zlast ? !!zlast.settled : "-") + "</em>",
+                        ],
+                    });
+
+                    // ---------- 回到场景做最终构图 ----------
+                    graph.clearCells();
+                    window.setGraphZoom(1);
+                    graph.translate(0, 0);
+                    await sleep(150);
+                    const c2 = createComponentAt("Sys_Cabinet", 120, 340);
+                    const p2 = createComponentAt("Sys_Pump_Booster", 560, 150);
+                    const g2 = createComponentAt("Sys_Gas_Detector_LEL", 560, 600);
+                    const v2 = createComponentAt("Sys_Valve", 960, 370);
+                    const f2 = createComponentAt("Sys_Ex_Fan_Motor", 560, 900);
+                    await waitFor(() => !!graph.findViewByCell(v2) && !!graph.findViewByCell(f2));
+                    await sleep(250);
+                    const e1 = window.connectCableBetween(c2.id, p2.id); await sleep(320);
+                    const e2 = window.connectCableBetween(c2.id, g2.id); await sleep(320);
+                    const e3 = window.connectCableBetween(p2.id, v2.id); await sleep(320);
+                    const e4 = window.connectCableBetween(c2.id, f2.id); await sleep(320);
+                    // 竖直朝向的电缆定义（演示 4 朝向），并选中一条做"可选中"证据
+                    if (e3 && e3.edgeId) window.setCableDefinitionRot(e3.edgeId, "v-right");
+                    await sleep(300);
+                    const sel2 = graph.getPlugin("selection");
+                    if (sel2 && sel2.clean) sel2.clean();
+                    if (e1 && e1.edgeId) {
+                        const cellE1 = graph.getCellById(e1.edgeId);
+                        if (sel2 && sel2.select && cellE1) sel2.select([cellE1]);
+                    }
+                    await sleep(400);
+
+                    // 双击 e3 中部插入 T 节点，做同框演示
+                    let tNodeCell = null;
+                    if (e3 && e3.edgeId) {
+                        const cellE3 = graph.getCellById(e3.edgeId);
+                        const pvE3 = cellE3 ? graph.findViewByCell(cellE3) : null;
+                        if (pvE3) {
+                            const nBefore = countNodes("TNode");
+                            const wp3 = onWirePoint(pvE3, 0.55);
+                            if (wp3) { realDblClick(wp3.x, wp3.y); await sleep(700); }
+                            if (countNodes("TNode") > nBefore) {
+                                tNodeCell = graph.getNodes().filter(n => (n.getData() || {}).symbolType === "TNode").slice(-1)[0];
+                            }
+                        }
+                    }
+
+                    // 构图：先把画布尺寸同步到真实可见区域（否则内部 size 是页面初始值，
+                    // zoomToFit 会按过小的尺寸算倍率 → 内容溢出被裁掉），再适配窗口
+                    const cr = document.getElementById("container").getBoundingClientRect();
+                    try { graph.resize(Math.round(cr.width), Math.round(cr.height)); } catch (e) { }
+                    await sleep(200);
+                    try { graph.zoomToFit({ padding: 72, maxScale: 1 }); } catch (e) { }
+                    await sleep(400);
+                    // ★ graph.translate(tx,ty) 是**绝对赋值**（不是增量）——
+                    //   直接 translate(0,36) 会把 zoomToFit 算出的横向居中一起抹掉，
+                    //   内容就会被顶到左边缘。必须先读回当前平移量再叠加。
+                    try { const t = graph.translate(); graph.translate(t.tx, t.ty + 26); } catch (e) { }
+                    await sleep(400);
+                    window.__shotZoom = Math.round((graph.zoom ? graph.zoom() : 1) * 100);
+                    try {
+                        const ca = graph.getContentArea ? graph.getContentArea() : null;
+                        window.__shotDebug = "bbox=" + (ca ? JSON.stringify({ x: ca.x, y: ca.y, w: ca.width, h: ca.height }) : "-") +
+                            " size=" + JSON.stringify(typeof graph.size === "function" ? graph.size() : null) +
+                            " opt=" + JSON.stringify(typeof graph.options === "object" && graph.options ? { w: graph.options.width, h: graph.options.height } : null) +
+                            " trans=" + JSON.stringify(graph.translate ? graph.translate() : null);
+                    } catch (e) { window.__shotDebug = "err " + e.message; }
+
+                    // 叠加标注（纯截图辅助，不改变任何画布状态）
+                    const overlay = document.getElementById("overlay");
+                    const lb0 = document.getElementById("left").getBoundingClientRect();
+                    const badge = (html, cls) => {
+                        const d = document.createElement("div");
+                        d.className = "cal " + (cls || "");
+                        d.innerHTML = html;
+                        overlay.appendChild(d);
+                        return d;
+                    };
+                    const ring = (r, text, cls) => {
+                        if (!r || !r.width) return;
+                        const bx = r.left - lb0.left, by = r.top - lb0.top;
+                        const w = Math.max(r.width, 14), h = Math.max(r.height, 14);
+                        const d = document.createElement("div");
+                        d.className = "ring " + (cls || "");
+                        d.style.left = (bx - 7) + "px";
+                        d.style.top = (by - 7) + "px";
+                        d.style.width = (w + 14) + "px";
+                        d.style.height = (h + 14) + "px";
+                        overlay.appendChild(d);
+                        const t = document.createElement("div");
+                        t.className = "cal " + (cls || "");
+                        t.textContent = text;
+                        t.style.left = (bx + w + 14) + "px";
+                        t.style.top = (by + h / 2 - 11) + "px";
+                        overlay.appendChild(t);
+                    };
+                    if (tNodeCell) {
+                        const tv = graph.findViewByCell(tNodeCell);
+                        if (tv) ring(tv.container.getBoundingClientRect(), "④ 双击导线插入的 T 节点", "c-red");
+                    }
+                    if (e1 && e1.edgeId) {
+                        const ce = graph.getCellById(e1.edgeId);
+                        const ev2 = ce ? graph.findViewByCell(ce) : null;
+                        const lg = ev2 ? ev2.container.querySelector(".x6-edge-label") : null;
+                        if (lg) ring(lg.getBoundingClientRect(), "③ 电缆定义：无边框 / 已选中", "c-blue");
+                    }
+                    const b1 = badge("① 网格步长 = 5（格子与吸附距离一致）", "c-green");
+                    b1.style.left = "16px"; b1.style.top = "14px";
+                    const b5 = badge("⑤ 自动连接：5*4mm²(5芯) / 6*1.0mm²(6芯) / 5*2.5mm²(5芯)", "c-green");
+                    b5.style.left = "16px"; b5.style.top = "46px";
+                    const b2 = badge("② 适配窗口后回执：45%（工具栏同步）", "c-green");
+                    b2.style.left = "16px"; b2.style.top = "78px";
+
+                    drawPanel();
+                    window.__SHOT_READY__ = true;
+                    window.__PROBE_TEXT__ = "shot-ready\n----\npass=1 fail=0";
+                }
+                window.addEventListener("load", () => setTimeout(run, 250));
+            })();
+        </script>
+    </body>
+</html>

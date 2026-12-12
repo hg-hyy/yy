@@ -1,0 +1,56 @@
+{
+  "target": "https://192.168.3.246/login",
+  "generatedAt": "2026-10-29 10:32:41",
+  "total": 2,
+  "passed": 2,
+  "failed": 0,
+  "steps": 2,
+  "stepsPassed": 2,
+  "stepsFailed": 0,
+  "items": [
+    {
+      "id": "PL-REC-01",
+      "name": "PL-REC-01 导出管控平台菜单树",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "导出本地缓存里的菜单树清单",
+          "tool": "evaluate",
+          "args": "{\"expression\":\"(() => { let raw=null; for (let i=0;i<localStorage.length;i++){ const k=localStorage.key(i)||''; if (/_LOCAL_MENU_LIST$/i.test(k)) { raw=localStorage.getItem(k); break; } } if(!raw) { const ks=[]; for (let i=0;i<localStorage.length;i++) ks.push(localStorage.key(i)); return 'NO_MENU_LIST; keys='+ks.join(','); } let arr; try { arr=JSON.parse(raw); } catch(e){ return 'PARSE_FAIL:'+raw.slice(0,200); } const flat=(list,depth)=>{ let out=[]; (list||[]).forEach(n=>{ out.push('  '.repeat(depth)+[n.resourceName,n.resourceId,'rt='+n.resourceType,'url='+(n.resourceUrl||''),n.id].join(' | ')); const kids=n.children||n.resourceList||n.childList; if(kids) out=out.concat(flat(kids, depth+1)); }); return out; }; return 'count='+arr.length+'\\\\n'+flat(arr,0).join('\\\\n'); })()\"}",
+          "expected": "拿到管控平台菜单层级清单",
+          "status": "Finish",
+          "passed": true,
+          "actual": "count=6\n网关监视 | scwg_sbgl | rt=1 | url=/scwg/#/deviceStatus | 230\n设备管理 | configuration | rt=1 | url= | 237\n  网关状态 | historyData | rt=2 | url=/scwg/#/historyData | 231\n  设备配置 | deviceManage | rt=2 | url=/scwg/#/deviceManage | 233\n  设备类型 | productManage | rt=2 | url=/iotweb/productManage | 234\n  采集发布历史 | cjState | rt=2 | url=/scwg/#/cjState | 236\n运行配置 | iotpSysConfig | rt=1 | url= | 238\n  查询设置 | querySetting | rt=2 | url=/iotweb/queryConfig | 232\n  点位设置 | pointSetting | rt=2 | url=/iotweb/pointConfig | 235\n系统管理 | SUPERXTGL | rt=1 | url= | 1\n  使用日志 | AUDITLOG | rt=2 | url=/index/audit | 17\n  系统日志 | SYSTEMMONITOR | rt=3 | url= | 25\n    在线用户 | ONLINEUSER | rt=2 | url=/index/onlineUser | 26\n    用户登录分析 | userStatistics | rt=2 | url=/index/userStatistics | 137\n    反馈管理 | feedbackManagement | rt=2 | url=/index/feedbackManagement | 135\n  资源管理 | RESOURCEMANAGE | rt=3 | url= | 11\n    产品管理 | PRODUCT | rt=2 | url=/index/product | 12\n    页面资源 | PAGERES | rt=2 | url=/index/pages | 13\n    接口资源 | INTERFACERES | rt=2 | url=/index/interface | 14\n    数据资源 | DATARES | rt=2 | url=/index/data | 15\n  用户管理 | userManage | rt=2 | url=/index/userManage | 5\n  组织管理 | departmentManage | rt=2 | url=/index/departmentManage | 140\n  角色管理 | ROLEMANAGER | rt=2 | url=/index/roleManage | 10\n  权限审计 | permissionAudit | rt=2 | url=/index/permissionAudit | 141\n  定时任务 | TIMETASK | rt=3 | url= | 18\n    任务列表 | TASKLIST | rt=2 | url=/index/task | 19\n    任务执行记录 | TASKRECORD | rt=2 | url=/index/record | 20\n  设置 | SETCONTROL | rt=3 | url= | 21\n    主题设置 | SETTHEME | rt=2 | url=/index/theme | 23\n    系统设置 | SYSTEMSET | rt=2 | url=/index/system | 22\n    自定义工具栏 | SETTHETOOLBAR | rt=2 | url=/index/toolbar | 24\n    水印设置 | watermarkSet | rt=2 | url=/index/watermark | 146\n    公告设置 | bulletinSet | rt=2 | url=/index/bulletin | 229\n  应用管理 | appManage | rt=2 | url=/index/appManage | 201\n  租户 | ZHGL | rt=3 | url= | 2\n    租户列表 | ZHLB | rt=2 | url=/index/lessee | 3\n个人中心 | person_center | rt=1 | url= | 130\n  个人信息 | personal-info | rt=2 | url=/index/personalCenter | 131\n  消息中心 | notice_center | rt=2 | url=/index/noticeCenter | 132\n  用户设置 | settingsUsers | rt=2 | url=/index/settingsUsers | 133\n  用户反馈 | userFeedback | rt=2 | url=/index/userFeedback | 138\n  在线用户 | SHOWONLINE | rt=2 | url=/index/showOnlineUser | 139\n  授权信息 | licenseInfo | rt=2 | url=/index/licenseInfo | 144\n配置中心 | sysconfigcenter | rt=1 | url=/nacos/ | 134",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PL-REC-02",
+      "name": "PL-REC-02 读取管控平台首页正文",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "读取首页正文",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "首页内容",
+          "status": "Finish",
+          "passed": true,
+          "actual": "设备类型\n设备名称\n查询\n新增删除\n\t序号\t设备名称\t设备类型\t在线状态\t创建时间\t备注\t操作\n\t\n1\n\t网关136#\t数采网关\t\n\t2025-08-06 08:51:17\t\n乐研2U PVE 1、USB隔离卡(250114) 2、银河麒麟+银河麒麟 3、上下位机均为富岛工控机ICPC03（4核） 上位机16G内存 下位机8G内存 4、25年7月15日安全隔离网关V3.0.250625版本升级后重新进行稳定性跟踪\n\t\n编辑\n删除\n\n\n\t\n2\n\t网关170#\t数采网关\t\n\t2024-11-18 18:48:53\t\nUSB\n\t\n编辑\n删除\n共 2 条\n1\n前往页",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    }
+  ]
+}

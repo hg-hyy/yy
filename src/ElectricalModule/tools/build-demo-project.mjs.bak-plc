@@ -1,0 +1,1724 @@
+// ============================================================
+// 内置演示工程「演示项目（内置）」生成器
+//
+//   主题：**PLC 恒压供水控制系统**
+//
+//   用户需求（Round 3）逐条落点：
+//     · 380V 主电源原理图 —— 三相五线（L1/L2/L3/N/PE），
+//       **用「电位参考点」接入**，再向下分配                       → 380V 主电源进线与分配
+//     · 220V 电源分配原理图                                       → 220V 电源分配
+//     · 24V 电源分配原理图                                        → 24V 电源分配
+//     · PLC 总览图                                                → PLC 硬件总览
+//     · 分布式点位：数字量输入 / 输出 / 模拟量输入 / 输出          → DI / DQ / AI / AQ 四页
+//     · 中断点、继电器必须有关联参考                              → 由 js/16.crossref.js 统一算
+//     · 必须使用：端子 / 电位参考点 / 电缆定义 / 中断点 /
+//                 导线跨接 / T 节点 / 拐角
+//
+//   运行方式：真 Chrome + CDP，逐页 loadDiagram → 施加方向 → 导出 JSON。
+//      node build-demo-project.mjs --diag      只体检 22 页蓝图（不出产物）
+//      node build-demo-project.mjs --preview   逐页真渲染 + 越界/压标题栏/孤儿边断言 + 出图
+//      node build-demo-project.mjs             重新生成 Resources/DemoProject.elecproj
+//   ★ 改演示内容请重跑本脚本，不要手改 .elecproj —— 产物由 verify-demo-project.js 守着。
+// ============================================================
+
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
+import { createHash } from "node:crypto";
+import { spawn } from "node:child_process";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ELECTRICAL_DIR = resolve(__dirname, "../../TestStudio/wwwroot/Electrical");
+const INDEX_HTML = resolve(ELECTRICAL_DIR, "index.html");
+const OUT_DIR = resolve(__dirname, "../../ElectricalModule/Resources");
+const OUT_FILE = resolve(OUT_DIR, "DemoProject.elecproj");
+const PAGE_DUMP = resolve(OUT_DIR, "DemoProject.pages.json");
+
+const DIAG = process.argv.includes("--diag");
+const PREVIEW = process.argv.includes("--preview");
+const SHOT_DIR = resolve(__dirname, "shots");
+
+const CANDIDATES = [
+    "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
+];
+
+function findBrowser() {
+    for (const p of CANDIDATES) if (existsSync(p)) return p;
+    throw new Error("找不到 Chrome / Edge，无法生成演示工程");
+}
+
+const freePort = () => new Promise((res, rej) => {
+    import("node:net").then(({ default: net }) => {
+        const s = net.createServer();
+        s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => res(p)); });
+        s.on("error", rej);
+    });
+});
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function waitJson(url, timeoutMs) {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+        try {
+            const r = await fetch(url);
+            if (r.ok) return await r.json();
+        } catch { /* 还没起来 */ }
+        await sleep(120);
+    }
+    throw new Error("等待 " + url + " 超时");
+}
+
+/** 极简 CDP 客户端（WebSocket + 自增 id + 等待响应） */
+class Cdp {
+    constructor(ws) {
+        this.ws = ws; this.id = 0; this.pending = new Map();
+        ws.addEventListener("message", (ev) => {
+            let msg; try { msg = JSON.parse(ev.data); } catch { return; }
+            if (msg.id && this.pending.has(msg.id)) {
+                const { res, rej } = this.pending.get(msg.id);
+                this.pending.delete(msg.id);
+                if (msg.error) rej(new Error(msg.error.message)); else res(msg.result);
+            }
+        });
+    }
+    send(method, params = {}, sessionId) {
+        const id = ++this.id;
+        const payload = { id, method, params };
+        if (sessionId) payload.sessionId = sessionId;
+        return new Promise((res, rej) => {
+            this.pending.set(id, { res, rej });
+            this.ws.send(JSON.stringify(payload));
+            setTimeout(() => { if (this.pending.has(id)) { this.pending.delete(id); rej(new Error(method + " 超时")); } }, 30000);
+        });
+    }
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+//  工程级常量
+// ══════════════════════════════════════════════════════════════════════════
+const AUTHOR = "演示工程师";
+const COMPANY = "自动化工程事业部";
+const CREATED = "2026-10-12 09:30:00";
+
+// 工程表单占位符宏的上下文（与前端 15.table.js 的 TABLE_MACRO_LABEL / C# BuildTableMacroContext 对应）
+const MACRO_CTX = {
+    PROJECT_NAME: "PLC 恒压供水控制系统",
+    PROJECT_NO: "HYS-2026-001",
+    PROJECT_DESC: "PLC 恒压供水控制系统（内置演示工程）",
+    PROJECT_TYPE: "电气设计演示",
+    COMPANY: "南京富岛信息工程有限公司",
+    MANUFACTURER: "南京富岛信息工程有限公司",
+    AUTHOR: "演示工程师",
+    PROJECT_MANAGER: "演示工程师",
+    INSTALL_SITE: "=SYS+PUMP 泵房",
+    SOURCE_ABBR: "DEMO",
+    DATE_CREATE: "2026/10/12",
+    DATE_EDIT: "2026/10/12",
+    DATE_TODAY: "2026/10/12",
+    PAGE_COUNT: "22",
+};
+
+/** 节点简写 → 满血 cell（尺寸/端口由前端 SYMBOL_DEFS 补齐，这里只给位置/位号/属性/方向） */
+function n(id, type, x, y, label, attributes, extra) {
+    const cell = Object.assign({ id, type, x, y, label, attributes: attributes || null }, extra || {});
+    // ★ 拐角（Corner）就是"导线上的一个折点"，必须与导线同色。SYMBOL_DEFS 里 Corner
+    //   默认是红色（设计器用来高亮新放下的图元），直接落图会出现"蓝导线里夹一截红线"
+    //   的观感问题 → 这里统一刷成导线蓝（#38BDF8，与 1.graph.js 的导线默认色一致）。
+    if (type === "Corner") {
+        cell.attrs = Object.assign({}, cell.attrs, { cornerLine: { stroke: "#38BDF8" } });
+    }
+    return cell;
+}
+/** 导线简写
+ *  vertices 三种写法：
+ *    · null / 省略  —— 交给全局正交路由器自行避障（默认）。
+ *    · [[x,y], …]   —— **显式折线**：严格穿过这些点（router=normal + manualRouting）。
+ *    · "auto"       —— **自动正交折线**：拐点按两端端口的真实坐标在生成期算出来
+ *                      （同轴 → 取中点保持直线；异轴 → 取一个 L 折点）。
+ *
+ *  ★ 为什么需要 "auto"：本工程的正交路由器会给**每一个**元件让出净空
+ *    （`__eplanSafeRouter` 的 CLR=6 / 出体余量 M=10），于是元件之间十几像素的
+ *    短连接会被折出一个小台阶；同一条通道上多根导线各折一下 → 线段重叠
+ *    （用户报障的"导线共线"）。把这类线改成"锁定走线"后路径可预期、可回归。
+ */
+function w(from, fromPort, to, toPort, wireNumber, vertices) {
+    return { from, fromPort, to, toPort, wireNumber, vertices: vertices || null };
+}
+
+// ── 小工具：电位参考点 ─────────────────────────────────────────────────────
+//   端口在圆心： (x+10, y+15)
+const PDP = (id, x, y, pot, voltage, section, color) => n(id, "Potential_Definition_Point", x, y, pot, {
+    电位名称: pot, 电压等级: voltage, 导线截面: section, 导线颜色: color,
+});
+
+// ══════════════════════════════════════════════════════════════════════════
+//  22 页蓝图
+// ══════════════════════════════════════════════════════════════════════════
+const PAGES = [
+
+    // ═══════════ 图纸集合（挂在项目根下） ═══════════════════════════════════
+    {
+        id: "demo-cover", title: "项目封面", docType: "Cover", pageIndex: 1,
+        pageType: "封面", pageDesc: "工程封面扉页", sheetKind: "schematic",
+        tableForm: "Table_Cover", nodes: [], edges: [],
+    },
+    {
+        id: "demo-toc", title: "图纸目录", docType: "Contents", pageIndex: 2,
+        pageType: "目录", pageDesc: "图纸目录与工程清单", sheetKind: "schematic",
+        tableForm: "Table_DrawingDirectory", nodes: [], edges: [],
+    },
+    {
+        id: "demo-bom", title: "部件汇总表", docType: "BOM", pageIndex: 3,
+        pageType: "报表", pageDesc: "部件汇总表（采购 BOM）", sheetKind: "schematic",
+        tableForm: "Table_PartSummary", nodes: [], edges: [],
+    },
+    {
+        id: "demo-mat", title: "材料规格表", docType: "BOM", pageIndex: 4,
+        pageType: "报表", pageDesc: "材料规格清单", sheetKind: "schematic",
+        tableForm: "Table_MaterialSpec", nodes: [], edges: [],
+    },
+    {
+        id: "demo-cables", title: "电缆总览", docType: "Cables", pageIndex: 5,
+        pageType: "报表", pageDesc: "电缆总览表", sheetKind: "schematic",
+        tableForm: "Table_CableOverview", nodes: [], edges: [],
+    },
+    {
+        id: "demo-cablediag", title: "电缆图表", docType: "Cables", pageIndex: 6,
+        pageType: "报表", pageDesc: "电缆接线图表", sheetKind: "schematic",
+        tableForm: "Table_CableDiagram", nodes: [], edges: [],
+    },
+
+    // ═══════════ =GP 公用电源 380V ══════════════════════════════════════════
+    //  三相五线进线 → 电位定义点接入 → 主开关 → 拐角转向 → 水平分配母线 → 中断点出线
+    //
+    //  ★ Round 6 需求 2：旧版三处硬伤，本版全部修掉。
+    //    ① **顶部太靠上、版面浪费**：5 个电位定义点挤在 y=40 一行，下半页大片留白。
+    //       新版把进线区下移到 y=100，主开关 y=190，四条分配母线按
+    //       y=280 / 350 / 420 / 490 等距铺开，PE 母排落到 y=570，
+    //       整页纵向利用率从 55% 提到 90%（最下沿 y=620，图框标题栏顶 y=640）。
+    //    ② **中断点方向与导线不一致**：旧版给每个中断点先拐个弯再竖直下扎
+    //       （dir=bottom），可分配母线明明是**水平**的 —— 方向与走向矛盾。
+    //       新版中断点一律 **dir=right**（顶点朝右、水平贯穿），直接落在水平
+    //       母线末端，不再需要"拐角 + 竖降"那一段废线，正好也腾出了纵向空间。
+    //    ③ **总进线不需要电缆定义**：删掉旧版跨在进线上的 -W1 电缆定义线
+    //       （主进线电缆属于外部进线，本页只画"电位接入 + 分配"）。
+    //
+    //  ★ Round 6 需求 6/7：本页是**唯一的电位定义源页** ——
+    //    L1/L2/L3/N/PE 五个电位只在本页各定义一个 PDP，其余图纸一律靠
+    //    中断点标签（跨页电位）继承，不再重复定义。
+    //
+    //  ★ 零交叉布局：相线竖降段 x=290/330/370，横向母线起点 x=300/340/380，
+    //    「左列竖降只落更低的车道」⇒ 三条母线彼此不相交；PE 走最左侧 x=60，
+    //    与任何母线都不相遇。
+    {
+        id: "demo-gp-380v", title: "380V 主电源进线与分配", docType: "EFS1",
+        higher: "GP", location: "GPDB", pageIndex: 1,
+        pageType: "多线原理图 (交互式)", pageDesc: "三相五线进线、电位定义点接入与分配",
+        sheetKind: "schematic",
+        frame: { title: "380V 主电源进线与分配", description: "三相五线制 / 电位定义点接入 / 分配", docNo: "HYS-380-01" },
+        nodes: [
+            // ── 三相五线电位定义点（总进线入口，全工程唯一）──────────────
+            //   端口在圆心 (x+10, y+15) ⇒ 端口列 = 60 / 180 / 290 / 330 / 370，
+            //   与下方 QF1N / QF1 的进线端口逐一对齐 → 每根引入线都是纯竖直直线。
+            PDP("g_pdp_pe", 50, 100, "PE", "AC380V", "16mm²", "GNYE"),
+            PDP("g_pdp_n", 170, 100, "N", "AC380V", "16mm²", "BU"),
+            PDP("g_pdp_l1", 280, 100, "L1", "AC380V", "25mm²", "YE"),
+            PDP("g_pdp_l2", 320, 100, "L2", "AC380V", "25mm²", "GN"),
+            PDP("g_pdp_l3", 360, 100, "L3", "AC380V", "25mm²", "RD"),
+            // ── 主开关 ──────────────────────────────────────────────────
+            n("g_qf1n", "Breaker_1P", 160, 190, "QF1N", { 型号: "iC65N-C16", 额定电流: "16A" }),
+            n("g_qf1", "Breaker_3P", 270, 190, "QF1", { 型号: "NSX100F", 额定电流: "100A" }),
+            // ── 拐角（topLeft：上口进 / 右口出）：相线由竖直转向水平分配母线 ──
+            n("g_c_l3", "Corner", 360, 270, "拐角", null, { dir: "topLeft" }),
+            n("g_c_l2", "Corner", 320, 340, "拐角", null, { dir: "topLeft" }),
+            n("g_c_l1", "Corner", 280, 410, "拐角", null, { dir: "topLeft" }),
+            // ── N 分配：拐角转向 + T 节点分第二路 ───────────────────────
+            n("g_c_n", "Corner", 170, 480, "拐角", null, { dir: "topLeft" }),
+            n("g_tn_n", "TNode", 600, 480, "T", null, { dir: "bottom" }),
+            n("g_c_n2", "Corner", 600, 535, "拐角", null, { dir: "topLeft" }),
+            // ── PE 接地母排（★ 需求 3：全工程只此一处 PE 母线定义）──────
+            n("g_gbb", "Ground_Busbar", 30, 570, "PE 母排", { 接地排: "GB/T 14689", 电压: "380V" }),
+            // ── 中断点出线（跨页分配）★ 全部 dir=right：与水平母线同向 ──
+            //   ★ 新中断点几何 10×10：dir=right 的端口轴线在 y+5（in@0,5 / out@7.5,5），
+            //     因此节点 y 必须 = 母线 y − 5，端口才正好落在母线直线上（否则路由器
+            //     会在端口处折一个小台阶 → 探针判「方向不符」）。
+            n("g_ip_l3", "InterruptionPoint", 980, 275, "L3", null, { dir: "right" }),
+            n("g_ip_l2", "InterruptionPoint", 980, 345, "L2", null, { dir: "right" }),
+            n("g_ip_l1", "InterruptionPoint", 980, 415, "L1", null, { dir: "right" }),
+            n("g_ip_n1", "InterruptionPoint", 980, 485, "N", null, { dir: "right" }),
+            n("g_ip_n2", "InterruptionPoint", 980, 540, "N", null, { dir: "right" }),
+            n("g_ip_pe", "InterruptionPoint", 980, 585, "PE", null, { dir: "right" }),
+        ],
+        edges: [
+            // 电位定义点 → 主开关（逐列纯竖直，零拐点）
+            w("g_pdp_l1", "1", "g_qf1", "1", "L1", "auto"),
+            w("g_pdp_l2", "1", "g_qf1", "3", "L2", "auto"),
+            w("g_pdp_l3", "1", "g_qf1", "5", "L3", "auto"),
+            w("g_pdp_n", "1", "g_qf1n", "1", "N", "auto"),
+            // PE：电位定义点 → 一路竖直下扎进 PE 母排第 2 个螺栓口
+            w("g_pdp_pe", "1", "g_gbb", "PE2", "PE", "auto"),
+            // 主开关 → 拐角 → 水平分配母线（L3 最高、L1 最低，互不相交）
+            w("g_qf1", "6", "g_c_l3", "1", "L3", "auto"),
+            w("g_qf1", "4", "g_c_l2", "1", "L2", "auto"),
+            w("g_qf1", "2", "g_c_l1", "1", "L1", "auto"),
+            w("g_qf1n", "2", "g_c_n", "1", "N", "auto"),
+            // 分配母线 → 中断点（水平直线，中断点 dir=right 与走向一致）
+            w("g_c_l3", "2", "g_ip_l3", "in", "L3-1", "auto"),
+            w("g_c_l2", "2", "g_ip_l2", "in", "L2-1", "auto"),
+            w("g_c_l1", "2", "g_ip_l1", "in", "L1-1", "auto"),
+            w("g_c_n", "2", "g_tn_n", "1", "N-1", "auto"),
+            w("g_tn_n", "2", "g_ip_n1", "in", "N-2", "auto"),
+            // N 第二路：T 节点下分支 → 拐角 → 水平 → 中断点
+            w("g_tn_n", "3", "g_c_n2", "1", "N-3", "auto"),
+            w("g_c_n2", "2", "g_ip_n2", "in", "N-4", "auto"),
+            // PE 母排 → 出线中断点（水平直线）
+            w("g_gbb", "PE6", "g_ip_pe", "in", "PE-1", "auto"),
+        ],
+    },
+
+    // ═══════════ =UP 仪表电源 220V ═════════════════════════════════════════
+    //  中断点进线 → L/N 母线（末端电位参考点）→ T 节点四路分支
+    //  每路：导线跨接（L 竖线跨越 N 母线）→ 双极断路器 → 端子排 → 中断点出线
+    {
+        id: "demo-up-220v", title: "220V 电源分配", docType: "EFS1",
+        higher: "UP", location: "UPDB", pageIndex: 1,
+        pageType: "多线原理图 (交互式)", pageDesc: "220V 仪表电源分配、端子排与出线",
+        sheetKind: "schematic",
+        frame: { title: "220V 电源分配", description: "仪表电源 / 分配母线与端子排", docNo: "HYS-220-01" },
+        nodes: [
+            // ── 进线中断点（来自 380V 页）★ 全部 dir=bottom：在顶部、垂直向下 ──
+            ...ipFeed("u_ci_l", "u_ip_l", 60, 100, "L1", "u_tn_l1", "1", "L1"),
+            ...ipFeed("u_ci_n", "u_ip_n", 20, 140, "N", "u_wj1", "H1", "N"),
+            // ── PE：进线中断点 → 接地端子（★ Round 6 需求 3：
+            //    全工程只有 380V 页定义 PE 母排，其余图纸一律用接地端子收口）──
+            n("u_ip_pe", "InterruptionPoint", 100, 120, "PE", null, { dir: "bottom" }),
+            n("u_gpe", "Ground_PE", 90, 220, "PE"),
+            // ── ★ Round 6 需求 6：本页不再放电位定义点 ──────────────────
+            //    旧版在 L1/N 母线末端各放一个 PDP、PE 链路上再放一个 ——
+            //    但 220V 取自 380V 的 L1/N，电位已经在 380V 页定义过了，
+            //    "两个中断点之间"再定义一次纯属冗余（而且旧版 u_pdp_l 电位名
+            //    写成 "L1"、u_pdp_n 写成 "N"，与母线电位重复）。
+            //    删除后：L1/N 母线电位由进线中断点的 label 继承 →
+            //    整条 L1 母线 + 四条分支自动染成 **L1 黄**（需求 5）。
+            // ── 四路分支 ───────────────────────────────────────────────
+            ...make220Branch(1, 300, "PLC 控制电源"),
+            ...make220Branch(2, 480, "24V 开关电源"),
+            ...make220Branch(3, 660, "仪表变送器电源"),
+            ...make220Branch(4, 840, "柜内照明与插座"),
+        ],
+        edges: [
+            // L1 母线（T 节点与分支共用，保证连通）—— 末端收在最后一个 T 节点上
+            ...busEdges("u_tn_l1", "2", "u_tn_l4", "1",
+                ["u_tn_l2", "u_tn_l3"], "L1"),
+            // N 母线：L1 分支竖线跨越处串入「导线跨接」
+            ...busEdges("u_tn_n1", "2", "u_wj4", "H1",
+                ["u_tn_n2", "u_tn_n3"], "N",
+                ["u_wj2", "u_wj3"]),
+            w("u_wj4", "H2", "u_tn_n4", "1", "N-4", "auto"),
+            // PE：进线中断点 → 接地端子（收口）
+            w("u_ip_pe", "out", "u_gpe", "PE", "PE", "auto"),
+            // 分支接线
+            ...branchEdges220(1, 300), ...branchEdges220(2, 480),
+            ...branchEdges220(3, 660), ...branchEdges220(4, 840),
+        ],
+    },
+
+    // ═══════════ =SYS 主控系统 · 24V 电源分配 ══════════════════════════════
+    {
+        id: "demo-sys-24v", title: "24V 电源分配", docType: "EFS1",
+        higher: "SYS", location: "ACB", pageIndex: 1,
+        pageType: "多线原理图 (交互式)", pageDesc: "开关电源、24V 分配母线与出线",
+        sheetKind: "schematic",
+        frame: { title: "24V 电源分配", description: "DC24V 电源 / 分配母线与端子", docNo: "HYS-24V-01" },
+        nodes: [
+            // ── 进线中断点：顶点朝下（20×40），出线口朝下 → 与开关电源 L/N/PE 端子逐一对齐，
+            //    三根线各自一条直线下来，不折、不穿、不叠（原先顶点朝右时，
+            //    三根线都从同一列 x 出线再横折，必然互相压线）。
+            n("v_ip_l", "InterruptionPoint", 80, 60, "L1", null, { dir: "bottom" }),
+            n("v_ip_n", "InterruptionPoint", 110, 60, "N", null, { dir: "bottom" }),
+            n("v_ip_pe", "InterruptionPoint", 140, 60, "PE", null, { dir: "bottom" }),
+            n("v_ps", "PowerSupply_24V", 60, 180, "PS1", { 型号: "S8VK-C12024", 输入: "AC220V", 输出: "DC24V 5A" }),
+            // ── 拐角：开关电源输出转向水平分配母线 ──
+            n("v_c24", "Corner", 70, 310, "拐角"),
+            n("v_c0v", "Corner", 130, 510, "拐角"),
+            // ── 导线跨接：0V 引线竖线跨越 +24V 母线 ──
+            n("v_wj", "Wire_Jumper", 120, 300, "导线跨接"),
+            PDP("v_pdp_24", 950, 305, "+24V", "DC24V", "1.5mm²", "RD"),
+            PDP("v_pdp_0v", 950, 505, "0V", "DC0V", "1.5mm²", "BU"),
+            // ── 四路 24V 分支 ──
+            ...make24Branch(1, 300),
+            ...make24Branch(2, 480),
+            ...make24Branch(3, 660),
+            ...make24Branch(4, 840),
+        ],
+        edges: [
+            w("v_ip_l", "out", "v_ps", "L", "L", "auto"),
+            w("v_ip_n", "out", "v_ps", "N", "N", "auto"),
+            w("v_ip_pe", "out", "v_ps", "PE", "PE", "auto"),
+            // +24V：电源 → 拐角 → 跨接 H 通道 → 母线
+            w("v_ps", "+24V_1", "v_c24", "1", "P24", "auto"),
+            w("v_c24", "2", "v_wj", "H1", "P24a", "auto"),
+            ...busEdges("v_wj", "H2", "v_pdp_24", "1",
+                ["v_tn_p1", "v_tn_p2", "v_tn_p3", "v_tn_p4"], "P24"),
+            // 0V：电源 → 跨接 V 通道（竖线穿过 +24V 母线）→ 拐角 → 母线
+            w("v_ps", "0V_1", "v_wj", "V1", "N24", "auto"),
+            w("v_wj", "V2", "v_c0v", "1", "N24a", "auto"),
+            ...busEdges("v_c0v", "2", "v_pdp_0v", "1",
+                ["v_tn_01", "v_tn_02", "v_tn_03", "v_tn_04"], "N24"),
+            // 分支
+            ...branchEdges24(1, 300), ...branchEdges24(2, 480),
+            ...branchEdges24(3, 660), ...branchEdges24(4, 840),
+        ],
+    },
+
+    // ═══════════ =SYS 主控系统 · 水泵主回路 ════════════════════════════════
+    {
+        id: "demo-pump-main", title: "水泵主回路与热保护", docType: "EFS1",
+        higher: "SYS", location: "PUMP", pageIndex: 1,
+        pageType: "多线原理图 (交互式)", pageDesc: "两台水泵主回路、热继电器与电缆定义",
+        sheetKind: "schematic",
+        frame: { title: "水泵主回路与热保护", description: "动力回路 / 多线原理图", docNo: "HYS-PUMP-01" },
+        nodes: [
+            // 泵 1
+            n("m1_ip_l1", "InterruptionPoint", 210, 40, "L1", null, { dir: "bottom" }),
+            n("m1_ip_l2", "InterruptionPoint", 250, 40, "L2", null, { dir: "bottom" }),
+            n("m1_ip_l3", "InterruptionPoint", 290, 40, "L3", null, { dir: "bottom" }),
+            // ★ Round 6 需求 6：本页 L1/L2/L3 全部由「跨页中断点」引入，
+            //   电位已在 380V 页定义过 → 这里不再重复放电位定义点，
+            //   导线颜色直接从中断点的 label 继承（L1 黄 / L2 绿 / L3 红）。
+            n("m1_km", "KM_Contactor_Main", 200, 130, "KM1", { 型号: "CJX2-1810", 额定电流: "18A" }),
+            n("m1_fr", "FR_ThermalRelay", 200, 240, "FR1", { 型号: "JR28-25", 额定电流: "16A" }),
+            // ★ 需求 9：控制柜 → 现场必须经端子，再用电缆连接（端子排 XT3，3 相 + PE 各一）
+            n("m1_xt1", "Terminal", 210, 330, "1", { 端子排: "XT3", 功能: "M1 U 相" }, { attrs: { stripTag: { text: "XT3" } } }),
+            n("m1_xt2", "Terminal", 250, 330, "2", { 端子排: "XT3", 功能: "M1 V 相" }, { attrs: { stripTag: { text: "XT3" } } }),
+            n("m1_xt3", "Terminal", 290, 330, "3", { 端子排: "XT3", 功能: "M1 W 相" }, { attrs: { stripTag: { text: "XT3" } } }),
+            n("m1_xt4", "Terminal", 250, 480, "4", { 端子排: "XT3", 功能: "M1 PE" }, { attrs: { stripTag: { text: "XT3" } } }),
+            n("m1_motor", "Motor_3P", 220, 400, "M1", { 型号: "Y2-100L1-4", 功率: "2.2kW" }),
+            // ★ Round 6 需求 3：现场侧 PE 收口一律用接地端子（母排定义只在 380V 页）
+            n("m1_pe", "Ground_PE", 240, 530, "PE"),
+            n("m1_cbl", "Cable_Definition_Line", 100, 280, "-W2", {
+                显示设备标识符: "-W2", 规格型号: "4x2.5mm²", 额定电压: "0.6/1kV", 功能文本: "1# 水泵动力电缆",
+            }),
+            // 泵 2
+            n("m2_ip_l1", "InterruptionPoint", 570, 40, "L1", null, { dir: "bottom" }),
+            n("m2_ip_l2", "InterruptionPoint", 610, 40, "L2", null, { dir: "bottom" }),
+            n("m2_ip_l3", "InterruptionPoint", 650, 40, "L3", null, { dir: "bottom" }),
+            n("m2_km", "KM_Contactor_Main", 560, 130, "KM2", { 型号: "CJX2-1810", 额定电流: "18A" }),
+            n("m2_fr", "FR_ThermalRelay", 560, 240, "FR2", { 型号: "JR28-25", 额定电流: "16A" }),
+            n("m2_xt1", "Terminal", 570, 330, "1", { 端子排: "XT4", 功能: "M2 U 相" }, { attrs: { stripTag: { text: "XT4" } } }),
+            n("m2_xt2", "Terminal", 610, 330, "2", { 端子排: "XT4", 功能: "M2 V 相" }, { attrs: { stripTag: { text: "XT4" } } }),
+            n("m2_xt3", "Terminal", 650, 330, "3", { 端子排: "XT4", 功能: "M2 W 相" }, { attrs: { stripTag: { text: "XT4" } } }),
+            n("m2_xt4", "Terminal", 610, 480, "4", { 端子排: "XT4", 功能: "M2 PE" }, { attrs: { stripTag: { text: "XT4" } } }),
+            n("m2_motor", "Motor_3P", 580, 400, "M2", { 型号: "Y2-100L1-4", 功率: "2.2kW" }),
+            n("m2_pe", "Ground_PE", 600, 530, "PE"),
+            n("m2_cbl", "Cable_Definition_Line", 460, 280, "-W3", {
+                显示设备标识符: "-W3", 规格型号: "4x2.5mm²", 额定电压: "0.6/1kV", 功能文本: "2# 水泵动力电缆",
+            }),
+            // 热继电器辅助触点（关联参考演示：FR1/FR2 的 95-96 / 97-98 在此页）
+            n("m1_fr_nc", "FR_Contact_NC", 380, 240, "FR1", null),
+            n("m2_fr_no", "FR_Contact_NO", 760, 240, "FR2", null),
+        ],
+        edges: [
+            // 泵 1：中断点 → KM → FR → 端子 → 电缆 → 电机
+            w("m1_ip_l1", "out", "m1_km", "L1", "L1", "auto"),
+            w("m1_ip_l2", "out", "m1_km", "L2", "L2", "auto"),
+            w("m1_ip_l3", "out", "m1_km", "L3", "L3", "auto"),
+            w("m1_km", "T1", "m1_fr", "L1", "A111", "auto"),
+            w("m1_km", "T2", "m1_fr", "L2", "A112", "auto"),
+            w("m1_km", "T3", "m1_fr", "L3", "A113", "auto"),
+            w("m1_fr", "T1", "m1_xt1", "1", "A121", "auto"),
+            w("m1_xt1", "2", "m1_motor", "U", "A121", "auto"),
+            w("m1_fr", "T2", "m1_xt2", "1", "A122", "auto"),
+            w("m1_xt2", "2", "m1_motor", "V", "A122", "auto"),
+            w("m1_fr", "T3", "m1_xt3", "1", "A123", "auto"),
+            w("m1_xt3", "2", "m1_motor", "W", "A123", "auto"),
+            w("m1_motor", "PE", "m1_xt4", "1", "PE02", "auto"),
+            w("m1_xt4", "2", "m1_pe", "PE", "PE02", "auto"),
+            // 泵 2
+            w("m2_ip_l1", "out", "m2_km", "L1", "L1", "auto"),
+            w("m2_ip_l2", "out", "m2_km", "L2", "L2", "auto"),
+            w("m2_ip_l3", "out", "m2_km", "L3", "L3", "auto"),
+            w("m2_km", "T1", "m2_fr", "L1", "A211", "auto"),
+            w("m2_km", "T2", "m2_fr", "L2", "A212", "auto"),
+            w("m2_km", "T3", "m2_fr", "L3", "A213", "auto"),
+            w("m2_fr", "T1", "m2_xt1", "1", "A221", "auto"),
+            w("m2_xt1", "2", "m2_motor", "U", "A221", "auto"),
+            w("m2_fr", "T2", "m2_xt2", "1", "A222", "auto"),
+            w("m2_xt2", "2", "m2_motor", "V", "A222", "auto"),
+            w("m2_fr", "T3", "m2_xt3", "1", "A223", "auto"),
+            w("m2_xt3", "2", "m2_motor", "W", "A223", "auto"),
+            w("m2_motor", "PE", "m2_xt4", "1", "PE03", "auto"),
+            w("m2_xt4", "2", "m2_pe", "PE", "PE03", "auto"),
+        ],
+    },
+
+    // ═══════════ =SYS 主控系统 · 控制回路 ══════════════════════════════════
+    {
+        id: "demo-ctrl-loop", title: "控制回路与继电器", docType: "EFS1",
+        higher: "SYS", location: "ACB", pageIndex: 2,
+        pageType: "多线原理图 (交互式)", pageDesc: "24V 控制回路、中间继电器与接触器线圈",
+        sheetKind: "schematic",
+        frame: { title: "控制回路与继电器", description: "控制回路 / 继电器与接触器线圈", docNo: "HYS-CTRL-01" },
+        nodes: [
+            // ── 电源引入：中断点（顶部垂直向下）→ 端子 → 拐角 ──
+            //    ★ 规则：同电位挂**同一根母线**（T 节点分接），不再从一个端子端口拉 4 根线。
+            //    ★ Round 6 需求 6：+24V 已在 24V 页定义过 → 本页不再放电位定义点，
+            //      中断点直接落到端子上（少一个 PDP，两段导线合成一段纯竖直直线）。
+            n("k_ip_24", "InterruptionPoint", 100, 20, "+24V", null, { dir: "bottom" }),
+            n("k_xt1", "Terminal", 100, 110, "1", { 端子排: "XT1", 功能: "控制电源 +24V" }, { attrs: { stripTag: { text: "XT1" } } }),
+            n("k_c24", "Corner", 100, 150, "拐角", null, { dir: "topLeft" }),
+            n("k_ip_0v", "InterruptionPoint", 100, 180, "0V", null, { dir: "bottom" }),
+            n("k_xt2", "Terminal", 100, 230, "2", { 端子排: "XT1", 功能: "控制电源 0V" }, { attrs: { stripTag: { text: "XT1" } } }),
+            n("k_c0v", "Corner", 100, 430, "拐角", null, { dir: "topLeft" }),
+            // ── +24V 母线（y=160）：T 节点 dir=bottom ⇒ 分支口朝下；末端拐角 ──
+            n("k_t24_1", "TNode", 270, 150, "T", null, { dir: "bottom" }),
+            n("k_t24_2", "TNode", 390, 150, "T", null, { dir: "bottom" }),
+            n("k_t24_3", "TNode", 550, 150, "T", null, { dir: "bottom" }),
+            n("k_t24_4", "TNode", 670, 150, "T", null, { dir: "bottom" }),
+            n("k_c24e", "Corner", 830, 150, "拐角", null, { dir: "bottomLeft" }),
+            // ── 0V 母线（y=440）：T 节点 dir=top ⇒ 分支口朝上；末端拐角 ──
+            n("k_t0_1", "TNode", 270, 430, "T", null, { dir: "top" }),
+            n("k_t0_2", "TNode", 390, 430, "T", null, { dir: "top" }),
+            n("k_t0_3", "TNode", 550, 430, "T", null, { dir: "top" }),
+            n("k_t0_4", "TNode", 670, 430, "T", null, { dir: "top" }),
+            n("k_c0ve", "Corner", 910, 430, "拐角", null, { dir: "bottomRight" }),
+            // ── 泵 1 支路：KA1 触点 → KM1 线圈；指示灯独立一路 ──
+            n("k_ka1", "KA_Contact_NO", 260, 220, "KA1"),
+            n("k_km1", "KM_Contactor_Coil", 260, 300, "KM1", { 型号: "LC1D25", 线圈电压: "AC220V" }),
+            n("k_hl1", "PilotLight_Green", 380, 220, "HL1", { 颜色: "绿色", 工作电压: "DC24V" }),
+            // ── 泵 2 支路 ──
+            n("k_ka2", "KA_Contact_NO", 540, 220, "KA2"),
+            n("k_km2", "KM_Contactor_Coil", 540, 300, "KM2", { 型号: "LC1D25", 线圈电压: "AC220V" }),
+            n("k_hl2", "PilotLight_Yellow", 660, 220, "HL2", { 颜色: "黄色", 工作电压: "DC24V" }),
+            // ── 报警支路：KA3 触点 → 声光报警（喇叭左右端口，故水平进线）──
+            n("k_ka3", "KA_Contact_NO", 820, 220, "KA3"),
+            n("k_ha", "Horn_Sounder", 860, 300, "HA1", { 型号: "AD16-22SM", 电压: "DC24V" }),
+        ],
+        edges: [
+            // 电源引入链（全部沿端口轴向：中断点 right 出 → 端子 vertical 穿过 → 拐角转 90°）
+            w("k_ip_24", "out", "k_xt1", "1", "P24-1", "auto"),
+            w("k_xt1", "2", "k_c24", "1", "P24-3", "auto"),
+            w("k_ip_0v", "out", "k_xt2", "1", "N24-1", "auto"),
+            w("k_xt2", "2", "k_c0v", "1", "N24-2", "auto"),
+            // +24V 母线：拐角 → T 节点逐级右行 → 末端拐角
+            ...busEdges("k_c24", "2", "k_c24e", "1",
+                ["k_t24_1", "k_t24_2", "k_t24_3", "k_t24_4"], "P24"),
+            // 0V 母线：拐角 → T 节点逐级右行 → 末端拐角
+            ...busEdges("k_c0v", "2", "k_c0ve", "1",
+                ["k_t0_1", "k_t0_2", "k_t0_3", "k_t0_4"], "N24"),
+            // 泵 1：+24V T 节点 → 触点 → 线圈 → 0V T 节点；指示灯同电位另起一路
+            w("k_t24_1", "3", "k_ka1", "13", "C101", "auto"),
+            w("k_ka1", "14", "k_km1", "A1", "C102", "auto"),
+            w("k_km1", "A2", "k_t0_1", "3", "N01", "auto"),
+            w("k_t24_2", "3", "k_hl1", "X1", "C103", "auto"),
+            w("k_hl1", "X2", "k_t0_2", "3", "N02", "auto"),
+            // 泵 2
+            w("k_t24_3", "3", "k_ka2", "13", "C201", "auto"),
+            w("k_ka2", "14", "k_km2", "A1", "C202", "auto"),
+            w("k_km2", "A2", "k_t0_3", "3", "N03", "auto"),
+            w("k_t24_4", "3", "k_hl2", "X1", "C203", "auto"),
+            w("k_hl2", "X2", "k_t0_4", "3", "N04", "auto"),
+            // 报警：触点竖下 → 水平进喇叭 → 竖下回 0V 母线末端拐角
+            w("k_c24e", "2", "k_ka3", "13", "C301", "auto"),
+            w("k_ka3", "14", "k_ha", "1", "C302", [[840, 330]]),
+            w("k_ha", "2", "k_c0ve", "2", "N05", "auto"),
+        ],
+    },
+
+    // ═══════════ =SYS 主控系统 · PLC 硬件总览 ══════════════════════════════
+    {
+        id: "demo-plc-overview", title: "PLC 硬件总览", docType: "EFA1",
+        higher: "SYS", location: "ACB", pageIndex: 1,
+        pageType: "PLC 总览", pageDesc: "PLC 机架、电源模块与本机扩展模块总览",
+        sheetKind: "schematic",
+        frame: { title: "PLC 硬件总览", description: "PLC 机架 / 电源模块 / 本机扩展模块", docNo: "HYS-PLC-01" },
+        //  ★ Round 4 需求：「元件必须形成回路，不允许导线共线」+ 两条补充规则。
+        //    旧版两处硬伤：
+        //      ① **同一端口挂两根线**（PS1 的 L+ / M 既进 +24V/0V，又出线去 CPU）——
+        //         两根线从同一个顶端口出发，几何上必然有一段重叠 → 共线 9 处；
+        //      ② 全页交给 manhattan 路由器（为每个元件让净空），短连接被折出小台阶，
+        //         多条台阶落在同一列 x=290 上 → 又是共线。
+        //  ★ Round 5 需求 8：「PLC 硬件总览中，竟然有分布式 PLC 输入、输出点」——
+        //    旧版在机架右侧摆了 DI-1 / DQ-1 / AI-1 / AQ-1 四个 **PLC_Distributed_\***
+        //    模块（SYMBOL_DEFS 里 plcConfig.isDistributed = true），可本页是**单机架总览**，
+        //    不该出现分布式从站 → 四个模块整体移除，只保留 CPU + 本机扩展模块（EM-1）。
+        //  ★ Round 5 需求 2 / 4：本页四条进线（+24V / 0V / L1 / N）全部改为
+        //    「跨页中断点（dir=bottom，在顶部垂直向下）+ 电位定义点（PDP）」，
+        //    由 updatePotentialPoint 按电位名着色（+24V 红 / 0V 青 / L1 黄 / N 黑）。
+        //    新版硬规则（与全工程其余页一致）：
+        //      ① **一个端口最多挂两根线**：PDP 的电位连接点串在进线上（中断点→PDP→元件）；
+        //      ② **端口方向 ↔ 导线走向一致**：中断点全部 dir=bottom（垂直出线）、
+        //         PS1 顶端口垂直进线、CPU 左侧 L/N 水平进线 —— 见下方各线的端点段；
+        //      ③ **全页锁定正交走线**：每根线给出显式折点，路径可预期、可回归，
+        //         拐点全部落在「元件与元件之间的空档」里，不穿本体、互不共线。
+        nodes: [
+            // ── +24V / 0V 进线（跨页中断点：在顶部、垂直向下）──
+            //   ★ 相邻中断点**错行**摆放（+24V@y40 / 0V@y20、L1@y40 / N@y20），
+            //     否则两枚中断点的 label + 跨页参考文字会挤在同一行互相压字。
+            n("p_ip_24", "InterruptionPoint", 60, 40, "+24V", null, { dir: "bottom" }),
+            n("p_ip_0v", "InterruptionPoint", 90, 20, "0V", null, { dir: "bottom" }),
+            n("p_pdp_24", "Potential_Definition_Point", 60, 110, "+24V", {
+                电位名称: "+24V", 电压等级: "DC24V", 导线截面: "1.5mm²", 导线颜色: "RD",
+            }),
+            n("p_pdp_0v", "Potential_Definition_Point", 90, 60, "0V", {
+                电位名称: "0V", 电压等级: "DC24V", 导线截面: "1.5mm²", 导线颜色: "BU",
+            }),
+            n("p_pwr", "PLC_Power", 60, 180, "PS1", { 型号: "PM207 24V/3A" }),
+            // ── AC 供电进线：L1 / N（跨页中断点：在顶部、垂直向下）──
+            n("p_ip_l", "InterruptionPoint", 200, 40, "L1", null, { dir: "bottom" }),
+            n("p_ip_n", "InterruptionPoint", 240, 20, "N", null, { dir: "bottom" }),
+            n("p_pdp_l", "Potential_Definition_Point", 200, 405, "L1", {
+                电位名称: "L1", 电压等级: "AC220V", 导线截面: "2.5mm²", 导线颜色: "YE",
+            }),
+            n("p_pdp_n", "Potential_Definition_Point", 240, 415, "N", {
+                电位名称: "N", 电压等级: "AC220V", 导线截面: "2.5mm²", 导线颜色: "BU",
+            }),
+            // ── 机架：CPU + 本机扩展模块（★ 需求 8：不得出现「分布式」IO 模块）──
+            n("p_cpu", "PLC_CPU_SR30", 300, 240, "PLC1", { 型号: "6ES7288-1SR30-0AA1" }),
+            n("p_em", "PLC_EM_AE08", 460, 240, "EM-1", { 型号: "6ES7288-3AE08-0AA0" }),
+        ],
+        edges: [
+            // ① +24V / 0V：中断点 → 电位定义点 → PS1 顶端口。
+            //    x=70 / x=100 两列各自纯竖直，全程零拐点、零交叉。
+            w("p_ip_24", "out", "p_pdp_24", "1", "P24", "auto"),
+            w("p_pdp_24", "1", "p_pwr", "L+", "P24-1", "auto"),
+            w("p_ip_0v", "out", "p_pdp_0v", "1", "0V", "auto"),
+            w("p_pdp_0v", "1", "p_pwr", "M", "0V-1", "auto"),
+            // ② L1 / N：中断点 → 电位定义点 → CPU 左侧 L / N 端口。
+            //    x=210 竖线落 L 端口同一高度（y=420）、x=240 竖线落 N 端口（y=430），
+            //    于是两段末端都是纯水平直插，互不共线。
+            w("p_ip_l", "out", "p_pdp_l", "1", "L1", "auto"),
+            w("p_pdp_l", "1", "p_cpu", "L", "L1-1", "auto"),
+            w("p_ip_n", "out", "p_pdp_n", "1", "N", "auto"),
+            w("p_pdp_n", "1", "p_cpu", "N", "N-1", "auto"),
+            // ③ 背板总线：CPU 右侧 1L → EM 左侧 L（两者相对高度同为 +40 → 纯水平直线）
+            w("p_cpu", "1L", "p_em", "L", "BUS-1", "auto"),
+        ],
+    },
+
+    // ═══════════ =SYS 主控系统 · PLC 数字量输入 ════════════════════════════
+    //  ★ Round 4 需求：「元件必须形成回路，不允许导线共线」。
+    //    旧版把 SB1→SB2→SL1→SL2 串在同一条 +24V 直线上（不是回路），4 条信号线又
+    //    在 PLC 侧叠进同一条竖直通道 → 共线。
+    //    新版三条硬规则：
+    //      ① **回路**：+24V 母线 → 每台器件一条独立支线 → 器件 → 端子 → PLC 输入；
+    //                 PLC 公共端 1M → 0V 中断点，回路闭合；
+    //      ② **不共线**：把 4 台器件的**底端口 y 与 PLC 的 DI 端口 y 逐一对齐**
+    //                 （240/250/260/270），信号线全部退化成一条条水平直线，
+    //                 几何上不可能有两条重叠；
+    //      ③ **不交叉**：母线支线（竖直）全部落在信号线之上（y ≤ 210 < 240），
+    //                 0V 下行线（x=800）落在信号线左侧通道且止于 y=230，都不与信号线相遇。
+    //    弯折全部交给「T 节点 / 拐角」符号承担 —— 每根导线都是两端口间的直线，
+    //    连 manhattan 路由器也无从"另辟蹊径"。
+    {
+        id: "demo-plc-di", title: "PLC 数字量输入接线图", docType: "EFS1",
+        higher: "SYS", location: "ACB", pageIndex: 3,
+        pageType: "多线原理图 (交互式)", pageDesc: "按钮 / 液位开关 / 热继电器触点到 PLC 数字量输入",
+        sheetKind: "schematic",
+        frame: { title: "PLC 数字量输入接线图", description: "数字量输入 / 多线原理图", docNo: "HYS-DI-01" },
+        nodes: [
+            // ── 电源引入（跨页中断点 + 电位参考点）★ 中断点 dir=bottom：在顶部、垂直向下 ──
+            ...ipIn("d_ip_24", 40, 40, "+24V", 110, "d_pdp_24", "1", "P24"),
+            n("d_ip_0v", "InterruptionPoint", 790, 40, "0V", null, { dir: "bottom" }),
+            n("d_pdp_24", "Potential_Definition_Point", 140, 95, "+24V", {
+                电位名称: "+24V", 电压等级: "DC24V", 导线截面: "1.5mm²", 导线颜色: "RD",
+            }),
+            // ── 控制器 ──
+            n("d_cpu", "PLC_CPU_SR30", 810, 190, "PLC1", { 型号: "6ES7288-1SR30-0AA1" }),
+            // ── 现场器件：底端口 y = 240/250/260/270，与 DI0.0~DI0.3 逐一对齐 ──
+            n("d_sb1", "Button_NO", 610, 180, "SB1", { 功能: "启动" }),
+            n("d_sb2", "Button_NC", 500, 190, "SB2", { 功能: "停止" }),
+            n("d_sl1", "Switch_Selector_V", 390, 200, "SL1", { 功能: "液位低" }),
+            n("d_sl2", "Switch_Selector_V", 280, 210, "SL2", { 功能: "液位高" }),
+            // ── +24V 母线分支：T 节点（下分支）+ 末端拐角 ──
+            n("d_t2", "TNode", 510, 100, "T"),
+            n("d_t3", "TNode", 400, 100, "T"),
+            n("d_t4", "TNode", 290, 100, "T"),
+            n("d_cn1", "Corner", 630, 100, "拐角", null, { dir: "bottomLeft" }),
+            // ── 0V 下行拐角（进上 → 出右）──
+            n("d_cn2", "Corner", 790, 220, "拐角", null, { dir: "topLeft" }),
+            // ── 信号端子（水平穿线：器件 → 端子 → PLC）──
+            n("d_xt1", "Terminal", 690, 230, "1", { 端子排: "XT2", 功能: "SB1 启动" }, { dir: "horizontal" }),
+            n("d_xt2", "Terminal", 590, 240, "2", { 端子排: "XT2", 功能: "SB2 停止" }, { dir: "horizontal" }),
+            n("d_xt3", "Terminal", 470, 250, "3", { 端子排: "XT2", 功能: "SL1 液位低" }, { dir: "horizontal" }),
+            n("d_xt4", "Terminal", 360, 260, "4", { 端子排: "XT2", 功能: "SL2 液位高" }, { dir: "horizontal" }),
+        ],
+        edges: [
+            // ① +24V 电位母线：中断点 → 电位参考点 → T 节点逐级右行 → 末端拐角
+            //   ★ 中断点→电位参考点这一段已由 ipIn() 产出（显式折点「先竖后横」，
+            //     锁定方向），此处**不得**再重复定义，否则 d_ip_24.out 会挂 2 根导线、
+            //     d_pdp_24.1 会挂 3 根（超出「一个端口最多 2 根」的硬规则）。
+            w("d_pdp_24", "1", "d_t4", "1", "P24-1", "auto"),
+            w("d_t4", "2", "d_t3", "1", "P24-2", "auto"),
+            w("d_t3", "2", "d_t2", "1", "P24-3", "auto"),
+            w("d_t2", "2", "d_cn1", "1", "P24-4", "auto"),
+            // ② 母线 → 每台器件一条独立竖直支线（并联，绝不串联）
+            w("d_cn1", "2", "d_sb1", "13", "P24-SB1", "auto"),
+            w("d_t2", "3", "d_sb2", "11", "P24-SB2", "auto"),
+            w("d_t3", "3", "d_sl1", "13", "P24-SL1", "auto"),
+            w("d_t4", "3", "d_sl2", "13", "P24-SL2", "auto"),
+            // ③ 信号回路：器件 → 端子 → PLC 输入（四条互不平行的水平直线）
+            w("d_sb1", "14", "d_xt1", "1", "I0.0", "auto"),
+            w("d_xt1", "2", "d_cpu", "DI0.0", "I0.0", "auto"),
+            w("d_sb2", "12", "d_xt2", "1", "I0.1", "auto"),
+            w("d_xt2", "2", "d_cpu", "DI0.1", "I0.1", "auto"),
+            w("d_sl1", "14", "d_xt3", "1", "I0.2", "auto"),
+            w("d_xt3", "2", "d_cpu", "DI0.2", "I0.2", "auto"),
+            w("d_sl2", "14", "d_xt4", "1", "I0.3", "auto"),
+            w("d_xt4", "2", "d_cpu", "DI0.3", "I0.3", "auto"),
+            // ④ 公共端：0V 自上而下 → 拐角 → PLC 1M（回路闭合）
+            w("d_ip_0v", "out", "d_cn2", "1", "0V", "auto"),
+            w("d_cn2", "2", "d_cpu", "1M", "0V", "auto"),
+        ],
+    },
+
+    // ═══════════ =SYS 主控系统 · PLC 数字量输出 ════════════════════════════
+    //  ★ Round 4 同款改造：旧版 4 只继电器线圈串在同一条 +24V 直线上、5 条输出线
+    //    在 PLC 侧共线。新版：
+    //      · 回路 = +24V → PLC 1L（输出公共端）→ Q0.x → 线圈 A1 → 线圈 A2 → 端子 → 0V；
+    //      · 线圈沿对角线阶梯排布，输出线拐点 x 与 0V 汇流竖线全部错开，无共线无交叉。
+    {
+        id: "demo-plc-dq", title: "PLC 数字量输出接线图", docType: "EFS1",
+        higher: "SYS", location: "ACB", pageIndex: 4,
+        pageType: "多线原理图 (交互式)", pageDesc: "PLC 数字量输出到中间继电器与指示灯",
+        sheetKind: "schematic",
+        frame: { title: "PLC 数字量输出接线图", description: "数字量输出 / 多线原理图", docNo: "HYS-DQ-01" },
+        nodes: [
+            n("q_ip_24", "InterruptionPoint", 60, 60, "+24V", null, { dir: "bottom" }),
+            n("q_pdp_24", "Potential_Definition_Point", 60, 110, "+24V", {
+                电位名称: "+24V", 电压等级: "DC24V", 导线截面: "1.5mm²", 导线颜色: "RD",
+            }),
+            n("q_ip_0v", "InterruptionPoint", 790, 60, "0V", null, { dir: "bottom" }),
+            n("q_cpu", "PLC_CPU_SR30", 100, 190, "PLC1", { 型号: "6ES7288-1SR30-0AA1" }),
+            // 输出负载（阶梯错位）
+            n("q_ka1", "KA_Relay_Coil", 700, 140, "KA1", { 型号: "MY4N-J", 线圈电压: "DC24V" }),
+            n("q_ka2", "KA_Relay_Coil", 700, 230, "KA2", { 型号: "MY4N-J", 线圈电压: "DC24V" }),
+            n("q_ka3", "KA_Relay_Coil", 700, 320, "KA3", { 型号: "MY4N-J", 线圈电压: "DC24V" }),
+            n("q_hl", "PilotLight_Red", 700, 500, "HL3", { 颜色: "红色", 工作电压: "DC24V" }),
+            // 0V 汇流：T 节点（左分支）+ 末端拐角
+            n("q_t1", "TNode", 790, 190, "T", null, { dir: "left" }),
+            n("q_t2", "TNode", 790, 280, "T", null, { dir: "left" }),
+            n("q_t3", "TNode", 790, 370, "T", null, { dir: "left" }),
+            n("q_cn1", "Corner", 790, 550, "拐角", null, { dir: "topRight" }),
+            // 端子（水平穿线：线圈回线 → 端子 → 0V 汇流）
+            n("q_xt1", "Terminal", 740, 190, "1", { 端子排: "XT3", 功能: "KA1 回线" }, { dir: "horizontal" }),
+            n("q_xt2", "Terminal", 740, 280, "2", { 端子排: "XT3", 功能: "KA2 回线" }, { dir: "horizontal" }),
+            n("q_xt3", "Terminal", 740, 370, "3", { 端子排: "XT3", 功能: "KA3 回线" }, { dir: "horizontal" }),
+            n("q_xt4", "Terminal", 740, 550, "4", { 端子排: "XT3", 功能: "HL3 回线" }, { dir: "horizontal" }),
+        ],
+        edges: [
+            // ① +24V → PLC 输出公共端 1L（输出回路的电源侧）
+            w("q_ip_24", "out", "q_pdp_24", "1", "P24", "auto"),
+            w("q_pdp_24", "1", "q_cpu", "1L", "P24-1", [[240, 125], [240, 230]]),
+            // ② Q0.x → 负载（各自独立，绝不串联）
+            w("q_cpu", "Q0.0", "q_ka1", "A1", "Q0.0", [[660, 240], [660, 140]]),
+            w("q_cpu", "Q0.1", "q_ka2", "A1", "Q0.1", [[680, 250], [680, 230]]),
+            w("q_cpu", "Q0.2", "q_ka3", "A1", "Q0.2", [[640, 260], [640, 320]]),
+            w("q_cpu", "Q0.3", "q_hl", "X1", "Q0.3", [[620, 270], [620, 500]]),
+            // ③ 负载回线 → 端子 → 0V 汇流（回路闭合）
+            w("q_ka1", "A2", "q_xt1", "1", "N1", "auto"),
+            w("q_xt1", "2", "q_t1", "3", "N1", "auto"),
+            w("q_ka2", "A2", "q_xt2", "1", "N2", "auto"),
+            w("q_xt2", "2", "q_t2", "3", "N2", "auto"),
+            w("q_ka3", "A2", "q_xt3", "1", "N3", "auto"),
+            w("q_xt3", "2", "q_t3", "3", "N3", "auto"),
+            w("q_hl", "X2", "q_xt4", "1", "N4", "auto"),
+            w("q_xt4", "2", "q_cn1", "2", "N4", "auto"),
+            // ④ 0V 汇流竖线
+            w("q_ip_0v", "out", "q_t1", "1", "0V", "auto"),
+            w("q_t1", "2", "q_t2", "1", "0V-1", "auto"),
+            w("q_t2", "2", "q_t3", "1", "0V-2", "auto"),
+            w("q_t3", "2", "q_cn1", "1", "0V-3", "auto"),
+        ],
+    },
+
+    // ═══════════ =SYS 主控系统 · PLC 模拟量输入 ════════════════════════════
+    //  ★ Round 4 同款改造：旧版 4 台变送器的 L+ 首尾相接（串联），且没有 M 回流。
+    //    新版：
+    //      · +24V 母线（T 节点 + 末端拐角）→ 每台变送器 L+ 各一路独立支线；
+    //      · 每台变送器 M → 0V 汇流母线（顶部），供电回路闭合；
+    //      · S+ → 信号端子 → EM 模拟量输入；
+    //      · 变送器沿对角线阶梯错位，母线支线 / M 回流 / 信号线三套走线的 x 通道全部错开。
+    {
+        id: "demo-plc-ai", title: "PLC 模拟量输入接线图", docType: "EFS1",
+        higher: "SYS", location: "ACB", pageIndex: 5,
+        pageType: "多线原理图 (交互式)", pageDesc: "压力 / 流量 / 液位变送器到 PLC 模拟量输入",
+        sheetKind: "schematic",
+        frame: { title: "PLC 模拟量输入接线图", description: "模拟量输入 / 多线原理图", docNo: "HYS-AI-01" },
+        nodes: [
+            //  ★ 需求 4：中断点一律 dir=bottom（在顶部、垂直向下），且各自对准下方 T 节点的
+            //    左侧分支口，形成两段纯竖直的引入线（+24V → a_t1 / 0V → a_tn1）。
+            n("a_ip_24", "InterruptionPoint", 220, 20, "+24V", null, { dir: "bottom" }),
+            n("a_ip_0v", "InterruptionPoint", 358, 10, "0V", null, { dir: "bottom" }),
+            n("a_pdp_24", "Potential_Definition_Point", 220, 70, "+24V", {
+                电位名称: "+24V", 电压等级: "DC24V", 导线截面: "1.5mm²", 导线颜色: "RD",
+            }),
+            n("a_em", "PLC_EM_AE08", 780, 130, "EM-1", { 型号: "6ES7288-3AE08-0AA0" }),
+            // 现场变送器（阶梯错位：右上 → 左下）
+            n("a_pt1", "Transmitter_4Wire", 610, 200, "PT1", { 功能: "出口压力", 信号输出: "4-20mA" }),
+            n("a_pt2", "Transmitter_4Wire", 480, 280, "PT2", { 功能: "管网压力", 信号输出: "4-20mA" }),
+            n("a_ft", "Transmitter_4Wire", 350, 360, "FT1", { 功能: "瞬时流量", 信号输出: "4-20mA" }),
+            n("a_lt", "Transmitter_Temp_2Wire", 220, 440, "LT1", { 功能: "水池液位", 信号输出: "4-20mA" }),
+            // +24V 母线分支
+            n("a_t1", "TNode", 230, 100, "T"),
+            n("a_t2", "TNode", 355, 100, "T"),
+            n("a_t3", "TNode", 485, 100, "T"),
+            n("a_cn1", "Corner", 615, 100, "拐角", null, { dir: "bottomLeft" }),
+            // 0V 汇流（顶部）：T 节点 + 末端拐角
+            //   ★ 规则①（同电位挂同一根导线）：三台变送器的 M 回流**同电位**，
+            //     必须共用一条 0V 母线，靠 T 节点分接 —— 每台各拉一条独立回线时，
+            //     三条同电位线会在 y=88/98 处互相交叉（探针报"同电位交叉"）。
+            //   ★ T 节点的落点直接对准各变送器 M 端口的 x（378 / 508 / 638），
+            //     于是三条回流全是**竖直直线**，彼此平行、永不交叉。
+            n("a_tn1", "TNode", 368, 50, "T"),
+            n("a_tn2", "TNode", 498, 50, "T"),
+            n("a_cn2", "Corner", 628, 50, "拐角", null, { dir: "bottomLeft" }),
+            // 信号端子（水平穿线：变送器 → 端子 → EM）
+            n("a_xt1", "Terminal", 710, 190, "1", { 端子排: "XT4", 功能: "PT1 信号" }, { dir: "horizontal" }),
+            n("a_xt2", "Terminal", 690, 270, "2", { 端子排: "XT4", 功能: "PT2 信号" }, { dir: "horizontal" }),
+            n("a_xt3", "Terminal", 570, 350, "3", { 端子排: "XT4", 功能: "FT1 信号" }, { dir: "horizontal" }),
+            n("a_xt4", "Terminal", 500, 430, "4", { 端子排: "XT4", 功能: "LT1 信号" }, { dir: "horizontal" }),
+        ],
+        edges: [
+            // ① +24V 母线：每台变送器 L+ 各一路独立支线
+            w("a_ip_24", "out", "a_pdp_24", "1", "P24", "auto"),
+            w("a_pdp_24", "1", "a_t1", "1", "P24-1", "auto"),
+            w("a_t1", "2", "a_t2", "1", "P24-2", "auto"),
+            w("a_t2", "2", "a_t3", "1", "P24-3", "auto"),
+            w("a_t3", "2", "a_cn1", "1", "P24-4", "auto"),
+            w("a_cn1", "2", "a_pt1", "L+", "P24-PT1", "auto"),
+            w("a_t3", "3", "a_pt2", "L+", "P24-PT2", "auto"),
+            w("a_t2", "3", "a_ft", "L+", "P24-FT1", "auto"),
+            w("a_t1", "3", "a_lt", "+", "P24-LT1", "auto"),
+            // ② 仪表电源回流：M → 0V 汇流母线（同电位共用一根母线，T 节点分接）
+            //   ★ 母线落点对准各变送器 M 端口 x → 三条回流都是竖直直线，
+            //     平行不交叉；各自只与 +24V 母线（异电位）相交一次，符合 EPLAN 规范。
+            w("a_ip_0v", "out", "a_tn1", "1", "0V", "auto"),
+            w("a_tn1", "2", "a_tn2", "1", "0V-1", "auto"),
+            w("a_tn2", "2", "a_cn2", "1", "0V-2", "auto"),
+            w("a_tn1", "3", "a_ft", "M", "N-FT1", "auto"),
+            w("a_tn2", "3", "a_pt2", "M", "N-PT2", "auto"),
+            w("a_cn2", "2", "a_pt1", "M", "N-PT1", "auto"),
+            // ③ 信号回路：变送器 → 端子 → EM 模拟量输入
+            w("a_pt1", "S+", "a_xt1", "1", "AI1+", "auto"),
+            w("a_xt1", "2", "a_em", "AIW16+", "AI1+", "auto"),
+            w("a_pt2", "S+", "a_xt2", "1", "AI2+", "auto"),
+            w("a_xt2", "2", "a_em", "AIW18+", "AI2+", [[740, 280], [740, 220]]),
+            w("a_ft", "S+", "a_xt3", "1", "AI3+", "auto"),
+            w("a_xt3", "2", "a_em", "AIW20+", "AI3+", [[755, 360], [755, 270]]),
+            w("a_lt", "-", "a_xt4", "1", "AI4+", "auto"),
+            w("a_xt4", "2", "a_em", "AIW22+", "AI4+", [[770, 440], [770, 290]]),
+        ],
+    },
+
+    // ═══════════ =SYS 主控系统 · PLC 模拟量输出 ════════════════════════════
+    //  ★ Round 4 同款改造：模拟量模块在左、负载在右，形成
+    //    EM 模拟量输出 → 端子 → 变频器 AI1 / 比例阀 A2，+24V → 负载 A1 的完整回路。
+    {
+        id: "demo-plc-aq", title: "PLC 模拟量输出接线图", docType: "EFS1",
+        higher: "SYS", location: "ACB", pageIndex: 6,
+        pageType: "多线原理图 (交互式)", pageDesc: "PLC 模拟量输出到变频器频率给定与比例调节阀",
+        sheetKind: "schematic",
+        frame: { title: "PLC 模拟量输出接线图", description: "模拟量输出 / 多线原理图", docNo: "HYS-AQ-01" },
+        nodes: [
+            n("o_ip_24", "InterruptionPoint", 60, 60, "+24V", null, { dir: "bottom" }),
+            n("o_ip_0v", "InterruptionPoint", 60, 180, "0V", null, { dir: "bottom" }),
+            n("o_pdp_24", "Potential_Definition_Point", 60, 110, "+24V", {
+                电位名称: "+24V", 电压等级: "DC24V", 导线截面: "1.5mm²", 导线颜色: "RD",
+            }),
+            n("o_em", "PLC_EM_AE08", 110, 150, "EM-1", { 型号: "6ES7288-3AE08-0AA0" }),
+            n("o_vf", "VF", 400, 180, "VF1", { 型号: "ACS510-01-031A-4", 额定功率: "15kW" }),
+            n("o_valve", "Solenoid_Valve", 700, 400, "EV1", { 型号: "2W-160-15", 电压: "DC24V" }),
+            n("o_t1", "TNode", 220, 60, "T"),
+            n("o_xt1", "Terminal", 270, 210, "1", { 端子排: "XT5", 功能: "AQ1+ 频率给定" }, { dir: "horizontal" }),
+            n("o_xt2", "Terminal", 310, 230, "2", { 端子排: "XT5", 功能: "AQ2+ 阀位给定" }, { dir: "horizontal" }),
+        ],
+        edges: [
+            // ① +24V 分配：变频器控制电源 + 比例阀线圈
+            w("o_ip_24", "out", "o_pdp_24", "1", "P24", "auto"),
+            w("o_pdp_24", "1", "o_t1", "1", "P24-1", "auto"),
+            w("o_t1", "3", "o_vf", "+24V", "P24-VF", [[230, 190]]),
+            w("o_t1", "2", "o_valve", "A1", "P24-EV", [[640, 70], [640, 400]]),
+            // ② 模拟量输出 → 端子 → 负载
+            w("o_em", "AIW24+", "o_xt1", "1", "AQ1+", "auto"),
+            w("o_xt1", "2", "o_vf", "AI1", "AQ1+", [[370, 220], [370, 290]]),
+            w("o_em", "AIW26+", "o_xt2", "1", "AQ2+", "auto"),
+            w("o_xt2", "2", "o_valve", "A2", "AQ2+", [[340, 240], [340, 460]]),
+            // ③ 模块参考电位（中断点出线口与 M 端口同高 → 一条水平直线）
+            w("o_ip_0v", "out", "o_em", "M", "0V", [[70, 200]]),
+        ],
+    },
+
+    // ═══════════ 安装板布局 ═════════════════════════════════════════════════
+    {
+        id: "demo-panel-acb", title: "恒压供水控制柜安装板布置", docType: "Plate",
+        higher: "SYS", location: "ACB", pageIndex: 7,
+        pageType: "安装板布局", pageDesc: "控制柜内器件物理布置图（柜内安装板 + 前面板）", sheetKind: "graphic",
+        frame: { title: "恒压供水控制柜安装板布置", description: "2D 安装板布局 / 柜内底板 + 前面板", docNo: "HYS-PL-01" },
+        //  ★ Round 5 需求 5：「公共电源配电箱，按钮、灯等图形符号必须安装在前面板」。
+        //    旧版把 HL1~HL3 / SB1 / SB2 / SA1 / XS1 与柜内元件一起摆在**安装底板**上，
+        //    物理上是错的（这些是面板操作件，装在柜门上）。新版把布局页一分为二：
+        //      · 上半区 = 柜内安装底板（800×360）：QF / PS / PLC / KM / FR / 端子 / 导轨 / 线槽；
+        //      · 下半区 = 前面板（门板 Panel_Door，800×300）：HL / SB / SA / XS。
+        //    Panel_Backplate / Panel_Door 的本体已改为跟随节点尺寸（refWidth/refHeight），
+        //    因此可以用 { width, height } 覆盖成条状区域，两者互不压盖。
+        nodes: [
+            // ── 柜内安装板（上半区 800×360）──
+            n("bp1", "Panel_Backplate", 100, 40, "底板 800×600", null, { width: 800, height: 360 }),
+            n("cd1", "Panel_CableDuct", 140, 60, "线槽"),
+            n("dr1", "Panel_DinRail", 140, 105, "导轨"),
+            n("g_qf1", "Graph_Breaker_3P", 170, 125, "QF1", { 型号: "NSX100F" }),
+            n("g_qf2", "Graph_Breaker_2P", 290, 125, "QF2", { 型号: "iC65N-C16" }),
+            n("g_ps", "Graph_PowerSupply_SITOP", 380, 127, "PS1", { 型号: "S8VK-C12024" }),
+            n("g_plc", "Graph_PLC_ST40", 500, 123, "PLC1", { 型号: "S7-200 SMART" }),
+            n("g_km1", "Graph_KM_Contactor", 630, 128, "KM1", { 型号: "LC1D25" }),
+            n("g_km2", "Graph_KM_Contactor", 700, 128, "KM2", { 型号: "LC1D25" }),
+            n("g_xt1", "Graph_Terminal", 640, 149, "XT1", null),
+            n("g_xt2", "Graph_Terminal", 660, 149, "XT2", null),
+            n("g_xt3", "Graph_Terminal_PE", 680, 146, "PE", null),
+            n("g_fr1", "Graph_FR_ThermalRelay", 630, 190, "FR1", { 型号: "JR28-25" }),
+            n("g_fr2", "Graph_FR_ThermalRelay", 700, 190, "FR2", { 型号: "JR28-25" }),
+            n("cd2", "Panel_CableDuct", 140, 300, "线槽"),
+            n("dr2", "Panel_DinRail", 140, 345, "导轨"),
+            // ── ★ 需求 5：前面板（门板）—— 按钮 / 指示灯 / 旋钮 / 插座一律装在这里 ──
+            n("door1", "Panel_Door", 100, 430, "控制柜前面板", null, { width: 800, height: 300 }),
+            n("g_hl1", "Graph_PilotLight_Green", 200, 545, "HL1", null),
+            n("g_hl2", "Graph_PilotLight_Yellow", 260, 545, "HL2", null),
+            n("g_hl3", "Graph_PilotLight_Red", 320, 545, "HL3", null),
+            n("g_sb1", "Graph_Button_NO", 400, 545, "SB1", null),
+            n("g_sb2", "Graph_Button_NC", 470, 545, "SB2", null),
+            n("g_sa1", "Graph_Switch_Selector", 550, 545, "SA1", null),
+            n("g_socket", "Graph_Socket", 660, 545, "XS1", null),
+        ],
+        edges: [],
+    },
+    {
+        id: "demo-panel-pump", title: "泵房现场安装板布置", docType: "Plate",
+        higher: "SYS", location: "PUMP", pageIndex: 2,
+        pageType: "安装板布局", pageDesc: "泵房现场操作柱与仪表布置图", sheetKind: "graphic",
+        frame: { title: "泵房现场安装板布置", description: "2D 安装板布局 / 现场器件", docNo: "HYS-PL-02" },
+        nodes: [
+            n("bp2", "Panel_Backplate", 100, 40, "现场操作柱底板"),
+            n("cd3", "Panel_CableDuct", 140, 90, "线槽"),
+            n("cd4", "Panel_CableDuct", 140, 540, "线槽"),
+            n("dr3", "Panel_DinRail", 140, 180, "导轨"),
+            n("ph1", "Physical_Transmitter_Temp", 200, 430, "PT1", { 型号: "4-20mA 压力变送器" }),
+            n("ph2", "Physical_Transmitter_Temp", 300, 430, "PT2", { 型号: "4-20mA 压力变送器" }),
+            n("ph3", "Physical_Transmitter_Temp", 400, 430, "FT1", { 型号: "4-20mA 流量计" }),
+            n("psw1", "Graph_Switch_Selector", 500, 430, "SA1", null),
+            n("pbt1", "Graph_Button_EStop", 590, 434, "SB0", null),
+            n("pgm1", "Graph_Breaker_1P", 660, 140, "QF11", null),
+            n("pgm2", "Graph_Breaker_1P", 720, 140, "QF12", null),
+        ],
+        edges: [],
+    },
+
+    // ═══════════ 端子 / 结构报表 ═══════════════════════════════════════════
+    {
+        id: "demo-sys-term", title: "端子排总览", docType: "Terminals",
+        higher: "SYS", location: "ACB", pageIndex: 8,
+        pageType: "报表", pageDesc: "端子排总览表", sheetKind: "schematic",
+        tableForm: "Table_TerminalStripOverview", nodes: [], edges: [],
+    },
+    {
+        id: "demo-sys-termdiag", title: "端子图表", docType: "Terminals",
+        higher: "SYS", location: "ACB", pageIndex: 9,
+        pageType: "报表", pageDesc: "端子接线图表", sheetKind: "schematic",
+        tableForm: "Table_TerminalDiagram", nodes: [], edges: [],
+    },
+    {
+        id: "demo-sys-struct", title: "结构标识符总览", docType: "Structure",
+        higher: "SYS", location: "ACB", pageIndex: 10,
+        pageType: "报表", pageDesc: "= / + / & 结构标识符总览", sheetKind: "schematic",
+        tableForm: "Table_StructureOverview", nodes: [], edges: [],
+    },
+
+    // ═══════════ 系统图 ═════════════════════════════════════════════════════
+    {
+        id: "demo-sys-topo", title: "恒压供水系统电缆连接图", docType: "Topology",
+        higher: "SYS", location: "PUMP", pageIndex: 3,
+        pageType: "系统图", pageDesc: "现场设备与恒压供水控制柜的电缆拓扑",
+        sheetKind: "system",
+        frame: { title: "恒压供水系统电缆连接图", description: "系统拓扑 / 电缆连接", docNo: "HYS-SYS-01" },
+        nodes: [
+            n("s_cab", "Sys_Cabinet", 400, 110, "恒压供水控制柜 +ACB"),
+            n("s_p1", "Sys_Pump_Booster", 100, 330, "P1 1#水泵", { 型号: "CDL8-80" }),
+            n("s_p2", "Sys_Pump_Booster", 220, 330, "P2 2#水泵", { 型号: "CDL8-80" }),
+            n("s_sensor", "Sys_Sensor", 360, 340, "PT1 压力变送器", { 型号: "4-20mA" }),
+            n("s_valve", "Sys_Valve", 480, 340, "EV1 调节阀", null),
+            n("s_fan", "Sys_Ex_Fan_Motor", 600, 350, "EF-1 排风扇", { 功率: "0.37kW" }),
+            n("s_light", "Sys_Lighting_Lamp", 720, 340, "EL-1 照明", null),
+            n("s_alarm", "Sys_Alarm_SoundLight", 840, 340, "HA-1 声光报警", null),
+        ],
+        edges: [
+            // ★ 每根电缆走**自己的通道**（锁定折线），互不共线、互不交叉。
+            //   控制箱底部 C1..C6 是一排电缆进线口（见 js/13.systemdef.js 的 PLAN），
+            //   左/右 C7/C8 备用。设备按 x 递增依次接到 C1→C6→C8，
+            //   每根线「先竖 → 再横（各自 y 车道）→ 再竖」，车道排序经过平面性推导：
+            //     · 左侧三台（p1/p2/PT1）车道自上而下 210/225/240；
+            //     · 右侧三台（EF-1/EL-1/HA-1）车道自下而上 300/290/280；
+            //     · 阀（底端口）绕到 C4，经下方 y=455 的空档上行。
+            //   任何横段都不会切到别人的竖段（1px 以上）—— 探针 probe-wire-clearance 守这条。
+            w("s_p1", "cableIn", "s_cab", "C1", "W20", [[125, 210], [430, 210]]),
+            w("s_p2", "cableIn", "s_cab", "C2", "W21", [[245, 225], [460, 225]]),
+            w("s_sensor", "cableIn", "s_cab", "C3", "W22", [[375, 240], [490, 240]]),
+            w("s_valve", "cableIn", "s_cab", "C4", "W23", [[500, 455], [530, 455]]),
+            w("s_fan", "cableIn", "s_cab", "C5", "W24", [[630, 300], [560, 300]]),
+            w("s_light", "cableIn", "s_cab", "C6", "W25", [[735, 290], [590, 290]]),
+            w("s_alarm", "IN+", "s_cab", "C8", "W26", [[865, 280], [620, 280]]),
+        ],
+    },
+];
+
+// ══════════════════════════════════════════════════════════════════════════
+//  母线 / 分支生成器（避免手抄坐标出错）
+// ══════════════════════════════════════════════════════════════════════════
+
+/**
+ * 母线串联（只产出导线）：from → tn1.1 → tn1.2 → tn2.1 → ... → tnN.2 → to
+ *   tapIds  = 已存在的 T 节点 id —— **由分支生成器创建**，母线与分支共用同一个节点，保证电气连通
+ *   jumpers = 可选，与 tapIds 对齐；在对应 T 节点之前串入「导线跨接」的 H1→H2
+ *             （L 分支竖线跨越 N 母线时，母线在该处被跨接符号打断，语义 = 相交不相连）
+ */
+function busEdges(fromId, fromPort, toId, toPort, tapIds, wirePrefix, jumpers) {
+    const out = [];
+    let prev = { id: fromId, port: fromPort };
+    let n = 0;
+    tapIds.forEach((tid, i) => {
+        const jid = jumpers && jumpers[i];
+        if (jid) {
+            out.push(w(prev.id, prev.port, jid, "H1", `${wirePrefix}-${++n}`, "auto"));
+            prev = { id: jid, port: "H2" };
+        }
+        out.push(w(prev.id, prev.port, tid, "1", `${wirePrefix}-${++n}`, "auto"));
+        prev = { id: tid, port: "2" };
+    });
+    out.push(w(prev.id, prev.port, toId, toPort, `${wirePrefix}-${++n}`, "auto"));
+    return out;
+}
+
+/**
+ * 中断点「竖直向下」标准件（Round 5 需求 4：中断点方向必须在顶部垂直向下）。
+ *
+ *   母线在 y=BY 水平到达 x=X → 拐角（bottomLeft：右口进 / 下口出）→ 竖直下行 → 中断点 in。
+ *   中断点一律 dir=bottom：顶点朝下、直线 x=10 竖直贯穿，in 在上、out 在下，
+ *   与 24V / 220V 页已有的画法一致（"在顶部、垂直向下"）。
+ *
+ *   返回 [拐角节点, 中断点节点, 母线导线, 下行导线] ——
+ *   toPageSpec 会按「是否含 from」自动分流到 nodes / edges。
+ */
+function ipDrop(idc, idip, X, BY, label, fromId, fromPort, wireNum) {
+    return [
+        n(idc, "Corner", X, BY - 10, "拐角", null, { dir: "bottomLeft" }),
+        n(idip, "InterruptionPoint", X, BY + 30, label, null, { dir: "bottom" }),
+        w(fromId, fromPort, idc, "1", wireNum, "auto"),
+        w(idc, "2", idip, "in", wireNum + "-d", "auto"),
+    ];
+}
+
+/**
+ * 中断点「竖直向下」进线标准件（与 ipDrop 配对，用于"电源从本页顶部进来"的画法）。
+ *
+ *   中断点（dir=bottom，在顶部，顶点朝下）→ 竖直下行 → 拐角（topLeft：上口进 / 右口出）
+ *   → 水平母线（接到 toId.toPort）。
+ *
+ *   返回 [拐角节点, 中断点节点, 下行导线, 母线导线]。
+ */
+function ipFeed(idc, idip, X, BY, label, toId, toPort, wireNum) {
+    return [
+        n(idc, "Corner", X, BY - 10, "拐角", null, { dir: "topLeft" }),
+        n(idip, "InterruptionPoint", X, BY - 60, label, null, { dir: "bottom" }),
+        w(idip, "out", idc, "1", wireNum, "auto"),
+        w(idc, "2", toId, toPort, wireNum + "-b", "auto"),
+    ];
+}
+
+/**
+ * 中断点「竖直向下」进线标准件（无需拐角，用显式折点锁定走线）。
+ *
+ *   中断点（dir=bottom，在顶部，顶点朝下）→ out 竖直下行到 y=BY → 水平行至 toId.toPort。
+ *   与 ipDrop（出线）配对。整根线是「先竖后横」的锁定折线：
+ *   · 贴中断点的那一段必定垂直 → 满足"方向 ↔ 走向一致"；
+ *   · 路径可预期、可回归，不依赖 manhattan 避障。
+ */
+function ipIn(idip, IPX, IPY, label, BY, toId, toPort, wireNum) {
+    return [
+        n(idip, "InterruptionPoint", IPX, IPY, label, null, { dir: "bottom" }),
+        w(idip, "out", toId, toPort, wireNum, [[IPX + 10, BY]]),
+    ];
+}
+
+/**
+ * 220V 分支（一列一个支路）：
+ *   母线 T 节点(L/N) → [导线跨接] → 双极断路器 → 双端子 → 双中断点
+ *   L 分支竖线在 y=140 跨越 N 母线，跨接符号本体落在 (x-20,120)：
+ *     V1(x,120)/V2(x,160) 走 L 竖线，H1(x-20,140)/H2(x+20,140) 串入 N 母线
+ */
+function make220Branch(k, x, func) {
+    return [
+        n(`u_tn_l${k}`, "TNode", x - 10, 90, "T", null, { dir: "bottom" }),
+        n(`u_tn_n${k}`, "TNode", x + 30, 130, "T", null, { dir: "bottom" }),
+        n(`u_wj${k}`, "Wire_Jumper", x - 20, 120, "跨接"),
+        n(`u_qf${k}`, "Breaker_2P", x - 20, 175, "QF2" + k, { 型号: "iC65N-C10", 额定电流: "10A" }),
+        n(`u_xt_l${k}`, "Terminal", x - 10, 260, "1", { 端子排: `XT2${k}`, 功能: func }, { attrs: { stripTag: { text: `XT2${k}` } } }),
+        n(`u_xt_n${k}`, "Terminal", x + 30, 260, "2", { 端子排: `XT2${k}`, 功能: func }, { attrs: { stripTag: { text: `XT2${k}` } } }),
+        n(`u_ip_l${k}`, "InterruptionPoint", x - 10, 330, "L1", null, { dir: "bottom" }),
+        n(`u_ip_n${k}`, "InterruptionPoint", x + 30, 330, "N", null, { dir: "bottom" }),
+    ];
+}
+function branchEdges220(k, x) {
+    return [
+        w(`u_tn_l${k}`, "3", `u_wj${k}`, "V1", `L-${k}`, "auto"),
+        w(`u_wj${k}`, "V2", `u_qf${k}`, "1", `L-${k}a`, "auto"),
+        w(`u_tn_n${k}`, "3", `u_qf${k}`, "3", `N-${k}`, "auto"),
+        w(`u_qf${k}`, "2", `u_xt_l${k}`, "1", `L-${k}t`, "auto"),
+        w(`u_qf${k}`, "4", `u_xt_n${k}`, "1", `N-${k}t`, "auto"),
+        w(`u_xt_l${k}`, "2", `u_ip_l${k}`, "in", `L-${k}x`, "auto"),
+        w(`u_xt_n${k}`, "2", `u_ip_n${k}`, "in", `N-${k}x`, "auto"),
+    ];
+}
+
+/**
+ * 24V 分支：+24V 走断路/端子/中断点，0V 走母线 T 节点/端子/中断点
+ *
+ *   ★ 纵向分层（同时满足两条硬规则）：
+ *       规则① 同电位挂同一根母线（T 节点分接）；
+ *       规则② **中断点 / 端子的方向必须和导线走向一致** ⇒ 本支路全部走竖直方向，
+ *              所以中断点用 dir=bottom（顶点朝下，in 在上、out 在下）、端子用默认 vertical。
+ *     纵向顺序（自上而下）：
+ *       y=320 +24V 母线（T 节点）→ 345..405 单极断路器 → 425..445 端子 → 455..495 +24V 中断点
+ *       y=520 0V 母线（T 节点）  → 545..565 端子 → 575..615 0V 中断点
+ *     ★ +24V 中断点（含本体 40px 高）必须整体落在 0V 母线**之上**：
+ *       一旦本体跨过 y=520，0V 母线就会从符号身上横穿过去（探针判"穿元件"）。
+ */
+function make24Branch(k, x) {
+    return [
+        n(`v_tn_p${k}`, "TNode", x - 10, 310, "T", null, { dir: "bottom" }),
+        n(`v_qf${k}`, "Breaker_1P", x - 20, 345, "QF3" + k, { 型号: "iC65N-C6", 额定电流: "6A" }),
+        n(`v_xt_p${k}`, "Terminal", x - 10, 425, "1", { 端子排: `XT3${k}`, 功能: "+24V" }, { attrs: { stripTag: { text: `XT3${k}` } } }),
+        n(`v_ip_p${k}`, "InterruptionPoint", x - 10, 455, "+24V", null, { dir: "bottom" }),
+        n(`v_tn_0${k}`, "TNode", x + 50, 510, "T", null, { dir: "bottom" }),
+        n(`v_xt_0${k}`, "Terminal", x + 50, 545, "2", { 端子排: `XT3${k}`, 功能: "0V" }, { attrs: { stripTag: { text: `XT3${k}` } } }),
+        n(`v_ip_0${k}`, "InterruptionPoint", x + 50, 575, "0V", null, { dir: "bottom" }),
+    ];
+}
+function branchEdges24(k, x) {
+    return [
+        w(`v_tn_p${k}`, "3", `v_qf${k}`, "1", `P24-${k}`, "auto"),
+        w(`v_qf${k}`, "2", `v_xt_p${k}`, "1", `P24-${k}t`, "auto"),
+        w(`v_xt_p${k}`, "2", `v_ip_p${k}`, "in", `P24-${k}x`, "auto"),
+        w(`v_tn_0${k}`, "3", `v_xt_0${k}`, "1", `N24-${k}`, "auto"),
+        w(`v_xt_0${k}`, "2", `v_ip_0${k}`, "in", `N24-${k}x`, "auto"),
+    ];
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+//  注入到页面的构建器
+// ══════════════════════════════════════════════════════════════════════════
+const INJECT_BUILDER = `
+window.__demoBuildPage = function (spec) {
+  var out = { ok: false, errors: [] };
+  try {
+    // 1. 复位画布
+    window.loadDiagram(JSON.stringify({ cells: [] }));
+
+    // 2. 组装最小 cell 集（尺寸从 SYMBOL_DEFS 取真源；markup/attrs/ports 交给 loadDiagram 水合）
+    var cells = [];
+    (spec.nodes || []).forEach(function (d, i) {
+      var def = window.SYMBOL_DEFS[d.type];
+      if (!def) { out.errors.push("未知符号: " + d.type); return; }
+      var cell = {
+        shape: "electrical-symbol",
+        id: d.id || ("n" + (i + 1)),
+        position: { x: d.x, y: d.y },
+        size: { width: d.width || def.width, height: d.height || def.height },
+        zIndex: 100,
+        data: (function () {
+          var dd = { symbolType: d.type, label: d.label || d.type };
+          if (d.attributes) dd.attributes = d.attributes;
+          return dd;
+        })()
+      };
+      // ★ 部分属性覆盖：loadDiagram 会按 selector 与 SYMBOL_DEFS 的默认 attrs 深合并
+      if (d.attrs) cell.attrs = d.attrs;
+      cells.push(cell);
+    });
+    (spec.edges || []).forEach(function (e, i) {
+      if (!e.from || !e.to) return;
+      var ec = {
+        shape: "edge",
+        id: "w" + (i + 1),
+        source: { cell: e.from, port: String(e.fromPort) },
+        target: { cell: e.to, port: String(e.toPort) },
+        zIndex: 10,
+        // ★ 导线统一样式：无箭头 + 线宽 0.5（与画布 createEdge() 默认一致）
+        attrs: { line: { stroke: "#38BDF8", strokeWidth: 0.5, targetMarker: null, sourceMarker: null } },
+        data: { wireNumber: e.wireNumber || "" }
+      };
+      // ★ 蓝图声明了显式拐点 → 该线走自由折线，严格穿过声明点（不共线 / 不穿元件的硬保证）
+      //   vertices === "auto" 表示"拐点稍后按端口实际坐标算"（见 2c），这里先不写。
+      if (Array.isArray(e.vertices) && e.vertices.length) {
+        ec.vertices = e.vertices.map(function (p) { return { x: p[0], y: p[1] }; });
+        ec.router = { name: "normal" };
+        ec.connector = { name: "normal" };
+        ec.data.manualRouting = true;
+      }
+      cells.push(ec);
+    });
+
+    window.loadDiagram(JSON.stringify({ cells: cells }));
+
+    // 2a. ★ 方向施加：把 spec 里声明的 dir 通过产品自己的 rotate 函数转到位
+    var ROT = {
+      TNode: window.rotateTNode,
+      Corner: window.rotateCorner,
+      InterruptionPoint: window.rotateInterruptionPoint,
+      Terminal: window.rotateTerminal
+    };
+    var DEF_DIR = { TNode: "bottom", Corner: "topLeft", InterruptionPoint: "right", Terminal: "vertical" };
+    (spec.nodes || []).forEach(function (d) {
+      if (!d.dir) return;
+      var cell = graph.getCellById(d.id);
+      if (!cell) return;
+      var fn = ROT[d.type];
+      if (typeof fn !== "function") { out.errors.push("无方向控制器: " + d.type); return; }
+      for (var k = 0; k < 4; k++) {
+        var cur = (cell.getData() || {}).direction || DEF_DIR[d.type];
+        if (cur === d.dir) break;
+        fn(cell);
+      }
+      var fin = (cell.getData() || {}).direction || DEF_DIR[d.type];
+      if (fin !== d.dir) out.errors.push("方向设置失败: " + d.id + " 期望 " + d.dir + " 实得 " + fin);
+    });
+
+    // 2b. 中断点：清掉 SYMBOL_DEFS 里默认的跨页参考文字（def 默认是 "/05.1"），
+    //     真实参考稍后由「关联参考引擎」统一计算写回。
+    graph.getNodes().forEach(function (node) {
+      var d = node.getData ? (node.getData() || {}) : (node.data || {});
+      if (d.symbolType !== "InterruptionPoint") return;
+      try { node.setAttrByPath("ref/text", ""); } catch (err) { }
+    });
+
+    // 2c. ★★ 显式拐点导线的「走线锁定」。
+    //   loadDiagram 内部会把全图导线归一成全局 manhattan 模式（7.bridge.js 的
+    //   applyWireRoutingToAll），蓝图声明的拐点会在那一步被降级成"参考点"。
+    //   这里在载入之后把蓝图声明的拐点重新钉回去（router=normal + manualRouting），
+    //   保证「不共线 / 不穿元件」的走线在任何时候渲染都一致。
+    (spec.edges || []).forEach(function (e, i) {
+        if (!e.vertices) return;
+        var edge = graph.getCellById("w" + (i + 1));
+        if (!edge || !edge.isEdge || !edge.isEdge()) return;
+        var verts = e.vertices;
+        // "auto" → 按两端端口真实坐标算一个正交折点：
+        //   同轴（同 x 或同 y）→ 取中点（视觉仍是直线，只是让这根线进入"锁定走线"）；
+        //   异轴 → 取 L 折点（先水平后垂直）。默认 L 方向对演示工程里的阶梯走线都成立。
+        if (verts === "auto") {
+            try {
+                var sp = edge.getSourcePoint(), tp = edge.getTargetPoint();
+                if (!sp || !tp) { out.errors.push("自动走线取端点失败 w" + (i + 1)); return; }
+                if (Math.abs(sp.x - tp.x) < 0.5 || Math.abs(sp.y - tp.y) < 0.5) {
+                    verts = [[(sp.x + tp.x) / 2, (sp.y + tp.y) / 2]];
+                } else {
+                    verts = [[tp.x, sp.y]];
+                }
+            } catch (err) { out.errors.push("自动走线失败 w" + (i + 1) + ": " + err.message); return; }
+        }
+        if (!Array.isArray(verts) || !verts.length) return;
+        try {
+            edge.setVertices(verts.map(function (p) { return { x: p[0], y: p[1] }; }));
+            edge.setRouter({ name: "normal" });
+            if (typeof edge.setConnector === "function") edge.setConnector({ name: "normal" });
+            edge.setData(Object.assign({}, edge.getData() || {}, { manualRouting: true }));
+        } catch (err) { out.errors.push("走线锁定失败 w" + (i + 1) + ": " + err.message); }
+    });
+
+    // 3. 图框（标题栏自动填项目名 / 图名 / 设计者 / 日期）
+    if (spec.frame) {
+      window.insertStandardA3Border({
+        title: spec.frame.title || spec.title,
+        description: spec.frame.description || spec.pageDesc || "",
+        author: spec.author,
+        company: spec.company,
+        createTime: spec.created,
+      });
+      // 3a. ★ 标题栏其余栏目（图号 / 项目号 / 页码）—— 否则留模板默认值（FD-YQXT-08 / PRJ-2026）
+      try {
+        window.updateSheetTitleBlock({
+          valDocNo: spec.frame.docNo || "",
+          valProjNo: spec.projectNo || "",
+          valPageCur: "第 " + (spec.pageIndex || 1) + " 页",
+          valPageTotal: "共 " + (spec.pageCount || 1) + " 页",
+        });
+      } catch (err) { out.errors.push("标题栏字段写入失败: " + err.message); }
+    }
+
+    // 3b. ★ 端子：把 data.attributes 的「端子排 / 功能」同步到图面文字槽位。
+    //     画布上单独放置的端子不会走「端子排生成器」那条刷新链路，
+    //     不同步的话 funcTag 会一直是 SYMBOL_DEFS 的模板默认值（"dddddd"）。
+    graph.getNodes().forEach(function (node) {
+      var dd = node.getData ? (node.getData() || {}) : (node.data || {});
+      if (dd.symbolType !== "Terminal") return;
+      var at = dd.attributes || {};
+      var strip = at["端子排"] || dd.strip;
+      var func = at["功能"] || dd.functionText;
+      try {
+        if (strip) node.setAttrByPath("stripTag/text", String(strip));
+        if (func) node.setAttrByPath("funcTag/text", String(func));
+      } catch (err) { /* 无对应槽位则跳过 */ }
+    });
+
+    // 4. 工程表单（一页一表单）
+    if (spec.tableForm) {
+      var id = window.insertTableForm(spec.tableForm);
+      if (!id) out.errors.push("表单落图失败: " + spec.tableForm);
+      else {
+        try {
+          if (spec.macros && window.setTableMacroContext) window.setTableMacroContext(spec.macros);
+          if (window.updateTableForms) out.formMacroChanged = (window.updateTableForms() || {}).changed || 0;
+        } catch (err) { out.errors.push("表单宏替换失败: " + err.message); }
+        if (spec.formAttrs) {
+          var fn = window.graph.getCellById(id);
+          if (!fn) out.errors.push("表单节点取不回: " + id);
+          else Object.keys(spec.formAttrs).forEach(function (sel) {
+            try { fn.setAttrByPath(sel + "/text", spec.formAttrs[sel]); }
+            catch (err) { out.errors.push("表单字段 " + sel + " 写入失败: " + err.message); }
+          });
+        }
+      }
+    }
+
+    // 5a. 规格行
+    if (typeof formatSpecSummary === "function") {
+      graph.getNodes().forEach(function (node) {
+        var d = node.getData ? (node.getData() || {}) : (node.data || {});
+        if (!d.attributes) return;
+        var txt = formatSpecSummary(d.attributes);
+        if (!txt) return;
+        try { if (node.getAttrByPath("spec/text") !== undefined) node.setAttrByPath("spec/text", txt); } catch (err) { }
+      });
+    }
+
+    // 5b. 补线号标签
+    if (spec.edges && spec.edges.length) {
+      var edges = graph.getEdges();
+      edges.forEach(function (edge, i) {
+        var num = (spec.edges[i] && spec.edges[i].wireNumber) || ("A" + (100 + i + 1));
+        if (typeof window.applyWireLabel === "function") window.applyWireLabel(edge, num);
+        else if (typeof wireLabel === "function") edge.setLabels(wireLabel(num));
+      });
+    }
+
+    // 5c. ★ 电缆定义线：按真实几何重算穿越交点（线色标 + 规格回写）
+    try {
+      if (typeof window.refreshAllCableDefinitionLines === "function") window.refreshAllCableDefinitionLines();
+    } catch (err) { out.errors.push("电缆定义求交失败: " + err.message); }
+
+    // 5d. ★ 电位定义点：把蓝图声明的（电位名 / 电压等级 / 导线截面 / 导线颜色）
+    //     真正写回图元 —— updatePotentialPoint 会同步 ring/stem 描边色 +
+    //     potName/voltageSpec 文本，并落 data.potentialName（供 5e 的电位播种使用）。
+    //     不调用的话 PDP 永远停在 SYMBOL_DEFS 的默认态：描边 #38BDF8、
+    //     文本 "+24V / DC24V 1.5mm²"（整页 5 个电位定义点全长得一模一样）。
+    graph.getNodes().forEach(function (node) {
+      var dd = node.getData ? (node.getData() || {}) : (node.data || {});
+      if (dd.symbolType !== "Potential_Definition_Point") return;
+      var at = dd.attributes || {};
+      try {
+        window.updatePotentialPoint(node.id,
+          at["电位名称"] || dd.potentialName,
+          at["电压等级"] || dd.voltage,
+          at["导线截面"] || dd.crossSection,
+          at["导线颜色"] || dd.wireColor);
+      } catch (err) { out.errors.push("电位定义点写入失败 " + node.id + ": " + err.message); }
+    });
+
+    // 5e. 电位配色（L1 黄 / L2 绿 / L3 红 / N 黑 / PE 黄绿虚线 / +24V 红 / 0V 青）
+    try { if (typeof window.applyPotentialColors === "function") window.applyPotentialColors(true); } catch (err) { }
+
+    // 6. 自适应居中 + 导出
+    window.zoomToFitAndSync({ padding: 40, maxScale: 1.2 });
+    out.json = window.exportDiagramSync();
+    out.nodes = graph.getNodes().length;
+    out.edges = graph.getEdges().length;
+    out.ok = true;
+  } catch (err) {
+    out.errors.push(String(err && err.message || err));
+  }
+  return out;
+};
+`;
+
+// 逐页体检器：真渲染 + 结构断言
+const INJECT_AUDIT = `
+window.__demoAuditPage = function (json) {
+  var out = { nodes: 0, edges: 0, outside: 0, dangling: 0, titleBlockHit: 0, errors: [] };
+  try {
+    window.loadDiagram(json);
+    var nodes = graph.getNodes();
+    var edges = graph.getEdges();
+    out.nodes = nodes.length;
+    out.edges = edges.length;
+    if (!nodes.length) out.errors.push("画布为空");
+
+    var portIndex = {};
+    nodes.forEach(function (nd) {
+      var ids = {};
+      (nd.getPorts ? nd.getPorts() : []).forEach(function (p) { ids[String(p.id)] = true; });
+      portIndex[nd.id] = ids;
+      var st = (nd.getData ? nd.getData() : nd.data || {}).symbolType;
+      if (st && !window.SYMBOL_DEFS[st]) out.errors.push("未知符号 " + st);
+    });
+
+    edges.forEach(function (e) {
+      [["getSource", "source"], ["getTarget", "target"]].forEach(function (pair) {
+        var term = e[pair[0]] ? e[pair[0]]() : null;
+        if (!term || !term.cell) return;
+        if (!graph.getCellById(term.cell)) { out.dangling++; out.errors.push("连线指向已删除节点: " + e.id + " → " + term.cell); return; }
+        if (term.port && portIndex[term.cell] && !portIndex[term.cell][String(term.port)]) {
+          out.dangling++;
+          out.errors.push("端口不存在: " + ((graph.getCellById(term.cell).getData() || {}).symbolType) + "." + term.port);
+        }
+      });
+    });
+
+    var frame = nodes.filter(function (nd) { return (nd.getData ? nd.getData() : nd.data || {}).isFrame; })[0];
+    if (frame) {
+      var fb = frame.getBBox();
+      var titleBandTop = fb.y + fb.height - 100;
+      nodes.forEach(function (nd) {
+        if (nd.id === frame.id) return;
+        var dd = (nd.getData ? nd.getData() : nd.data) || {};
+        if (dd.isFrame) return;
+        // 背景板件（底板/导轨/线槽）与图框同尺寸，天然覆盖整页，不参与越界判定
+        if (typeof window.isBackgroundSymbol === "function" && window.isBackgroundSymbol(nd)) return;
+        var b = nd.getBBox();
+        if (b.x < fb.x - 1 || b.y < fb.y - 1 || (b.x + b.width) > (fb.x + fb.width) + 1 || (b.y + b.height) > (fb.y + fb.height) + 1) {
+          out.outside++;
+          out.errors.push("越界: " + (dd.symbolType || nd.id));
+        }
+        if (b.y + b.height > titleBandTop) {
+          out.titleBlockHit++;
+          out.errors.push("压标题栏: " + (dd.symbolType || nd.id));
+        }
+      });
+      edges.forEach(function (e) {
+        var sp = e.getSourcePoint ? e.getSourcePoint() : null;
+        var tp = e.getTargetPoint ? e.getTargetPoint() : null;
+        var pts = [sp, tp].concat((e.getVertices && e.getVertices()) || []);
+        pts.forEach(function (p) { if (p && p.y > titleBandTop) { out.titleBlockHit++; } });
+        if (pts.some(function (p) { return p && p.y > titleBandTop; })) out.errors.push("导线压标题栏");
+      });
+    }
+  } catch (err) {
+    out.errors.push(String(err && err.message || err));
+  }
+  return out;
+};
+`;
+
+// ══════════════════════════════════════════════════════════════════════════
+
+function toPageSpec(p) {
+    // 母线生成器返回「T 节点 + 导线」混合数组，调用点可能把它 spread 进 nodes 或 edges。
+    // 这里统一按「是否含 from」分流，保证 T 节点/跨接不会被当导线静默丢弃。
+    const raw = [...(p.nodes || []), ...(p.edges || [])];
+    const nodes = raw.filter((x) => x && !x.from);
+    const edges = raw.filter((x) => x && x.from);
+    return {
+        id: p.id, title: p.title, pageDesc: p.pageDesc,
+        author: AUTHOR, company: COMPANY, created: CREATED,
+        projectNo: MACRO_CTX.PROJECT_NO,
+        pageIndex: p.pageIndex || 1,
+        pageCount: PAGES.length,
+        frame: p.frame || null, tableForm: p.tableForm || null,
+        formAttrs: p.formAttrs || null,
+        macros: Object.assign({}, MACRO_CTX, {
+            PAGE_INDEX: String(p.pageIndex || 1),
+            PAGE_NAME: p.title,
+            PAGE_TYPE: p.pageType || "",
+            HIGH_LEVEL: "=" + (p.higher || "GP"),
+            LOCATION: "+" + (p.location || "GPDB"),
+            DOC_TYPE: "&" + (p.docType || "EFS1"),
+            FORM_NAME: p.tableForm || "",
+        }),
+        nodes, edges,
+    };
+}
+
+/**
+ * 关联参考回写（Node 侧）：与 js/16.crossref.js 的 buildIndex 同构。
+ *   index = { [pageId]: { [cellId]: { kind, ref } } }
+ */
+function applyCrossRefsToPageJson(json, refs) {
+    let doc;
+    try { doc = JSON.parse(json); } catch { return json; }
+    if (!doc || !Array.isArray(doc.cells)) return json;
+    let changed = false;
+    for (const cell of doc.cells) {
+        if (!cell || !cell.id) continue;
+        const info = refs[cell.id];
+        if (!info || !info.ref) continue;
+        const sel = info.kind === "interruption" ? "ref" : "xref";
+        if (!cell.attrs || typeof cell.attrs !== "object") cell.attrs = {};
+        const cur = cell.attrs[sel];
+        if (cur && typeof cur === "object") {
+            if (cur.text === info.ref) continue;
+            cur.text = info.ref;
+        } else {
+            cell.attrs[sel] = { text: info.ref };
+        }
+        changed = true;
+    }
+    return changed ? JSON.stringify(doc) : json;
+}
+
+async function main() {
+    if (!existsSync(INDEX_HTML)) { console.error("找不到 " + INDEX_HTML); process.exit(2); }
+
+    const browser = findBrowser();
+    const port = await freePort();
+    const profile = resolve(process.env.TEMP || "/tmp", "demo-build-" + Date.now());
+    const W = 1600, H = 1000;
+
+    const child = spawn(browser, [
+        "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+        "--disable-extensions", "--allow-file-access-from-files",
+        `--window-size=${W},${H}`,
+        "--user-data-dir=" + profile, "--remote-debugging-port=" + port, "about:blank",
+    ], { stdio: "ignore" });
+
+    let ws;
+    try {
+        const version = await waitJson(`http://127.0.0.1:${port}/json/version`, 30000);
+        ws = new WebSocket(version.webSocketDebuggerUrl);
+        await new Promise((res, rej) => {
+            ws.addEventListener("open", res, { once: true });
+            ws.addEventListener("error", rej, { once: true });
+        });
+        const cdp = new Cdp(ws);
+        const { targetId } = await cdp.send("Target.createTarget", { url: "file:///" + INDEX_HTML.replace(/\\/g, "/") });
+        const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+        await cdp.send("Runtime.enable", {}, sessionId);
+        await cdp.send("Page.enable", {}, sessionId);
+        await cdp.send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: false }, sessionId);
+
+        const ev = async (expr) => {
+            const r = await cdp.send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true }, sessionId);
+            if (r && r.exceptionDetails) throw new Error(r.exceptionDetails.text + " :: " + (r.exceptionDetails.exception && r.exceptionDetails.exception.description));
+            return r?.result?.value;
+        };
+
+        const deadline = Date.now() + 45000;
+        let ready = false;
+        while (Date.now() < deadline) {
+            await sleep(250);
+            if (await ev("!!(window.graph && window.SYMBOL_DEFS && window.exportDiagramSync)")) { ready = true; break; }
+        }
+        if (!ready) { console.error("前端未就绪:\n" + await ev("document.body.innerText.slice(0,500)")); process.exitCode = 3; return; }
+
+        const symbolCount = await ev("Object.keys(window.SYMBOL_DEFS).length");
+        const hasXref = await ev("!!(window.EPLAN_XREF && window.EPLAN_XREF.buildIndex)");
+        console.log(`前端就绪：SYMBOL_DEFS ${symbolCount} 项，关联参考引擎 ${hasXref ? "已加载" : "缺失 ✗"}`);
+
+        await ev(INJECT_BUILDER);
+        await ev(INJECT_AUDIT);
+
+        // ── 体检：符号白名单 ─────────────────────────────────────────────
+        const diag = await ev(`(function(){
+          var r = { unknownSymbols: [], tableForms: [] };
+          ${JSON.stringify(PAGES.map((p) => (p.nodes || []).map((x) => x.type)))}
+            .forEach(function(list){ list.forEach(function(t){ if(!window.SYMBOL_DEFS[t] && r.unknownSymbols.indexOf(t)<0) r.unknownSymbols.push(t); }); });
+          r.tableForms = (window.ELECTRICAL_TABLE_FORMS||[]).map(function(f){return f.symbolType;});
+          return r;
+        })()`);
+
+        console.log("\n── 体检 ──");
+        console.log("未定义符号:", diag.unknownSymbols.length ? diag.unknownSymbols.join(", ") : "无 ✔");
+        console.log("表格表单:", diag.tableForms.join(", "));
+
+        // ── --diag：逐页真渲染 + 全量结构断言（不出产物）────────────────
+        if (DIAG) {
+            let bad = 0, totalNodes = 0, totalEdges = 0;
+            for (const p of PAGES) {
+                const spec = toPageSpec(p);
+                const res = await ev(`window.__demoBuildPage(${JSON.stringify(spec)})`);
+                const genErr = (res && res.errors) || [];
+                if (!res || !res.ok) { bad++; console.error(`✗ ${String(p.title).padEnd(26, " ")} 生成失败: ${genErr.join("; ")}`); continue; }
+                const audit = await ev(`window.__demoAuditPage(${JSON.stringify(res.json)})`);
+                totalNodes += audit.nodes; totalEdges += audit.edges;
+                const all = genErr.concat(audit.errors);
+                const flag = all.length === 0 ? "✓" : "✗";
+                if (all.length) bad++;
+                console.log(`${flag} ${String(p.title).padEnd(26, " ")} nodes=${String(audit.nodes).padStart(3)} edges=${String(audit.edges).padStart(3)} 越界:${audit.outside} 压标题栏:${audit.titleBlockHit} 孤儿边:${audit.dangling} ${all.slice(0, 4).join("; ")}`);
+            }
+            console.log(`\n--diag：${PAGES.length} 页 / ${totalNodes} 节点 / ${totalEdges} 连线，异常 ${bad} 页（未写产物）。`);
+            if (bad) process.exitCode = 1;
+            return;
+        }
+
+        // ── --preview：只体检已生成的 .elecproj ─────────────────────────
+        if (PREVIEW) {
+            if (!existsSync(OUT_FILE)) { console.error("没有 " + OUT_FILE + "，先跑一次生成。"); process.exitCode = 2; return; }
+            mkdirSync(SHOT_DIR, { recursive: true });
+            const project = JSON.parse(readFileSync(OUT_FILE, "utf8"));
+            let bad = 0;
+            for (const page of project.Pages) {
+                const audit = await ev(`window.__demoAuditPage(${JSON.stringify(page.JsonContent)})`);
+                const flag = (audit.errors.length === 0) ? "✓" : "✗";
+                if (audit.errors.length) bad++;
+                console.log(`${flag} ${String(page.Title).padEnd(26, " ")} nodes=${String(audit.nodes).padStart(2)} edges=${String(audit.edges).padStart(2)} 越界:${audit.outside} 压标题栏:${audit.titleBlockHit} 孤儿边:${audit.dangling} ${audit.errors.slice(0, 3).join("; ")}`);
+                const shot = await cdp.send("Page.captureScreenshot", { format: "png" }, sessionId);
+                writeFileSync(resolve(SHOT_DIR, `demo-${page.Id.replace(/^demo-/, "")}.png`), Buffer.from(shot.data, "base64"));
+            }
+            console.log(`\n预览出图 → ${SHOT_DIR}/demo-*.png ；异常页 ${bad} 个`);
+            if (bad) process.exitCode = 1;
+            return;
+        }
+
+        // ── 逐页生成 ─────────────────────────────────────────────────────
+        const pages = [];
+        let failed = 0;
+        for (const p of PAGES) {
+            const spec = toPageSpec(p);
+            const res = await ev(`window.__demoBuildPage(${JSON.stringify(spec)})`);
+            if (!res || !res.ok) {
+                failed++;
+                console.error(`✗ ${p.title} —— ${(res && res.errors || []).join("; ")}`);
+                continue;
+            }
+            if (res.errors && res.errors.length) console.warn(`  ⚠ ${p.title}: ${res.errors.join("; ")}`);
+            const json = res.json;
+            let parsed = null;
+            try { parsed = JSON.parse(json); } catch { /* ignore */ }
+            const cellCount = parsed && parsed.cells ? parsed.cells.length : 0;
+            console.log(`✓ ${String(p.title).padEnd(26, " ")} cells=${String(cellCount).padStart(3)} nodes=${res.nodes} edges=${res.edges}`);
+
+            pages.push({
+                id: p.id,
+                title: p.title,
+                higher: p.higher || "GP",
+                location: p.location || "GPDB",
+                docType: p.docType || "EFS1",
+                pageIndex: p.pageIndex || 1,
+                sheetKind: p.sheetKind || "schematic",
+                pageType: p.pageType || "多线原理图 (交互式)",
+                pageDesc: p.pageDesc || "原理图",
+                tableForm: p.tableForm || "",
+                json,
+            });
+        }
+
+        // ── 关联参考：全工程统一计算后逐页回写 ───────────────────────────
+        console.log("\n── 关联参考 ──");
+        const xrefPayload = JSON.stringify(pages.map((p) => ({ id: p.id, pageIndex: p.pageIndex, json: p.json })));
+        const xrefRaw = await ev(`window.computeProjectCrossRefs(${JSON.stringify(xrefPayload)})`);
+        let xref = null;
+        try { xref = JSON.parse(xrefRaw); } catch { /* ignore */ }
+        if (!xref || !xref.ok) {
+            console.error("关联参考计算失败:", xrefRaw);
+            process.exitCode = 4;
+        } else {
+            console.log(`算出 ${xref.count} 处参考（中断点 → ref / 继电器·接触器·热继电器 → xref）`);
+            let patched = 0;
+            for (const p of pages) {
+                const refs = xref.pages[p.id] || {};
+                const before = p.json;
+                p.json = applyCrossRefsToPageJson(p.json, refs);
+                if (p.json !== before) patched++;
+            }
+            console.log(`已回写 ${patched} 页`);
+        }
+
+        const outPages = pages.map((p) => ({
+            Id: p.id,
+            Title: p.title,
+            FilePath: null,
+            PageName: p.title,
+            SheetKind: p.sheetKind,
+            JsonContent: p.json,
+            Metadata: {
+                title: p.title, author: AUTHOR, company: COMPANY,
+                createTime: CREATED, updateTime: CREATED,
+                description: p.pageDesc, sheetKind: p.sheetKind,
+            },
+            IsDirty: false,
+            IsSelected: false,
+            HigherLevel: p.higher,
+            Location: p.location,
+            DocType: p.docType,
+            PageIndex: p.pageIndex,
+            PageType: p.pageType,
+            PageDescription: p.pageDesc,
+            FrameName: p.tableForm ? "无图框" : "A3_Landscape",
+            Scale: "1:1",
+            GridSize: "4.00 mm",
+            Industry: "电气工程",
+            TableFormName: p.tableForm,
+            TableFormFile: p.tableForm ? (TABLE_FORM_FILES[p.tableForm] || "") : "",
+        }));
+
+        const project = {
+            Id: "demoproject00000000000000000001",
+            ProjectName: "演示项目（内置）",
+            ProjectFilePath: null,
+            Pages: outPages,
+            StructureManager: defaultStructureManager(),
+            ProjectProperties: [],
+            IsExpanded: true,
+            IsClosed: false,
+            IsBuiltIn: true,
+        };
+
+        mkdirSync(OUT_DIR, { recursive: true });
+        writeFileSync(OUT_FILE, JSON.stringify(project, null, 2), "utf8");
+        writeFileSync(PAGE_DUMP, JSON.stringify(outPages.map((p) => ({
+            id: p.Id, title: p.Title, doc: p.DocType,
+            cells: JSON.parse(p.JsonContent).cells.length,
+            md5: createHash("md5").update(p.JsonContent).digest("hex").slice(0, 12),
+        })), null, 2), "utf8");
+
+        const kb = (readFileSync(OUT_FILE).length / 1024).toFixed(1);
+        console.log(`\n演示项目：${outPages.length} 页，${failed} 页失败 → ${OUT_FILE} (${kb} KB)`);
+        if (failed) process.exitCode = 1;
+    } finally {
+        try { ws && ws.close(); } catch { /* ignore */ }
+        try { child.kill(); } catch { /* ignore */ }
+    }
+}
+
+// 与前端 ELECTRICAL_TABLE_FORMS 对齐（仅用于回填文件名展示）
+const TABLE_FORM_FILES = {
+    Table_Cover: "F26_001.f26",
+    Table_MaterialSpec: "F26_006.f26",
+    Table_DrawingDirectory: "F06_001.f26",
+    Table_StructureOverview: "F24_001.f26",
+    Table_PartSummary: "F02_001.f26",
+    Table_CableOverview: "F10_003.f26",
+    Table_CableDiagram: "F09_002.f26",
+    Table_TerminalStripOverview: "F14_001.f26",
+    Table_TerminalDiagram: "F13_001.f26",
+};
+
+// 与 C# ProjectStructureManager 默认值一致（= / + / & 三套结构标识符）
+function defaultStructureManager() {
+    const mk = (arr) => arr.map(([Code, Description]) => ({ Code, Description, IsValid: true }));
+    return {
+        HigherLevelFunctions: mk([
+            ["GP", "公用电源380V"], ["UP", "仪表电源220V"], ["SYS", "主控系统"],
+        ]),
+        MountingLocations: mk([
+            ["GPDB", "公用电源配电箱"], ["UPDB", "仪表电源配电箱"], ["ACB", "恒压供水控制柜"],
+            ["PUMP", "泵房现场"], ["FIELD", "现场仪表区"], ["AP1", "现场操作柱"],
+        ]),
+        DocumentTypes: mk([
+            ["Cover", "封面"], ["Contents", "目录"], ["Topology", "拓扑"], ["Plate", "布局"],
+            ["Structure", "结构"], ["BOM", "物料清单"], ["Terminals", "端子"], ["Cables", "电缆"],
+            ["EFA1", "PLC总览"], ["EFS1", "原理图"], ["ETH", "网络"],
+        ]),
+    };
+}
+
+main().catch((e) => { console.error("运行失败: " + (e?.stack || e)); process.exit(2); });

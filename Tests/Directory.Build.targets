@@ -1,0 +1,14 @@
+<Project>
+
+  <!-- ★★★ 2026-11-18：Tests 之前**完全没有体积裁剪**。
+       根因：裁剪规则写在 src/Directory.Build.targets，而 MSBuild 的 Directory.Build.*
+       只作用于**本目录及其子目录**；Tests/ 与 src/ 是平级，所以一条规则都没套上。
+       实测 Tests/StudioTest/bin 的 runtimes/ 有 **557MB**（含 linux-x64 35M、
+       linux-musl-x64 23M、osx、ios 等一堆在 Windows 上永远不会被加载的原生库），
+       而 Windows 上跑测试只用得到 win-x64。
+
+       直接复用 src 下那份规则（含 2026-11-18 新增的"复制前剔除"，见那处的注释），
+       不另写一套 —— 两套规则必然会漂移，而漂移的表现是"产品包小了、测试包还是胖的"。 -->
+  <Import Project="$(MSBuildThisFileDirectory)..\src\Directory.Build.targets" />
+
+</Project>

@@ -1,0 +1,392 @@
+﻿<UserControl
+    x:Class="GitModule.Views.GitHistoryView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="clr-namespace:GitModule.ViewModels"
+    Background="#1E1E1E"
+    TextElement.Foreground="#CCCCCC">
+    <UserControl.Resources>
+        <!--  兜底：未显式设色的文字统一用面板前景色（深色背景上不依赖继承，避免浅色主题下黑字看不清）  -->
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#CCCCCC" />
+        </Style>
+
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <Style x:Key="IconButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#CCCCCC" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#505050" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="HistoryListBox" TargetType="ListBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Bd" Background="Transparent">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#2A2D2E" />
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#37373D" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="CommitTemplate" DataType="{x:Type vm:GitCommitItemViewModel}">
+            <Border
+                Padding="10,6"
+                ToolTip="{Binding FullMessage}"
+                ToolTipService.ShowDuration="30000">
+                <Border.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Command="{Binding SetCompareBaseCommand}" Header="选为比较基准" />
+                    </ContextMenu>
+                </Border.ContextMenu>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        Grid.Column="0"
+                        Width="58"
+                        VerticalAlignment="Center"
+                        FontFamily="{StaticResource MonoFont}"
+                        FontSize="11"
+                        Foreground="#569CD6"
+                        Text="{Binding ShortSha}" />
+                    <StackPanel Grid.Column="1">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock
+                                FontSize="12"
+                                Text="{Binding Summary}"
+                                TextTrimming="CharacterEllipsis"
+                                Foreground="#CCCCCC" />
+                            <TextBlock
+                                Margin="6,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="11"
+                                Foreground="#CCA700"
+                                Text="MERGE"
+                                Visibility="{Binding IsMerge, Converter={StaticResource BoolToVis}}" />
+                            <TextBlock
+                                Margin="6,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="10"
+                                Foreground="#0E639C"
+                                Text="基准"
+                                Visibility="{Binding IsCompareBase, Converter={StaticResource BoolToVis}}" />
+                        </StackPanel>
+                        <TextBlock
+                            FontSize="11"
+                            Foreground="#8B8B8B"
+                            TextTrimming="CharacterEllipsis">
+                            <Run Text="{Binding AuthorName, Mode=OneWay}" />
+                            <Run Text=" · " />
+                            <Run Text="{Binding WhenText, Mode=OneWay}" />
+                        </TextBlock>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="CommitFileTemplate" DataType="{x:Type vm:GitCommitItemFileViewModel}">
+            <Border Padding="10,3" ToolTip="{Binding Path}">
+                <Border.InputBindings>
+                    <MouseBinding Command="{Binding OpenDiffCommand}" Gesture="LeftDoubleClick" />
+                </Border.InputBindings>
+                <Border.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Command="{Binding OpenDiffCommand}" Header="打开差异" />
+                    </ContextMenu>
+                </Border.ContextMenu>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        TextTrimming="CharacterEllipsis"
+                        Foreground="#CCCCCC">
+                        <Run Text="{Binding FileName, Mode=OneWay}" />
+                        <Run Text="  " />
+                        <Run
+                            FontSize="11"
+                            Foreground="#8B8B8B"
+                            Text="{Binding DirectoryPath, Mode=OneWay}" />
+                    </TextBlock>
+                    <TextBlock
+                        Grid.Column="1"
+                        Width="18"
+                        VerticalAlignment="Center"
+                        FontWeight="SemiBold"
+                        Foreground="{Binding StatusColor}"
+                        Text="{Binding StatusLetter}"
+                        TextAlignment="Center" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!--  工具条  -->
+        <Border
+            Grid.Row="0"
+            Padding="10,6"
+            Background="#252526"
+            BorderBrush="#3C3C3C"
+            BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontSize="13"
+                    FontWeight="SemiBold"
+                    Text="提交历史"
+                    Foreground="#CCCCCC" />
+                <TextBlock
+                    Grid.Column="1"
+                    Margin="12,0,0,0"
+                    VerticalAlignment="Center"
+                    FontSize="11"
+                    Foreground="#8B8B8B"
+                    Text="{Binding CompareBaseText}"
+                    TextTrimming="CharacterEllipsis"
+                    Visibility="{Binding HasCompareBase, Converter={StaticResource BoolToVis}}" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button
+                        Command="{Binding ClearCompareBaseCommand}"
+                        Content="&#xEA76;"
+                        FontFamily="{StaticResource Codicon}"
+                        Style="{StaticResource IconButton}"
+                        ToolTip="清除比较基准"
+                        Visibility="{Binding HasCompareBase, Converter={StaticResource BoolToVis}}" />
+                    <Button
+                        Command="{Binding RefreshCommand}"
+                        Content="&#xEB37;"
+                        FontFamily="{StaticResource Codicon}"
+                        Style="{StaticResource IconButton}"
+                        ToolTip="刷新" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!--  主体：左提交列表，右提交详情  -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="380" MinWidth="260" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <ListBox
+                Grid.Column="0"
+                ItemTemplate="{StaticResource CommitTemplate}"
+                ItemsSource="{Binding Commits}"
+                SelectedItem="{Binding Selected, Mode=TwoWay}"
+                Style="{StaticResource HistoryListBox}" />
+
+            <!--  整视图空状态：仓库还没有任何提交（unborn HEAD）  -->
+            <Border
+                Grid.Column="0"
+                Grid.ColumnSpan="3"
+                Panel.ZIndex="10"
+                Background="#1E1E1E"
+                Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
+                <StackPanel
+                    MaxWidth="420"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                    <TextBlock
+                        Margin="0,0,0,6"
+                        HorizontalAlignment="Center"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Foreground="#CCCCCC"
+                        Text="还没有提交" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="11"
+                        Foreground="#8B8B8B"
+                        Text="这个仓库还没有任何提交记录。在「Git 更改」面板输入提交消息并提交后，历史会显示在这里。"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <GridSplitter
+                Grid.Column="1"
+                Width="3"
+                HorizontalAlignment="Stretch"
+                Background="#3C3C3C"
+                Cursor="SizeWE" />
+
+            <Grid Grid.Column="2">
+                <!--  加载中  -->
+                <StackPanel
+                    Margin="0,24,0,0"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Top"
+                    Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}">
+                    <ProgressBar
+                        Width="160"
+                        Height="3"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="#0E639C"
+                        IsIndeterminate="True" />
+                </StackPanel>
+
+                <!--  读取失败  -->
+                <StackPanel Margin="24" Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
+                    <TextBlock
+                        Margin="0,0,0,6"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Foreground="#F48771"
+                        Text="无法读取提交历史" />
+                    <TextBlock
+                        Foreground="#8B8B8B"
+                        Text="{Binding ErrorMessage}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!--  提交详情  -->
+                <Grid Visibility="{Binding HasCommits, Converter={StaticResource BoolToVis}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border
+                        Grid.Row="0"
+                        Padding="12,8"
+                        Background="#252526">
+                        <StackPanel>
+                            <TextBlock
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                Text="{Binding DetailSummary}"
+                                TextWrapping="Wrap"
+                                Foreground="#CCCCCC" />
+                            <TextBlock
+                                Margin="0,3,0,0"
+                                FontFamily="{StaticResource MonoFont}"
+                                FontSize="11"
+                                Foreground="#8B8B8B"
+                                Text="{Binding DetailMeta}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border
+                        Grid.Row="1"
+                        Padding="12,6"
+                        Background="#1E1E1E">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Text="{Binding DetailCompareText}"
+                                Foreground="#CCCCCC" />
+                            <TextBlock
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                FontSize="11"
+                                Foreground="#8B8B8B"
+                                Text="双击文件查看差异">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#CCCCCC" />
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsLoadingDetail}" Value="False">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </Border>
+
+                    <ListBox
+                        Grid.Row="2"
+                        ItemTemplate="{StaticResource CommitFileTemplate}"
+                        ItemsSource="{Binding DetailChanges}"
+                        Style="{StaticResource HistoryListBox}" />
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!--  全局忙碌指示  -->
+        <ProgressBar
+            Grid.Row="1"
+            Height="2"
+            VerticalAlignment="Top"
+            Background="Transparent"
+            BorderThickness="0"
+            Foreground="#0E639C"
+            IsIndeterminate="True"
+            Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}" />
+    </Grid>
+</UserControl>

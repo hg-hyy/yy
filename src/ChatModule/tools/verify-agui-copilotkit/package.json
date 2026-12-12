@@ -1,0 +1,8 @@
+{
+  "name": "verify-agui-copilotkit",
+  "type": "module",
+  "private": true,
+  "description": "CopilotKit 真机验证：用 @ag-ui/client（CopilotKit 底层同款）连 /v1/ag-ui，跑对话 + 审批 + resume",
+  "scripts": { "verify": "node verify.mjs" },
+  "dependencies": { "@ag-ui/client": "1.0.5" }
+}

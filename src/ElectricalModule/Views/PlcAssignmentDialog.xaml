@@ -1,0 +1,212 @@
+﻿<UserControl
+    x:Class="ElectricalModule.Views.PlcAssignmentDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="clr-namespace:Shared.Helpers;assembly=Shared"
+    xmlns:prism="http://prismlibrary.com/"
+    helpers:WindowCaptionBehavior.PurpleCaption="True"
+    prism:ViewModelLocator.AutoWireViewModel="True">
+
+    <prism:Dialog.WindowStyle>
+        <Style TargetType="Window">
+            <Setter Property="Title" Value="PLC 地址与 I/O 分配列表管理器" />
+            <Setter Property="Width" Value="1050" />
+            <Setter Property="Height" Value="600" />
+            <Setter Property="Background" Value="#0A0E1A" />
+            <Setter Property="Foreground" Value="#E2E8F0" />
+            <Setter Property="ResizeMode" Value="CanResize" />
+            <Setter Property="prism:Dialog.WindowStartupLocation" Value="CenterOwner" />
+            <Setter Property="ShowInTaskbar" Value="False" />
+            <Setter Property="SizeToContent" Value="Manual" />
+        </Style>
+    </prism:Dialog.WindowStyle>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <!--  头部操作条  -->
+            <RowDefinition Height="Auto" />
+            <!--  DataGrid 表格  -->
+            <RowDefinition Height="*" />
+            <!--  底部按钮  -->
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!--  1. 顶部操作栏  -->
+        <Border
+            Grid.Row="0"
+            Margin="0,0,0,10"
+            Padding="10"
+            Background="#131929"
+            BorderBrush="#1E2D3D"
+            BorderThickness="1"
+            CornerRadius="4">
+            <DockPanel>
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontWeight="Bold"
+                    Foreground="#38BDF8"
+                    Text="📋 全图 PLC 模块 I/O 分配总览表：" />
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button
+                        Margin="0,0,6,0"
+                        Padding="8,3"
+                        Background="#1E293B"
+                        BorderThickness="0"
+                        Command="{Binding AutoReaddressCommand}"
+                        Content="⚡ 自动重新编址 (I/Q 顺序)"
+                        Foreground="#FACC15"
+                        ToolTip="按从左到右自然顺序重新连续分配 I0.0..N 与 Q0.0..N" />
+                    <Button
+                        Padding="10,3"
+                        Background="#1E293B"
+                        BorderThickness="0"
+                        Command="{Binding ExportTiaPortalCsvCommand}"
+                        Content="💾 导出西门子博途变量表 (TIA CSV)"
+                        Foreground="#10B981"
+                        ToolTip="直接导出可供西门子 TIA Portal / STEP 7 导入的 PLC 变量分配表" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!--  2. PLC 通道核心 DataGrid  -->
+        <DataGrid
+            CellStyle="{StaticResource DialogDataGridCellStyle}"
+            Grid.Row="1"
+            AlternatingRowBackground="#111827"
+            AutoGenerateColumns="False"
+            Background="#131929"
+            BorderBrush="#1E2D3D"
+            CanUserAddRows="False"
+            FontSize="11"
+            Foreground="#E2E8F0"
+            GridLinesVisibility="Horizontal"
+            HeadersVisibility="Column"
+            HorizontalGridLinesBrush="#1E2D3D"
+            ItemsSource="{Binding DisplayChannels}"
+            RowBackground="#0A0E1A">
+
+            <DataGrid.ColumnHeaderStyle>
+                <Style TargetType="DataGridColumnHeader">
+                    <Setter Property="Background" Value="#1E293B" />
+                    <Setter Property="Foreground" Value="#94A3B8" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                    <Setter Property="Padding" Value="6,5" />
+                    <Setter Property="BorderThickness" Value="0,0,1,1" />
+                    <Setter Property="BorderBrush" Value="#334155" />
+                </Style>
+            </DataGrid.ColumnHeaderStyle>
+
+            <DataGrid.Columns>
+                <!--  所属 PLC 模块  -->
+                <DataGridTextColumn
+                    Width="100"
+                    Binding="{Binding ModuleName}"
+                    Header="PLC 模块"
+                    IsReadOnly="True" />
+
+                <!--  硬件端口 ID  -->
+                <DataGridTextColumn
+                    Width="70"
+                    Binding="{Binding PortId}"
+                    Header="通道端子"
+                    IsReadOnly="True">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="FontWeight" Value="Bold" />
+                            <Setter Property="Foreground" Value="#94A3B8" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+
+                <!--  类型 (DI / DQ)  -->
+                <DataGridTextColumn
+                    Width="55"
+                    Binding="{Binding Type}"
+                    Header="方向"
+                    IsReadOnly="True" />
+
+                <!--  PLC 物理绝对地址 (可直接修改: I0.0, Q0.0)  -->
+                <DataGridTextColumn
+                    Width="110"
+                    Binding="{Binding Address, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    Header="PLC 地址 (Address)">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="#38BDF8" />
+                            <Setter Property="FontWeight" Value="Bold" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+
+                <!--  符号地址 (博途变量名 Tag Name)  -->
+                <DataGridTextColumn
+                    Width="160"
+                    Binding="{Binding SymbolicAddress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    Header="符号地址 (Tag Name)">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="#FACC15" />
+                            <Setter Property="FontWeight" Value="Bold" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+
+                <!--  数据类型 (BOOL / BYTE / WORD)  -->
+                <DataGridTextColumn
+                    Width="75"
+                    Binding="{Binding DataType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    Header="数据类型" />
+
+                <!--  工艺功能文本 / 中文描述注释  -->
+                <DataGridTextColumn
+                    Width="230"
+                    Binding="{Binding FunctionText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    Header="功能文本 (中文注释/Description)">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="#10B981" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+
+                <!--  自动目标跟踪 (关联设备)  -->
+                <DataGridTextColumn
+                    Width="*"
+                    Binding="{Binding ConnectedTarget}"
+                    Header="连接目标 (Target)"
+                    IsReadOnly="True" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!--  3. 底部确定与取消  -->
+        <DockPanel Grid.Row="2" Margin="0,12,0,0">
+            <TextBlock
+                VerticalAlignment="Center"
+                FontSize="10"
+                Foreground="#64748B"
+                Text="💡 提示：双击单元格可修改地址与符号名；导出的 TIA Portal 变量表可直接在西门子编程软件中一键导入。" />
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button
+                    Width="130"
+                    Height="28"
+                    Margin="0,0,10,0"
+                    Background="#2563EB"
+                    BorderThickness="0"
+                    Command="{Binding ApplyCommand}"
+                    Content="保存并应用配置"
+                    FontWeight="Bold"
+                    Foreground="White"
+                    Style="{StaticResource VSCodeRunButton}" />
+                <Button
+                    Width="80"
+                    Height="28"
+                    Background="#1E293B"
+                    BorderThickness="0"
+                    Command="{Binding CancelCommand}"
+                    Content="取消"
+                    Foreground="#94A3B8"
+                    Style="{StaticResource VSCodeRunButton}" />
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</UserControl>

@@ -1,0 +1,46 @@
+{
+  "target": "https://192.168.3.246/login",
+  "generatedAt": "2026-10-29 11:36:46",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "steps": 2,
+  "stepsPassed": 1,
+  "stepsFailed": 1,
+  "items": [
+    {
+      "id": "PCF-01",
+      "name": "PCF-01 网关监视-在线列与状态列形态",
+      "status": "Failed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 1,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"网关监视\"}",
+          "expected": "进入网关监视",
+          "status": "Finish",
+          "passed": false,
+          "actual": "[人工跳过] 无人值守运行：自动跳过该步骤｜原始失败：录制步骤失败: 错误：在导航地图中找不到名为 [网关监视] 的菜单。",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "取证在线列渲染形态",
+          "tool": "evaluate",
+          "args": "{\"expression\":\"(() => { const out=[]; const rows=[...document.querySelectorAll('.el-table__row')]; out.push('行数='+rows.length); rows.slice(0,3).forEach((r,i)=>{ const cells=[...r.querySelectorAll('td')]; out.push('  行'+(i+1)+' 列数='+cells.length); cells.forEach((c,j)=>{ const t=(c.innerText||'').trim(); const cls=c.className||''; const icons=c.querySelectorAll('i,span[class*=icon],svg').length; if(t||icons) out.push('    列'+(j+1)+' text=\\\"'+t+'\\\" 图标数='+icons+' class='+cls.slice(0,40)); }); }); const th=[...document.querySelectorAll('.el-table__header th')].map(e=>(e.innerText||'').trim()); out.push('表头='+th.join('|')); return out.join('\\\\n'); })()\"}",
+          "expected": "在线列是指示灯还是文字",
+          "status": "Finish",
+          "passed": true,
+          "actual": "行数=4\n  行1 列数=17\n    列8 text=\"102\" 图标数=0 class=el-table_1_column_8 is-center  el-table_\n    列9 text=\"2026-10-16 09:16:49\" 图标数=0 class=el-table_1_column_9 is-center  el-table_\n    列10 text=\"1.6\n|\n--\" 图标数=0 class=el-table_1_column_10 is-center  el-table\n    列11 text=\"43.1\n|\n--\" 图标数=0 class=el-table_1_column_11 is-center  el-table\n    列12 text=\"19.2\n|\n--\" 图标数=0 class=el-table_1_column_12 is-center  el-table\n    列13 text=\"721.0\n|\n0\" 图标数=0 class=el-table_1_column_13 is-center  el-table\n    列14 text=\"79.9\n|\n--\" 图标数=0 class=el-table_1_column_14 is-center  el-table\n    列15 text=\"0.0\n|\n--\" 图标数=0 class=el-table_1_column_15 is-center  el-table\n    列16 text=\"0.0\n|\n--\" 图标数=0 class=el-table_1_column_16 is-center  el-table\n    列17 text=\"乐研2U PVE 1、USB隔离卡(250114) 2、银河麒麟+银河麒麟 3、上下位机均为富岛工控机ICPC03（4核） 上位机16G内存 下位机8G内存 4、25年7月15日安全隔离网关V3.0.250625版本升级后重新进行稳定性跟踪\" 图标数=0 class=el-table_1_column_17 is-center  el-table\n  行2 列数=17\n    列10 text=\"|\" 图标数=0 class=el-table_1_column_10 is-center  el-table\n    列11 text=\"|\" 图标数=0 class=el-table_1_column_11 is-center  el-table\n    列12 text=\"|\" 图标数=0 class=el-table_1_column_12 is-center  el-table\n    列13 text=\"|\" 图标数=0 class=el-table_1_column_13 is-center  el-table\n    列14 text=\"|\" 图标数=0 class=el-table_1_column_14 is-center  el-table\n    列15 text=\"|\" 图标数=0 class=el-table_1_column_15 is-center  el-table\n    列16 text=\"|\" 图标数=0 class=el-table_1_column_16 is-center  el-table\n    列17 text=\"USB\" 图标数=0 class=el-table_1_column_17 is-center  el-table\n  行3 列数=17\n    列1 text=\"1\" 图标数=0 class=el-table_1_column_1 is-center  el-table_\n    列2 text=\"网关136#\" 图标数=0 class=el-table_1_column_2 is-center  el-table_\n    列4 text=\"异常\" 图标数=0 class=el-table_1_column_4 is-center  el-table_\n    列5 text=\"异常\" 图标数=0 class=el-table_1_column_5 is-center  el-table_\n    列6 text=\"13\" 图标数=0 class=el-table_1_column_6 is-center  el-table_\n    列7 text=\"192.168.18.136\" 图标数=0 class=el-table_1_column_7 is-center  el-table_\n表头=|||||||采集点数|启动时间|CPU使用(%)|内存使用(%)|磁盘使用(%)|磁盘通电(天)|磁盘写入(TB)|接收速度(MB/s)|发送速度(MB/s)|备注||序号|设备名称|在线|发布状态|采集状态|运行天数|IP地址||||||||||",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    }
+  ]
+}

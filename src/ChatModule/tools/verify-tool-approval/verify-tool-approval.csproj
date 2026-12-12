@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>verify-tool-approval</AssemblyName>
+    <NoWarn>MAAI001;MEAI001;CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8619;CS8622;CS8625;CS8629;CS8765;CS8766;CS4014;CS8620;CS8073;CS8714;NU1903</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Agent\Agent.csproj" />
+    <!-- ★ 2026-12-07：Agent 改 net10.0 后不再引用 Shared，这里用的 Shared.Services/Extensions
+         就拿不到了（CS0246）。补上显式引用，否则这道门禁编不出来 —— 而它本来就没进 slnx，
+         等于双重失效：改了审批链没人会发现。 -->
+    <ProjectReference Include="..\..\..\Shared\Shared.csproj" />
+  </ItemGroup>
+
+  <!-- ★★★ 2026-11-19：**必须钉版本**，否则这个门禁根本编译不过（CS1705）。
+       Agent 已升到 Microsoft.Agents.AI.Abstractions 1.28 / Microsoft.Extensions.AI.Abstractions 10.11，
+       而这里通过传递引用拿到的是 1.15 / 10.8 —— "引用的程序集版本低于 Agent 使用的版本"。
+       症状很隐蔽：bin 里那份旧 exe 还能跑，所以门禁看起来是绿的；一旦有人改了这个工程
+       或者清过 bin，它就再也编不出来，等于这道保护已经失效。 -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Agents.AI.Abstractions" Version="1.28.0" />
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="10.11.0" />
+  </ItemGroup>
+
+</Project>

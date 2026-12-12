@@ -1,0 +1,200 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<!-- 必须显式指定 SDK 版本 -->
+		<TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+
+		<Nullable>enable</Nullable>
+		<NoWarn>MAAI001;MEAI001</NoWarn>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UseWPF>true</UseWPF>
+		<PublishTrimmed>false</PublishTrimmed>
+		<!-- 指定应用支持的最低版本（对应报错中的 17763） -->
+		<SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+		<TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+		<ApplicationIcon>Resources\app_icon.ico</ApplicationIcon>
+		<!-- ★★★ 2026-11-14：多显示器 DPI 感知（PerMonitorV2）。
+		     不加这一段进程是 System DPI Aware：拖到缩放不同的副屏时最大化窗口比屏幕宽
+		     （实测溢出 320px），表现为「右侧被截断」。细节见 app.manifest 注释。 -->
+		<ApplicationManifest>app.manifest</ApplicationManifest>
+		<SignAssembly>True</SignAssembly>
+		<Platforms>AnyCPU;x64</Platforms>
+		<PublishReadyToRun>true</PublishReadyToRun>
+		<PrismImplicitUsings>disable</PrismImplicitUsings>
+
+		<!-- ✅ 屏蔽所有 Nullable 相关警告 -->
+		<NoWarn>
+			MAAI001;MEAI001;
+			CS8600;CS8601;CS8602;CS8603;CS8604;
+			CS8618;CS8619;CS8622;CS8625;CS8629;
+			CS0219;CS0414;CS0108;CS8765;CS8766;
+			CS4014;CS8620;CS8073;CS8714;NU1903
+		</NoWarn>
+	</PropertyGroup>
+	
+  <ItemGroup>
+    <None Remove="Resources\app_icon.ico" />
+    <None Remove="Resources\chart.umd.js" />
+    <None Remove="wwwroot\index.html" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Build.Tasks.Git" Version="10.0.401">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.142" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="Prism.DryIoc" Version="9.0.537" />
+    <PackageReference Include="Prism.Wpf" Version="9.0.537" />
+    <!--<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" />-->
+	<PackageReference Include="System.Management" Version="10.0.10" />
+  </ItemGroup>
+
+  <ItemGroup>
+	<ResourceResource Include="Resources\app_icon.ico" />
+	<Resource Include="Resources\app_icon.ico">
+	  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	</Resource>
+    <!-- ★★ 2026-10-28 提速（第二次）：wwwroot 共 165 文件 / 20M。
+         原用 Content + CopyToOutputDirectory，会进入 MSBuild 的
+         GetCopyToOutputDirectoryItems / _GetCopyToOutputDirectoryItemsFromTransitiveProjectReferences
+         传递收集链路 —— 14 个引用项目每个都要递归遍历这份清单，
+         实测 ResolveProjectReferences 44s、GetCopyToOutputDirectoryItems 16s（无改动也要 17s）。
+         改为 None（不进收集）+ 文件末尾自定义 Target 一次性 Copy。 -->
+    <None Include="wwwroot\index.html" />
+    <None Include="wwwroot\Monaco\**" />
+    <None Include="wwwroot\Electrical\**" />
+    <None Include="wwwroot\MindFlow\**" />
+    <None Include="wwwroot\Terminal\**" />
+		  <EmbeddedResource Include="Resources\chart.umd.js"></EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Properties\Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="wwwroot\monaco\" />
+    <Folder Include="wwwroot\Terminal\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ChatModule\ChatModule.csproj" />
+    <ProjectReference Include="..\ImModule\ImModule.csproj" />
+    <!-- 2026-12-03：显式引用 LogModule（App.xaml.cs 用了 LogModule.Log）。
+         此前只靠 ChatModule 传递引用，传递链变动会 CS0246（本次回退后就踩到了）。 -->
+    <ProjectReference Include="..\LogModule\LogModule.csproj" />
+    <ProjectReference Include="..\ElectricalModule\ElectricalModule.csproj" />
+		<ProjectReference Include="..\DeployModule\DeployModule.csproj" />
+		<ProjectReference Include="..\EditorModule\EditorModule.csproj" />
+    <ProjectReference Include="..\GitModule\GitModule.csproj" />
+    <ProjectReference Include="..\SecurityModule\SecurityModule.csproj" />
+    <ProjectReference Include="..\SoSModule\SoSModule.csproj" />
+    <ProjectReference Include="..\TestModule\TestModule.csproj" />
+    <ProjectReference Include="..\MindModule\MindModule.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Views\CodegenView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </None>
+  </ItemGroup>
+
+  <!-- ★★ 2026-10-28：wwwroot 一次性批量拷贝（SkipUnchangedFiles 只拷改过的）。
+       绕开 MSBuild 的 CopyToOutputDirectory 传递收集，避免 14 个项目重复遍历 165 个文件。 -->
+  <Target Name="CopyWwwRootToOutput" AfterTargets="Build">
+    <ItemGroup>
+      <_WwwSrc Include="$(MSBuildProjectDirectory)\wwwroot\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_WwwSrc)" DestinationFiles="@(_WwwSrc->'$(TargetDir)wwwroot\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- ★★ 2026-11-04：默认模板发行库（DefaultTemplates → 输出目录 TestStudio\DefaultTemplates）。
+       与 DefaultSkills / DefaultAgents 的区别：技能/子 Agent 是「只读发行库直接生效」，
+       模板必须落进工作区才会被 LoadItems 读到 —— 所以这里只负责随产品发布，
+       真正的「播种到工作区」由 StorageService.SeedDefaultTemplates 做（只补缺失）。
+       拷贝方式沿用 wwwroot：直接扫磁盘 + SkipUnchangedFiles，不进 CopyToOutputDirectory
+       的传递收集链路（否则 14 个引用项目每个都要遍历一遍）。
+
+       ★★ 2026-12-02：源码位置从 src/TestStudio/DefaultTemplates 挪到
+       src/Agent/Templates/DefaultTemplates（与 DefaultSkills / DefaultAgents 同处，
+       同类资产不再散落三地）。**产物落点不变**，运行时零影响。
+       移动审计见 docs/default-templates-move-audit-2026-12-02.md。 -->
+  <Target Name="CopyDefaultTemplatesToOutput" AfterTargets="Build">
+    <ItemGroup>
+      <_DefaultTplSrc Include="$(MSBuildProjectDirectory)\..\Agent\Templates\DefaultTemplates\**\*.*" />
+    </ItemGroup>
+    <!-- ★★★ 空模板库不报错 = 新装机器模板静默全空（SourceFiles 为空时 Copy 直接跳过，构建照常成功）。
+         这种"构建成功但功能缺失"必须变成构建失败，否则只能靠人去翻新机器的 Templates 目录才发现。 -->
+    <Error Condition="'@(_DefaultTplSrc)' == ''"
+           Text="[DefaultTemplates] 源文件数为 0：src/Agent/Templates/DefaultTemplates/ 不存在或为空。空模板库会让新工作区的模板全空，且运行期一条日志都不报。" />
+    <Copy SourceFiles="@(_DefaultTplSrc)" DestinationFiles="@(_DefaultTplSrc->'$(TargetDir)TestStudio\DefaultTemplates\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" Condition="'@(_DefaultTplSrc)' != ''" />
+    <Message Importance="high" Text="[DefaultTemplates] 源文件数: @(_DefaultTplSrc-&gt;Count())  目标: $(TargetDir)TestStudio\DefaultTemplates\" Condition="'@(_DefaultTplSrc)' != ''" />
+  </Target>
+
+  <!-- ★★★ 2026-11-18：应用级 AGENTS.md / SOP.md 必须落进**产品**输出目录的 TestStudio\。
+       为什么在这里再拷一次：Agent 工程的那份拷到的是 Agent 自己的 bin；
+       而运行时 ProjectInstructions / AppSopContextProvider 读的是**产品** bin
+       （AppDomain.BaseDirectory/TestStudio）。少这一步 = 提示词整段不生效，
+       现象只是"agent 不听话"，很难往构建上想。 -->
+  <Target Name="CopyAppInstructionsToOutput" AfterTargets="Build">
+    <ItemGroup>
+      <_AppInstructionSrc Include="$(MSBuildProjectDirectory)\..\Agent\Resources\AGENTS.md" />
+      <_AppInstructionSrc Include="$(MSBuildProjectDirectory)\..\Agent\Resources\SOP.md" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_AppInstructionSrc)" DestinationFolder="$(TargetDir)TestStudio\" SkipUnchangedFiles="true" Condition="'@(_AppInstructionSrc)' != ''" />
+    <Message Importance="high" Text="[AppInstructions] AGENTS.md / SOP.md → $(TargetDir)TestStudio\" Condition="'@(_AppInstructionSrc)' != ''" />
+  </Target>
+
+  <!-- ★★ 2026-11-18：内置默认用例（网关 55 条）必须落进 <输出>/TestStudio/DefaultCase/。
+       StorageService.SeedDefaultCases 从这里读并把它们播种进**工作区用例库**
+       （与 DefaultTemplates 同根 AppDataRoot；区别是模板复制文件、用例要解析成对象再存）。
+       用例属于 TestModule 资产，源在 ..\TestModule\DefaultCase\。 -->
+  <Target Name="CopyDefaultCasesToOutput" AfterTargets="Build">
+    <ItemGroup>
+      <_DefaultCaseSrc Include="$(MSBuildProjectDirectory)\..\TestModule\DefaultCase\**\*.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_DefaultCaseSrc)" DestinationFiles="@(_DefaultCaseSrc->'$(TargetDir)TestStudio\DefaultCase\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" Condition="'@(_DefaultCaseSrc)' != ''" />
+    <Message Importance="high" Text="[DefaultCase] 内置用例 @(_DefaultCaseSrc-&gt;Count()) 个 → $(TargetDir)TestStudio\DefaultCase\" Condition="'@(_DefaultCaseSrc)' != ''" />
+  </Target>
+
+  <!-- ★★ 2026-11-18：可选执行引擎 moli（无头、可脱离桌面常驻，单文件 ~110MB）。
+       **默认不内置** —— 产品主路径仍是内置 WebView2，所以用 Exists 条件：
+       src/TestStudio/Tools/moli.exe 不存在就完全跳过，产物和以前一模一样。
+       落点与 OpenCADStudio.exe 一致（<输出>/TestStudio/Tools/），该目录已 gitignore，
+       110MB 二进制不进版本库。启用方式：logs/browser-engine.txt 写
+       engine=moli + moliPath=Tools/moli.exe（相对 TestStudio/ 解析）。
+       拷贝方式沿用 wwwroot：直接扫磁盘 + SkipUnchangedFiles，不进 CopyToOutputDirectory 传递链路。 -->
+  <Target Name="CopyMoliToOutput" AfterTargets="Build" Condition="Exists('$(MSBuildProjectDirectory)\Tools\moli.exe')">
+    <ItemGroup>
+      <_MoliSrc Include="$(MSBuildProjectDirectory)\Tools\moli.exe" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_MoliSrc)" DestinationFolder="$(TargetDir)TestStudio\Tools\" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="[moli] 可选执行引擎 → $(TargetDir)TestStudio\Tools\moli.exe" />
+  </Target>
+
+
+  <!-- ★★ 2026-10-28 注：runtimes / .playwright 的平台裁剪已统一收敛到
+       src/Directory.Build.targets 的 TrimNonWindowsRuntimeAssets（全局，所有项目生效），
+       本项目不再重复定义。 -->
+
+  <ItemGroup>
+    <!-- 2026-12-06：Tools 不再引用 Shared，使用方改为直接引用 -->
+    <ProjectReference Include="..\Shared\Shared.csproj" />
+  </ItemGroup>
+
+</Project>

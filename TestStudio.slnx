@@ -1,0 +1,35 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="src/Agent/Agent.csproj" />
+  <!-- ★ 2026-12-06：AgentHost 之前不在解决方案里 ⇒ build.bat（含 -strict 提交门禁）**从不编译它**。
+       实测代价：TUI 的改动在 -strict 下"0 警告通过"，实际有 CS0160/CS1503 两个编译错误，
+       直到 dotnet publish 才暴露。宿主是跨平台交付物，必须进门禁。 -->
+  <Project Path="src/AgentHost/AgentHost.csproj" />
+  <Project Path="src/ChatModule/ChatModule.csproj" Id="f9482b20-0329-4070-8f8e-998b3e552480" />
+  <Project Path="src/Core/Core.csproj" />
+  <Project Path="src/DeployModule/DeployModule.csproj" Id="e181882c-d394-41d3-82c2-9a75ecc1d864" />
+  <Project Path="src/EditorModule/EditorModule.csproj" Id="675034f3-8a58-43da-969c-0c9218545fdd" />
+  <Project Path="src/ElectricalModule/ElectricalModule.csproj" />
+  <Project Path="src/GitModule/GitModule.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="src/LogModule/LogModule.csproj" Id="0d49f764-37be-4f19-a694-b7ce5092c96e" />
+  <Project Path="src/MindModule/MindModule.csproj" />
+  <Project Path="src/ProtocolKit/ProtocolKit.csproj" />
+  <!-- ★ 2026-12-10：企微智能机器人接入（长连接）。进门禁的原因同 AgentHost：
+       它是常驻服务，不能等到 publish 才暴露编译错误。 -->
+  <Project Path="src/WeComBot/WeComBot.csproj" />
+  <Project Path="src/ImModule/ImModule.csproj" />
+  <Project Path="src/SecurityModule/SecurityModule.csproj" Id="64f8bceb-ff30-495a-adc4-07816fc00ac9" />
+  <Project Path="src/Shared/Shared.csproj" />
+  <Project Path="src/SoSModule/SoSModule.csproj" Id="83f305f8-163a-43b6-a24e-e3e987ab79d3" />
+  <Project Path="src/TestModule/TestModule.csproj" Id="79a22aa5-5d22-405b-8cf9-d1738b075392" />
+  <Project Path="src/TestStudio/TestStudio.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="src/Tools/Tools.csproj" />
+  <Project Path="Tests/StudioTest/Test.csproj" Id="0e68a10b-43a8-4898-902d-18a88720ab2e" />
+</Solution>

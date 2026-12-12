@@ -1,0 +1,1211 @@
+﻿<UserControl
+    x:Class="SoSModule.Views.SosView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:behaviors="clr-namespace:Shared.Behaviors;assembly=Shared"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:helpers="clr-namespace:Shared.Helpers;assembly=Shared"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:prism="http://prismlibrary.com/"
+    d:DesignHeight="500"
+    d:DesignWidth="800"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    mc:Ignorable="d">
+
+    <UserControl.Resources>
+
+        <helpers:BindingProxy x:Key="Proxy" Data="{Binding}" />
+
+        <!--  列标题样式  -->
+        <Style x:Key="DataGridColumnHeaderStyle" TargetType="DataGridColumnHeader">
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Padding" Value="2" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Background" Value="#28284e" />
+            <Setter Property="Foreground" Value="#DDDDDD" />
+            <Setter Property="BorderBrush" Value="#FAD000" />
+            <Setter Property="BorderThickness" Value="0,0,1,0" />
+        </Style>
+
+        <!--  行标题样式  -->
+        <Style x:Key="DataGridRowHeaderStyle" TargetType="DataGridRowHeader">
+            <Setter Property="Background" Value="#FAD000" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+
+        <!--  ContextMenu 右键菜单  -->
+        <ContextMenu x:Key="RowContextMenu" Background="#25254D">
+            <!--  查看功能  -->
+            <MenuItem
+                Height="35"
+                Command="{Binding Data.ViewFileCommand, Source={StaticResource Proxy}}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Foreground="White"
+                Header="查看 (View)"
+                Style="{StaticResource VSCodeMenuItem}">
+                <MenuItem.Icon>
+                    <TextBlock
+                        FontFamily="{StaticResource Codicon}"
+                        Foreground="LightGreen"
+                        Text="&#xEA70;" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <Separator />
+            <!--  编辑功能  -->
+
+            <MenuItem
+                Height="35"
+                Command="{Binding Data.EditFileCommand, Source={StaticResource Proxy}}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Foreground="White"
+                Header="编辑 (Edit)"
+                Style="{StaticResource VSCodeMenuItem}">
+                <MenuItem.Icon>
+                    <TextBlock
+                        FontFamily="{StaticResource Codicon}"
+                        Foreground="Yellow"
+                        Text="&#xEA73;" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <Separator />
+
+            <MenuItem
+                Height="35"
+                Command="{Binding Data.GetFileCommand, Source={StaticResource Proxy}}"
+                Header="获取最新版本 (Get)"
+                Style="{StaticResource VSCodeMenuItem}">
+                <!--  关键修改：将 DataGridRow 作为参数传递，以便在 VM 中找到它所属的 DataGrid  -->
+                <MenuItem.CommandParameter>
+                    <Binding Path="PlacementTarget" RelativeSource="{RelativeSource AncestorType=ContextMenu}" />
+                </MenuItem.CommandParameter>
+                <MenuItem.Icon>
+                    <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xeb05;" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+
+            <!--  签出菜单  -->
+            <MenuItem
+                Command="{Binding Data.CheckOutCommand, Source={StaticResource Proxy}}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Foreground="White"
+                Header="签出 (Check Out)">
+                <MenuItem.Style>
+                    <Style BasedOn="{StaticResource MenuItemDisabledBaseStyle}" TargetType="MenuItem">
+                        <!--  默认禁用，只有 Normal 状态才启用  -->
+                        <Setter Property="IsEnabled" Value="False" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding PlacementTarget.DataContext.Status, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Value="Normal">
+                                <Setter Property="IsEnabled" Value="True" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </MenuItem.Style>
+                <MenuItem.Icon>
+                    <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xeb41;" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+
+            <!--  签入菜单  -->
+            <MenuItem
+                Command="{Binding Data.CheckInCommand, Source={StaticResource Proxy}}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Foreground="White"
+                Header="签入 (Check In)">
+                <MenuItem.Style>
+                    <Style BasedOn="{StaticResource MenuItemDisabledBaseStyle}" TargetType="MenuItem">
+                        <!--  只有 CheckedOut (我签出) 状态才启用  -->
+                        <Setter Property="IsEnabled" Value="False" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding PlacementTarget.DataContext.Status, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Value="CheckedOut">
+                                <Setter Property="IsEnabled" Value="True" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </MenuItem.Style>
+                <MenuItem.Icon>
+                    <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xeb40;" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <Separator />
+
+            <!--  撤销签出菜单 (逻辑同签入)  -->
+            <MenuItem
+                Command="{Binding Data.UndoCheckOutCommand, Source={StaticResource Proxy}}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Foreground="White"
+                Header="撤销签出 (UnCheck)">
+                <MenuItem.Style>
+                    <Style BasedOn="{StaticResource MenuItemDisabledBaseStyle}" TargetType="MenuItem">
+                        <Setter Property="IsEnabled" Value="False" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding PlacementTarget.DataContext.Status, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Value="CheckedOut">
+                                <Setter Property="IsEnabled" Value="True" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </MenuItem.Style>
+                <MenuItem.Icon>
+                    <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xebb0;" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <Separator />
+
+            <MenuItem
+                Height="35"
+                Command="{Binding Data.DeleteCommand, Source={StaticResource Proxy}}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Foreground="OrangeRed"
+                Header="删除 (Delete)"
+                Style="{StaticResource VSCodeMenuItem}">
+                <MenuItem.Icon>
+                    <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xea81;" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+
+            <MenuItem
+                Height="35"
+                Command="{Binding Data.RenameCommand, Source={StaticResource Proxy}}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Foreground="White"
+                Header="重命名 (Rename)"
+                Style="{StaticResource VSCodeMenuItem}">
+                <MenuItem.Icon>
+                    <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xea6e;" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <Separator />
+
+            <!--  Label 功能 (针对文件或目录)  -->
+            <MenuItem
+                Height="35"
+                Command="{Binding Data.AddLabelCommand, Source={StaticResource Proxy}}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Foreground="White"
+                Header="添加标签 (Label)"
+                Style="{StaticResource VSCodeMenuItem}">
+                <MenuItem.Icon>
+                    <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xea66;" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <Separator />
+
+
+            <!--  单文件差异：工作区那份 vs 服务器最新版（行级红绿对比）  -->
+            <MenuItem
+                Command="{Binding Data.ShowDiffCommand, Source={StaticResource Proxy}}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Header="显示差异 (Diff)"
+                ToolTip="工作区里的那份与服务器最新版逐行比较；服务器那份只落临时目录，不动工作区"
+                ToolTipService.ShowOnDisabled="True">
+                <MenuItem.Style>
+                    <Style BasedOn="{StaticResource MenuItemDisabledBaseStyle}" TargetType="MenuItem">
+                        <!--  工作区里没有这一份就没得比，先「获取最新版本」  -->
+                        <Setter Property="IsEnabled" Value="False" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding PlacementTarget.DataContext.HasLocalCopy, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Value="True">
+                                <Setter Property="IsEnabled" Value="True" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </MenuItem.Style>
+                <MenuItem.Icon>
+                    <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEC50;" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <Separator />
+
+            <!--  属性与历史弹窗  -->
+            <MenuItem
+                Height="35"
+                Command="{Binding Data.ShowHistoryCommand, Source={StaticResource Proxy}}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Foreground="White"
+                Header="查看历史 (History)"
+                Style="{StaticResource VSCodeMenuItem}">
+                <MenuItem.Icon>
+                    <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xea82;" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <Separator />
+
+            <MenuItem
+                Height="35"
+                Command="{Binding Data.ShowInfoCommand, Source={StaticResource Proxy}}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Foreground="White"
+                Header="文件属性 (Properties)"
+                Style="{StaticResource VSCodeMenuItem}">
+                <MenuItem.Icon>
+                    <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xea74;" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+        </ContextMenu>
+
+        <!--  行样式  -->
+        <Style x:Key="DataGridRowStyle" TargetType="DataGridRow">
+            <Setter Property="ContextMenu" Value="{StaticResource RowContextMenu}" />
+
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+
+            <!--  关键：添加这两行 Behavior 绑定  -->
+            <Setter Property="behaviors:DataGridRowBehavior.DoubleClickCommand" Value="{Binding DataContext.FileDoubleClickedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+            <Setter Property="behaviors:DataGridRowBehavior.DoubleClickCommandParameter" Value="{Binding}" />
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridRow">
+                        <!--  使用 BorderThickness="0,0,0,1" 模拟网格线  -->
+                        <Border
+                            x:Name="DGR_Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="#2D2D50"
+                            BorderThickness="0,0,0,1">
+                            <DataGridCellsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+
+            <Style.Triggers>
+                <!--  奇数行处理 (Index 为 1)  -->
+                <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                    <Setter Property="Background" Value="#222245" />
+                    <!--  比背景稍微亮一点的蓝色  -->
+                </Trigger>
+
+                <!--  鼠标悬停  -->
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#2A2A55" />
+                </Trigger>
+
+                <!--  选中状态  -->
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#0c4a6e" />
+                    <Setter Property="Foreground" Value="White" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!--  1. 基础单元格样式 (不包含对齐方式)  -->
+        <Style x:Key="BaseDataGridCellStyle" TargetType="DataGridCell">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  2. 文件名专用：左对齐样式 (继承自基础样式)  -->
+        <Style
+            x:Key="FileNameCellStyle"
+            BasedOn="{StaticResource BaseDataGridCellStyle}"
+            TargetType="DataGridCell">
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="10,0,0,0" />
+            <Setter Property="Margin" Value="10,0,0,0" />
+        </Style>
+
+        <!--  3. 其他列专用：居中对齐样式  -->
+        <Style
+            x:Key="CenterDataGridCellStyle"
+            BasedOn="{StaticResource BaseDataGridCellStyle}"
+            TargetType="DataGridCell">
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <!--  搜索框专用的 TextBox 样式  -->
+        <Style x:Key="SearchTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="#0F0F1E" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#3D3D5C" />
+            <Setter Property="CaretBrush" Value="White" />
+            <Setter Property="Padding" Value="28,0,5,0" />
+            <!--  左侧留出图标空间  -->
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Grid>
+                            <Border
+                                x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4" />
+
+                            <!--  占位符：放在 ContentHost 之前，确保不遮挡输入光标  -->
+                            <TextBlock
+                                x:Name="placeholder"
+                                Margin="32,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="12"
+                                Foreground="#475569"
+                                IsHitTestVisible="False"
+                                Text="{Binding Path=(helpers:PlaceholderHelper.Placeholder), RelativeSource={RelativeSource TemplatedParent}}"
+                                Visibility="Collapsed" />
+
+                            <!--  ✅ 3. 确保 ScrollViewer 使用了 TemplateBinding Padding  -->
+                            <!--  这样我们在上面 Setter 里设置的 Padding="32,0,5,0" 才会生效  -->
+                            <ScrollViewer
+                                x:Name="PART_ContentHost"
+                                Margin="{TemplateBinding Padding}"
+                                Focusable="false"
+                                HorizontalScrollBarVisibility="Hidden"
+                                VerticalScrollBarVisibility="Hidden" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <!--  ✅ 触发器 1: 处理空字符串 ""  -->
+                            <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource Self}}" Value="">
+                                <Setter TargetName="placeholder" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+
+                            <!--  ✅ 触发器 2: 处理 Null 值  -->
+                            <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource Self}}" Value="{x:Null}">
+                                <Setter TargetName="placeholder" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+
+                            <!--  鼠标悬停和获取焦点时的边框颜色  -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="BorderBrush" Value="#6366F1" />
+                            </Trigger>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter Property="BorderBrush" Value="#6366F1" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </UserControl.Resources>
+
+    <Grid Margin="0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280" MinWidth="200" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!--  左侧项目树  -->
+        <Border
+            Grid.Column="0"
+            Background="#222244"
+            BorderBrush="#FF4A4A5E"
+            BorderThickness="0">
+            <DockPanel>
+                <!--  项目树顶部工具栏  -->
+                <Border
+                    Padding="10"
+                    BorderBrush="#FF4A4A5E"
+                    BorderThickness="0"
+                    DockPanel.Dock="Top">
+                    <DockPanel>
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Foreground="{StaticResource TextSecondaryBrush}"
+                            Text="项目树" />
+
+                        <StackPanel
+                            HorizontalAlignment="Right"
+                            DockPanel.Dock="Right"
+                            Orientation="Horizontal">
+                            <!--  折叠按钮  -->
+                            <Button
+                                Command="{Binding CollapseAllCommand}"
+                                Content="&#xeac5;"
+                                FontFamily="{StaticResource Codicon}"
+                                Style="{StaticResource VSCodeTitleBtn}"
+                                ToolTip="全部折叠"
+                                Visibility="{Binding IsExpand, Converter={StaticResource BoolVis}}" />
+
+                            <Button
+                                Margin="10,0"
+                                Command="{Binding ExpandAllCommand}"
+                                Content="&#xeb95;"
+                                FontFamily="{StaticResource Codicon}"
+                                Style="{StaticResource VSCodeTitleBtn}"
+                                ToolTip="全部展开"
+                                Visibility="{Binding IsExpand, Converter={StaticResource InverseBoolToVis}}" />
+
+                            <Button
+                                Padding="6,3"
+                                HorizontalAlignment="Right"
+                                Command="{Binding LoadProjectTreeCommand}"
+                                Content="&#xeb86;"
+                                DockPanel.Dock="Right"
+                                FontFamily="{StaticResource Codicon}"
+                                FontSize="16"
+                                Style="{StaticResource VSCodeTitleBtn}"
+                                ToolTip="刷新项目树" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!--  项目树  -->
+                <TreeView
+                    Padding="5"
+                    BorderThickness="0"
+                    ItemContainerStyle="{StaticResource SosTreeViewItemStyle}"
+                    ItemsSource="{Binding ProjectTree}"
+                    VirtualizingStackPanel.IsVirtualizing="True"
+                    VirtualizingStackPanel.VirtualizationMode="Recycling">
+
+                    <!--  添加行为支持  -->
+                    <i:Interaction.Triggers>
+                        <!--  当选中项改变时，更新选中的项目并加载文件列表  -->
+                        <i:EventTrigger EventName="SelectedItemChanged">
+                            <i:ChangePropertyAction
+                                PropertyName="SelectedProject"
+                                TargetObject="{Binding}"
+                                Value="{Binding Path=SelectedItem, RelativeSource={RelativeSource AncestorType=TreeView}}" />
+                        </i:EventTrigger>
+                    </i:Interaction.Triggers>
+
+
+                </TreeView>
+
+            </DockPanel>
+        </Border>
+
+        <!--  分隔条  -->
+        <GridSplitter
+            Grid.Column="1"
+            Width="2"
+            HorizontalAlignment="Center"
+            Cursor="SizeWE"
+            Style="{StaticResource VerticalGridSplitter}" />
+
+        <!--  右侧内容区  -->
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="35" />
+                <RowDefinition Height="35" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!--  同步进度条：仅在扫描缓存时显示，不锁定 UI  -->
+            <ProgressBar
+                Grid.Row="0"
+                Height="5"
+                VerticalAlignment="Top"
+                Background="Transparent"
+                BorderThickness="0"
+                Foreground="GreenYellow"
+                IsIndeterminate="True"
+                Visibility="{Binding IsScanningCache, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <!--  工具栏  -->
+            <Border
+                Grid.Row="0"
+                Margin="0"
+                Background="#1e1e1e"
+                BorderBrush="#FF4A4A5E"
+                BorderThickness="0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal">
+
+                        <!--  左侧图标  -->
+                        <TextBlock
+                            Margin="10,0,5,0"
+                            VerticalAlignment="Center"
+                            DockPanel.Dock="Left"
+                            FontFamily="{StaticResource Codicon}"
+                            Foreground="#fbd26a"
+                            Text="&#xeba0;" />
+
+                        <!--  路径显示区  -->
+                        <TextBox
+                            VerticalContentAlignment="Center"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            FontFamily="{StaticResource MonoFont}"
+                            FontSize="13"
+                            Foreground="#FF6C9BFF"
+                            IsReadOnly="True"
+                            Text="{Binding DisplayPath, Mode=OneWay}"
+                            TextWrapping="NoWrap" />
+                        <!--  复制按钮  -->
+                        <Button
+                            Margin="10,0"
+                            Command="{Binding CopyPathCommand}"
+                            Content="&#xebcc;"
+                            DockPanel.Dock="Right"
+                            FontFamily="{StaticResource Codicon}"
+                            FontSize="16"
+                            Style="{StaticResource VSCodeTitleBtn}"
+                            ToolTip="复制路径" />
+
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <!--  刷新按钮  -->
+                        <Button
+                            Command="{Binding RefreshCommand}"
+                            Content="&#xeb37;"
+                            DockPanel.Dock="Right"
+                            FontFamily="{StaticResource Codicon}"
+                            FontSize="16"
+                            Style="{StaticResource VSCodeTitleBtn}"
+                            ToolTip="刷新目录" />
+
+
+                        <!--  缓存按钮  -->
+                        <StackPanel
+                            Grid.Column="1"
+                            DockPanel.Dock="Right"
+                            Orientation="Horizontal">
+                            <Button
+                                Padding="5"
+                                Command="{Binding RefreshCacheCommand}"
+                                Style="{StaticResource VSCodeTitleBtn}"
+                                ToolTip="{Binding LastSyncDisplay}">
+                                <StackPanel Orientation="Horizontal">
+                                    <!--  刷新图标  -->
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        FontFamily="{StaticResource Codicon}"
+                                        FontSize="16"
+                                        Text="&#xea77;">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <!--  扫描时让图标转起来 (可选动画)  -->
+                                                    <DataTrigger Binding="{Binding IsScanningCache}" Value="True">
+                                                        <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Button>
+
+                            <!--  取消同步按钮：仅在扫描时显示  -->
+                            <Button
+                                Command="{Binding StopSyncCommand}"
+                                Foreground="Red"
+                                Style="{StaticResource VSCodeTitleBtn}"
+                                ToolTip="取消同步"
+                                Visibility="{Binding IsScanningCache, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <TextBlock
+                                    FontFamily="{StaticResource Codicon}"
+                                    FontSize="16"
+                                    Text="&#xeba5;" />
+                            </Button>
+
+                            <!--  时间标签 (可选)  -->
+                            <TextBlock
+                                Margin="0,0,10,0"
+                                VerticalAlignment="Center"
+                                FontSize="10"
+                                Foreground="#dcdcdc"
+                                Opacity="0.5"
+                                Text="{Binding LastSyncDisplay}" />
+                        </StackPanel>
+
+
+                        <Button
+                            Command="{Binding OpenSosGuiCommand}"
+                            Style="{StaticResource VSCodeTitleBtn}"
+                            ToolTip="打开 SOS 客户端">
+                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xec2b;" />
+                            <!--  一个外部链接图标  -->
+                        </Button>
+                    </StackPanel>
+
+                </Grid>
+
+            </Border>
+
+            <!--  搜索栏  -->
+            <Border
+                Grid.Row="1"
+                Background="#FF1E1E2E"
+                BorderThickness="0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="AUTO" />
+                        <ColumnDefinition Width="2*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid Grid.Column="0" Margin="5,0,5,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="AUTO" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            Margin="0,0,5,0"
+                            VerticalAlignment="Center"
+                            Foreground="#dcdcdc"
+                            Text="文件类型:" />
+                        <ComboBox
+                            Grid.Column="1"
+                            Height="35"
+                            Background="Transparent"
+                            ItemsSource="{Binding ExtensionFilters}"
+                            SelectedItem="{Binding SelectedExtension}"
+                            Style="{StaticResource ComboBoxStyle}" />
+                    </Grid>
+
+
+                    <Grid Grid.Column="1" Margin="5,0">
+
+                        <TextBox
+                            x:Name="ToolSearchBox"
+                            Height="35"
+                            VerticalContentAlignment="Center"
+                            helpers:PlaceholderHelper.Placeholder="输入文件名过滤，按回车搜索..."
+                            Style="{StaticResource SearchTextBoxStyle}"
+                            Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.InputBindings>
+                                <!--  按回车键执行全局深度搜索  -->
+                                <KeyBinding Key="Enter" Command="{Binding GlobalSearchCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+
+                        <!--  搜索图标  -->
+                        <TextBlock
+                            Margin="8,0"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            FontFamily="{StaticResource Codicon}"
+                            Foreground="#475569"
+                            IsHitTestVisible="False"
+                            Text="&#xEa6d;" />
+
+
+                        <!--  右侧操作区  -->
+                        <StackPanel
+                            Margin="0,0,5,0"
+                            HorizontalAlignment="Right"
+                            Orientation="Horizontal">
+                            <!--  清除按钮  -->
+                            <Button
+                                Padding="6,2"
+                                VerticalAlignment="Center"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Command="{Binding ClearSearchCommand}"
+                                Content="&#xeab8;"
+                                FontFamily="{StaticResource Codicon}"
+                                Foreground="#dcdcdc"
+                                Style="{StaticResource VSCodeIconBtn}"
+                                Visibility="{Binding SearchText.Length, Converter={StaticResource IntToVisConverter}}" />
+
+                            <!--  搜索中显示的停止按钮  -->
+                            <Button
+                                Margin="0,0,5,0"
+                                Command="{Binding StopSearchCommand}"
+                                Content="&#xea87;"
+                                FontFamily="{StaticResource Codicon}"
+                                Foreground="Red"
+                                Style="{StaticResource VSCodeTitleBtn}"
+                                Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                            <Separator Margin="5,8" Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}" />
+
+                            <!--  全局搜索按钮  -->
+                            <Button
+                                VerticalAlignment="Center"
+                                Command="{Binding GlobalSearchCommand}"
+                                Content="&#xec32;"
+                                FontFamily="{StaticResource Codicon}"
+                                Style="{StaticResource VSCodeIconBtn}" />
+
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!--  文件列表  -->
+            <Grid Grid.Row="2" Margin="0">
+
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <!--  底部状态栏  -->
+                    <RowDefinition Height="25" />
+                </Grid.RowDefinitions>
+
+                <!--  增加一个边框容器用于搜索高亮  -->
+                <Border
+                    x:Name="ViewContainer"
+                    Background="#1E1E3F"
+                    CornerRadius="4">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <!--  1. 默认无边框（厚度为0，笔刷透明）  -->
+                            <Setter Property="BorderBrush" Value="Transparent" />
+                            <Setter Property="BorderThickness" Value="0" />
+
+                            <Style.Triggers>
+                                <!--  2. 搜索模式下，才显示 2px 边框并着色  -->
+                                <DataTrigger Binding="{Binding IsSearchResultsMode}" Value="True">
+                                    <Setter Property="BorderBrush" Value="#FAD000" />
+                                    <Setter Property="BorderThickness" Value="2" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="14*" />
+                            <ColumnDefinition Width="43*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!--  文件列表  -->
+                        <DataGrid
+                            Grid.ColumnSpan="2"
+                            HorizontalContentAlignment="Stretch"
+                            behaviors:DragDropBehavior.DropCommand="{Binding FileDroppedCommand}"
+                            AllowDrop="True"
+                            AlternationCount="2"
+                            AutoGenerateColumns="False"
+                            Background="#1E1E3F"
+                            BorderThickness="0"
+                            CanUserAddRows="False"
+                            CanUserResizeColumns="True"
+                            CanUserResizeRows="True"
+                            CanUserSortColumns="True"
+                            DataGrid.CellStyle="{StaticResource CenterDataGridCellStyle}"
+                            DataGrid.ColumnHeaderStyle="{StaticResource DataGridColumnHeaderStyle}"
+                            DataGrid.RowHeaderStyle="{StaticResource DataGridRowHeaderStyle}"
+                            DataGrid.RowStyle="{StaticResource DataGridRowStyle}"
+                            GridLinesVisibility="None"
+                            HeadersVisibility="Column"
+                            HorizontalGridLinesBrush="#999"
+                            HorizontalScrollBarVisibility="Disabled"
+                            IsReadOnly="True"
+                            ItemsSource="{Binding FileList}"
+                            RowHeaderWidth="0"
+                            RowHeight="30"
+                            ScrollViewer.VerticalScrollBarVisibility="Auto"
+                            SelectedItem="{Binding SelectedFile}"
+                            SelectionMode="Extended"
+                            SelectionUnit="FullRow">
+
+                            <!--  双击行为  -->
+                            <!--<i:Interaction.Triggers>
+                                <i:EventTrigger EventName="MouseDoubleClick">
+                                    <prism:InvokeCommandAction Command="{Binding FileDoubleClickedCommand}" CommandParameter="{Binding SelectedItem, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
+                                </i:EventTrigger>
+                            </i:Interaction.Triggers>-->
+
+                            <DataGrid.Columns>
+                                <!--  3. 文件列表 DataGrid 的文件名列模板  -->
+                                <DataGridTemplateColumn
+                                    Width="2*"
+                                    MinWidth="300"
+                                    CellStyle="{StaticResource FileNameCellStyle}"
+                                    Header="文件名"
+                                    SortMemberPath="FileName">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="4,2" Orientation="Horizontal">
+                                                <!--  叠加图标区域  -->
+                                                <Grid
+                                                    Width="20"
+                                                    Height="20"
+                                                    Margin="0,0,5,0">
+                                                    <!--  1. 底层：文件类型图标  -->
+                                                    <TextBlock
+                                                        x:Name="FileIcon"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
+                                                        FontFamily="{StaticResource Codicon}"
+                                                        FontSize="16"
+                                                        Foreground="#dcdcdc"
+                                                        Text="{Binding ExtensionIcon}" />
+
+                                                    <!--  2. 顶层：红色对号 (重叠在右下角)  -->
+                                                    <!--  使用 RenderTransform 稍微偏移位置，使其更像是一个角标  -->
+                                                    <TextBlock
+                                                        x:Name="CheckMark"
+                                                        HorizontalAlignment="Right"
+                                                        VerticalAlignment="Bottom"
+                                                        FontFamily="{StaticResource Codicon}"
+                                                        FontSize="14"
+                                                        Foreground="Red"
+                                                        Text="&#xeab2;"
+                                                        ToolTip="已签出"
+                                                        Visibility="Collapsed">
+                                                        <TextBlock.Effect>
+                                                            <!--  给角标加个阴影或发光，防止在深色图标上看不清  -->
+                                                            <DropShadowEffect
+                                                                BlurRadius="2"
+                                                                Opacity="0.8"
+                                                                ShadowDepth="1"
+                                                                Color="Black" />
+                                                        </TextBlock.Effect>
+                                                    </TextBlock>
+                                                </Grid>
+
+                                                <TextBlock
+                                                    x:Name="FileNameText"
+                                                    VerticalAlignment="Center"
+                                                    Foreground="#DCDCDC"
+                                                    Text="{Binding FileName}" />
+
+                                            </StackPanel>
+
+                                            <DataTemplate.Triggers>
+
+                                                <!--  Word 蓝  -->
+                                                <DataTrigger Binding="{Binding Extension}" Value=".docx">
+                                                    <Setter TargetName="FileIcon" Property="Foreground" Value="#dcdcdc" />
+                                                    <Setter TargetName="FileNameText" Property="Foreground" Value="#4EA6EA" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Extension}" Value=".doc">
+                                                    <Setter TargetName="FileNameText" Property="Foreground" Value="#4EA6EA" />
+                                                </DataTrigger>
+                                                <!--  Excel 绿  -->
+                                                <DataTrigger Binding="{Binding Extension}" Value=".xlsx">
+                                                    <Setter TargetName="FileNameText" Property="Foreground" Value="#63C38C" />
+                                                </DataTrigger>
+                                                <!--  Excel 绿  -->
+                                                <DataTrigger Binding="{Binding Extension}" Value=".xls">
+                                                    <Setter TargetName="FileNameText" Property="Foreground" Value="#63C38C" />
+                                                </DataTrigger>
+                                                <!--  Ppt 红  -->
+                                                <DataTrigger Binding="{Binding Extension}" Value=".pptx">
+                                                    <Setter TargetName="FileNameText" Property="Foreground" Value="#77348b" />
+                                                </DataTrigger>
+                                                <!--  vsd 红  -->
+                                                <DataTrigger Binding="{Binding Extension}" Value=".vsd">
+                                                    <Setter TargetName="FileNameText" Property="Foreground" Value="#d44848" />
+                                                </DataTrigger>
+                                                <!--  PDF 红  -->
+                                                <DataTrigger Binding="{Binding Extension}" Value=".pdf">
+                                                    <Setter TargetName="FileNameText" Property="Foreground" Value="#FF8A80" />
+                                                </DataTrigger>
+                                                <!--  PDF 红  -->
+                                                <DataTrigger Binding="{Binding Extension}" Value=".jpg">
+                                                    <Setter TargetName="FileNameText" Property="Foreground" Value="#01847f" />
+                                                </DataTrigger>
+                                                <!--  代码/文本 黄/白  -->
+                                                <DataTrigger Binding="{Binding Extension}" Value=".json">
+                                                    <Setter TargetName="FileIcon" Property="Foreground" Value="#dcdcdc" />
+                                                </DataTrigger>
+
+                                                <!--  签出状态触发：显示红色对号，文件名变色  -->
+                                                <DataTrigger Binding="{Binding Status}" Value="CheckedOut">
+                                                    <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
+                                                    <Setter TargetName="FileNameText" Property="Foreground" Value="#fbd26a" />
+                                                </DataTrigger>
+
+                                                <!--  签出状态触发：显示红色对号，文件名变色  -->
+                                                <DataTrigger Binding="{Binding Status}" Value="CheckByOther">
+                                                    <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
+                                                    <Setter TargetName="FileNameText" Property="Foreground" Value="#fbd26a" />
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <!--  增加或高亮“路径”列，因为全局搜索结果来自不同目录  -->
+                                <DataGridTextColumn
+                                    Width="*"
+                                    Binding="{Binding ParentPath}"
+                                    Header="路径">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="#6A9955" />
+                                            <Setter Property="FontSize" Value="11" />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+
+                                <DataGridTextColumn
+                                    Width="150"
+                                    Binding="{Binding LockedBy}"
+                                    Foreground="#dcdcdc"
+                                    Header="用户" />
+
+                                <!--  本地日期列  -->
+                                <DataGridTextColumn
+                                    Width="160"
+                                    Binding="{Binding LocalDate}"
+                                    Header="本地日期">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="HorizontalAlignment" Value="Center" />
+                                            <Setter Property="VerticalAlignment" Value="Center" />
+                                            <Setter Property="Foreground" Value="#dcdcdc" />
+                                            <!--  默认灰色  -->
+
+                                            <Style.Triggers>
+                                                <!--  核心高亮逻辑  -->
+                                                <DataTrigger Binding="{Binding IsLocalNewer}" Value="True">
+                                                    <Setter Property="Foreground" Value="#FAD000" />
+                                                    <!--  高亮黄色  -->
+                                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                                    <Setter Property="ToolTip" Value="本地文件较新（可能已在本地修改）" />
+                                                </DataTrigger>
+
+                                                <!--  如果未下载，显示更淡的颜色  -->
+                                                <DataTrigger Binding="{Binding LocalDate}" Value="未下载">
+                                                    <Setter Property="Opacity" Value="0.4" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+
+                                <DataGridTextColumn
+                                    Width="180"
+                                    Binding="{Binding CheckInDate, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}"
+                                    Foreground="#dcdcdc"
+                                    Header="远程日期" />
+
+                                <DataGridTextColumn
+                                    Width="80"
+                                    Binding="{Binding LocalVersion}"
+                                    Foreground="#dcdcdc"
+                                    Header="本地版本" />
+
+                                <DataGridTextColumn
+                                    Width="80"
+                                    Binding="{Binding Version}"
+                                    Foreground="#dcdcdc"
+                                    Header="远程版本" />
+                                <DataGridTemplateColumn Width="120" Header="状态">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="4,2" Orientation="Horizontal">
+
+                                                <Ellipse
+                                                    x:Name="StatusDot"
+                                                    Width="8"
+                                                    Height="8"
+                                                    Margin="0,0,6,0" />
+                                                <TextBlock
+                                                    x:Name="UserText"
+                                                    FontSize="11"
+                                                    Foreground="{StaticResource TextSecondaryBrush}"
+                                                    Text="{Binding Status}" />
+
+                                            </StackPanel>
+
+                                            <DataTemplate.Triggers>
+
+                                                <!--  Edited 状态显示为“已修改”  -->
+                                                <DataTrigger Binding="{Binding Status}" Value="Edited">
+                                                    <Setter TargetName="StatusDot" Property="Fill" Value="#CE93D8" />
+                                                    <!--  紫色  -->
+                                                    <Setter TargetName="UserText" Property="Text" Value="New" />
+                                                    <Setter TargetName="UserText" Property="Foreground" Value="#CE93D8" />
+                                                </DataTrigger>
+
+                                                <!--  情况1：版本落后  -->
+                                                <DataTrigger Binding="{Binding Status}" Value="Old">
+                                                    <Setter TargetName="StatusDot" Property="Fill" Value="Orange" />
+                                                    <Setter TargetName="UserText" Property="Text" Value="Old" />
+                                                    <Setter TargetName="UserText" Property="Foreground" Value="Orange" />
+                                                </DataTrigger>
+
+                                                <!--  情况2：我签出的 (黄色)  -->
+                                                <DataTrigger Binding="{Binding Status}" Value="CheckedOut">
+                                                    <Setter TargetName="StatusDot" Property="Fill" Value="#FAD000" />
+                                                    <Setter TargetName="UserText" Property="Foreground" Value="#FAD000" />
+                                                    <Setter TargetName="UserText" Property="FontWeight" Value="Bold" />
+                                                </DataTrigger>
+
+                                                <!--  情况3：他人签出的 (红色)  -->
+                                                <DataTrigger Binding="{Binding Status}" Value="CheckByOther">
+                                                    <Setter TargetName="StatusDot" Property="Fill" Value="#EF5350" />
+                                                    <Setter TargetName="UserText" Property="Foreground" Value="#EF5350" />
+                                                </DataTrigger>
+
+                                                <!--  情况4：正常状态，没有 LockedBy 时显示 -  -->
+                                                <DataTrigger Binding="{Binding Status}" Value="Normal">
+                                                    <Setter TargetName="UserText" Property="Text" Value="UptoDate" />
+                                                    <Setter TargetName="UserText" Property="Opacity" Value="0.8" />
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+
+                        <!--  搜索结果提示标签 (覆盖在顶部)  -->
+                        <Border
+                            Grid.Column="1"
+                            Padding="30,5"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Bottom"
+                            Background="#FAD000"
+                            CornerRadius="10,0,0,0"
+                            Visibility="{Binding IsSearchResultsMode, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                                <TextBlock
+                                    FontSize="11"
+                                    FontWeight="Bold"
+                                    Foreground="#1E1E3F"
+                                    Text="搜索结果" />
+                                <Button
+                                    Margin="10,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Command="{Binding ClearSearchCommand}"
+                                    Content="&#xeab8;"
+                                    Cursor="Hand"
+                                    FontFamily="{StaticResource Codicon}"
+                                    FontWeight="Bold" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!--  底部状态  -->
+                <Border
+                    Grid.Row="1"
+                    Padding="10,0"
+                    Background="#622244"
+                    BorderThickness="0">
+                    <DockPanel LastChildFill="False">
+
+                        <!--  左侧：文件统计  -->
+                        <StackPanel
+                            VerticalAlignment="Center"
+                            DockPanel.Dock="Left"
+                            Orientation="Horizontal">
+                            <TextBlock
+                                Margin="0,0,5,0"
+                                VerticalAlignment="Center"
+                                FontFamily="{StaticResource Codicon}"
+                                Foreground="White"
+                                Text="&#xea6d;" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontSize="11"
+                                Foreground="White"
+                                Text="{Binding FileCountStatus}" />
+                        </StackPanel>
+
+                        <!--  右侧：连接状态指示灯  -->
+                        <Button
+                            Padding="8,2"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Command="{Binding ReconnectCommand}"
+                            Cursor="Hand"
+                            DockPanel.Dock="Right"
+                            ToolTip="点击检测并重新连接服务器">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                                        <ContentPresenter />
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+
+                            <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                                <!--  状态圆点呼吸灯  -->
+                                <Ellipse
+                                    Width="8"
+                                    Height="8"
+                                    Margin="0,0,6,0"
+                                    VerticalAlignment="Center"
+                                    Fill="{Binding ConnectionStatusColor}">
+                                    <Ellipse.Effect>
+                                        <DropShadowEffect
+                                            BlurRadius="4"
+                                            Opacity="0.8"
+                                            ShadowDepth="0"
+                                            Color="{Binding ConnectionStatusColor}" />
+                                    </Ellipse.Effect>
+                                </Ellipse>
+
+                                <!--  状态文字  -->
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="11"
+                                    Foreground="White"
+                                    Text="{Binding ConnectionStatusText}" />
+
+                                <!--  状态小图标 (云朵/断开图标)  -->
+                                <TextBlock
+                                    Margin="6,0,0,0"
+                                    VerticalAlignment="Center"
+                                    FontFamily="{StaticResource Codicon}"
+                                    FontSize="12"
+                                    Foreground="{Binding ConnectionStatusColor}"
+                                    Text="{Binding ConnectionStatusIcon}" />
+                            </StackPanel>
+                        </Button>
+
+                    </DockPanel>
+                </Border>
+
+            </Grid>
+
+            <!--  搜索进度  -->
+            <ProgressBar
+                Height="5"
+                VerticalAlignment="Top"
+                Background="Transparent"
+                BorderThickness="0"
+                Foreground="GreenYellow"
+                IsIndeterminate="True"
+                Visibility="{Binding IsSearchingProgressVisible, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <!--  加载  -->
+            <Border
+                Grid.Row="2"
+                Background="#AA1E1E24"
+                Visibility="{Binding IsFullLoadingVisible, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Background="Green"
+                        FontSize="32"
+                        Foreground="Azure"
+                        Text="⏳" />
+                    <TextBlock
+                        Margin="0,8,0,0"
+                        Foreground="{StaticResource TextSecondaryBrush}"
+                        Text="加载中..." />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+    </Grid>
+
+</UserControl>

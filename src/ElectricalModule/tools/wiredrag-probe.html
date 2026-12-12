@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>WireDrag Probe</title>
+        <link rel="stylesheet" href="css/canvas.css" />
+        <script src="x6.min.js"></script>
+        <script src="dagre.min.js"></script>
+    </head>
+    <body>
+        <div id="container"></div>
+        <div id="cad-context-menu" style="display:none;"></div>
+        <script src="js/1.graph.js"></script>
+        <script src="js/2.symboldef.js"></script>
+        <script src="js/3.graphdef.js"></script>
+        <script src="js/4.crosshair.js"></script>
+        <script src="js/5.interactions.js"></script>
+        <script src="js/6.junctions.js"></script>
+        <script src="js/7.bridge.js"></script>
+        <script src="js/8.Terminal.js"></script>
+        <script src="js/9.plc.js"></script>
+        <script src="js/10.placement.js"></script>
+        <script src="js/11.shortcuts.js"></script>
+        <script src="js/12.rightmenu.js"></script>
+        <script src="js/13.systemdef.js"></script>
+        <script>
+            // =====================================================================
+            // 导线交互探针（3 个用户报障的回归）
+            //   ① 导线拐点能不能"自由拖动"（正交路由把手工拐点折成矩形回路）
+            //   ② 选中导线是否会圈出一个矩形选区（需求：取消）
+            //   ③ 电缆定义标签是否还带边框（需求：移除边框 / 文字与边框分离）
+            //   ④ Selection 兼容层：本版 X6 只有 clean()，工程里到处调的
+            //      cleanSelection() 原本是空操作
+            // =====================================================================
+            (function () {
+                const out = [];
+                let pass = 0,
+                    fail = 0;
+                const ok = (n, c, x) => {
+                    if (c) {
+                        pass++;
+                        out.push("PASS  " + n + (x ? "   [" + x + "]" : ""));
+                    } else {
+                        fail++;
+                        out.push("FAIL  " + n + (x ? "   [" + x + "]" : ""));
+                    }
+                };
+                const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+                // 等条件成立（X6 的 view 渲染是异步/批处理的，直接断言会偶发假 FAIL）
+                const waitFor = async (cond, tries = 40, gap = 40) => {
+                    for (let i = 0; i < tries; i++) {
+                        if (cond()) return true;
+                        await sleep(gap);
+                    }
+                    return false;
+                };
+                // 等数值收敛（连续 3 帧一致）
+                const waitStable = async (fn, tries = 30, gap = 40) => {
+                    let last = null, same = 0;
+                    for (let i = 0; i < tries; i++) {
+                        const v = fn();
+                        if (v === last) {
+                            same++;
+                            if (same >= 3) return v;
+                        } else {
+                            same = 0;
+                            last = v;
+                        }
+                    }
+                    return last;
+                };
+
+                const edgePathEl = (edge) => {
+                    const v = graph.findViewByCell(edge);
+                    return v ? v.container.querySelector("path") : null;
+                };
+                const edgeBBox = (edge) => {
+                    const p = edgePathEl(edge);
+                    if (!p) return null;
+                    try {
+                        const b = p.getBBox();
+                        return { x: b.x, y: b.y, w: b.width, h: b.height };
+                    } catch (e) { return null; }
+                };
+                // 标签里渲染出来的文字"屏幕框"（用于判定文字是横排还是竖排）
+                // 注意：必须用 getBoundingClientRect()，getBBox() 不包含元素自身的
+                // transform，rotate(-90) 会被算成横排 → 假 FAIL。
+                const labelTextBox = (edge) => {
+                    const v = graph.findViewByCell(edge);
+                    if (!v) return null;
+                    const t = v.container.querySelector(".x6-edge-label text");
+                    if (!t) return null;
+                    try {
+                        const b = t.getBoundingClientRect();
+                        return { w: b.width, h: b.height, tf: t.getAttribute("transform") || "none" };
+                    } catch (e) { return null; }
+                };
+                const labelRectCount = (edge) => {
+                    const v = graph.findViewByCell(edge);
+                    if (!v) return -1;
+                    const box = v.container.querySelector(".x6-edge-labels");
+                    return box ? box.querySelectorAll("rect").length : -1;
+                };
+                // ★ 只数"看得见的"矩形：透明命中矩形(fill=transparent/stroke=none)不算边框。
+                //   电缆定义现在是「透明命中矩形 + 文字」——没有可见边框，
+                //   但保留命中区域，否则点它/拖它/Tab 旋转全都失效（用户报障 3）。
+                const visibleLabelRectCount = (edge) => {
+                    const v = graph.findViewByCell(edge);
+                    if (!v) return -1;
+                    const box = v.container.querySelector(".x6-edge-labels");
+                    if (!box) return -1;
+                    let n = 0;
+                    Array.prototype.forEach.call(box.querySelectorAll("rect"), r => {
+                        const fill = (r.getAttribute("fill") || "").toLowerCase();
+                        const stroke = (r.getAttribute("stroke") || "").toLowerCase();
+                        const sw = parseFloat(r.getAttribute("stroke-width") || "0");
+                        const painted = fill && fill !== "none" && fill !== "transparent";
+                        const stroked = stroke && stroke !== "none" && sw > 0;
+                        if (painted || stroked) n++;
+                    });
+                    return n;
+                };
+
+                let selPlugin = null;
+                const clearSel = () => {
+                    // 优先用原生 clean()；同时验证工程里惯用的 cleanSelection() 别名
+                    if (selPlugin && typeof selPlugin.clean === "function") selPlugin.clean();
+                    else if (selPlugin && typeof selPlugin.cleanSelection === "function") selPlugin.cleanSelection();
+                };
+
+                async function run() {
+                    try {
+                        window.__hostMsgs = [];
+                        window.chrome = {
+                            webview: {
+                                postMessage: (s) => {
+                                    try { window.__hostMsgs.push(JSON.parse(s)); } catch (e) { }
+                                },
+                            },
+                        };
+
+                        // ---------- 准备：两个断路器，端口互连 ----------
+                        window.setSheetKind("schematic");
+                        const a = createComponentAt("Breaker_1P", 300, 300);
+                        const b = createComponentAt("Breaker_1P", 900, 300);
+                        const pa = a.getPorts()[0].id;
+                        const pb = b.getPorts()[0].id;
+                        const edge = graph.addEdge({
+                            router: { name: "manhattan", args: { step: 10, padding: 15 } },
+                            connector: { name: "rounded", args: { radius: 4 } },
+                            source: { cell: a.id, port: pa },
+                            target: { cell: b.id, port: pb },
+                            attrs: { line: { stroke: "#38BDF8", strokeWidth: 1, targetMarker: null, sourceMarker: null } },
+                            labels: [{ attrs: { label: { text: "A101" } } }],
+                            data: { wireNumber: "A101" },
+                        });
+                        ok("测试导线已创建（正交 manhattan 路由）",
+                            !!edge && edge.getRouter().name === "manhattan",
+                            edge ? edge.getRouter().name : "no edge");
+
+                        await waitFor(() => !!edgePathEl(edge));
+                        await sleep(120);
+
+                        const sPt = edge.getSourcePoint();
+                        const tPt = edge.getTargetPoint();
+
+                        // ---------- ① 正交路由必须"让位"于手工拐点 ----------
+                        const bb0 = edgeBBox(edge);
+                        ok("初始导线是水平的（包围盒高度很小，正交路由未绕行成方块）",
+                            !!bb0 && bb0.h < 40, bb0 ? JSON.stringify(bb0) : "no bbox");
+
+                        edge.setVertices([{ x: 600, y: 420 }]);
+                        await waitFor(() => !!edgePathEl(edge));
+                        await sleep(160);
+
+                        // 自由折线：路径 = 起点→拐点→终点，包围盒高就是三点 y 跨度
+                        const expectH = Math.max(sPt.y, tPt.y, 420) - Math.min(sPt.y, tPt.y, 420);
+                        const bb1 = await waitStable(() => {
+                            const bb = edgeBBox(edge);
+                            return bb ? Math.round(bb.h) : -1;
+                        });
+                        ok("拖动拐点后导线严格按拐点走（不再被正交路由折成矩形回路）",
+                            Math.abs(bb1 - expectH) <= 3,
+                            "bbox.h=" + bb1 + " expect≈" + expectH);
+
+                        ok("手工改过走向的导线被标记 manualRouting（避免被全局模式覆盖）",
+                            (edge.getData() || {}).manualRouting === true,
+                            JSON.stringify((edge.getData() || {}).manualRouting));
+
+                        ok("手工改走向后该导线的路由切到 normal（正交路由不再接管）",
+                            edge.getRouter().name === "normal", edge.getRouter().name);
+
+                        ok("拐点仍然挂在导线上（没有被切路由时清掉）",
+                            (edge.getVertices() || []).length === 1,
+                            JSON.stringify(edge.getVertices()));
+
+                        // 路径必须真的穿过用户拖到的位置
+                        const ev = graph.findViewByCell(edge);
+                        const cp = ev && ev.getClosestPoint ? ev.getClosestPoint({ x: 600, y: 420 }) : null;
+                        const distV = cp ? Math.hypot(cp.x - 600, cp.y - 420) : 9999;
+                        ok("导线路径真的经过被拖到的拐点位置", distV <= 2, "dist=" + distV.toFixed(2));
+
+                        // ---------- ①b 创建/载入时就自带拐点的导线 ----------
+                        //   graph.addEdge({vertices}) 不触发 edge:change:vertices，
+                        //   若不补 edge:added 钩子，打开图纸后拐点会被正交路由折回直角。
+                        const edge2 = graph.addEdge({
+                            router: { name: "manhattan", args: { step: 10, padding: 15 } },
+                            connector: { name: "rounded", args: { radius: 4 } },
+                            source: { cell: a.id, port: pa },
+                            target: { cell: b.id, port: pb },
+                            attrs: { line: { stroke: "#38BDF8", strokeWidth: 1, targetMarker: null, sourceMarker: null } },
+                            data: { wireNumber: "A102" },
+                            vertices: [{ x: 450, y: 500 }, { x: 700, y: 500 }],
+                        });
+                        await sleep(140);
+                        ok("创建/载入时就自带拐点的导线同样被接管为自由折线（打开图纸不被正交重排）",
+                            !!edge2 && (edge2.getData() || {}).manualRouting === true &&
+                                edge2.getRouter().name === "normal",
+                            edge2 ? ((edge2.getData() || {}).manualRouting + " / " + edge2.getRouter().name) : "no edge2");
+                        graph.removeCell(edge2);
+                        await sleep(80);
+
+                        // ---------- ④ Selection 兼容层 ----------
+                        selPlugin = graph.getPlugin("selection");
+                        ok("Selection 兼容层：cleanSelection() 别名已补上（本版 X6 原生只有 clean()）",
+                            !!selPlugin && typeof selPlugin.cleanSelection === "function",
+                            selPlugin ? Object.getOwnPropertyNames(Object.getPrototypeOf(selPlugin)).includes("cleanSelection") + " / " + typeof selPlugin.cleanSelection : "no plugin");
+                        if (selPlugin && selPlugin.select) {
+                            selPlugin.select(edge);
+                            const before = selPlugin.length;
+                            if (selPlugin.cleanSelection) selPlugin.cleanSelection();
+                            ok("cleanSelection() 真的能清空选区（不再是空调用）",
+                                before >= 1 && selPlugin.length === 0,
+                                "before=" + before + " after=" + selPlugin.length);
+                        }
+
+                        // ---------- ② 选中导线不再圈出矩形选区 ----------
+                        clearSel();
+                        selPlugin.select(edge);
+                        await sleep(180);
+                        const boxCount = document.querySelectorAll(".x6-widget-selection-box").length;
+                        ok("选中导线不再出现矩形选区框（showEdgeSelectionBox=false）",
+                            boxCount === 0, "boxes=" + boxCount);
+                        const vHandle = document.querySelectorAll("#container .x6-edge-tool-vertices").length;
+                        const sHandle = document.querySelectorAll("#container .x6-edge-tool-segments").length;
+                        ok("选中导线仍保留拐点/线段手柄（选区框没了但可操作性还在）",
+                            vHandle >= 1 && sHandle >= 1, "vertices=" + vHandle + " segments=" + sHandle);
+
+                        clearSel();
+                        selPlugin.select(a);
+                        await sleep(180);
+                        const nodeBox = document.querySelectorAll(".x6-widget-selection-box").length;
+                        ok("选中节点仍然保留高亮框（只取消连线的矩形框）",
+                            nodeBox >= 1, "boxes=" + nodeBox);
+                        clearSel();
+
+                        // ---------- ③ 电缆定义：不要可见边框，但必须可点可拖 ----------
+                        window.setEdgeCableSpec(edge.id, "A104", "3*2.5mm²", "电机动力");
+                        await sleep(180);
+
+                        const labels = edge.getLabels();
+                        const lbl = labels && labels[0];
+                        ok("电缆定义标签不再带 body 底框图元",
+                            !!lbl && !(lbl.attrs && lbl.attrs.body) &&
+                            !!lbl.attrs && !!lbl.attrs.label &&
+                            lbl.attrs.label.text === "A104: 3*2.5mm² (电机动力)",
+                            lbl ? JSON.stringify(Object.keys(lbl.attrs || {})) : "no label");
+                        ok("电缆定义标签 markup = 透明命中矩形 + 文字",
+                            !!lbl && Array.isArray(lbl.markup) && lbl.markup.length === 2 &&
+                            lbl.markup[0].tagName === "rect" && lbl.markup[0].selector === "hit" &&
+                            lbl.markup[1].tagName === "text",
+                            lbl ? JSON.stringify(lbl.markup) : "no label");
+                        ok("命中矩形不可见（fill=transparent / stroke=none）且显式开启命中",
+                            !!lbl && !!lbl.attrs.hit &&
+                            String(lbl.attrs.hit.fill).toLowerCase() === "transparent" &&
+                            String(lbl.attrs.hit.stroke).toLowerCase() === "none" &&
+                            lbl.attrs.hit.pointerEvents === "all",
+                            lbl && lbl.attrs.hit ? JSON.stringify(lbl.attrs.hit) : "no hit");
+                        ok("标签文字不再被 X6 强制 pointer-events:none",
+                            !!lbl && !!lbl.attrs.label && lbl.attrs.label.pointerEvents === "visiblePainted",
+                            lbl && lbl.attrs.label ? String(lbl.attrs.label.pointerEvents) : "-");
+
+                        const rectN = await waitStable(() => visibleLabelRectCount(edge));
+                        ok("电缆定义标签渲染出来没有任何可见矩形（无边框）", rectN === 0, "可见 rect=" + rectN);
+                        const hitRectN = await waitStable(() => labelRectCount(edge));
+                        ok("电缆定义标签仍然保留了 1 个透明命中矩形", hitRectN === 1, "rect=" + hitRectN);
+
+                        // 朝向：水平 → 文字横排；垂直(v-right) → 文字竖排（屏幕框高>宽）
+                        // 标签重绘是定时批处理的（实测约 150~300ms），必须"等条件成立"，
+                        // 不能只等数值收敛，否则会采样到重绘前的旧状态 → 假 FAIL。
+                        const horizOk = await waitFor(() => {
+                            const t = labelTextBox(edge);
+                            return !!t && t.w > t.h;
+                        });
+                        ok("默认朝向(水平线)下电缆定义文字是横排的", horizOk, JSON.stringify(labelTextBox(edge)));
+
+                        window.setCableDefinitionRot(edge.id, "v-right");
+                        const vertOk = await waitFor(() => {
+                            const t = labelTextBox(edge);
+                            return !!t && t.h > t.w;
+                        });
+                        const t2 = labelTextBox(edge) || {};
+                        ok("切到 v-right 后电缆定义文字是竖排的（且不存在横在别处的边框）",
+                            vertOk, "rect=" + JSON.stringify(t2) + " transform=" + t2.tf);
+
+                        // ---------- ④ 全局切回"正交"会清掉手工标记 ----------
+                        window.setWireRoutingMode("manhattan");
+                        await sleep(80);
+                        ok("全局切回正交模式后 manualRouting 标记被清除",
+                            (edge.getData() || {}).manualRouting !== true,
+                            JSON.stringify((edge.getData() || {}).manualRouting));
+                        ok("全局切回正交模式后该导线恢复 manhattan 路由",
+                            edge.getRouter().name === "manhattan", edge.getRouter().name);
+
+                        // 重新拖拐点 → 再次接管；再 clearEdgeVertices → 交还全局模式
+                        edge.setVertices([{ x: 500, y: 450 }]);
+                        await sleep(120);
+                        ok("再次拖动拐点后重新接管为自由折线",
+                            (edge.getData() || {}).manualRouting === true && edge.getRouter().name === "normal",
+                            edge.getRouter().name);
+                        window.clearEdgeVertices(edge.id);
+                        await sleep(120);
+                        ok("clearEdgeVertices() 恢复自动走线（清拐点 + 清标记 + 回 manhattan）",
+                            (edge.getVertices() || []).length === 0 &&
+                            (edge.getData() || {}).manualRouting !== true &&
+                            edge.getRouter().name === "manhattan",
+                            "verts=" + (edge.getVertices() || []).length +
+                            " manual=" + (edge.getData() || {}).manualRouting +
+                            " router=" + edge.getRouter().name);
+
+                        // 电缆定义不能被上面的重绘冲掉（回归：改走线不得丢电缆定义）
+                        const lbl2 = (edge.getLabels() || [])[0] || {};
+                        ok("改走线之后电缆定义文字仍然保留",
+                            lbl2.attrs && lbl2.attrs.label &&
+                            String(lbl2.attrs.label.text).indexOf("A104") === 0,
+                            lbl2.attrs && lbl2.attrs.label ? lbl2.attrs.label.text : "no label");
+
+                        // ---------- ⑤ 右键菜单的「恢复自动走线」出口 ----------
+                        //   手工拖过拐点后导线被接管为自由折线，必须给一根线级的复位出口，
+                        //   否则用户只能靠全局"正交走线开关"把整张图重排。
+                        edge.setVertices([{ x: 480, y: 430 }]);
+                        await sleep(140);
+                        graph.trigger("edge:contextmenu", {
+                            edge: edge,
+                            e: { clientX: 300, clientY: 200, preventDefault() { }, stopPropagation() { } },
+                        });
+                        await sleep(80);
+                        const menuEl = document.getElementById("cad-context-menu");
+                        const itemEls = Array.from(menuEl ? menuEl.querySelectorAll(".cad-menu-item") : []);
+                        const resetItem = itemEls.find((el) => /恢复自动走线/.test(el.textContent || ""));
+                        ok("右键导线菜单提供「恢复自动走线」入口",
+                            !!resetItem, "items=" + itemEls.length);
+                        if (resetItem) {
+                            resetItem.onclick({ stopPropagation() { } });
+                            await sleep(180);
+                            ok("点击「恢复自动走线」清掉手工拐点并回到正交路由",
+                                (edge.getVertices() || []).length === 0 &&
+                                (edge.getData() || {}).manualRouting !== true &&
+                                edge.getRouter().name === "manhattan",
+                                "verts=" + (edge.getVertices() || []).length +
+                                " manual=" + (edge.getData() || {}).manualRouting +
+                                " router=" + edge.getRouter().name);
+                        }
+                        // ---------- ⑥ 框选命中精确化：导线不再按"包围盒矩形"命中 ----------
+                        //   用户报障：在导线**旁边**拖框选，导线依然被选中，像有个看不见的矩形阴影。
+                        //   真因：X6 Selection 插件框选连线走 Model.getEdgesInArea()，
+                        //         而 x6.min.js 里它对 edge.getBBox() 做矩形相交 —— 即**轴对齐包围盒**。
+                        //   这里对 L / Z 形导线做实证：包围盒"空角落"里的框不再命中，压在线上仍然命中。
+                        const pathOf = (e2) => {
+                            const v = graph.findViewByCell(e2);
+                            return v ? v.container.querySelector("path") : null;
+                        };
+                        const samplesOf = (el, n) => {
+                            const L = el.getTotalLength();
+                            const a = [];
+                            for (let k = 0; k <= n; k++) a.push(el.getPointAtLength((L * k) / n));
+                            return a;
+                        };
+                        const distToPolyline = (p, pts) => {
+                            let m = Infinity;
+                            for (const q of pts) {
+                                const d = Math.hypot(q.x - p.x, q.y - p.y);
+                                if (d < m) m = d;
+                            }
+                            return m;
+                        };
+                        const rectAround = (p, r) => ({ x: p.x - r, y: p.y - r, width: r * 2, height: r * 2 });
+                        const idsOf = (arr) => (arr || []).map((c) => c.id);
+
+                        ok("框选精确命中补丁已装载（window.__preciseEdgeRubberband）",
+                            !!(window.__preciseEdgeRubberband && window.__preciseEdgeRubberband.installed));
+
+                        window.setWireRoutingMode("manhattan");
+                        const c2 = createComponentAt("Breaker_1P", 250, 250);
+                        const d2 = createComponentAt("Breaker_1P", 800, 650);
+                        const edgeL = graph.addEdge({
+                            router: { name: "manhattan", args: { step: 10, padding: 15 } },
+                            connector: { name: "rounded", args: { radius: 4 } },
+                            source: { cell: c2.id, port: c2.getPorts()[0].id },
+                            target: { cell: d2.id, port: d2.getPorts()[0].id },
+                            attrs: { line: { stroke: "#38BDF8", strokeWidth: 1, targetMarker: null, sourceMarker: null } },
+                        });
+                        await sleep(200);
+                        const lPath = pathOf(edgeL);
+                        const lPts = lPath ? samplesOf(lPath, 60) : [];
+                        const x1 = Math.min.apply(null, lPts.map((p) => p.x));
+                        const x2 = Math.max.apply(null, lPts.map((p) => p.x));
+                        const y1 = Math.min.apply(null, lPts.map((p) => p.y));
+                        const y2 = Math.max.apply(null, lPts.map((p) => p.y));
+
+                        // 包围盒四个角里，离导线实际路径最远的那个 = "空角落"
+                        let empty = null,
+                            far = 0;
+                        [{ x: x1, y: y1 }, { x: x2, y: y1 }, { x: x1, y: y2 }, { x: x2, y: y2 }].forEach((c) => {
+                            const d = distToPolyline(c, lPts);
+                            if (d > far) { far = d; empty = c; }
+                        });
+                        ok("⑥-1 找到包围盒里离导线足够远的'空角落'（测例有意义）",
+                            !!empty && far > 45,
+                            "empty=" + JSON.stringify(empty) + " dist=" + far.toFixed(1) +
+                            " bbox=" + [x1, y1, x2, y2].map((v) => v.toFixed(0)).join(","));
+
+                        const R = 30;
+                        const rectEmpty = rectAround(empty, R);
+                        const hitEmpty = idsOf(graph.model.getEdgesInArea(rectEmpty, { strict: false }));
+                        ok("⑥-2 框选包围盒的'空角落'不再选中该导线（旧实现必中）",
+                            hitEmpty.indexOf(edgeL.id) < 0, "hits=" + JSON.stringify(hitEmpty));
+
+                        // 对照：X6 原生包围盒判定对这个框确实会命中 → 证明修的是真问题
+                        const bbL = edgeL.getBBox();
+                        const bboxWouldHit = !(
+                            bbL.x > rectEmpty.x + rectEmpty.width ||
+                            bbL.x + bbL.width < rectEmpty.x ||
+                            bbL.y > rectEmpty.y + rectEmpty.height ||
+                            bbL.y + bbL.height < rectEmpty.y
+                        );
+                        ok("⑥-3 对照：原生包围盒判定确实会命中该框（问题是真的）",
+                            bboxWouldHit,
+                            "bbox=" + [bbL.x, bbL.y, bbL.width, bbL.height].map((v) => v.toFixed(0)).join(","));
+
+                        const onPath = lPts[Math.floor(lPts.length / 2)];
+                        const rectOn = rectAround(onPath, R * 0.4);
+                        const hitOn = idsOf(graph.model.getEdgesInArea(rectOn, { strict: false }));
+                        ok("⑥-4 框压在导线上的小框仍然选中导线（没有'宁可漏选'）",
+                            hitOn.indexOf(edgeL.id) >= 0, "hits=" + JSON.stringify(hitOn));
+
+                        const hitOnStrict = idsOf(graph.model.getEdgesInArea(rectOn, { strict: true }));
+                        ok("⑥-5 strict 语义保留：没被整条框住时 strict 不选中",
+                            hitOnStrict.indexOf(edgeL.id) < 0, "hits=" + JSON.stringify(hitOnStrict));
+
+                        // 顺带回归：框住元件本体时节点仍要被选中
+                        const rectNode = rectAround({ x: 250, y: 250 }, 20);
+                        const hitNode = idsOf(graph.model.getNodesInArea(rectNode, { strict: false }));
+                        ok("⑥-6 节点框选不受影响（框住元件本体仍然选中）",
+                            hitNode.length >= 1, "hits=" + JSON.stringify(hitNode));
+
+                        // ---------- ⑥-7 真实框选拖拽（走完整鼠标命中链路） ----------
+                        //   必须用 document.elementFromPoint() 拿真实命中元素再派发，
+                        //   否则会绕过命中测试，把"根本没有命中区"的 bug 掩盖掉。
+                        const w2s = (pt, el) => {
+                            try {
+                                const p = graph.localToPage(pt);
+                                if (p && isFinite(p.x) && isFinite(p.y)) return p;
+                            } catch (err) { /* 退回 CTM 换算 */ }
+                            const m = el.getScreenCTM();
+                            return { x: m.a * pt.x + m.c * pt.y + m.e, y: m.b * pt.x + m.d * pt.y + m.f };
+                        };
+                        const bandDrag = async (a, b) => {
+                            const s = w2s(a, lPath);
+                            const e2 = w2s(b, lPath);
+                            const startEl = document.elementFromPoint(s.x, s.y);
+                            startEl.dispatchEvent(new MouseEvent("mousedown", {
+                                clientX: s.x, clientY: s.y, button: 0, buttons: 1, bubbles: true, cancelable: true,
+                            }));
+                            await sleep(50);
+                            document.dispatchEvent(new MouseEvent("mousemove", {
+                                clientX: (s.x + e2.x) / 2, clientY: (s.y + e2.y) / 2, buttons: 1, bubbles: true,
+                            }));
+                            await sleep(50);
+                            document.dispatchEvent(new MouseEvent("mousemove", {
+                                clientX: e2.x, clientY: e2.y, buttons: 1, bubbles: true,
+                            }));
+                            await sleep(50);
+                            document.dispatchEvent(new MouseEvent("mouseup", {
+                                clientX: e2.x, clientY: e2.y, button: 0, buttons: 0, bubbles: true,
+                            }));
+                            await sleep(90);
+                            return startEl;
+                        };
+                        // 远离导线的方向（供需要时使用）
+                        const _away = (() => {
+                            const dn = lPts.reduce((best, q) => {
+                                const d = Math.hypot(q.x - empty.x, q.y - empty.y);
+                                return d < best.d ? { d: d, q: q } : best;
+                            }, { d: Infinity, q: null }).q;
+                            const vx = empty.x - dn.x,
+                                vy = empty.y - dn.y;
+                            const len = Math.hypot(vx, vy) || 1;
+                            return { x: (vx / len) * 50, y: (vy / len) * 50 };
+                        })();
+
+                        // ★ 注意：selection 插件上的 getCells(x) 是"id → cell"转换器，
+                        //   无参调用恒返回 []（曾因此把断言写成永远"没选中"）。
+                        //   要读当前选区必须用 `cells` 取值器（= selectionImpl.cells）。
+                        const selIds = () => (((selPlugin && selPlugin.cells) || []).map((c) => c.id));
+
+                        // ★ 往**包围盒内部**（中心方向）拖 —— 这才是用户报障的真实场景：
+                        //   框整个落在导线包围盒的空区里（旧实现必中），但离真实走线还有几百像素。
+                        //   注意不能往"外侧"拖：那样框会落到包围盒外面，新旧实现都不命中，测不出差别。
+                        const inward = (() => {
+                            const cx = (x1 + x2) / 2,
+                                cy = (y1 + y2) / 2;
+                            const vx = cx - empty.x,
+                                vy = cy - empty.y;
+                            const len = Math.hypot(vx, vy) || 1;
+                            return { x: (vx / len) * 90, y: (vy / len) * 90 };
+                        })();
+
+                        clearSel();
+                        ok("⑥-7a 框选前选区已清空（保证下面的结果不是残留）", selIds().length === 0,
+                            "sel=" + JSON.stringify(selIds()));
+                        const startEl1 = await bandDrag(empty, { x: empty.x + inward.x, y: empty.y + inward.y });
+                        const sel1 = selIds();
+                        ok("⑥-7 真实拖框（整框落在包围盒空区里）不选中导线",
+                            sel1.length === 0,
+                            "start=" + (startEl1 && startEl1.tagName) +
+                            " from=" + [empty.x, empty.y].map((n) => n.toFixed(0)).join(",") +
+                            " to=" + [empty.x + inward.x, empty.y + inward.y].map((n) => n.toFixed(0)).join(",") +
+                            " sel=" + JSON.stringify(sel1));
+
+                        // 正向对照：同样的拖框机制，框住元件本体时**必须**选中它
+                        //（否则 ⑥-7 的"没选中"可能只是因为整个框选链路根本没生效）
+                        clearSel();
+                        const cbox = c2.getBBox();
+                        await bandDrag(
+                            { x: cbox.x - 30, y: cbox.y - 30 },
+                            { x: cbox.x + cbox.width + 30, y: cbox.y + cbox.height + 30 }
+                        );
+                        const selC = selIds();
+                        ok("⑥-7b 正向对照：同样的拖框罩住元件时确实选中了它（证明框选链路有效）",
+                            selC.indexOf(c2.id) >= 0,
+                            "sel=" + JSON.stringify(selC) + " want=" + c2.id.slice(0, 8));
+
+                        clearSel();
+                        ok("⑥-8a 框选前选区已清空（保证 ⑥-8 不是吃 ⑥-7b 的残留）", selIds().length === 0,
+                            "sel=" + JSON.stringify(selIds()));
+                        const startEl2 = await bandDrag(empty, onPath);
+                        const sel2 = selIds();
+                        ok("⑥-8 真实拖框（从空角落一直拖到压住导线）选中该导线",
+                            sel2.indexOf(edgeL.id) >= 0,
+                            "start=" + (startEl2 && startEl2.tagName) + " sel=" + JSON.stringify(sel2));
+                        clearSel();
+
+                        // ---------- ⑦ 「插入元件」对话框标题栏 = WPF 主窗紫色 ----------
+                        window.openSymbolLibraryDialog();
+                        await sleep(200);
+                        const slHdr = document.querySelector("#symbol-lib-dialog .sl-header");
+                        const slBg = slHdr ? getComputedStyle(slHdr).backgroundColor : "";
+                        // App.xaml 的 titleBar.background = #77348b → rgba(119, 52, 139)
+                        ok("⑦-1 插入对话框（电气符号库）标题栏底色 = WPF 紫色 #77348b",
+                            slBg === "rgb(119, 52, 139)", "bg=" + slBg);
+                        const slTitle = document.querySelector("#symbol-lib-dialog .sl-title");
+                        ok("⑦-2 对话框标题文字在紫底上是浅色（可读）",
+                            !!slTitle && getComputedStyle(slTitle).color === "rgb(255, 255, 255)",
+                            slTitle ? getComputedStyle(slTitle).color : "no title");
+                        window.openSymbolLibraryDialog(); // 再点一次 = 关闭，别挡住后续
+                        await sleep(120);
+                        ok("⑦-3 对话框可以正常关闭（未影响既有开关逻辑）",
+                            !document.querySelector("#symbol-lib-dialog"), "still open");
+
+                    } catch (e) {
+                        fail++;
+                        out.push("FAIL  探针异常: " + (e && e.stack ? e.stack : e));
+                    }
+
+                    const text = out.join("\n") + "\n----\npass=" + pass + " fail=" + fail;
+                    window.__PROBE_TEXT__ = text;
+                    const pre = document.createElement("pre");
+                    pre.textContent = text;
+                    document.body.appendChild(pre);
+                }
+
+                window.addEventListener("load", () => {
+                    setTimeout(() => { run(); }, 200);
+                });
+            })();
+        </script>
+    </body>
+</html>

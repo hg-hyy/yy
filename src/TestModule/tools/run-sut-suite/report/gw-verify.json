@@ -1,0 +1,2634 @@
+{
+  "target": "https://192.168.18.149/login",
+  "generatedAt": "2026-10-29 19:34:04",
+  "total": 52,
+  "passed": 0,
+  "failed": 52,
+  "steps": 175,
+  "stepsPassed": 0,
+  "stepsFailed": 175,
+  "stepsSkipped": 0,
+  "stepsNotRun": 175,
+  "items": [
+    {
+      "id": "OV-01",
+      "name": "OV-01 系统概览-设备信息区块",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 4,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sysgailang",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统概览\"}",
+          "expected": "进入概览页",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "回到外层文档",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言概览页含设备信息区块",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"设备信息\"}",
+          "expected": "概览页展示设备信息",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言概览页含系统状态区块",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"系统状态\"}",
+          "expected": "概览页展示系统状态",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "OV-02",
+      "name": "OV-02 系统概览-上下位机双值指标",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 5,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sysgailang",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统概览\"}",
+          "expected": "进入概览页",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "回到外层文档",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言概览页含 CPU 指标",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"CPU\"}",
+          "expected": "展示 CPU 使用率",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言概览页含内存指标",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"内存\"}",
+          "expected": "展示内存使用率",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 5,
+          "action": "断言概览页标注上位机维度",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"上位机\"}",
+          "expected": "区分上位机/下位机",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "OV-03",
+      "name": "OV-03 系统概览-采集发布状态",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sysgailang",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统概览\"}",
+          "expected": "进入概览页",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "回到外层文档",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言概览页含采集相关统计",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"采集\"}",
+          "expected": "展示采集状态/点数",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DQ-01",
+      "name": "DQ-01 点位查询-列表与分页",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 5,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：tagsSnapshot",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→点位查询\"}",
+          "expected": "进入点位查询",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在数据表格",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "点位列表表格可见",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言存在分页统计",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-pagination__total\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "分页条数可见",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言列表含质量字段",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"质量\"}",
+          "expected": "展示点位质量",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 5,
+          "action": "断言列表含时间字段",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"时间\"}",
+          "expected": "展示点位时间",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DQ-02",
+      "name": "DQ-02 点位查询-按名称检索",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 4,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：tagsSnapshot",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→点位查询\"}",
+          "expected": "进入点位查询",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在名称检索输入框",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-input__inner\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "有检索输入框",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "点击查询按钮",
+          "tool": "click_by_text",
+          "args": "{\"text\":\"查询\"}",
+          "expected": "触发查询",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言查询后表格仍可见",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "查询后表格可见",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DQ-03",
+      "name": "DQ-03 点位查询-空结果不报错",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 4,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：tagsSnapshot",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→点位查询\"}",
+          "expected": "进入点位查询",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在采集源筛选维度",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"采集源\"}",
+          "expected": "提供采集源筛选",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "点击查询按钮",
+          "tool": "click_by_text",
+          "args": "{\"text\":\"查询\"}",
+          "expected": "触发查询",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言无结果时分页统计仍可见",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-pagination__total\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "空态仍有条数说明",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DQ-08",
+      "name": "DQ-08 点位查询-按名称检索输入框（文档 §4.2 要求）",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：tagsSnapshot",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→点位查询\"}",
+          "expected": "进入点位查询",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在按名称检索的输入框",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"名称\"}",
+          "expected": "文档要求支持按名称查询发布点状态",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言展示点位原始时间与采集时间",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"采集时间\"}",
+          "expected": "实机同时提供原始时间与采集时间（可用于一致性比对）",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DQ-04",
+      "name": "DQ-04 历史查询-时间范围与快捷区间",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sjcx_historySearch",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→历史查询\"}",
+          "expected": "进入历史查询",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含快捷区间最近1小时",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"最近1小时\"}",
+          "expected": "提供最近1小时快捷查询",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含时间范围输入",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-date-editor input, .el-range-input\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "可输入起止时间",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DQ-05",
+      "name": "DQ-05 历史查询-取数间隔粒度",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 2,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sjcx_historySearch",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→历史查询\"}",
+          "expected": "进入历史查询",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含取数间隔设置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"间隔\"}",
+          "expected": "提供取数间隔配置",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DQ-06",
+      "name": "DQ-06 历史查询-图形与表格双形态",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sjcx_historySearch",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→历史查询\"}",
+          "expected": "进入历史查询",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言提供图形展示形态",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"图形\"}",
+          "expected": "提供图形展示",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言提供数值表格形态",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"显示数值\"}",
+          "expected": "提供表格展示",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DQ-07",
+      "name": "DQ-07 标签点测试-导入与结果字段",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 4,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：pointtest",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→标签点测试\"}",
+          "expected": "进入标签点测试",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在导入采集点入口",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"导入采集点\"}",
+          "expected": "提供导入能力",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言提供模板下载",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"模板下载\"}",
+          "expected": "提供导入模板下载",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言提供开始测试与结果导出",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"开始测试\"}",
+          "expected": "提供开始测试与结果导出",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AC-01",
+      "name": "AC-01 OPCDA采集-配置表单",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 4,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_cjpz_opcdaColl",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"采集配置→OPCDA采集\"}",
+          "expected": "进入 OPCDA 采集",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言采集客户端列表可见",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"客户端id\"}",
+          "expected": "存在采集客户端列表",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含客户端启用停用状态",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"启用\"}",
+          "expected": "可启用/停用采集客户端",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言含点位关联入口",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"点位关联\"}",
+          "expected": "可关联采集点位",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AC-02",
+      "name": "AC-02 OPCUA采集-配置表单",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 4,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_cjpz_opcuaColl",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"采集配置→OPCUA采集\"}",
+          "expected": "进入 OPCUA 采集",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言采集客户端列表可见",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"客户端id\"}",
+          "expected": "存在采集客户端列表",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含服务发现地址配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"服务发现url\"}",
+          "expected": "可配置 OPC UA 服务发现地址",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言含事件关联入口",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"事件关联\"}",
+          "expected": "可关联采集事件",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AC-03",
+      "name": "AC-03 MODBUS采集-配置表单",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：modbusAcquisition",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"采集配置→MODBUS采集\"}",
+          "expected": "进入 MODBUS 采集",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言采集分组列表可见",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"采集频率\"}",
+          "expected": "存在采集分组列表（采集频率列）",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含备注列",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"备注\"}",
+          "expected": "可填写采集分组备注",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AC-04",
+      "name": "AC-04 点位分组-名称/点数/采集周期",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_group_tags",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"采集配置→点位分组\"}",
+          "expected": "进入点位分组",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含采集周期列",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"周期\"}",
+          "expected": "配置采集周期",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含点数列",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"点数\"}",
+          "expected": "展示/配置点数",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AC-05",
+      "name": "AC-05 事件订阅-报警事件订阅配置",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：ua-event",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"采集配置→事件订阅\"}",
+          "expected": "进入事件订阅",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言订阅列表可见",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"节点id\"}",
+          "expected": "存在事件订阅列表（节点id 列）",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言可查看订阅详情",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"查看\"}",
+          "expected": "可查看订阅详情",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PB-01",
+      "name": "PB-01 OPCUA发布-配置表单",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 4,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_pub_opcua",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"发布配置→OPCUA发布\"}",
+          "expected": "进入 OPCUA 发布",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言发布服务端列表可见",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"服务端名称\"}",
+          "expected": "存在 OPC UA 发布服务端列表",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含连接与会话配额",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"最大session数\"}",
+          "expected": "可配置最大会话/订阅数",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言含发布点位关联入口",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"点位关联\"}",
+          "expected": "可关联发布点位",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PB-02",
+      "name": "PB-02 MQTT发布-配置表单",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：mqttPublishConfig",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"发布配置→MQTT发布\"}",
+          "expected": "进入 MQTT 发布",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在发布配置表格",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "存在发布配置列表",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含代理地址配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"地址\"}",
+          "expected": "可配置 broker 地址",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PB-03",
+      "name": "PB-03 MQTT发布规则-主题与规则",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：mqttPublishRule",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"发布配置→MQTT发布规则\"}",
+          "expected": "进入 MQTT 发布规则",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在规则表格",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "存在规则列表",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含主题配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"主题\"}",
+          "expected": "可配置发布主题",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PB-04",
+      "name": "PB-04 MODBUS发布-配置表单",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：modbusPublishConfig",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"发布配置→MODBUS发布\"}",
+          "expected": "进入 MODBUS 发布",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言发布从站列表可见",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"端口号\"}",
+          "expected": "存在 MODBUS 发布从站列表",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含发布规则入口",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"发布规则\"}",
+          "expected": "可关联发布规则",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PB-05",
+      "name": "PB-05 MODBUS发布规则-规则配置",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 2,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：modbusPublishRule",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"发布配置→MODBUS发布规则\"}",
+          "expected": "进入 MODBUS 发布规则",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在规则表格",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "存在规则列表",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PB-06",
+      "name": "PB-06 Windows兼容端-OPC DA回写能力",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_pub_opcua",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"发布配置→OPCUA发布\"}",
+          "expected": "进入发布配置",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言发布配置内含 Windows 兼容端入口",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"Windows\"}",
+          "expected": "文档要求的 Windows 兼容端（OPC DA/A&E 回写）应在发布配置中可见",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言发布配置内含 OPC DA 兼容说明",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"DA\"}",
+          "expected": "应提供 OPC DA Server 兼容发布能力",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AL-01",
+      "name": "AL-01 报警事件-查询列表",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_alarmEventQuery",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"报警管理→报警事件\"}",
+          "expected": "进入报警事件",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在报警事件表格",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "存在事件列表",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言存在分页统计",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-pagination__total\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "有分页统计",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AL-02",
+      "name": "AL-02 报警事件-按条件检索",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 4,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_alarmEventQuery",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"报警管理→报警事件\"}",
+          "expected": "进入报警事件",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在条件输入框",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-input__inner\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "有查询条件输入",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "点击查询按钮",
+          "tool": "click_by_text",
+          "args": "{\"text\":\"查询\"}",
+          "expected": "触发查询",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言查询后事件表格可见",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "查询后列表可见",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AL-03",
+      "name": "AL-03 报警历史-历史查询",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_alarmHistoryQuery",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"报警管理→报警历史\"}",
+          "expected": "进入报警历史",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在历史表格",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "存在历史列表",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言存在时间范围选择",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-date-editor input, .el-range-input\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "可按时间范围查询历史",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AL-04",
+      "name": "AL-04 报警规则-阈值触发配置",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 4,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_alarmRuleConfig",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"报警管理→报警规则\"}",
+          "expected": "进入报警规则",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言系统监控阈值配置可见",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"CPU告警阈值\"}",
+          "expected": "可配置系统资源阈值",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含磁盘告警阈值",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"磁盘告警阈值\"}",
+          "expected": "可配置磁盘阈值",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言含告警启用开关",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"是否启用\"}",
+          "expected": "可启用/停用告警",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AL-05",
+      "name": "AL-05 报警规则-防抖机制（持续N分钟超标才触发）",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_alarmRuleConfig",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"报警管理→报警规则\"}",
+          "expected": "进入报警规则",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含防抖/持续时间配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"防抖\"}",
+          "expected": "提供防抖（持续N分钟）机制",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含持续时间单位说明",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"分钟\"}",
+          "expected": "防抖时间以分钟计",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "AL-06",
+      "name": "AL-06 报警规则-系统资源与业务报警覆盖",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 5,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_alarmRuleConfig",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"报警管理→报警规则\"}",
+          "expected": "进入报警规则",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言支持 CPU 资源告警",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"CPU\"}",
+          "expected": "支持 CPU 告警",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言支持磁盘资源告警",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"磁盘\"}",
+          "expected": "支持磁盘告警",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言支持采集状态业务告警",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"采集\"}",
+          "expected": "支持采集状态业务告警",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 5,
+          "action": "断言支持发布状态业务告警",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"发布\"}",
+          "expected": "支持发布状态业务告警",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "LG-01",
+      "name": "LG-01 操作日志-审计流水",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_rzsj_optlog",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"日志管理→操作日志\"}",
+          "expected": "进入操作日志",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言审计字段齐全",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"功能模块\"}",
+          "expected": "记录功能模块",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含操作类型与消息内容",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"消息内容\"}",
+          "expected": "记录操作类型与消息内容",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "LG-02",
+      "name": "LG-02 操作日志-按关键字检索",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 2,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_rzsj_optlog",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"日志管理→操作日志\"}",
+          "expected": "进入操作日志",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在日志检索输入框",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-input__inner\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "可按关键字检索日志",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "LG-03",
+      "name": "LG-03 业务日志-业务流水",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 2,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_rzsj_businesslog",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"日志管理→业务日志\"}",
+          "expected": "进入业务日志",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言存在业务日志表格",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "存在业务日志列表",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "LG-05",
+      "name": "LG-05 操作日志-审计流水留痕取证",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 2,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_rzsj_optlog",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"日志管理→操作日志\"}",
+          "expected": "进入操作日志",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取操作日志页正文取证",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "取证当前审计流水条数与字段",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "LG-04",
+      "name": "LG-04 日志下载-离线留痕",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 2,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_rzsj_logDownload",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"日志管理→日志下载\"}",
+          "expected": "进入日志下载",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含下载能力",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"下载\"}",
+          "expected": "提供日志下载",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DM-01",
+      "name": "DM-01 系统状态-资源使用率历史曲线",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 4,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_sys_state",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→系统状态\"}",
+          "expected": "进入系统状态",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含 CPU 使用率曲线",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"CPU使用率(%)\"}",
+          "expected": "可查看 CPU 曲线",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含内存使用率曲线",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"内存使用率(%)\"}",
+          "expected": "可查看内存曲线",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言含磁盘写入总量曲线",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"磁盘写入总量\"}",
+          "expected": "可查看磁盘写入总量曲线",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DM-02",
+      "name": "DM-02 系统状态-上下位机维度可分别查看",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_sys_state",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→系统状态\"}",
+          "expected": "进入系统状态",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言可区分上位机",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"上位机\"}",
+          "expected": "展示上位机维度负载",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言可区分下位机",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"下位机\"}",
+          "expected": "展示下位机维度负载",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DM-03",
+      "name": "DM-03 基础配置-设备名称与网络",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 4,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_jcpz",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→基础配置\"}",
+          "expected": "进入基础配置",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含设备名称配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"名称\"}",
+          "expected": "可配置上下位机设备名称",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含上位机网络配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"上位机网络配置\"}",
+          "expected": "可配置上位机网络参数",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言含下位机网络配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"下位机网络配置\"}",
+          "expected": "可配置下位机网络参数",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DM-04",
+      "name": "DM-04 基础配置-时间同步",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 2,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_jcpz",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→基础配置\"}",
+          "expected": "进入基础配置",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含时钟同步设置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"时钟同步设置\"}",
+          "expected": "提供时间同步配置",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DM-05",
+      "name": "DM-05 平台配置-接入管控平台",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_platform",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→平台配置\"}",
+          "expected": "进入平台配置",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含管控平台地址配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"平台\"}",
+          "expected": "可配置管控平台 IP",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含设备标识配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"设备\"}",
+          "expected": "可配置设备 id",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DM-06",
+      "name": "DM-06 备份还原-备份/还原/恢复出厂",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 4,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_reset",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→备份还原\"}",
+          "expected": "进入备份还原",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含备份能力",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"备份\"}",
+          "expected": "提供配置备份",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含还原能力",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"还原\"}",
+          "expected": "提供配置还原",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言含恢复出厂设置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"出厂\"}",
+          "expected": "提供恢复出厂设置",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DM-07",
+      "name": "DM-07 双机热备-主备配置",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 2,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_hotbak",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→双机热备\"}",
+          "expected": "进入双机热备",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含热备配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"热备\"}",
+          "expected": "提供双机热备配置",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DM-08",
+      "name": "DM-08 访问控制-五元组精细控制",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 5,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_fwkz",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→访问控制\"}",
+          "expected": "进入访问控制",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切换到安全规则页签",
+          "tool": "click_by_text",
+          "args": "{\"text\":\"安全规则\"}",
+          "expected": "切到安全规则页签",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含源 IP 维度",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"源\"}",
+          "expected": "可配置源 IP",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言含目的端口维度",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"端口\"}",
+          "expected": "可配置目的端口",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 5,
+          "action": "断言含传输协议维度",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"协议\"}",
+          "expected": "可配置 TCP/UDP",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "DM-09",
+      "name": "DM-09 访问控制-白名单 IP 管理",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 2,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_fwkz",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→访问控制\"}",
+          "expected": "进入访问控制",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含白名单能力",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"白名单\"}",
+          "expected": "提供白名单 IP 管理",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "SM-01",
+      "name": "SM-01 系统管理-租户隔离",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：ZHLB",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统管理→租户→租户列表\"}",
+          "expected": "进入租户列表",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "租户页不是 iframe 承载，需回主框架",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含租户标识",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"租户\"}",
+          "expected": "存在租户管理",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "SM-02",
+      "name": "SM-02 版本信息-版本与授权可追溯",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sysgailang",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统概览\"}",
+          "expected": "进入概览页",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "回到外层文档",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言概览页含版本信息",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"版本\"}",
+          "expected": "展示系统版本号",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "SC-01",
+      "name": "SC-01 场景一-数据一致性：网关侧可读取采集点位质量",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：tagsSnapshot",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→点位查询\"}",
+          "expected": "进入点位查询",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言可读取点位质量",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"质量\"}",
+          "expected": "点位质量可读（用于与平台发布值比对）",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言可读取点位采集时间",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"时间\"}",
+          "expected": "点位采集时间可读（用于与平台发布时间比对）",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "SC-02",
+      "name": "SC-02 场景一-数据一致性：平台同步开关与发布状态可见",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 4,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_platform",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→平台配置\"}",
+          "expected": "进入平台配置",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含平台同步开关",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"同步\"}",
+          "expected": "提供『是否同步平台』开关",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "切换页签：scwg_pub_opcua",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"发布配置→OPCUA发布\"}",
+          "expected": "进入发布配置",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言发布侧可见运行状态",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"状态\"}",
+          "expected": "发布侧展示连接/运行状态",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "SC-03",
+      "name": "SC-03 场景二-隔离压力：双机负载差值可观测",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 5,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_sys_state",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→系统状态\"}",
+          "expected": "进入系统状态",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含 CPU 使用率曲线",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"CPU使用率(%)\"}",
+          "expected": "存在资源历史曲线",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含内存维度",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"内存\"}",
+          "expected": "可观测内存负载",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "切换页签：scwg_group_tags",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"采集配置→点位分组\"}",
+          "expected": "进入点位分组",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 5,
+          "action": "断言可见点位规模统计",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"点数\"}",
+          "expected": "可核对采集点规模（15000 点压力口径）",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "SC-04",
+      "name": "SC-04 场景三-异常模拟：采集状态可判定",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 5,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sysgailang",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统概览\"}",
+          "expected": "进入概览页",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "回到外层文档",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言概览含采集状态指标",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"采集状态\"}",
+          "expected": "概览页应直接给出采集状态（正常/异常），便于断线后快速判红",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "切换页签：scwg_rzsj_optlog",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"日志管理→操作日志\"}",
+          "expected": "进入操作日志",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 5,
+          "action": "断言操作日志可追溯异常事件",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "断线/恢复应有审计记录",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "SC-05",
+      "name": "SC-05 场景三-异常模拟：磁盘/资源阈值告警与审计留痕",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 5,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_alarmRuleConfig",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"报警管理→报警规则\"}",
+          "expected": "进入报警规则",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含磁盘阈值告警项",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"磁盘\"}",
+          "expected": "支持磁盘资源阈值告警",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含阈值百分比语义",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"%\"}",
+          "expected": "阈值以百分比表达，便于配置 90% 场景",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "切换页签：scwg_alarmHistoryQuery",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"报警管理→报警历史\"}",
+          "expected": "进入报警历史",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 5,
+          "action": "断言报警历史可查",
+          "tool": "assert",
+          "args": "{\"selector\":\".el-table\",\"type\":\"visible\",\"expected\":\"true\"}",
+          "expected": "报警记录可留存可追溯",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "SC-06",
+      "name": "SC-06 场景四-国产化适配：版本与运行信息可追溯",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 4,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sysgailang",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统概览\"}",
+          "expected": "进入概览页",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "回到外层文档",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言可见版本号",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"版本\"}",
+          "expected": "可核对当前运行的软件版本",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言可见运行时长",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"运行\"}",
+          "expected": "可见运行时长/开机时间",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "SC-08",
+      "name": "SC-08 场景三-网关概览的采集发布状态取证",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sysgailang",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统概览\"}",
+          "expected": "进入概览页",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "回到外层文档",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "读取概览页正文取证",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "取证概览页提供的状态字段（是否含红/绿状态量）",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "SC-07",
+      "name": "SC-07 场景一-管控平台联动入口（网关侧缺口核查）",
+      "status": "Failed",
+      "productStatus": "NotRun",
+      "error": "",
+      "failedSteps": 3,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_platform",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→平台配置\"}",
+          "expected": "进入平台配置",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含管控平台地址配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"平台\"}",
+          "expected": "可配置管控平台地址",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含设备标识配置",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"设备\"}",
+          "expected": "可配置设备 id，供平台侧关联比对",
+          "status": "NotRun",
+          "passed": false,
+          "actual": "",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    }
+  ]
+}

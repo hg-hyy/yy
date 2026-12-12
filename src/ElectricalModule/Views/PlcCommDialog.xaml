@@ -1,0 +1,868 @@
+﻿<UserControl
+    x:Class="ElectricalModule.Views.PlcCommDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:prism="http://prismlibrary.com/"
+    prism:ViewModelLocator.AutoWireViewModel="True">
+
+    <prism:Dialog.WindowStyle>
+        <Style TargetType="Window">
+            <Setter Property="Width" Value="880" />
+            <Setter Property="Height" Value="680" />
+            <Setter Property="Background" Value="#0E1626" />
+            <Setter Property="Foreground" Value="#E2E8F0" />
+            <Setter Property="prism:Dialog.WindowStartupLocation" Value="CenterOwner" />
+            <Setter Property="ShowInTaskbar" Value="False" />
+            <Setter Property="SizeToContent" Value="Manual" />
+        </Style>
+    </prism:Dialog.WindowStyle>
+
+    <!--  ★ 铁律 17：深色面板文字必须显式设色  -->
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#D6E2F0" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#12203A" />
+            <Setter Property="Foreground" Value="#E9F1FB" />
+            <Setter Property="BorderBrush" Value="#2B4266" />
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="#12203A" />
+            <Setter Property="Foreground" Value="#1E293B" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#D6E2F0" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#D6E2F0" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <!--  ★ 左侧图标导航按钮  -->
+        <Style x:Key="NavItemStyle" TargetType="RadioButton">
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Margin" Value="0,2" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border
+                            x:Name="bd"
+                            Background="Transparent"
+                            CornerRadius="4">
+                            <Grid>
+                                <Border
+                                    x:Name="bar"
+                                    Width="3"
+                                    HorizontalAlignment="Left"
+                                    Background="Transparent"
+                                    CornerRadius="2" />
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#1B2B47" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#1D4ED8" />
+                                <Setter TargetName="bar" Property="Background" Value="#60A5FA" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!--  ★ 分组卡片  -->
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="#12203A" />
+            <Setter Property="BorderBrush" Value="#24395C" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+        <Style x:Key="CardTitleStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#7DD3FC" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!--  ══════ 标题条（仿 PLCSIM 深蓝标题） ══════  -->
+        <Border
+            Grid.Row="0"
+            Padding="12,8"
+            Background="#12305C">
+            <Grid>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock
+                        FontSize="15"
+                        FontWeight="Bold"
+                        Foreground="#FFFFFF"
+                        Text="PLC 通讯" />
+                    <TextBlock
+                        Margin="2,0,0,1"
+                        VerticalAlignment="Bottom"
+                        FontSize="12"
+                        Foreground="#A8CBEF"
+                        Text="{Binding ProtocolText, StringFormat=' · {0}'}" />
+                </StackPanel>
+                <TextBlock
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    FontWeight="SemiBold"
+                    Foreground="#7DD3FC"
+                    Text="{Binding ConnectionText}" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="46" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!--  ══════ 左侧图标导航条 ══════  -->
+            <Border
+                Grid.Column="0"
+                Background="#0A1526"
+                BorderBrush="#1E3557"
+                BorderThickness="0,0,1,0">
+                <DockPanel>
+                    <StackPanel Margin="4,8,4,0" DockPanel.Dock="Top">
+                        <RadioButton
+                            x:Name="NavOnline"
+                            Checked="Nav_Checked"
+                            GroupName="PlcNav"
+                            IsChecked="True"
+                            Style="{StaticResource NavItemStyle}"
+                            Tag="0"
+                            ToolTip="连接参数（协议 / 地址 / 端口）">
+                            <TextBlock FontSize="17" Text="🌐" />
+                        </RadioButton>
+                        <RadioButton
+                            x:Name="NavMap"
+                            Checked="Nav_Checked"
+                            GroupName="PlcNav"
+                            Style="{StaticResource NavItemStyle}"
+                            Tag="1"
+                            ToolTip="信号映射（PLC IO 通道 ↔ PLC 实际地址）">
+                            <TextBlock FontSize="17" Text="⊞" />
+                        </RadioButton>
+                        <RadioButton
+                            x:Name="NavDiag"
+                            Checked="Nav_Checked"
+                            GroupName="PlcNav"
+                            Style="{StaticResource NavItemStyle}"
+                            Tag="2"
+                            ToolTip="诊断（状态 / 错误 / 说明）">
+                            <TextBlock FontSize="17" Text="ⓘ" />
+                        </RadioButton>
+                    </StackPanel>
+
+                </DockPanel>
+            </Border>
+
+            <!--  ══════ 右侧内容区 ══════  -->
+            <Grid Grid.Column="1" Margin="12,10,12,8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+                    <Grid>
+
+                        <!--  ── 分区 0：连接参数 ──  -->
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedSection}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+
+
+
+
+
+                            <!--
+                                ★ 2026-10-25 用户定版：运行模式 / 编辑模式 ──
+                                编辑模式 = 普通绘图（不连 PLC、元件不上电、不通电高亮）
+                                运行模式 = 才允许连接 PLC，画布才做通断传播与通电着色
+                            -->
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="工作模式" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton
+                                            Margin="0,0,18,0"
+                                            Content="编辑模式"
+                                            Foreground="#94A3B8"
+                                            GroupName="PlcRunMode"
+                                            IsChecked="{Binding IsEditMode, Mode=TwoWay}"
+                                            Style="{StaticResource DarkRadioButtonStyle}" />
+                                        <RadioButton
+                                            Content="运行模式"
+                                            Foreground="#4ADE80"
+                                            GroupName="PlcRunMode"
+                                            IsChecked="{Binding IsRunMode, Mode=TwoWay}"
+                                            Style="{StaticResource DarkRadioButtonStyle}" />
+                                    </StackPanel>
+                                    <TextBlock
+                                        Margin="0,6,0,0"
+                                        Foreground="#7F9BBF"
+                                        Text="{Binding RunModeHint}" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{Binding ProtocolText, StringFormat='连接参数（{0}）'}" />
+
+                                    <!--
+                                        ★ 2026-11-03：协议下拉 + 参数表单**全部由协议描述子生成**。
+                                        新增一个 provider 就自动多一个协议、多一组输入框，本文件一行不用改
+                                        （用户定版：不要加一个协议改一次代码）。
+                                    -->
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="110" />
+                                            <ColumnDefinition Width="190" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <!--  表头  -->
+                                        <TextBlock
+                                            Grid.Row="0"
+                                            Grid.Column="0"
+                                            Margin="0,0,0,6"
+                                            Foreground="#7F9BBF"
+                                            Text="参数" />
+                                        <TextBlock
+                                            Grid.Row="0"
+                                            Grid.Column="1"
+                                            Margin="0,0,0,6"
+                                            Foreground="#7F9BBF"
+                                            Text="值" />
+                                        <TextBlock
+                                            Grid.Row="0"
+                                            Grid.Column="2"
+                                            Margin="0,0,0,6"
+                                            Foreground="#7F9BBF"
+                                            Text="说明" />
+
+                                        <TextBlock
+                                            Grid.Row="1"
+                                            Grid.Column="0"
+                                            Margin="0,0,0,8"
+                                            VerticalAlignment="Center"
+                                            Text="协议" />
+                                        <ComboBox
+                                            Grid.Row="1"
+                                            Grid.Column="1"
+                                            Margin="0,0,12,8"
+                                            VerticalAlignment="Center"
+                                            DisplayMemberPath="DisplayName"
+                                            ItemsSource="{Binding Protocols}"
+                                            SelectedValue="{Binding ProtocolKey, Mode=TwoWay}"
+                                            SelectedValuePath="Key"
+                                            Style="{StaticResource ComboBoxStyle}" />
+                                        <TextBlock
+                                            Grid.Row="1"
+                                            Grid.Column="2"
+                                            Margin="0,0,0,8"
+                                            VerticalAlignment="Center"
+                                            Foreground="#7F9BBF"
+                                            Text="切换协议会重建下面的参数与地址写法" />
+
+                                        <ItemsControl
+                                            Grid.Row="2"
+                                            Grid.ColumnSpan="3"
+                                            ItemsSource="{Binding ConnectionFields}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,0,0,8">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="110" />
+                                                            <ColumnDefinition Width="190" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock
+                                                            Grid.Column="0"
+                                                            VerticalAlignment="Center"
+                                                            Text="{Binding Label}" />
+                                                        <TextBox
+                                                            Grid.Column="1"
+                                                            Margin="0,0,12,0"
+                                                            Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}">
+                                                            <TextBox.Style>
+                                                                <Style BasedOn="{StaticResource {x:Type TextBox}}" TargetType="TextBox">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding EditorKind}" Value="text">
+                                                                            <Setter Property="Visibility" Value="Visible" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBox.Style>
+                                                        </TextBox>
+                                                        <ComboBox
+                                                            Grid.Column="1"
+                                                            Margin="0,0,12,0"
+                                                            VerticalAlignment="Center"
+                                                            ItemsSource="{Binding Options}"
+                                                            SelectedValue="{Binding Value, Mode=TwoWay}">
+                                                            <ComboBox.Style>
+                                                                <Style BasedOn="{StaticResource {x:Type ComboBox}}" TargetType="ComboBox">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding EditorKind}" Value="enum">
+                                                                            <Setter Property="Visibility" Value="Visible" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </ComboBox.Style>
+                                                        </ComboBox>
+                                                        <CheckBox
+                                                            Grid.Column="1"
+                                                            VerticalAlignment="Center"
+                                                            Content="是"
+                                                            IsChecked="{Binding BoolValue, Mode=TwoWay}">
+                                                            <CheckBox.Style>
+                                                                <Style BasedOn="{StaticResource {x:Type CheckBox}}" TargetType="CheckBox">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding EditorKind}" Value="bool">
+                                                                            <Setter Property="Visibility" Value="Visible" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </CheckBox.Style>
+                                                        </CheckBox>
+                                                        <TextBlock
+                                                            Grid.Column="2"
+                                                            VerticalAlignment="Center"
+                                                            Foreground="#7F9BBF"
+                                                            Text="{Binding Hint}"
+                                                            TextWrapping="Wrap" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Grid>
+
+                                    <TextBlock
+                                        Margin="0,2,0,0"
+                                        Foreground="#7F9BBF"
+                                        Text="{Binding AddressHintText}"
+                                        TextWrapping="Wrap" />
+
+                                    <StackPanel Margin="0,14,0,0" Orientation="Horizontal">
+                                        <Button
+                                            Margin="0,0,8,0"
+                                            Padding="18,4"
+                                            Command="{Binding ConnectCommand}"
+                                            Content="连接"
+                                            IsEnabled="{Binding CanConnect}"
+                                            Style="{StaticResource VSCodeRunButton}"
+                                            ToolTip="只有「运行模式」才能连接 PLC / 仿真" />
+                                        <Button
+                                            Padding="18,4"
+                                            Command="{Binding DisconnectCommand}"
+                                            Content="断开"
+                                            Style="{StaticResource VSCodeRunButton}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="虚拟时间缩放" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock
+                                            Grid.Column="0"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Foreground="#7F9BBF"
+                                            Text="0.01" />
+                                        <Slider
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            IsSnapToTickEnabled="False"
+                                            Maximum="100"
+                                            Minimum="0.01"
+                                            TickFrequency="1"
+                                            Value="{Binding TimeScale, Mode=TwoWay}" />
+                                        <TextBox
+                                            Grid.Column="2"
+                                            Width="56"
+                                            Margin="8,0,0,0"
+                                            IsReadOnly="True"
+                                            Text="{Binding TimeScaleText, Mode=OneWay}"
+                                            TextAlignment="Center" />
+                                    </Grid>
+                                    <TextBlock
+                                        Margin="0,6,0,0"
+                                        Foreground="#7F9BBF"
+                                        Text="1 = 实时；&gt;1 加速（周期更短）；&lt;1 放慢" />
+                                </StackPanel>
+                            </Border>
+
+
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="启动仿真 PLC 实例" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="90" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <TextBlock
+                                            Grid.Row="0"
+                                            Grid.Column="0"
+                                            Margin="0,0,0,6"
+                                            VerticalAlignment="Center"
+                                            Text="实例名称" />
+                                        <TextBox
+                                            Grid.Row="0"
+                                            Grid.Column="1"
+                                            Width="200"
+                                            Margin="0,0,0,6"
+                                            HorizontalAlignment="Left"
+                                            Text="{Binding InstanceName, UpdateSourceTrigger=PropertyChanged}" />
+
+                                        <TextBlock
+                                            Grid.Row="1"
+                                            Grid.Column="0"
+                                            Grid.ColumnSpan="2"
+                                            VerticalAlignment="Center"
+                                            Foreground="#7F9BBF"
+                                            Text="仿真不连真实 PLC：按上面映射表的地址造信号，用于离线验证画布通电" />
+                                    </Grid>
+
+                                    <StackPanel Margin="0,12,0,0" Orientation="Horizontal">
+                                        <Button
+                                            Margin="0,0,8,0"
+                                            Padding="18,4"
+                                            Command="{Binding StartSimCommand}"
+                                            Content="▶ 启动仿真"
+                                            Style="{StaticResource VSCodeRunButton}" />
+                                        <Button
+                                            Padding="18,4"
+                                            Command="{Binding StopSimCommand}"
+                                            Content="⏹ 停止"
+                                            Style="{StaticResource VSCodeRunButton}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="{Binding InstanceSummary}" />
+                                    <ItemsControl ItemsSource="{Binding Instances}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border
+                                                    Margin="0,0,0,4"
+                                                    Padding="6,4"
+                                                    Background="#0E1C30"
+                                                    CornerRadius="3">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Ellipse
+                                                            Width="9"
+                                                            Height="9"
+                                                            Margin="0,0,8,0"
+                                                            VerticalAlignment="Center"
+                                                            Fill="{Binding StatusColor}" />
+                                                        <TextBlock
+                                                            Width="150"
+                                                            VerticalAlignment="Center"
+                                                            Text="{Binding Name}" />
+                                                        <TextBlock
+                                                            Width="140"
+                                                            VerticalAlignment="Center"
+                                                            Foreground="#9FD3F5"
+                                                            Text="{Binding Ip}" />
+                                                        <TextBlock
+                                                            VerticalAlignment="Center"
+                                                            Foreground="#94A3B8"
+                                                            Text="{Binding StatusText}" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
+                        </StackPanel>
+
+                        <!--  ── 分区 1：信号映射（核心） ──  -->
+                        <Grid>
+                            <Grid.Style>
+                                <Style TargetType="Grid">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedSection}" Value="1">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Style>
+                            <Grid.RowDefinitions>
+                                <!--  0: 地址冲突告警  1: 工具栏  2: 映射表  3: 底部  -->
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!--  ★ 2026-10-25：地址冲突红色警示（两条映射指同一地址 ⇒ 会互相影响）  -->
+                            <Border
+                                Grid.Row="0"
+                                Margin="0,0,0,8"
+                                Padding="8,5"
+                                Background="#3B0D0D"
+                                BorderBrush="#EF4444"
+                                BorderThickness="1"
+                                CornerRadius="3"
+                                Visibility="{Binding HasAddressConflict, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <TextBlock
+                                    FontSize="11"
+                                    Foreground="#FCA5A5"
+                                    Text="{Binding AddressConflictText}"
+                                    TextWrapping="Wrap" />
+                            </Border>
+
+                            <StackPanel
+                                Grid.Row="1"
+                                Margin="0,0,0,8"
+                                Orientation="Horizontal">
+                                <Button
+                                    Margin="0,0,8,0"
+                                    Padding="12,4"
+                                    Command="{Binding ImportCommand}"
+                                    Content="⬇ 从画布导入元件"
+                                    Style="{StaticResource VSCodeRunButton}"
+                                    ToolTip="扫描画布电气类元件，按当前协议的地址写法顺排建映射（导入后可改成现场地址）" />
+                                <Button
+                                    Margin="0,0,8,0"
+                                    Padding="12,4"
+                                    Command="{Binding RemoveMappingCommand}"
+                                    Content="✕ 删除选中"
+                                    Style="{StaticResource VSCodeRunButton}" />
+                                <Button
+                                    Margin="0,0,8,0"
+                                    Padding="12,4"
+                                    Command="{Binding RefreshCommand}"
+                                    Content="⟳ 刷新"
+                                    Style="{StaticResource VSCodeRunButton}" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Foreground="#7F9BBF"
+                                    Text="{Binding MappingCountText}" />
+                            </StackPanel>
+
+                            <DataGrid
+                                Grid.Row="2"
+                                AlternatingRowBackground="#13233B"
+                                AutoGenerateColumns="False"
+                                Background="#0E1C30"
+                                BorderBrush="#24395C"
+                                BorderThickness="1"
+                                CanUserAddRows="False"
+                                CanUserDeleteRows="False"
+                                FontSize="12"
+                                Foreground="#D6E2F0"
+                                GridLinesVisibility="Horizontal"
+                                HeadersVisibility="Column"
+                                HorizontalGridLinesBrush="#1E3557"
+                                ItemsSource="{Binding Mappings}"
+                                RowBackground="#0E1C30"
+                                RowHeight="32">
+                                <DataGrid.Resources>
+                                    <Style TargetType="DataGridCell">
+                                        <Setter Property="BorderThickness" Value="0" />
+                                        <Setter Property="Padding" Value="0,2" />
+                                        <Setter Property="VerticalContentAlignment" Value="Center" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="DataGridCell">
+                                                    <Border
+                                                        Padding="{TemplateBinding Padding}"
+                                                        Background="{TemplateBinding Background}"
+                                                        BorderThickness="0">
+                                                        <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter Property="Background" Value="#172554" />
+                                                <Setter Property="Foreground" Value="#E2E8F0" />
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                    <Style TargetType="DataGridColumnHeader">
+                                        <Setter Property="Background" Value="#16304F" />
+                                        <Setter Property="Foreground" Value="#BFD7F2" />
+                                        <Setter Property="Padding" Value="8,4" />
+                                        <Setter Property="BorderBrush" Value="#24395C" />
+                                        <Setter Property="BorderThickness" Value="0,0,1,1" />
+                                    </Style>
+                                </DataGrid.Resources>
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Width="34" Header="✓">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <CheckBox
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <!--  ★★ 2026-10-28 用户定版：信号映射只映射 PLC IO 通道，
+                                         左侧 = UI 中的通道地址（设备标识符.连接点代号，如 PLC1.Q0.0 / PLC-DQ1.I0.2），
+                                         右侧 = PLC 实际地址（写法由所选协议决定）。不再用"元件 ID + 端口"两列。  -->
+                                    <DataGridTextColumn
+                                        Width="220"
+                                        Binding="{Binding NodeId, UpdateSourceTrigger=LostFocus}"
+                                        Header="通道（设备标识符.连接点代号）" />
+                                    <DataGridTextColumn
+                                        Width="170"
+                                        Binding="{Binding PlcAddress, UpdateSourceTrigger=LostFocus}"
+                                        Header="PLC 地址（可改）" />
+                                    <DataGridTemplateColumn Width="90" Header="监视值">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock
+                                                    Padding="8,0"
+                                                    VerticalAlignment="Center"
+                                                    FontFamily="{StaticResource MonoFont}"
+                                                    FontWeight="Bold"
+                                                    Text="{Binding ValueText}">
+                                                    <TextBlock.InputBindings>
+                                                        <MouseBinding
+                                                            Command="{Binding DataContext.ToggleValueCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                            CommandParameter="{Binding}"
+                                                            Gesture="LeftDoubleClick" />
+                                                    </TextBlock.InputBindings>
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <!--  0 = 红、1 = 绿（位状态语义，不是"带电"）  -->
+                                                            <Setter Property="Foreground" Value="#EF4444" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding CurrentValue}" Value="True">
+                                                                    <Setter Property="Foreground" Value="#22C55E" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Width="96" Header="修改值">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBox
+                                                    Height="24"
+                                                    Margin="3,0"
+                                                    Padding="4,0"
+                                                    VerticalAlignment="Center"
+                                                    VerticalContentAlignment="Center"
+                                                    FontFamily="{StaticResource MonoFont}"
+                                                    Text="{Binding WriteInput, UpdateSourceTrigger=PropertyChanged}"
+                                                    ToolTip="0/1、true/false 或数字；类型由协议按地址形态决定" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Width="62" Header="操作">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button
+                                                    Height="24"
+                                                    Margin="3,0"
+                                                    Padding="6,0"
+                                                    VerticalAlignment="Center"
+                                                    Command="{Binding DataContext.WriteValueCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="修改"
+                                                    Cursor="Hand"
+                                                    Style="{StaticResource VSCodeRunButton}"
+                                                    ToolTip="把「写入值」写到该 PLC 地址" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <Border
+                                Grid.Row="3"
+                                Margin="0,8,0,0"
+                                Style="{StaticResource CardStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock
+                                        Margin="0,0,10,0"
+                                        VerticalAlignment="Center"
+                                        Text="新增映射：" />
+                                    <TextBlock
+                                        Margin="0,0,6,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="#7F9BBF"
+                                        Text="通道" />
+                                    <TextBox
+                                        Width="200"
+                                        Margin="0,0,12,0"
+                                        VerticalContentAlignment="Center"
+                                        Text="{Binding NewNodeId, UpdateSourceTrigger=PropertyChanged}"
+                                        ToolTip="设备标识符.连接点代号，如 PLC1.Q0.0（输出）/ PLC1.I0.2（输入）" />
+                                    <TextBlock
+                                        Margin="0,0,6,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="#7F9BBF"
+                                        Text="PLC 地址" />
+                                    <TextBox
+                                        Width="150"
+                                        Margin="0,0,12,0"
+                                        VerticalContentAlignment="Center"
+                                        Text="{Binding NewAddress, UpdateSourceTrigger=PropertyChanged}"
+                                        ToolTip="{Binding AddressHintText}" />
+                                    <Button
+                                        Padding="12,4"
+                                        Command="{Binding AddMappingCommand}"
+                                        Content="＋ 添加"
+                                        Style="{StaticResource VSCodeRunButton}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!--  ── 分区 2：诊断 ──  -->
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedSection}" Value="2">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="连接状态" />
+                                    <TextBlock
+                                        FontSize="14"
+                                        Foreground="#7DD3FC"
+                                        Text="{Binding ConnectionText}" />
+                                    <TextBlock
+                                        Margin="0,6,0,0"
+                                        Foreground="#F87171"
+                                        Text="{Binding LastError}"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="地址写法 / 协议说明" />
+                                    <TextBlock
+                                        Foreground="#BFD7F2"
+                                        LineHeight="20"
+                                        Text="{Binding ProtocolNoteText}"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource CardTitleStyle}" Text="如何验证" />
+                                    <TextBlock
+                                        Foreground="#BFD7F2"
+                                        LineHeight="20"
+                                        Text="1) 切到「运行模式」，点「从画布导入元件」建立映射&#10;2) 选协议、填连接参数 → 连接 → 表格当前值跟随现场、画布按电流流过点亮&#10;3) 无 PLC 时可「启动仿真」做离线联调；编辑模式下画布不上电"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+
+                <!--  ══════ 底部功能行（仿 PLCSIM） ══════  -->
+                <Border
+                    Grid.Row="1"
+                    Margin="0,8,0,0"
+                    Padding="0,8,0,0"
+                    BorderBrush="#1E3557"
+                    BorderThickness="0,1,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            Grid.Column="0"
+                            VerticalAlignment="Center"
+                            Foreground="#7F9BBF"
+                            Text="{Binding ProtocolText, StringFormat='PLC 通讯 · {0} 实时'}" />
+                        <TextBlock
+                            Grid.Column="1"
+                            Margin="16,0"
+                            VerticalAlignment="Center"
+                            Foreground="#22D3EE"
+                            Text="{Binding StatusMessage}"
+                            TextTrimming="CharacterEllipsis" />
+                        <Button
+                            Grid.Column="2"
+                            Padding="22,5"
+                            Command="{Binding RequestCloseCommand}"
+                            Content="关闭"
+                            Style="{StaticResource VSCodeRunButton}" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

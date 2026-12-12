@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    verify-modal-dialog —— 「WebView2 保命非模态弹窗」契约回归
+
+    背景：进程内驻留 WebView2（电气模块图纸画布）时，模态 ShowDialog() 的嵌套
+    消息循环会阻断 WebView2 内部通信，约 1~2 分钟后 EmbeddedBrowserWebView.dll
+    看门狗执行 __debugbreak()（异常码 0x80000003）静默杀掉整个宿主进程
+    （WebView2Feedback #2542 / #4734 实锤；本机事件日志亦实证）。
+    修复：ModalDialogHelper（禁用 Owner + 非模态 Show）+ 全链路切换。
+
+    本工具分三部分：
+      A 真窗口行为（STA + Application）：开窗/禁用/恢复/DialogResult/嵌套
+      B 真 Prism 非模态 Show：DryIoc 引导 + RegisterDialog + Show + RequestClose
+      C 源码契约：用户报崩的入口全部非模态化；WebMessage 回调内禁同步弹窗
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>verify-modal-dialog</AssemblyName>
+    <RootNamespace>VerifyModalDialog</RootNamespace>
+    <NoWarn>
+      MAAI001;MEAI001;CS8600;CS8601;CS8602;CS8603;CS8604;
+      CS8618;CS8619;CS8622;CS8625;CS8629;CS0219;CS0414;
+      CS0108;CS8765;CS8766;CS4014;CS8620;CS8073;CS8714;NU1903
+    </NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\ElectricalModule.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Prism.Wpf" Version="9.0.537" />
+    <PackageReference Include="Prism.DryIoc" Version="9.0.537" />
+  </ItemGroup>
+
+</Project>

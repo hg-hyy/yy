@@ -1,0 +1,391 @@
+{
+  "module": "采集配置 / 发布配置（架构文档 4.3、4.4）",
+  "cases": [
+    {
+      "id": "AC-01",
+      "name": "OPCDA采集-配置表单",
+      "priority": "P0",
+      "covers": "4.3 OPCDA采集：采集配置",
+      "steps": [
+        {
+          "action": "切换页签：scwg_cjpz_opcdaColl",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "采集配置→OPCDA采集"
+          },
+          "expected": "进入 OPCDA 采集"
+        },
+        {
+          "action": "断言采集客户端列表可见",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "客户端id"
+          },
+          "expected": "存在采集客户端列表"
+        },
+        {
+          "action": "断言含客户端启用停用状态",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "启用"
+          },
+          "expected": "可启用/停用采集客户端"
+        },
+        {
+          "action": "断言含点位关联入口",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "点位关联"
+          },
+          "expected": "可关联采集点位"
+        }
+      ]
+    },
+    {
+      "id": "AC-02",
+      "name": "OPCUA采集-配置表单",
+      "priority": "P0",
+      "covers": "4.3 OPCUA采集：采集配置",
+      "steps": [
+        {
+          "action": "切换页签：scwg_cjpz_opcuaColl",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "采集配置→OPCUA采集"
+          },
+          "expected": "进入 OPCUA 采集"
+        },
+        {
+          "action": "断言采集客户端列表可见",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "客户端id"
+          },
+          "expected": "存在采集客户端列表"
+        },
+        {
+          "action": "断言含服务发现地址配置",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "服务发现url"
+          },
+          "expected": "可配置 OPC UA 服务发现地址"
+        },
+        {
+          "action": "断言含事件关联入口",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "事件关联"
+          },
+          "expected": "可关联采集事件"
+        }
+      ]
+    },
+    {
+      "id": "AC-03",
+      "name": "MODBUS采集-配置表单",
+      "priority": "P0",
+      "covers": "4.3 MODBUS采集：采集配置",
+      "steps": [
+        {
+          "action": "切换页签：modbusAcquisition",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "采集配置→MODBUS采集"
+          },
+          "expected": "进入 MODBUS 采集"
+        },
+        {
+          "action": "断言采集分组列表可见",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "采集频率"
+          },
+          "expected": "存在采集分组列表（采集频率列）"
+        },
+        {
+          "action": "断言含备注列",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "备注"
+          },
+          "expected": "可填写采集分组备注"
+        }
+      ]
+    },
+    {
+      "id": "AC-04",
+      "name": "点位分组-名称/点数/采集周期",
+      "priority": "P0",
+      "covers": "4.3 点位分组：配置采集的点位信息：名称，点数，采集周期",
+      "steps": [
+        {
+          "action": "切换页签：scwg_group_tags",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "采集配置→点位分组"
+          },
+          "expected": "进入点位分组"
+        },
+        {
+          "action": "列表 点数 / 采集类型 / 采集周期 三列按序出现",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "regex",
+            "expected": "点数[\\s\\S]{0,20}采集类型[\\s\\S]{0,20}采集周期"
+          },
+          "expected": "列表 点数 / 采集类型 / 采集周期 三列按序出现"
+        }
+      ]
+    },
+    {
+      "id": "AC-05",
+      "name": "事件订阅-报警事件订阅配置",
+      "priority": "P1",
+      "covers": "4.3 事件订阅：配置报警事件订阅",
+      "steps": [
+        {
+          "action": "切换页签：ua-event",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "采集配置→事件订阅"
+          },
+          "expected": "进入事件订阅"
+        },
+        {
+          "action": "订阅表 名称 / 节点id / 操作 按序出现（不是页面零星命中）",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "regex",
+            "expected": "名称[\\s\\S]{0,20}节点id[\\s\\S]{0,40}操作"
+          },
+          "expected": "订阅表 名称 / 节点id / 操作 按序出现（不是页面零星命中）"
+        },
+        {
+          "action": "断言可查看订阅详情",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "查看"
+          },
+          "expected": "可查看订阅详情"
+        }
+      ]
+    },
+    {
+      "id": "PB-01",
+      "name": "OPCUA发布-配置表单",
+      "priority": "P0",
+      "covers": "4.4 OPCUA发布：发布配置",
+      "steps": [
+        {
+          "action": "切换页签：scwg_pub_opcua",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "发布配置→OPCUA发布"
+          },
+          "expected": "进入 OPCUA 发布"
+        },
+        {
+          "action": "发布服务端表 服务端名称 → 最大session数 表头按序出现",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "regex",
+            "expected": "服务端名称[\\s\\S]{0,120}最大session数"
+          },
+          "expected": "发布服务端表 服务端名称 → 最大session数 表头按序出现"
+        },
+        {
+          "action": "断言含发布点位关联入口",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "点位关联"
+          },
+          "expected": "可关联发布点位"
+        }
+      ]
+    },
+    {
+      "id": "PB-02",
+      "name": "MQTT发布-配置表单",
+      "priority": "P0",
+      "covers": "4.4 MQTT发布：Mqtt发布配置",
+      "steps": [
+        {
+          "action": "切换页签：mqttPublishConfig",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "发布配置→MQTT发布"
+          },
+          "expected": "进入 MQTT 发布"
+        },
+        {
+          "action": "断言存在发布配置表格",
+          "tool": "assert",
+          "args": {
+            "selector": ".el-table",
+            "type": "visible",
+            "expected": "true"
+          },
+          "expected": "存在发布配置列表"
+        },
+        {
+          "action": "断言含代理地址配置",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "地址"
+          },
+          "expected": "可配置 broker 地址"
+        }
+      ]
+    },
+    {
+      "id": "PB-03",
+      "name": "MQTT发布规则-主题与规则",
+      "priority": "P1",
+      "covers": "4.4 MQTT发布：发布规则配置",
+      "steps": [
+        {
+          "action": "切换页签：mqttPublishRule",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "发布配置→MQTT发布规则"
+          },
+          "expected": "进入 MQTT 发布规则"
+        },
+        {
+          "action": "断言存在规则表格",
+          "tool": "assert",
+          "args": {
+            "selector": ".el-table",
+            "type": "visible",
+            "expected": "true"
+          },
+          "expected": "存在规则列表"
+        },
+        {
+          "action": "断言含主题配置",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "主题"
+          },
+          "expected": "可配置发布主题"
+        }
+      ]
+    },
+    {
+      "id": "PB-04",
+      "name": "MODBUS发布-配置表单",
+      "priority": "P0",
+      "covers": "4.4 MODBUS发布：发布配置",
+      "steps": [
+        {
+          "action": "切换页签：modbusPublishConfig",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "发布配置→MODBUS发布"
+          },
+          "expected": "进入 MODBUS 发布"
+        },
+        {
+          "action": "断言发布从站列表可见",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "端口号"
+          },
+          "expected": "存在 MODBUS 发布从站列表"
+        },
+        {
+          "action": "断言含发布规则入口",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "发布规则"
+          },
+          "expected": "可关联发布规则"
+        }
+      ]
+    },
+    {
+      "id": "PB-05",
+      "name": "MODBUS发布规则-规则配置",
+      "priority": "P1",
+      "covers": "4.4 MODBUS发布：发布规则配置",
+      "steps": [
+        {
+          "action": "切换页签：modbusPublishRule",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "发布配置→MODBUS发布规则"
+          },
+          "expected": "进入 MODBUS 发布规则"
+        },
+        {
+          "action": "断言存在规则表格",
+          "tool": "assert",
+          "args": {
+            "selector": ".el-table",
+            "type": "visible",
+            "expected": "true"
+          },
+          "expected": "存在规则列表"
+        }
+      ]
+    },
+    {
+      "id": "PB-06",
+      "name": "Windows兼容端-OPC DA回写能力",
+      "priority": "P1",
+      "covers": "4.4 OPCUA发布页可达（2026-12-09 业务确认：Windows 兼容端/OPC DA 回写不在本页，原断言已移除）",
+      "steps": [
+        {
+          "action": "切换页签：scwg_pub_opcua",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "发布配置→OPCUA发布"
+          },
+          "expected": "进入发布配置"
+        },
+        {
+          "action": "断言发布页含服务端列表（本页实际内容）",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "服务端名称"
+          },
+          "expected": "OPCUA 发布页展示服务端列表（Windows/DA 兼容端不在此页，见业务确认）"
+        }
+      ]
+    }
+  ]
+}

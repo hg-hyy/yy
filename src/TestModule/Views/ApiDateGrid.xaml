@@ -1,0 +1,312 @@
+﻿<UserControl
+    x:Class="TestModule.Views.ApiDateGrid"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
+    xmlns:behaviors="clr-namespace:Shared.Behaviors;assembly=Shared"
+    xmlns:conv="clr-namespace:Shared.Converters;assembly=Shared"
+    xmlns:prism="http://prismlibrary.com/"
+    x:Name="Root">
+
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="Bg" Color="#252526" />
+        <SolidColorBrush x:Key="Hover" Color="#2A2D2E" />
+        <SolidColorBrush x:Key="Selected" Color="#252526" />
+        <SolidColorBrush x:Key="Border" Color="#333" />
+        <SolidColorBrush x:Key="Text" Color="#D4D4D4" />
+        <SolidColorBrush x:Key="Accent" Color="#252526" />
+
+
+        <!--  颜色定义  -->
+        <SolidColorBrush x:Key="RowHoverBg" Color="#2D2D30" />
+        <SolidColorBrush x:Key="RowSelectedBg" Color="#252526" />
+        <SolidColorBrush x:Key="ErrorBorderBrush" Color="#F87171" />
+        <SolidColorBrush x:Key="ErrorRed" Color="#FF4545" />
+
+        <Style x:Key="CellStyle" TargetType="DataGridCell">
+
+            <Setter Property="Background" Value="{StaticResource Accent}" />
+            <Setter Property="Foreground" Value="{StaticResource Text}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border
+                            Name="CellBorder"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            SnapsToDevicePixels="True">
+                            <Grid>
+                                <ContentPresenter VerticalAlignment="Stretch" />
+                                <Border
+                                    x:Name="ErrorIndicator"
+                                    VerticalAlignment="Bottom"
+                                    BorderBrush="{StaticResource ErrorRed}"
+                                    BorderThickness="0,0,0,1"
+                                    Visibility="Collapsed" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="CellBorder" Property="Background" Value="#1e1e1e" />
+                            </Trigger>
+                            <Trigger Property="IsEditing" Value="True">
+                                <Setter TargetName="CellBorder" Property="BorderBrush" Value="#0E639C" />
+                                <Setter TargetName="CellBorder" Property="BorderThickness" Value="1" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding HasError}" Value="True">
+                                <Setter TargetName="ErrorIndicator" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  2. 行样式：处理悬浮和选中  -->
+        <Style x:Key="RowStyle" TargetType="DataGridRow">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="BorderBrush" Value="#1e1e1e" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="SnapsToDevicePixels" Value="true" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridRow">
+                        <Border
+                            x:Name="RowBorder"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="0,0,0,1">
+                            <SelectiveScrollingGrid>
+                                <SelectiveScrollingGrid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </SelectiveScrollingGrid.ColumnDefinitions>
+                                <DataGridCellsPresenter
+                                    Grid.Column="1"
+                                    ItemsPanel="{TemplateBinding ItemsPanel}"
+                                    SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                            </SelectiveScrollingGrid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <!--  悬浮变色  -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RowBorder" Property="Background" Value="{StaticResource RowHoverBg}" />
+                            </Trigger>
+                            <!--  选中变色  -->
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="RowBorder" Property="Background" Value="{StaticResource RowSelectedBg}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ColumnHeaderStyle" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#252526" />
+            <Setter Property="Foreground" Value="{StaticResource Text}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="BorderBrush" Value="{StaticResource Border}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridColumnHeader">
+                        <Border
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </UserControl.Resources>
+
+    <DataGrid
+        x:Name="TheGrid"
+        AutoGenerateColumns="False"
+        Background="Transparent"
+        BorderThickness="0"
+        CanUserAddRows="False"
+        CellStyle="{StaticResource CellStyle}"
+        ColumnHeaderStyle="{StaticResource ColumnHeaderStyle}"
+        GridLinesVisibility="None"
+        HeadersVisibility="Column"
+        ItemsSource="{Binding ItemsSource, ElementName=Root}"
+        RowStyle="{StaticResource RowStyle}"
+        SelectionMode="Extended"
+        SelectionUnit="FullRow">
+
+        <b:Interaction.Behaviors>
+            <behaviors:SmartRowBehavior Source="{Binding ItemsSource, ElementName=Root}" />
+        </b:Interaction.Behaviors>
+
+        <DataGrid.Columns>
+            <!--  启用  -->
+            <DataGridTemplateColumn Width="40" Header="O">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <!--  占位行隐藏 CheckBox  -->
+                        <CheckBox
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            IsChecked="{Binding IsEnabled, UpdateSourceTrigger=PropertyChanged}"
+                            Style="{StaticResource DarkCheckBoxStyle}"
+                            Visibility="{Binding IsPlaceholder, Converter={StaticResource InverseBoolToVis}}" />
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+
+            <!--  参数名称 (Key)  -->
+            <DataGridTemplateColumn Width="1*" Header="参数名称">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <!--  未编辑时显示  -->
+                            <TextBlock
+                                Margin="5,2"
+                                VerticalAlignment="Center"
+                                Text="{Binding Key}" />
+                            <!--  占位提示  -->
+                            <TextBlock
+                                Margin="5,2"
+                                VerticalAlignment="Center"
+                                Foreground="Gray"
+                                IsHitTestVisible="False"
+                                Text="添加 Key">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding IsPlaceholder}" Value="True" />
+                                                    <Condition Binding="{Binding Key}" Value="" />
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+                <DataGridTemplateColumn.CellEditingTemplate>
+                    <DataTemplate>
+                        <!--  移除不必要的复杂绑定，确保输入流畅  -->
+                        <TextBox
+                            Padding="8,0"
+                            HorizontalAlignment="Stretch"
+                            VerticalContentAlignment="Center"
+                            Background="#252526"
+                            BorderThickness="0"
+                            FocusManager.FocusedElement="{Binding RelativeSource={RelativeSource Self}}"
+                            Foreground="White"
+                            Text="{Binding Key, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}">
+                            <TextBox.Style>
+                                <Style TargetType="TextBox">
+                                    <Style.Triggers>
+                                        <!--  只有重复时文字变红，减少视觉干扰  -->
+                                        <DataTrigger Binding="{Binding HasError}" Value="True">
+                                            <Setter Property="Foreground" Value="#F87171" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBox.Style>
+                        </TextBox>
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellEditingTemplate>
+            </DataGridTemplateColumn>
+
+            <!--  参数值 (Value)  -->
+            <DataGridTemplateColumn Width="1*" Header="参数值">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <TextBlock
+                            Margin="5,0"
+                            VerticalAlignment="Center"
+                            Text="{Binding Value}" />
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+                <DataGridTemplateColumn.CellEditingTemplate>
+                    <DataTemplate>
+                        <TextBox
+                            Padding="8,0"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
+                            VerticalContentAlignment="Center"
+                            Background="#252526"
+                            BorderThickness="0"
+                            Foreground="White"
+                            Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" />
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellEditingTemplate>
+            </DataGridTemplateColumn>
+
+            <!--  说明  -->
+            <DataGridTemplateColumn Width="1*" Header="说明">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <TextBlock
+                            Margin="5,0"
+                            VerticalAlignment="Center"
+                            Text="{Binding Description}" />
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+                <DataGridTemplateColumn.CellEditingTemplate>
+                    <DataTemplate>
+                        <TextBox
+                            Padding="8,0"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
+                            VerticalContentAlignment="Center"
+                            Background="#252526"
+                            BorderThickness="0"
+                            Foreground="White"
+                            Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" />
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellEditingTemplate>
+            </DataGridTemplateColumn>
+
+            <!--  操作  -->
+            <DataGridTemplateColumn Width="50" Header="操作">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <Button
+                            Command="{Binding DataContext.DeleteRowCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding}"
+                            Content="&#xea81;"
+                            FontFamily="{StaticResource Codicon}"
+                            Foreground="#EF4444">
+                            <Button.Style>
+                                <Style BasedOn="{StaticResource VSCodeIconBtn}" TargetType="Button">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsPlaceholder}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+        </DataGrid.Columns>
+    </DataGrid>
+
+
+</UserControl>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+
+    <link rel="stylesheet" href="xterm.css" />
+    <script src="xterm.js"></script>
+
+    <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #1e1e1e;
+        }
+
+        #terminal-container {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            background: #1e1e1e;
+        }
+
+        .xterm {
+            height: 100%;
+            padding-left: 2px;
+            box-sizing: border-box;
+        }
+
+        .xterm-viewport {
+            overflow-y: scroll !important;
+            overflow-x: hidden !important;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(120,120,120,.35);
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: rgba(120,120,120,.55);
+            }
+    </style>
+</head>
+<body>
+
+    <div id="terminal-container"></div>
+
+    <script>
+
+        const term = new Terminal({
+            theme: {
+                background: '#142334',
+                foreground: '#cccccc',
+                cursor: '#fbd26a',
+                cursorAccent: '#1e1e1e'
+            },
+
+            cursorStyle: 'bar',
+            cursorBlink: true,
+            cursorWidth: 2,
+
+            fontFamily:
+                '"MesloLGM Nerd Font","Cascadia Code",Consolas,monospace',
+
+            fontSize: 14,
+
+            convertEol: true,
+
+            scrollback: 5000,
+
+            allowProposedApi: true,
+
+            rendererType: 'canvas'
+        });
+
+        const container =
+            document.getElementById('terminal-container');
+
+        term.open(container);
+
+        function getCellSize() {
+
+            try {
+
+                const dims =
+                    term._core?._renderService?.dimensions;
+
+                if (
+                    dims &&
+                    dims.css.cell.width > 0 &&
+                    dims.css.cell.height > 0
+                ) {
+                    return {
+                        width: dims.css.cell.width,
+                        height: dims.css.cell.height
+                    };
+                }
+
+                if (
+                    dims &&
+                    dims.actualCellWidth > 0 &&
+                    dims.actualCellHeight > 0
+                ) {
+                    return {
+                        width: dims.actualCellWidth,
+                        height: dims.actualCellHeight
+                    };
+                }
+
+            } catch { }
+
+            return {
+                width: 8.4,
+                height: 18
+            };
+        }
+
+        let lastCols = 0;
+        let lastRows = 0;
+
+        function resizeTerminal() {
+
+            const viewport =
+                document.querySelector('.xterm-viewport');
+
+            if (!viewport)
+                return;
+
+            const cell = getCellSize();
+
+            const viewportWidth =
+                viewport.clientWidth;
+
+            const viewportHeight =
+                viewport.clientHeight;
+
+            if (
+                viewportWidth <= 0 ||
+                viewportHeight <= 0
+            ) {
+                return;
+            }
+
+            const cols =
+                Math.max(
+                    2,
+                    Math.floor(
+                        (viewportWidth - 2) /
+                        cell.width
+                    )
+                );
+
+            const rows =
+                Math.max(
+                    2,
+                    Math.floor(
+                        (viewportHeight - 1) /
+                        cell.height
+                    )
+                );
+
+            if (
+                cols === lastCols &&
+                rows === lastRows
+            ) {
+                return;
+            }
+
+            lastCols = cols;
+            lastRows = rows;
+
+            term.resize(cols, rows);
+
+            window.chrome.webview.postMessage({
+                type: 'RESIZE',
+                cols,
+                rows
+            });
+        }
+
+        const resizeObserver =
+            new ResizeObserver(() => {
+
+                requestAnimationFrame(() => {
+
+                    requestAnimationFrame(() => {
+                        resizeTerminal();
+                    });
+
+                });
+
+            });
+
+        resizeObserver.observe(container);
+
+        window.chrome.webview.addEventListener(
+            'message',
+            event => {
+
+                const data = event.data;
+
+                switch (data.type) {
+
+                    case 'OUTPUT':
+                        term.write(data.value);
+                        break;
+
+                    case 'SIZE':
+
+                        requestAnimationFrame(() => {
+
+                            requestAnimationFrame(() => {
+                                resizeTerminal();
+                            });
+
+                        });
+
+                        break;
+                }
+            });
+
+        term.onData(data => {
+
+            window.chrome.webview.postMessage({
+                type: 'INPUT',
+                value: data
+            });
+
+        });
+
+        document.fonts.ready.then(() => {
+
+            requestAnimationFrame(() => {
+
+                requestAnimationFrame(() => {
+
+                    resizeTerminal();
+
+                    window.chrome.webview.postMessage({
+                        type: 'READY'
+                    });
+
+                    term.focus();
+
+                });
+
+            });
+
+        });
+
+        window.addEventListener(
+            'resize',
+            resizeTerminal
+        );
+
+    </script>
+
+</body>
+</html>

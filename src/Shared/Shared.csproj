@@ -1,0 +1,92 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	<TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+	  <!-- ✅ 屏蔽所有 Nullable 相关警告 -->
+	  <NoWarn>
+		  MAAI001;MEAI001;
+		  CS8600;CS8601;CS8602;CS8603;CS8604;
+		  CS8618;CS8619;CS8622;CS8625;CS8629;
+		  CS0219;CS0414;CS0108;CS8765;CS8766;
+		  CS4014;CS8620;CS8073;CS8714;NU1903
+	  </NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Resources\codicon.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Page Remove="Resources\MenuItemStyle.xaml" />
+  </ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="AvalonEdit" Version="6.3.1.120" />
+		<!--<PackageReference Include="Json.Net" Version="1.0.33" />-->
+		<PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+		<PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.142" />
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+		<PackageReference Include="Prism.Core" Version="9.0.537" />
+	</ItemGroup>
+
+  <ItemGroup>
+    <!-- ★ 2026-11-15：单元测试要验证 Shared 里的内部纯逻辑（如 WorkspaceAgentsTemplate 的播种开关）。
+         与 Agent.csproj 的做法一致：只暴露给测试程序集，产品行为不变。 -->
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>Test</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Core.csproj" />
+    <!-- 工业协议统一接入层：由 Shared 带出，Tools / Agent / TestModule / ElectricalModule 直接传递可用，
+         不必各自再引一次 NModbus 与 S7netplus。 -->
+    <ProjectReference Include="..\ProtocolKit\ProtocolKit.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\codicon.ttf" />
+    <!-- ★ 2026-12-03：中英等宽字体（Maple Mono CN，中文=2×英文宽）。作为 Resource 编进
+         Shared.dll，随产品自动发布；XAML 用 pack://application:,,,/Shared;component/Resources/Fonts/
+         引用。每个 ~18MB（含完整中日字形），共 36MB。许可证见同目录 LICENSE.txt。 -->
+    <Resource Include="Resources\Fonts\MapleMono-CN-Regular.ttf" />
+    <Resource Include="Resources\Fonts\MapleMono-CN-Bold.ttf" />
+    <None Include="Resources\Fonts\LICENSE.txt" />
+    <Resource Include="Resources\MarkDownWithFontSize.xshd">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\MenuItemStyle.xaml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <Generator>MSBuild:Compile</Generator>
+    </Resource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 2026-12-06：DocumentService 从 Tools 归位后需要 ClosedXML(OpenXml) + Markdig -->
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <PackageReference Include="Markdig" Version="1.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 2026-12-06：FlowService 从 Tools 归位后需要 Kafka/Npgsql -->
+    <PackageReference Include="Confluent.Kafka" Version="1.9.3" />
+    <PackageReference Include="Npgsql" Version="10.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 2026-12-06：从 Tools 归位（DeployModule 用 LiveCharts、Chat/Log/Test 用 Markdig.Wpf） -->
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.0.5" />
+    <PackageReference Include="Markdig.Wpf" Version="0.5.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 2026-12-06：DocumentService 归位后的文档处理依赖 -->
+    <PackageReference Include="HtmlAgilityPack" Version="1.12.4" />
+    <PackageReference Include="MiniExcel" Version="1.45.0" />
+    <PackageReference Include="PdfPig" Version="0.1.15" />
+  </ItemGroup>
+
+</Project>

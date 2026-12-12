@@ -1,0 +1,259 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:System="clr-namespace:System;assembly=mscorlib"
+    xmlns:conv="clr-namespace:Shared.Converters">
+
+
+
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+
+    <conv:LogMessageConverter x:Key="LogMsgConv" />
+
+    <conv:JsonObjectConverter x:Key="JsonObjectConverter" />
+
+    <conv:VersionStatusToIconConverter x:Key="VersionStatusToIconConverter" />
+
+    <conv:PathToImageConverter x:Key="PathToImageConverter" />
+
+    <conv:VersionStatusToTextConverter x:Key="VersionStatusToTextConverter" />
+
+    <conv:LogSourceToChineseConverter x:Key="LogSourceToChineseConverter" />
+
+    <conv:EnumDescriptionConverter x:Key="EnumDescriptionConverter" />
+
+    <conv:IsActiveGroupConverter x:Key="IsActiveGroupConverter" />
+
+
+    <conv:ActiveColorConverter x:Key="ActiveColorConverter" />
+
+    <conv:GreaterThanZeroConverter x:Key="GreaterThanZeroConverter" />
+
+    <conv:StatusToVisibilityConverter x:Key="StatusToVisibilityConverter" />
+
+    <conv:StringToVisibilityConverter x:Key="StringToVisibilityConverter" />
+
+    <conv:EqualityToBooleanConverter x:Key="EqualityToBooleanConverter" />
+
+    <conv:EqualityToBoolConverter x:Key="EqualityToBoolConverter" />
+
+    <conv:EqualityToVisibilityConverter x:Key="EqualityToVisibilityConverter" />
+
+    <conv:ItemTypeToColorConverter x:Key="ItemTypeToColorConverter" />
+
+    <conv:BoolToTooltipConverter x:Key="BoolToTooltipConverter" />
+
+    <conv:BoolToExpandIconConverter x:Key="BoolToExpandIconConverter" />
+
+    <conv:ProtocolToVisibilityConverter x:Key="ProtocolToVis" />
+
+    <conv:InverseProtocolToVisibilityConverter x:Key="InverseProtocolToVis" />
+
+    <conv:DirectionToColorConverter x:Key="DirectionToColorConv" />
+
+    <conv:IntToVisibilityConverter x:Key="IntToVisibilityConverter" />
+
+    <conv:StatusToColorConverter x:Key="StatusToColorConverter" />
+
+    <conv:StatusColorConverter x:Key="StatusColorConverter" />
+
+    <conv:McpStatusColorConverter x:Key="McpStatusColorConverter" />
+
+    <conv:IntToVisConverter x:Key="IntToVisConverter" />
+
+    <conv:CountToVisibilityConverter x:Key="CountToVisibilityConverter" />
+
+    <conv:FileNameToBrushConverter x:Key="FileNameToBrushConverter" />
+
+    <conv:BoolToColorConverter x:Key="BoolToColorConverter" />
+
+    <conv:BoolToStringConverter x:Key="BoolToStringConverter" />
+
+    <conv:BoolToTextConverter x:Key="BoolToTextConverter" />
+
+    <conv:BoolToEditTextConverter x:Key="BoolToEditTextConverter" />
+
+    <conv:StepToColorConverter x:Key="StepToColorConverter" />
+
+    <conv:CountToColorConverter x:Key="CountToColorConverter" />
+
+    <conv:RowIndexConverter x:Key="RowIndexConverter" />
+
+    <conv:GroupIdToBrushConverter x:Key="GroupIdToBrushConverter" />
+
+    <conv:SelectedGroupBorderBrushConverter x:Key="SelectedGroupBorderBrushConverter" />
+
+    <conv:GroupIndexConverter x:Key="GroupIndexConverter" />
+
+    <conv:ScoreToColorConverter x:Key="ScoreToColorConverter" />
+
+
+    <conv:GroupNameConverter x:Key="GroupNameConverter">
+        <conv:GroupNameConverter.NameMap>
+            <System:String x:Key="SCWG">安全数采</System:String>
+            <System:String x:Key="GKPT">管控平台</System:String>
+
+        </conv:GroupNameConverter.NameMap>
+    </conv:GroupNameConverter>
+
+    <conv:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
+
+    <conv:OsToColorConverter x:Key="OsToColorConverter" />
+
+    <conv:TypeToColorConverter x:Key="TypeToColorConverter" />
+
+    <conv:TagToColorConverter x:Key="TagToColorConverter" />
+
+    <conv:NotNullToVisibilityConverter x:Key="NotNullToVisibilityConverter" />
+
+    <conv:NullOrEmptyToVisibilityConverter x:Key="NullOrEmptyToVisibilityConverter" />
+
+    <conv:InverseNullOrEmptyToVisibilityConverter x:Key="InverseNullOrEmptyToVisibilityConverter" />
+
+    <conv:EnumToVisibilityConverter x:Key="EnumToVisibilityConverter" />
+
+    <conv:InverseEnumToVisibilityConverter x:Key="InverseEnumToVisibilityConverter" />
+
+
+    <conv:MethodToColorConverter x:Key="MethodToColorConv" />
+
+    <conv:DirtyColorConverter x:Key="DirtyColorConv" />
+
+    <conv:ConnStateToColorConverter x:Key="ConnStateToColorConv" />
+
+    <conv:MessageTypeToBrushConverter x:Key="MessageTypeToBrushConverter" />
+
+    <conv:StatusCodeToColorConverter x:Key="StatusCodeToColorConverter" />
+
+
+    <conv:InverseEqualityToVis x:Key="InverseEqualityToVis" />
+
+    <conv:InverseBoolToVis x:Key="InverseBoolToVis" />
+
+
+    <conv:StringFormatMultiConverter x:Key="StringFormatMultiConverter" />
+
+    <conv:FixedStatusTextConverter x:Key="FixedStatusTextConverter" />
+
+    <conv:VersionLockIconConverter x:Key="VersionLockIconConverter" />
+
+    <conv:NavToBgConverter x:Key="NavToBgConverter" />
+
+    <conv:NavToForegroundConverter x:Key="NavToForegroundConverter" />
+
+    <conv:NullToStringConverter x:Key="NullToStringConverter" />
+
+    <conv:InverseBoolConverter x:Key="InverseBoolConverter" />
+
+    <conv:StatusbarColorConverter x:Key="StatusbarColorConverter" />
+
+    <conv:BooleanToGridLengthConverter x:Key="BooleanToGridLengthConverter" />
+
+    <conv:ApiFolderToVisibilityConverter x:Key="ApiFolderToVisibilityConverter" />
+
+    <conv:RulerViewportConverter x:Key="RulerViewportConverter" />
+
+    <conv:GridViewportConverter x:Key="GridViewportConverter" />
+
+    <conv:PointConverter x:Key="PointConverter" />
+
+    <conv:CoordinateOffsetConverter x:Key="CoordinateOffsetConverter" />
+
+    <conv:LogForegroundConverter x:Key="LogForegroundConverter" />
+
+    <conv:NodeStatusToColorConverter x:Key="NodeStatusToColorConverter" />
+
+    <conv:NodeStatusToGlowConverter x:Key="NodeStatusToGlowConverter" />
+
+    <conv:BoolToDoubleConverter x:Key="BoolToDoubleConverter" />
+
+    <conv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+
+    <conv:BoolToBrushConverter x:Key="BoolToBrushConverter" />
+
+    <conv:InverseBoolToVisConverter x:Key="InverseBoolToVisConverter" />
+
+    <conv:NotEmptyToVisConverter x:Key="NotEmptyToVisConverter" />
+
+    <conv:NonZeroToVisConverter x:Key="NonZeroToVisConverter" />
+
+    <conv:NodeTypeToInputVisConverter x:Key="NodeTypeToInputVisConverter" />
+
+    <conv:PortTypeToColorConverter x:Key="PortTypeToColorConverter" />
+
+    <conv:StringToColorConverter x:Key="StringToColorConverter" />
+
+    <conv:MidpointConverter x:Key="MidpointConverter" />
+
+    <conv:EqualityConverter x:Key="EqualityConverter" />
+
+
+    <conv:MidpointMultiConverter x:Key="MidpointMultiConverter" />
+
+    <conv:BoolToConnectionColorConverter x:Key="BoolToConnectionColorConverter" />
+
+    <conv:CategoryToColorConverter x:Key="CategoryToColorConverter" />
+
+    <conv:StepNumberToBrushConverter x:Key="StepNumberToBrushConverter" />
+
+    <conv:StringToBrushConverter x:Key="StringToBrushConverter" />
+
+    <conv:IsNotNullConverter x:Key="IsNotNullConverter" />
+
+    <conv:IsPhysicalFolderConverter x:Key="IsPhysicalFolderConverter" />
+
+    <conv:IntMinusOneConverter x:Key="IntMinusOneConverter" />
+
+    <conv:BoolToFontStyleConverter x:Key="BoolToFontStyleConverter" />
+
+    <conv:BoolToFontWeightConverter x:Key="BoolToFontWeightConverter" />
+
+    <conv:HalfValueConverter x:Key="HalfValueConverter" />
+
+    <conv:IntToBoolConverter x:Key="IntToBoolConverter" />
+
+    <conv:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility" />
+
+    <conv:StringToBoolConverter x:Key="StringToBoolConverter" />
+
+    <conv:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVisibilityConverter" />
+
+    <conv:ScanStatusToEnabledConverter x:Key="ScanStatusToEnabledConverter" />
+
+    <conv:ThresholdConverter x:Key="ThresholdConverter" />
+
+    <conv:RunningToVisibilityConverter x:Key="RunningToVisibilityConverter" />
+
+    <conv:StoppedToVisibilityConverter x:Key="StoppedToVisibilityConverter" />
+
+    <conv:MenuStatusToColorConverter x:Key="MenuStatusToColorConverter" />
+
+    <conv:StringNullOrEmptyToFalseConverter x:Key="StringNullOrEmptyToFalseConverter" />
+
+    <conv:EnumToBoolConverter x:Key="EnumToBoolConverter" />
+
+    <conv:CanvasCoordConverter x:Key="CoordConv" />
+
+    <BooleanToVisibilityConverter x:Key="BoolVis" />
+
+    <!--  相等判定转换器：用于 AuthTab 切换  -->
+    <conv:EqualityToVisibilityConverter x:Key="EqualityToVis" />
+
+    <conv:ObjectEqualityConverter x:Key="ObjectEqualityConverter" />
+
+    <conv:StringEqualsConverter x:Key="StringEqualsConverter" />
+
+    <conv:DoubleEqualsConverter x:Key="DoubleEqualsConverter" />
+
+    <conv:ErrorCountToBrushConverter x:Key="ErrorCountToBrushConverter" />
+
+    <conv:IntEqualsConverter x:Key="IntEqualsConverter" />
+
+    <conv:IntEqualsToVisConverter x:Key="IntEqualsToVisConverter" />
+
+    <conv:StringEqualsToVisConverter x:Key="StringEqualsToVisConverter" />
+
+    <conv:InverseStringEqualsToVisConverter x:Key="InverseStringEqualsToVisConverter" />
+
+
+</ResourceDictionary>

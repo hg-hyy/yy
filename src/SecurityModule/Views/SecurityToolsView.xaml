@@ -1,0 +1,88 @@
+﻿<UserControl
+    x:Class="SecurityModule.Views.SecurityToolsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:views="clr-namespace:SecurityModule.Views"
+    Background="#0a0f1a">
+
+    <UserControl.Resources>
+        <!--  Tab 样式  -->
+        <Style x:Key="ToolTabItem" TargetType="TabItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#8b949e" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="FontSize" Value="12" />
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border
+                            x:Name="TabBorder"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="Transparent"
+                            BorderThickness="0,0,0,2">
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                ContentSource="Header" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Foreground" Value="#60A5FA" />
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="#fbd26a" />
+                                <Setter TargetName="TabBorder" Property="Background" Value="#0d1b2a" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#111d33" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <TabControl
+        Background="Transparent"
+        BorderThickness="0"
+        SelectedIndex="{Binding SelectedToolIndex}">
+
+        <TabControl.ItemContainerStyle>
+            <Style BasedOn="{StaticResource ToolTabItem}" TargetType="TabItem" />
+        </TabControl.ItemContainerStyle>
+
+        <TabItem Header="🛡️ GVM">
+            <views:GvmScanView />
+        </TabItem>
+
+        <TabItem Header="🌐 AWVS">
+            <views:AwvsScanView />
+        </TabItem>
+
+        <TabItem Header="📱 AppScan">
+            <views:AppScanView />
+        </TabItem>
+
+        <TabItem Header="🦠 ClamAV">
+            <views:ClamAvView />
+        </TabItem>
+
+        <TabItem Header="🔍 Nmap">
+            <views:NmapView />
+        </TabItem>
+
+        <TabItem Header="⚡ Nuclei">
+            <views:NucleiView />
+        </TabItem>
+
+        <TabItem Header="💯 UnifiedReport ">
+            <views:UnifiedReportView />
+        </TabItem>
+
+        <!--<TabItem Header="⚡ Huorong">
+            <views:HuorongView />
+        </TabItem>-->
+
+    </TabControl>
+</UserControl>

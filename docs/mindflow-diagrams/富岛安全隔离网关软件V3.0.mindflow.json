@@ -1,0 +1,5707 @@
+{
+  "cells": [
+    {
+      "id": "n1",
+      "shape": "rect",
+      "x": 8,
+      "y": 8,
+      "width": 2184,
+      "height": 1970,
+      "zIndex": 40,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "#000",
+          "strokeWidth": 1,
+          "strokeDasharray": "7 5"
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n2",
+      "shape": "rect",
+      "x": 36,
+      "y": 18.5,
+      "width": 260,
+      "height": 37,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "富岛科技",
+          "fill": "#1F2937",
+          "fontSize": 20,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": 8,
+          "refY": "50%",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 26,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "富岛科技"
+      }
+    },
+    {
+      "id": "n3",
+      "shape": "rect",
+      "x": 36,
+      "y": 49,
+      "width": 260,
+      "height": 24,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "Richisland Technology",
+          "fill": "#666",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": 8,
+          "refY": "50%",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "Richisland Technology"
+      }
+    },
+    {
+      "id": "n4",
+      "shape": "rect",
+      "x": 400,
+      "y": 23,
+      "width": 1400,
+      "height": 50,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "富岛安全隔离网关软件V3.0",
+          "fill": "#1F2937",
+          "fontSize": 30,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 40,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "富岛安全隔离网关软件V3.0"
+      }
+    },
+    {
+      "id": "n5",
+      "shape": "rect",
+      "x": 1900,
+      "y": 36,
+      "width": 260,
+      "height": 26,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "内部保密文件",
+          "fill": "#555",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "100%",
+          "refY": "50%",
+          "textAnchor": "end",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 16,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "内部保密文件"
+      }
+    },
+    {
+      "id": "n6",
+      "shape": "rect",
+      "x": 150,
+      "y": 100,
+      "width": 1960,
+      "height": 1090,
+      "zIndex": 1,
+      "attrs": {
+        "body": {
+          "fill": "#EFF4FA",
+          "stroke": "#9FB6D4",
+          "strokeWidth": 1.4
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "",
+        "container": true
+      }
+    },
+    {
+      "id": "n7",
+      "shape": "rect",
+      "x": 164,
+      "y": 101.5,
+      "width": 1932,
+      "height": 37,
+      "zIndex": 31,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "上位机",
+          "fill": "#1F2937",
+          "fontSize": 20,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": 8,
+          "refY": "50%",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 26,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "上位机"
+      }
+    },
+    {
+      "id": "e8",
+      "shape": "edge",
+      "source": {
+        "x": 760,
+        "y": 100
+      },
+      "target": {
+        "x": 760,
+        "y": 1190
+      },
+      "connector": {
+        "name": "flowStraight"
+      },
+      "zIndex": 5,
+      "attrs": {
+        "line": {
+          "stroke": "#9FB6D4",
+          "strokeWidth": 1.2,
+          "targetMarker": null,
+          "sourceMarker": null
+        }
+      },
+      "data": {
+        "kind": "flow-edge",
+        "text": ""
+      }
+    },
+    {
+      "id": "n9",
+      "shape": "rect",
+      "x": 300,
+      "y": 300,
+      "width": 400,
+      "height": 500,
+      "zIndex": 4,
+      "attrs": {
+        "body": {
+          "fill": "#F7F9FC",
+          "stroke": "#7F8FA6",
+          "strokeWidth": 1.3
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n10",
+      "shape": "rect",
+      "x": 300,
+      "y": 310,
+      "width": 400,
+      "height": 32,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "数据发布",
+          "fill": "#1F2937",
+          "fontSize": 16,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 21,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "数据发布"
+      }
+    },
+    {
+      "id": "n11",
+      "shape": "rect",
+      "x": 325,
+      "y": 360,
+      "width": 150,
+      "height": 34,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "实时数据转换",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 16,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "实时数据转换"
+      }
+    },
+    {
+      "id": "n12",
+      "shape": "rect",
+      "x": 500,
+      "y": 360,
+      "width": 150,
+      "height": 34,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "标签点同步",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 16,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "标签点同步"
+      }
+    },
+    {
+      "id": "n13",
+      "shape": "rect",
+      "x": 325,
+      "y": 420,
+      "width": 325,
+      "height": 34,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "OPC DA Server",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 16,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "OPC DA Server"
+      }
+    },
+    {
+      "id": "n14",
+      "shape": "rect",
+      "x": 325,
+      "y": 500,
+      "width": 150,
+      "height": 34,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "报警转发",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 16,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "报警转发"
+      }
+    },
+    {
+      "id": "n15",
+      "shape": "rect",
+      "x": 500,
+      "y": 500,
+      "width": 150,
+      "height": 34,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "报警转换",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 16,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "报警转换"
+      }
+    },
+    {
+      "id": "n16",
+      "shape": "rect",
+      "x": 325,
+      "y": 560,
+      "width": 325,
+      "height": 52,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#D9D9D9",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "报警缓存\n(RabbitMQ)",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 16,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "报警缓存\n(RabbitMQ)"
+      }
+    },
+    {
+      "id": "n17",
+      "shape": "rect",
+      "x": 325,
+      "y": 630,
+      "width": 325,
+      "height": 34,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "OPC A&E Server",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 16,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "OPC A&E Server"
+      }
+    },
+    {
+      "id": "n18",
+      "shape": "rect",
+      "x": 320,
+      "y": 757.5,
+      "width": 240,
+      "height": 29,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "Windows 10",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": 8,
+          "refY": "50%",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "Windows 10"
+      }
+    },
+    {
+      "id": "n19",
+      "shape": "rect",
+      "x": 40,
+      "y": 390,
+      "width": 190,
+      "height": 56,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#D9D9D9",
+          "stroke": "#808080",
+          "strokeWidth": 1.2,
+          "strokeDasharray": "5 4"
+        },
+        "label": {
+          "text": "实时数据库",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "实时数据库"
+      }
+    },
+    {
+      "id": "e20",
+      "shape": "edge",
+      "source": {
+        "x": 230,
+        "y": 418
+      },
+      "target": {
+        "x": 300,
+        "y": 418
+      },
+      "connector": {
+        "name": "flowStraight"
+      },
+      "zIndex": 5,
+      "attrs": {
+        "line": {
+          "stroke": "#4472C4",
+          "strokeWidth": 1.2,
+          "targetMarker": {
+            "name": "block",
+            "size": 7
+          },
+          "sourceMarker": null
+        }
+      },
+      "data": {
+        "kind": "flow-edge",
+        "text": ""
+      }
+    },
+    {
+      "id": "n21",
+      "shape": "rect",
+      "x": 236,
+      "y": 393,
+      "width": 90,
+      "height": 24,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "OPC DA/S",
+          "fill": "#374151",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": 8,
+          "refY": "50%",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "OPC DA/S"
+      }
+    },
+    {
+      "id": "n22",
+      "shape": "rect",
+      "x": 40,
+      "y": 520,
+      "width": 190,
+      "height": 56,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#D9D9D9",
+          "stroke": "#808080",
+          "strokeWidth": 1.2,
+          "strokeDasharray": "5 4"
+        },
+        "label": {
+          "text": "报警管理系统",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "报警管理系统"
+      }
+    },
+    {
+      "id": "e23",
+      "shape": "edge",
+      "source": {
+        "x": 230,
+        "y": 548
+      },
+      "target": {
+        "x": 300,
+        "y": 548
+      },
+      "connector": {
+        "name": "flowStraight"
+      },
+      "zIndex": 5,
+      "attrs": {
+        "line": {
+          "stroke": "#4472C4",
+          "strokeWidth": 1.2,
+          "targetMarker": {
+            "name": "block",
+            "size": 7
+          },
+          "sourceMarker": null
+        }
+      },
+      "data": {
+        "kind": "flow-edge",
+        "text": ""
+      }
+    },
+    {
+      "id": "n24",
+      "shape": "rect",
+      "x": 236,
+      "y": 523,
+      "width": 90,
+      "height": 24,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "OPC A&E/S",
+          "fill": "#374151",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": 8,
+          "refY": "50%",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "OPC A&E/S"
+      }
+    },
+    {
+      "id": "n25",
+      "shape": "rect",
+      "x": 40,
+      "y": 780,
+      "width": 190,
+      "height": 56,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#FDE9D9",
+          "stroke": "#C55A11",
+          "strokeWidth": 1.2
+        },
+        "label": {
+          "text": "安全管控平台",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "安全管控平台"
+      }
+    },
+    {
+      "id": "e26",
+      "shape": "edge",
+      "source": {
+        "x": 230,
+        "y": 808
+      },
+      "target": {
+        "x": 300,
+        "y": 808
+      },
+      "connector": {
+        "name": "flowStraight"
+      },
+      "zIndex": 5,
+      "attrs": {
+        "line": {
+          "stroke": "#4472C4",
+          "strokeWidth": 1.2,
+          "targetMarker": {
+            "name": "block",
+            "size": 7
+          },
+          "sourceMarker": null
+        }
+      },
+      "data": {
+        "kind": "flow-edge",
+        "text": ""
+      }
+    },
+    {
+      "id": "n27",
+      "shape": "rect",
+      "x": 236,
+      "y": 784.5,
+      "width": 90,
+      "height": 37,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "web api\nKafka",
+          "fill": "#374151",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": 8,
+          "refY": "50%",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "web api\nKafka"
+      }
+    },
+    {
+      "id": "e28",
+      "shape": "edge",
+      "source": {
+        "x": 700,
+        "y": 480
+      },
+      "target": {
+        "x": 780,
+        "y": 480
+      },
+      "connector": {
+        "name": "flowStraight"
+      },
+      "zIndex": 5,
+      "attrs": {
+        "line": {
+          "stroke": "#4472C4",
+          "strokeWidth": 1.2,
+          "targetMarker": {
+            "name": "block",
+            "size": 7
+          },
+          "sourceMarker": null
+        }
+      },
+      "data": {
+        "kind": "flow-edge",
+        "text": ""
+      }
+    },
+    {
+      "id": "n29",
+      "shape": "rect",
+      "x": 706,
+      "y": 446,
+      "width": 80,
+      "height": 34,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "web-api\nwebsocket",
+          "fill": "#374151",
+          "fontSize": 9,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": 8,
+          "refY": "50%",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 12,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "web-api\nwebsocket"
+      }
+    },
+    {
+      "id": "n30",
+      "shape": "rect",
+      "x": 800,
+      "y": 140,
+      "width": 1290,
+      "height": 450,
+      "zIndex": 4,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1.2
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n31",
+      "shape": "rect",
+      "x": 800,
+      "y": 148,
+      "width": 1290,
+      "height": 34,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "功能",
+          "fill": "#1F2937",
+          "fontSize": 18,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 24,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "功能"
+      }
+    },
+    {
+      "id": "n32",
+      "shape": "rect",
+      "x": 820,
+      "y": 200,
+      "width": 120,
+      "height": 46,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "系统概览",
+          "fill": "#1F2937",
+          "fontSize": 13,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 17,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "系统概览"
+      }
+    },
+    {
+      "id": "n33",
+      "shape": "rect",
+      "x": 960,
+      "y": 190,
+      "width": 280,
+      "height": 230,
+      "zIndex": 8,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n34",
+      "shape": "rect",
+      "x": 960,
+      "y": 195,
+      "width": 280,
+      "height": 28,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "数据发布",
+          "fill": "#1F2937",
+          "fontSize": 13,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 17,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "数据发布"
+      }
+    },
+    {
+      "id": "n35",
+      "shape": "rect",
+      "x": 975,
+      "y": 250,
+      "width": 80,
+      "height": 40,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "OPCUA 发布",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "OPCUA 发布"
+      }
+    },
+    {
+      "id": "n36",
+      "shape": "rect",
+      "x": 1065,
+      "y": 250,
+      "width": 80,
+      "height": 40,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "MQTT 发布",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "MQTT 发布"
+      }
+    },
+    {
+      "id": "n37",
+      "shape": "rect",
+      "x": 1155,
+      "y": 250,
+      "width": 80,
+      "height": 40,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "MODBUS\n发布",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "MODBUS\n发布"
+      }
+    },
+    {
+      "id": "n38",
+      "shape": "rect",
+      "x": 1260,
+      "y": 190,
+      "width": 360,
+      "height": 230,
+      "zIndex": 8,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n39",
+      "shape": "rect",
+      "x": 1260,
+      "y": 195,
+      "width": 360,
+      "height": 28,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "采集配置",
+          "fill": "#1F2937",
+          "fontSize": 13,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 17,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "采集配置"
+      }
+    },
+    {
+      "id": "n40",
+      "shape": "rect",
+      "x": 1275,
+      "y": 250,
+      "width": 105,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "OPCDA采集",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "OPCDA采集"
+      }
+    },
+    {
+      "id": "n41",
+      "shape": "rect",
+      "x": 1390,
+      "y": 250,
+      "width": 105,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "OPCUA采集",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "OPCUA采集"
+      }
+    },
+    {
+      "id": "n42",
+      "shape": "rect",
+      "x": 1505,
+      "y": 250,
+      "width": 105,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "MODBUS采集",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "MODBUS采集"
+      }
+    },
+    {
+      "id": "n43",
+      "shape": "rect",
+      "x": 1330,
+      "y": 320,
+      "width": 120,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#E4DFEC",
+          "stroke": "#8064A2",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "点位分组",
+          "fill": "#1F2937",
+          "fontSize": 11,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "点位分组"
+      }
+    },
+    {
+      "id": "n44",
+      "shape": "rect",
+      "x": 1480,
+      "y": 320,
+      "width": 120,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#E4DFEC",
+          "stroke": "#8064A2",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "事件订阅",
+          "fill": "#1F2937",
+          "fontSize": 11,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "事件订阅"
+      }
+    },
+    {
+      "id": "n45",
+      "shape": "rect",
+      "x": 1640,
+      "y": 190,
+      "width": 290,
+      "height": 230,
+      "zIndex": 8,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n46",
+      "shape": "rect",
+      "x": 1640,
+      "y": 195,
+      "width": 290,
+      "height": 28,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "系统管理",
+          "fill": "#1F2937",
+          "fontSize": 13,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 17,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "系统管理"
+      }
+    },
+    {
+      "id": "n47",
+      "shape": "rect",
+      "x": 1652,
+      "y": 246,
+      "width": 86,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "用户管理",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "用户管理"
+      }
+    },
+    {
+      "id": "n48",
+      "shape": "rect",
+      "x": 1743,
+      "y": 246,
+      "width": 86,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "组织管理",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "组织管理"
+      }
+    },
+    {
+      "id": "n49",
+      "shape": "rect",
+      "x": 1834,
+      "y": 246,
+      "width": 86,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "角色管理",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "角色管理"
+      }
+    },
+    {
+      "id": "n50",
+      "shape": "rect",
+      "x": 1652,
+      "y": 296,
+      "width": 86,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "审计日志",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "审计日志"
+      }
+    },
+    {
+      "id": "n51",
+      "shape": "rect",
+      "x": 1743,
+      "y": 296,
+      "width": 86,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "权限审计",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "权限审计"
+      }
+    },
+    {
+      "id": "n52",
+      "shape": "rect",
+      "x": 1834,
+      "y": 296,
+      "width": 86,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "定时任务",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "定时任务"
+      }
+    },
+    {
+      "id": "n53",
+      "shape": "rect",
+      "x": 1652,
+      "y": 346,
+      "width": 86,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "资源管理",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "资源管理"
+      }
+    },
+    {
+      "id": "n54",
+      "shape": "rect",
+      "x": 1743,
+      "y": 346,
+      "width": 86,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "系统监控",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "系统监控"
+      }
+    },
+    {
+      "id": "n55",
+      "shape": "rect",
+      "x": 1834,
+      "y": 346,
+      "width": 86,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "设置",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "设置"
+      }
+    },
+    {
+      "id": "n56",
+      "shape": "rect",
+      "x": 1950,
+      "y": 190,
+      "width": 130,
+      "height": 300,
+      "zIndex": 8,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n57",
+      "shape": "rect",
+      "x": 1950,
+      "y": 195,
+      "width": 130,
+      "height": 28,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "个人中心",
+          "fill": "#1F2937",
+          "fontSize": 13,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 17,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "个人中心"
+      }
+    },
+    {
+      "id": "n58",
+      "shape": "rect",
+      "x": 1962,
+      "y": 236,
+      "width": 106,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "个人信息",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "个人信息"
+      }
+    },
+    {
+      "id": "n59",
+      "shape": "rect",
+      "x": 1962,
+      "y": 276,
+      "width": 106,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "消息中心",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "消息中心"
+      }
+    },
+    {
+      "id": "n60",
+      "shape": "rect",
+      "x": 1962,
+      "y": 316,
+      "width": 106,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "用户设置",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "用户设置"
+      }
+    },
+    {
+      "id": "n61",
+      "shape": "rect",
+      "x": 1962,
+      "y": 356,
+      "width": 106,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "用户反馈",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "用户反馈"
+      }
+    },
+    {
+      "id": "n62",
+      "shape": "rect",
+      "x": 1962,
+      "y": 396,
+      "width": 106,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "在线用户",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "在线用户"
+      }
+    },
+    {
+      "id": "n63",
+      "shape": "rect",
+      "x": 1962,
+      "y": 436,
+      "width": 106,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "授权信息",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "授权信息"
+      }
+    },
+    {
+      "id": "n64",
+      "shape": "rect",
+      "x": 820,
+      "y": 430,
+      "width": 130,
+      "height": 150,
+      "zIndex": 8,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n65",
+      "shape": "rect",
+      "x": 820,
+      "y": 436,
+      "width": 130,
+      "height": 26,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "数据查询",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 16,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "数据查询"
+      }
+    },
+    {
+      "id": "n66",
+      "shape": "rect",
+      "x": 828,
+      "y": 466,
+      "width": 114,
+      "height": 28,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "点位查询",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "点位查询"
+      }
+    },
+    {
+      "id": "n67",
+      "shape": "rect",
+      "x": 828,
+      "y": 502,
+      "width": 114,
+      "height": 28,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "历史查询",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "历史查询"
+      }
+    },
+    {
+      "id": "n68",
+      "shape": "rect",
+      "x": 828,
+      "y": 538,
+      "width": 114,
+      "height": 28,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "标签点测试",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "标签点测试"
+      }
+    },
+    {
+      "id": "n69",
+      "shape": "rect",
+      "x": 960,
+      "y": 430,
+      "width": 130,
+      "height": 150,
+      "zIndex": 8,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n70",
+      "shape": "rect",
+      "x": 960,
+      "y": 436,
+      "width": 130,
+      "height": 26,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "日志查询",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 16,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "日志查询"
+      }
+    },
+    {
+      "id": "n71",
+      "shape": "rect",
+      "x": 968,
+      "y": 466,
+      "width": 114,
+      "height": 28,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "操作日志",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "操作日志"
+      }
+    },
+    {
+      "id": "n72",
+      "shape": "rect",
+      "x": 968,
+      "y": 502,
+      "width": 114,
+      "height": 28,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "业务日志",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "业务日志"
+      }
+    },
+    {
+      "id": "n73",
+      "shape": "rect",
+      "x": 968,
+      "y": 538,
+      "width": 114,
+      "height": 28,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "日志管理",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "日志管理"
+      }
+    },
+    {
+      "id": "n74",
+      "shape": "rect",
+      "x": 1100,
+      "y": 430,
+      "width": 130,
+      "height": 150,
+      "zIndex": 8,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n75",
+      "shape": "rect",
+      "x": 1100,
+      "y": 436,
+      "width": 130,
+      "height": 26,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "报警管理",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 16,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "报警管理"
+      }
+    },
+    {
+      "id": "n76",
+      "shape": "rect",
+      "x": 1108,
+      "y": 466,
+      "width": 114,
+      "height": 28,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "报警事件",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "报警事件"
+      }
+    },
+    {
+      "id": "n77",
+      "shape": "rect",
+      "x": 1108,
+      "y": 502,
+      "width": 114,
+      "height": 28,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "报警历史",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "报警历史"
+      }
+    },
+    {
+      "id": "n78",
+      "shape": "rect",
+      "x": 1108,
+      "y": 538,
+      "width": 114,
+      "height": 28,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "报警规则",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "报警规则"
+      }
+    },
+    {
+      "id": "n79",
+      "shape": "rect",
+      "x": 1240,
+      "y": 430,
+      "width": 400,
+      "height": 150,
+      "zIndex": 8,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n80",
+      "shape": "rect",
+      "x": 1240,
+      "y": 435,
+      "width": 400,
+      "height": 28,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "设备管理",
+          "fill": "#1F2937",
+          "fontSize": 13,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 17,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "设备管理"
+      }
+    },
+    {
+      "id": "n81",
+      "shape": "rect",
+      "x": 1256,
+      "y": 468,
+      "width": 88,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#EAF2FB",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "系统状态",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "系统状态"
+      }
+    },
+    {
+      "id": "n82",
+      "shape": "rect",
+      "x": 1352,
+      "y": 468,
+      "width": 88,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "基础配置",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "基础配置"
+      }
+    },
+    {
+      "id": "n83",
+      "shape": "rect",
+      "x": 1448,
+      "y": 468,
+      "width": 88,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "平台配置",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "平台配置"
+      }
+    },
+    {
+      "id": "n84",
+      "shape": "rect",
+      "x": 1544,
+      "y": 468,
+      "width": 88,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "设备控制",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "设备控制"
+      }
+    },
+    {
+      "id": "n85",
+      "shape": "rect",
+      "x": 1256,
+      "y": 510,
+      "width": 88,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "存储策略",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "存储策略"
+      }
+    },
+    {
+      "id": "n86",
+      "shape": "rect",
+      "x": 1352,
+      "y": 510,
+      "width": 88,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "恢复出厂",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "恢复出厂"
+      }
+    },
+    {
+      "id": "n87",
+      "shape": "rect",
+      "x": 1448,
+      "y": 510,
+      "width": 88,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "备份还原",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "备份还原"
+      }
+    },
+    {
+      "id": "n88",
+      "shape": "rect",
+      "x": 1544,
+      "y": 510,
+      "width": 88,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "双机热备",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "双机热备"
+      }
+    },
+    {
+      "id": "n89",
+      "shape": "rect",
+      "x": 1256,
+      "y": 552,
+      "width": 88,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "访问控制",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "访问控制"
+      }
+    },
+    {
+      "id": "n90",
+      "shape": "rect",
+      "x": 800,
+      "y": 620,
+      "width": 150,
+      "height": 280,
+      "zIndex": 8,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n91",
+      "shape": "rect",
+      "x": 800,
+      "y": 625,
+      "width": 150,
+      "height": 28,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "数据发布",
+          "fill": "#1F2937",
+          "fontSize": 13,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 17,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "数据发布"
+      }
+    },
+    {
+      "id": "n92",
+      "shape": "rect",
+      "x": 815,
+      "y": 670,
+      "width": 120,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#E4DFEC",
+          "stroke": "#8064A2",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "OPC UA Server",
+          "fill": "#1F2937",
+          "fontSize": 9,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 12,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "OPC UA Server"
+      }
+    },
+    {
+      "id": "n93",
+      "shape": "rect",
+      "x": 815,
+      "y": 770,
+      "width": 120,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#E4DFEC",
+          "stroke": "#8064A2",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "MQTT 发布",
+          "fill": "#1F2937",
+          "fontSize": 9,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 12,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "MQTT 发布"
+      }
+    },
+    {
+      "id": "n94",
+      "shape": "rect",
+      "x": 980,
+      "y": 620,
+      "width": 920,
+      "height": 280,
+      "zIndex": 4,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1.2
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n95",
+      "shape": "rect",
+      "x": 980,
+      "y": 625,
+      "width": 920,
+      "height": 30,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "数据存储",
+          "fill": "#1F2937",
+          "fontSize": 15,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 20,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "数据存储"
+      }
+    },
+    {
+      "id": "n96",
+      "shape": "rect",
+      "x": 1000,
+      "y": 660,
+      "width": 400,
+      "height": 210,
+      "zIndex": 8,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n97",
+      "shape": "rect",
+      "x": 1000,
+      "y": 665,
+      "width": 400,
+      "height": 28,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "关系数据库",
+          "fill": "#1F2937",
+          "fontSize": 13,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 17,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "关系数据库"
+      }
+    },
+    {
+      "id": "n98",
+      "shape": "rect",
+      "x": 1014,
+      "y": 700,
+      "width": 130,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "组态配置信息",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "组态配置信息"
+      }
+    },
+    {
+      "id": "n99",
+      "shape": "rect",
+      "x": 1164,
+      "y": 700,
+      "width": 130,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "协议配置信息",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "协议配置信息"
+      }
+    },
+    {
+      "id": "n100",
+      "shape": "rect",
+      "x": 1014,
+      "y": 744,
+      "width": 130,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "告警配置信息",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "告警配置信息"
+      }
+    },
+    {
+      "id": "n101",
+      "shape": "rect",
+      "x": 1164,
+      "y": 744,
+      "width": 130,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "设备配置信息",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "设备配置信息"
+      }
+    },
+    {
+      "id": "n102",
+      "shape": "rect",
+      "x": 1014,
+      "y": 788,
+      "width": 130,
+      "height": 30,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "用户配置信息",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "用户配置信息"
+      }
+    },
+    {
+      "id": "n103",
+      "shape": "rect",
+      "x": 1000,
+      "y": 838.5,
+      "width": 400,
+      "height": 25,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "(高斯)",
+          "fill": "#1F2937",
+          "fontSize": 11,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "(高斯)"
+      }
+    },
+    {
+      "id": "n104",
+      "shape": "rect",
+      "x": 1420,
+      "y": 660,
+      "width": 280,
+      "height": 210,
+      "zIndex": 8,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n105",
+      "shape": "rect",
+      "x": 1420,
+      "y": 665,
+      "width": 280,
+      "height": 28,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "时序数据库",
+          "fill": "#1F2937",
+          "fontSize": 13,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 17,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "时序数据库"
+      }
+    },
+    {
+      "id": "n106",
+      "shape": "rect",
+      "x": 1440,
+      "y": 720,
+      "width": 120,
+      "height": 34,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "标签点数据",
+          "fill": "#1F2937",
+          "fontSize": 11,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "标签点数据"
+      }
+    },
+    {
+      "id": "n107",
+      "shape": "rect",
+      "x": 1580,
+      "y": 720,
+      "width": 120,
+      "height": 34,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "告警数据",
+          "fill": "#1F2937",
+          "fontSize": 11,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "告警数据"
+      }
+    },
+    {
+      "id": "n108",
+      "shape": "rect",
+      "x": 1420,
+      "y": 838.5,
+      "width": 280,
+      "height": 25,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "(InfluxDB)",
+          "fill": "#1F2937",
+          "fontSize": 11,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "(InfluxDB)"
+      }
+    },
+    {
+      "id": "n109",
+      "shape": "rect",
+      "x": 1720,
+      "y": 660,
+      "width": 160,
+      "height": 210,
+      "zIndex": 8,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n110",
+      "shape": "rect",
+      "x": 1720,
+      "y": 665,
+      "width": 160,
+      "height": 28,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "消息中间件",
+          "fill": "#1F2937",
+          "fontSize": 13,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 17,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "消息中间件"
+      }
+    },
+    {
+      "id": "n111",
+      "shape": "rect",
+      "x": 1735,
+      "y": 730,
+      "width": 130,
+      "height": 60,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#D9D9D9",
+          "stroke": "#808080",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "Kafka\n(Kafka Server)",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 14,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "Kafka\n(Kafka Server)"
+      }
+    },
+    {
+      "id": "n112",
+      "shape": "rect",
+      "x": 800,
+      "y": 920,
+      "width": 150,
+      "height": 160,
+      "zIndex": 8,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n113",
+      "shape": "rect",
+      "x": 800,
+      "y": 925,
+      "width": 150,
+      "height": 28,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "对外接口",
+          "fill": "#1F2937",
+          "fontSize": 13,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 17,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "对外接口"
+      }
+    },
+    {
+      "id": "n114",
+      "shape": "rect",
+      "x": 815,
+      "y": 980,
+      "width": 120,
+      "height": 34,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "与安管平台对接",
+          "fill": "#1F2937",
+          "fontSize": 9,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 12,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "与安管平台对接"
+      }
+    },
+    {
+      "id": "n115",
+      "shape": "rect",
+      "x": 980,
+      "y": 920,
+      "width": 920,
+      "height": 160,
+      "zIndex": 4,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1.2
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n116",
+      "shape": "rect",
+      "x": 980,
+      "y": 925,
+      "width": 920,
+      "height": 30,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "应用服务",
+          "fill": "#1F2937",
+          "fontSize": 15,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 20,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "应用服务"
+      }
+    },
+    {
+      "id": "n117",
+      "shape": "rect",
+      "x": 1000,
+      "y": 975,
+      "width": 150,
+      "height": 34,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "配置工具后台",
+          "fill": "#1F2937",
+          "fontSize": 11,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "配置工具后台"
+      }
+    },
+    {
+      "id": "n118",
+      "shape": "rect",
+      "x": 1200,
+      "y": 975,
+      "width": 120,
+      "height": 34,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "报警服务",
+          "fill": "#1F2937",
+          "fontSize": 11,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "报警服务"
+      }
+    },
+    {
+      "id": "n119",
+      "shape": "rect",
+      "x": 1400,
+      "y": 975,
+      "width": 120,
+      "height": 34,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#E4DFEC",
+          "stroke": "#8064A2",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "数据解析",
+          "fill": "#1F2937",
+          "fontSize": 11,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "数据解析"
+      }
+    },
+    {
+      "id": "n120",
+      "shape": "rect",
+      "x": 1600,
+      "y": 975,
+      "width": 120,
+      "height": 34,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#F2DCDB",
+          "stroke": "#C00000",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "安全服务",
+          "fill": "#C00000",
+          "fontSize": 11,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "安全服务"
+      }
+    },
+    {
+      "id": "n121",
+      "shape": "rect",
+      "x": 1930,
+      "y": 620,
+      "width": 160,
+      "height": 460,
+      "zIndex": 8,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1.2
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n122",
+      "shape": "rect",
+      "x": 1930,
+      "y": 625.5,
+      "width": 160,
+      "height": 29,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "系统服务",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "系统服务"
+      }
+    },
+    {
+      "id": "n123",
+      "shape": "rect",
+      "x": 1945,
+      "y": 700,
+      "width": 130,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "系统运维",
+          "fill": "#1F2937",
+          "fontSize": 11,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "系统运维"
+      }
+    },
+    {
+      "id": "n124",
+      "shape": "rect",
+      "x": 1945,
+      "y": 790,
+      "width": 130,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "时钟同步",
+          "fill": "#1F2937",
+          "fontSize": 11,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "时钟同步"
+      }
+    },
+    {
+      "id": "n125",
+      "shape": "rect",
+      "x": 1945,
+      "y": 880,
+      "width": 130,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "日志服务",
+          "fill": "#1F2937",
+          "fontSize": 11,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "日志服务"
+      }
+    },
+    {
+      "id": "n126",
+      "shape": "rect",
+      "x": 800,
+      "y": 1095,
+      "width": 1290,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#95B3D7",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "代理转发（TCP/IP 转 USB）",
+          "fill": "#1F2937",
+          "fontSize": 13,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 17,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "代理转发（TCP/IP 转 USB）"
+      }
+    },
+    {
+      "id": "n127",
+      "shape": "rect",
+      "x": 170,
+      "y": 1148,
+      "width": 260,
+      "height": 28,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "(银河麒麟/欧拉)",
+          "fill": "#1F2937",
+          "fontSize": 13,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": 8,
+          "refY": "50%",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 17,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "(银河麒麟/欧拉)"
+      }
+    },
+    {
+      "id": "e128",
+      "shape": "edge",
+      "source": {
+        "x": 1445,
+        "y": 1190
+      },
+      "target": {
+        "x": 1445,
+        "y": 1240
+      },
+      "connector": {
+        "name": "flowStraight"
+      },
+      "zIndex": 5,
+      "attrs": {
+        "line": {
+          "stroke": "#4472C4",
+          "strokeWidth": 1.2,
+          "targetMarker": {
+            "name": "block",
+            "size": 7
+          },
+          "sourceMarker": {
+            "name": "block",
+            "size": 7
+          }
+        }
+      },
+      "data": {
+        "kind": "flow-edge",
+        "text": ""
+      }
+    },
+    {
+      "id": "n129",
+      "shape": "rect",
+      "x": 1320,
+      "y": 1240,
+      "width": 250,
+      "height": 46,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#95B3D7",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1.2
+        },
+        "label": {
+          "text": "隔离部件(USB/DPDK)",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 16,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "隔离部件(USB/DPDK)"
+      }
+    },
+    {
+      "id": "e130",
+      "shape": "edge",
+      "source": {
+        "x": 1445,
+        "y": 1286
+      },
+      "target": {
+        "x": 1445,
+        "y": 1330
+      },
+      "connector": {
+        "name": "flowStraight"
+      },
+      "zIndex": 5,
+      "attrs": {
+        "line": {
+          "stroke": "#4472C4",
+          "strokeWidth": 1.2,
+          "targetMarker": {
+            "name": "block",
+            "size": 7
+          },
+          "sourceMarker": {
+            "name": "block",
+            "size": 7
+          }
+        }
+      },
+      "data": {
+        "kind": "flow-edge",
+        "text": ""
+      }
+    },
+    {
+      "id": "n131",
+      "shape": "rect",
+      "x": 780,
+      "y": 1330,
+      "width": 1330,
+      "height": 420,
+      "zIndex": 1,
+      "attrs": {
+        "body": {
+          "fill": "#EFF4FA",
+          "stroke": "#9FB6D4",
+          "strokeWidth": 1.4
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "",
+        "container": true
+      }
+    },
+    {
+      "id": "n132",
+      "shape": "rect",
+      "x": 794,
+      "y": 1333,
+      "width": 1302,
+      "height": 34,
+      "zIndex": 31,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "下位机",
+          "fill": "#1F2937",
+          "fontSize": 18,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": 8,
+          "refY": "50%",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 24,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "下位机"
+      }
+    },
+    {
+      "id": "n133",
+      "shape": "rect",
+      "x": 800,
+      "y": 1380,
+      "width": 1290,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#95B3D7",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "代理转发（TCP/IP 转 USB）",
+          "fill": "#1F2937",
+          "fontSize": 13,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 17,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "代理转发（TCP/IP 转 USB）"
+      }
+    },
+    {
+      "id": "n134",
+      "shape": "rect",
+      "x": 820,
+      "y": 1430,
+      "width": 900,
+      "height": 270,
+      "zIndex": 8,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1.2
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n135",
+      "shape": "rect",
+      "x": 820,
+      "y": 1434.5,
+      "width": 900,
+      "height": 29,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "数据接入",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "数据接入"
+      }
+    },
+    {
+      "id": "n136",
+      "shape": "rect",
+      "x": 840,
+      "y": 1466,
+      "width": 860,
+      "height": 190,
+      "zIndex": 9,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n137",
+      "shape": "rect",
+      "x": 880,
+      "y": 1520,
+      "width": 180,
+      "height": 36,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#E4DFEC",
+          "stroke": "#8064A2",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "OPC-DA Client",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "OPC-DA Client"
+      }
+    },
+    {
+      "id": "n138",
+      "shape": "rect",
+      "x": 1090,
+      "y": 1520,
+      "width": 200,
+      "height": 36,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#E4DFEC",
+          "stroke": "#8064A2",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "OPC UA Client(DA+A&E)",
+          "fill": "#1F2937",
+          "fontSize": 10,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "OPC UA Client(DA+A&E)"
+      }
+    },
+    {
+      "id": "n139",
+      "shape": "rect",
+      "x": 1310,
+      "y": 1508,
+      "width": 370,
+      "height": 58,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#8064A2",
+          "strokeWidth": 0.8,
+          "strokeDasharray": "3 3"
+        },
+        "label": {
+          "text": "Modbus TCP/IP、S7、IEC 60870-5-104、DNP\n3.0、Ethernet/IP、Comserver、CIP、SMTP、profinet",
+          "fill": "#C00000",
+          "fontSize": 8,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 11,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "Modbus TCP/IP、S7、IEC 60870-5-104、DNP\n3.0、Ethernet/IP、Comserver、CIP、SMTP、profinet"
+      }
+    },
+    {
+      "id": "n140",
+      "shape": "rect",
+      "x": 1740,
+      "y": 1430,
+      "width": 350,
+      "height": 270,
+      "zIndex": 8,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1.2
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n141",
+      "shape": "rect",
+      "x": 1740,
+      "y": 1435.5,
+      "width": 350,
+      "height": 29,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "系统服务",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "系统服务"
+      }
+    },
+    {
+      "id": "n142",
+      "shape": "rect",
+      "x": 1805,
+      "y": 1490,
+      "width": 220,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "系统运维",
+          "fill": "#1F2937",
+          "fontSize": 11,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "系统运维"
+      }
+    },
+    {
+      "id": "n143",
+      "shape": "rect",
+      "x": 1805,
+      "y": 1545,
+      "width": 220,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "时钟同步",
+          "fill": "#1F2937",
+          "fontSize": 11,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "时钟同步"
+      }
+    },
+    {
+      "id": "n144",
+      "shape": "rect",
+      "x": 1805,
+      "y": 1600,
+      "width": 220,
+      "height": 32,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "日志服务",
+          "fill": "#1F2937",
+          "fontSize": 11,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "日志服务"
+      }
+    },
+    {
+      "id": "n145",
+      "shape": "rect",
+      "x": 800,
+      "y": 1708,
+      "width": 260,
+      "height": 28,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "(银河麒麟/欧拉)",
+          "fill": "#1F2937",
+          "fontSize": 13,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": 8,
+          "refY": "50%",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 17,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "(银河麒麟/欧拉)"
+      }
+    },
+    {
+      "id": "e146",
+      "shape": "edge",
+      "source": {
+        "x": 970,
+        "y": 1795
+      },
+      "target": {
+        "x": 970,
+        "y": 1558
+      },
+      "connector": {
+        "name": "flowStraight"
+      },
+      "zIndex": 15,
+      "attrs": {
+        "line": {
+          "stroke": "#4472C4",
+          "strokeWidth": 1.2,
+          "targetMarker": {
+            "name": "block",
+            "size": 7
+          },
+          "sourceMarker": null
+        }
+      },
+      "data": {
+        "kind": "flow-edge",
+        "text": ""
+      }
+    },
+    {
+      "id": "n147",
+      "shape": "rect",
+      "x": 900,
+      "y": 1795,
+      "width": 170,
+      "height": 46,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#D9D9D9",
+          "stroke": "#808080",
+          "strokeWidth": 1.2,
+          "strokeDasharray": "5 4"
+        },
+        "label": {
+          "text": "OPC DA服务器",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 16,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "OPC DA服务器"
+      }
+    },
+    {
+      "id": "e148",
+      "shape": "edge",
+      "source": {
+        "x": 1190,
+        "y": 1795
+      },
+      "target": {
+        "x": 1190,
+        "y": 1558
+      },
+      "connector": {
+        "name": "flowStraight"
+      },
+      "zIndex": 15,
+      "attrs": {
+        "line": {
+          "stroke": "#4472C4",
+          "strokeWidth": 1.2,
+          "targetMarker": {
+            "name": "block",
+            "size": 7
+          },
+          "sourceMarker": null
+        }
+      },
+      "data": {
+        "kind": "flow-edge",
+        "text": ""
+      }
+    },
+    {
+      "id": "n149",
+      "shape": "rect",
+      "x": 1140,
+      "y": 1795,
+      "width": 170,
+      "height": 46,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#D9D9D9",
+          "stroke": "#808080",
+          "strokeWidth": 1.2,
+          "strokeDasharray": "5 4"
+        },
+        "label": {
+          "text": "OPC UA服务器",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 16,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "OPC UA服务器"
+      }
+    },
+    {
+      "id": "e150",
+      "shape": "edge",
+      "source": {
+        "x": 1495,
+        "y": 1795
+      },
+      "target": {
+        "x": 1495,
+        "y": 1568
+      },
+      "connector": {
+        "name": "flowStraight"
+      },
+      "zIndex": 15,
+      "attrs": {
+        "line": {
+          "stroke": "#4472C4",
+          "strokeWidth": 1.2,
+          "targetMarker": {
+            "name": "block",
+            "size": 7
+          },
+          "sourceMarker": null
+        }
+      },
+      "data": {
+        "kind": "flow-edge",
+        "text": ""
+      }
+    },
+    {
+      "id": "n151",
+      "shape": "rect",
+      "x": 1380,
+      "y": 1795,
+      "width": 170,
+      "height": 46,
+      "zIndex": 12,
+      "attrs": {
+        "body": {
+          "fill": "#D9D9D9",
+          "stroke": "#808080",
+          "strokeWidth": 1.2,
+          "strokeDasharray": "5 4"
+        },
+        "label": {
+          "text": "其它服务器",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 16,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "其它服务器"
+      }
+    },
+    {
+      "id": "n152",
+      "shape": "rect",
+      "x": 780,
+      "y": 1860,
+      "width": 1330,
+      "height": 90,
+      "zIndex": 8,
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#000",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n153",
+      "shape": "rect",
+      "x": 780,
+      "y": 1864.5,
+      "width": 1330,
+      "height": 29,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "运行环境",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "运行环境"
+      }
+    },
+    {
+      "id": "n154",
+      "shape": "rect",
+      "x": 800,
+      "y": 1888,
+      "width": 520,
+      "height": 60,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "关系数据库：高斯 5.1.0    时序数据库：InfluxDB 1.8.10\n操作系统：银河麒麟 V10/欧拉5.10.0    CPU：X86",
+          "fill": "#1F2937",
+          "fontSize": 11,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": 8,
+          "refY": "50%",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "关系数据库：高斯 5.1.0    时序数据库：InfluxDB 1.8.10\n操作系统：银河麒麟 V10/欧拉5.10.0    CPU：X86"
+      }
+    },
+    {
+      "id": "n155",
+      "shape": "rect",
+      "x": 520,
+      "y": 2000,
+      "width": 60,
+      "height": 18,
+      "zIndex": 20,
+      "attrs": {
+        "body": {
+          "fill": "#E4DFEC",
+          "stroke": "#8064A2",
+          "strokeWidth": 1.2
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n156",
+      "shape": "rect",
+      "x": 588,
+      "y": 1996,
+      "width": 300,
+      "height": 26,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "应用&物联网平台",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": 8,
+          "refY": "50%",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 16,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "应用&物联网平台"
+      }
+    },
+    {
+      "id": "n157",
+      "shape": "rect",
+      "x": 940,
+      "y": 2000,
+      "width": 60,
+      "height": 18,
+      "zIndex": 20,
+      "attrs": {
+        "body": {
+          "fill": "#BDD7EE",
+          "stroke": "#5B9BD5",
+          "strokeWidth": 1.2
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n158",
+      "shape": "rect",
+      "x": 1008,
+      "y": 1996,
+      "width": 300,
+      "height": 26,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "网关软件",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": 8,
+          "refY": "50%",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 16,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "网关软件"
+      }
+    },
+    {
+      "id": "n159",
+      "shape": "rect",
+      "x": 1340,
+      "y": 2000,
+      "width": 60,
+      "height": 18,
+      "zIndex": 20,
+      "attrs": {
+        "body": {
+          "fill": "#FDE9D9",
+          "stroke": "#C55A11",
+          "strokeWidth": 1.2
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n160",
+      "shape": "rect",
+      "x": 1408,
+      "y": 1996,
+      "width": 300,
+      "height": 26,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "安全管理平台",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": 8,
+          "refY": "50%",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 16,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "安全管理平台"
+      }
+    },
+    {
+      "id": "n161",
+      "shape": "rect",
+      "x": 1740,
+      "y": 2000,
+      "width": 60,
+      "height": 18,
+      "zIndex": 20,
+      "attrs": {
+        "body": {
+          "fill": "#D9D9D9",
+          "stroke": "#808080",
+          "strokeWidth": 1.2
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 14,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 18
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": ""
+      }
+    },
+    {
+      "id": "n162",
+      "shape": "rect",
+      "x": 1808,
+      "y": 1996,
+      "width": 300,
+      "height": 26,
+      "zIndex": 30,
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "外部系统",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "refX": 8,
+          "refY": "50%",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 16,
+          "textWrap": {
+            "width": -20,
+            "ellipsis": false
+          }
+        }
+      },
+      "data": {
+        "kind": "flow",
+        "text": "外部系统"
+      }
+    }
+  ],
+  "mfDoc": {
+    "id": "mf-d2-mvygl42r",
+    "title": "富岛安全隔离网关软件V3.0",
+    "mode": "flow",
+    "mindLayout": "mindmap",
+    "mindEdgeType": "curve",
+    "theme": "ocean",
+    "panelCollapsed": false,
+    "ribbonCollapsed": false,
+    "gridVisible": false,
+    "gridType": "dot",
+    "mouseMode": "select",
+    "outlineVisible": false,
+    "flowManualLayout": true,
+    "flowEdgeStyle": "straight",
+    "flowSnap": true,
+    "settings": {},
+    "baseStyle": {
+      "bg": "#FFFFFF",
+      "summaryColor": "#F59E0B",
+      "summaryWidth": 2,
+      "linkColor": "#0EA5E9",
+      "linkWidth": 2
+    }
+  }
+}

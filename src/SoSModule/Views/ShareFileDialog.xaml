@@ -1,0 +1,396 @@
+﻿<UserControl
+    x:Class="SoSModule.Views.ShareFileDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:behaviors="clr-namespace:Shared.Behaviors;assembly=Shared"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:helpers="clr-namespace:Shared.Helpers;assembly=Shared"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:prism="http://prismlibrary.com/"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    Background="#222244"
+    mc:Ignorable="d">
+
+    <UserControl.Resources>
+
+        <helpers:BindingProxy x:Key="Proxy" Data="{Binding}" />
+
+        <!--  列标题样式  -->
+        <Style x:Key="DataGridColumnHeaderStyle" TargetType="DataGridColumnHeader">
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Padding" Value="2" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Background" Value="#28284e" />
+            <Setter Property="Foreground" Value="#DDDDDD" />
+            <Setter Property="BorderBrush" Value="#FAD000" />
+            <Setter Property="BorderThickness" Value="0,0,1,0" />
+        </Style>
+
+        <!--  行标题样式  -->
+        <Style x:Key="DataGridRowHeaderStyle" TargetType="DataGridRowHeader">
+            <Setter Property="Background" Value="#FAD000" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+
+        <!--  ContextMenu 右键菜单  -->
+        <ContextMenu x:Key="RowContextMenu" Background="#25254D" />
+
+        <!--  行样式  -->
+        <Style x:Key="DataGridRowStyle" TargetType="DataGridRow">
+            <Setter Property="ContextMenu" Value="{StaticResource RowContextMenu}" />
+
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+
+            <!--  关键：添加这两行 Behavior 绑定  -->
+            <Setter Property="behaviors:DataGridRowBehavior.DoubleClickCommand" Value="{Binding DataContext.FileDoubleClickedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+            <Setter Property="behaviors:DataGridRowBehavior.DoubleClickCommandParameter" Value="{Binding}" />
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridRow">
+                        <!--  使用 BorderThickness="0,0,0,1" 模拟网格线  -->
+                        <Border
+                            x:Name="DGR_Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="#2D2D50"
+                            BorderThickness="0,0,0,1">
+                            <DataGridCellsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+
+            <Style.Triggers>
+                <!--  奇数行处理 (Index 为 1)  -->
+                <!--<Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                    <Setter Property="Background" Value="#222245" />
+                -->
+                <!--  比背景稍微亮一点的蓝色  -->
+                <!--
+                </Trigger>-->
+
+                <!--  鼠标悬停  -->
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#2A2A55" />
+                </Trigger>
+
+                <!--  选中状态  -->
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#0c4a6e" />
+                    <Setter Property="Foreground" Value="White" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!--  1. 基础单元格样式 (不包含对齐方式)  -->
+        <Style x:Key="BaseDataGridCellStyle" TargetType="DataGridCell">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  2. 文件名专用：左对齐样式 (继承自基础样式)  -->
+        <Style
+            x:Key="FileNameCellStyle"
+            BasedOn="{StaticResource BaseDataGridCellStyle}"
+            TargetType="DataGridCell">
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="10,0,0,0" />
+            <Setter Property="Margin" Value="10,0,0,0" />
+        </Style>
+
+        <!--  3. 其他列专用：居中对齐样式  -->
+        <Style
+            x:Key="CenterDataGridCellStyle"
+            BasedOn="{StaticResource BaseDataGridCellStyle}"
+            TargetType="DataGridCell">
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+
+    </UserControl.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <!--  标题与目标提示  -->
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <!--  底部按钮  -->
+        </Grid.RowDefinitions>
+
+        <TextBlock
+            Grid.Row="0"
+            Margin="0,0,0,10"
+            Foreground="#fbd26a">
+            <Run Text="共享文件" />
+            <Run
+                FontWeight="Bold"
+                Foreground="White"
+                Text="{Binding TargetProjectPath}" />
+        </TextBlock>
+
+        <Grid Grid.Row="1" Background="Transparent">
+
+            <Grid.ColumnDefinitions>
+                <!--  左侧树  -->
+                <ColumnDefinition Width="*" MinWidth="480" />
+                <ColumnDefinition Width="1" />
+                <ColumnDefinition Width="*" MinWidth="200" />
+            </Grid.ColumnDefinitions>
+
+
+            <Grid Grid.Column="0">
+
+                <Grid.ColumnDefinitions>
+                    <!--  左侧树  -->
+                    <ColumnDefinition Width="*" MinWidth="200" />
+                    <ColumnDefinition Width="1" />
+                    <!--  中间文件列表  -->
+                    <ColumnDefinition Width="2*" MinWidth="200" />
+                    <!--  移动按钮  -->
+                    <ColumnDefinition Width="80" />
+                </Grid.ColumnDefinitions>
+
+                <!--  1. 左：项目树  -->
+                <Border Grid.Column="0" Background="#1e1e3e">
+
+                    <TreeView
+                        BorderThickness="0"
+                        ItemContainerStyle="{StaticResource TreeViewItemStyle}"
+                        ItemsSource="{Binding ProjectTree}">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="SelectedItemChanged">
+                                <!--  当树节点改变时，更新 SelectedProject 属性  -->
+                                <i:ChangePropertyAction
+                                    PropertyName="SelectedProject"
+                                    TargetObject="{Binding}"
+                                    Value="{Binding SelectedItem, RelativeSource={RelativeSource AncestorType=TreeView}}" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </TreeView>
+                </Border>
+
+
+                <GridSplitter Grid.Column="1" Style="{StaticResource VerticalGridSplitter}" />
+                <!--  2. 中下：当前目录文件  -->
+                <Border Grid.Column="2" Background="#1e1e4f">
+
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <!--  标题与目标提示  -->
+                            <RowDefinition Height="*" />
+                            <!--  底部按钮  -->
+
+                        </Grid.RowDefinitions>
+
+                        <Border>
+
+                            <StackPanel Margin="5,0,5,5" DockPanel.Dock="Top">
+                                <Grid Margin="0,5,0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
+                                        Margin="0,0,5,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="Gray"
+                                        Text="类型:" />
+                                    <ComboBox
+                                        Grid.Column="1"
+                                        ItemsSource="{Binding Types}"
+                                        SelectedItem="{Binding SelectedType}"
+                                        Style="{StaticResource ComboBoxStyle}" />
+                                </Grid>
+                                <Grid Margin="0,0,0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
+                                        Margin="0,0,5,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="Gray"
+                                        Text="搜索:" />
+                                    <TextBox
+                                        Grid.Column="1"
+                                        Style="{StaticResource DarkTextBoxStyle}"
+                                        Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" />
+                                </Grid>
+
+                            </StackPanel>
+
+
+
+                        </Border>
+                        <DataGrid
+                            x:Name="AvailableFilesGrid"
+                            Grid.Row="1"
+                            Margin="5,0"
+                            HorizontalContentAlignment="Stretch"
+                            AlternationCount="2"
+                            AutoGenerateColumns="False"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            CanUserAddRows="False"
+                            CanUserResizeColumns="True"
+                            CanUserResizeRows="True"
+                            DataGrid.CellStyle="{StaticResource CenterDataGridCellStyle}"
+                            DataGrid.ColumnHeaderStyle="{StaticResource DataGridColumnHeaderStyle}"
+                            DataGrid.RowHeaderStyle="{StaticResource DataGridRowHeaderStyle}"
+                            DataGrid.RowStyle="{StaticResource DataGridRowStyle}"
+                            GridLinesVisibility="None"
+                            HeadersVisibility="Column"
+                            HorizontalGridLinesBrush="#999"
+                            HorizontalScrollBarVisibility="Disabled"
+                            IsReadOnly="True"
+                            ItemsSource="{Binding FileList}"
+                            RowHeaderWidth="0"
+                            RowHeight="20"
+                            ScrollViewer.VerticalScrollBarVisibility="Auto"
+                            SelectionMode="Extended"
+                            SelectionUnit="FullRow">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn
+                                    Width="*"
+                                    Binding="{Binding FileName}"
+                                    CellStyle="{StaticResource FileNameCellStyle}"
+                                    Foreground="#bcbcdc"
+                                    Header="文件名" />
+
+                                <DataGridTextColumn
+                                    Width="50"
+                                    Binding="{Binding Version}"
+                                    Foreground="#bcbcdc"
+                                    Header="版本" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+
+
+                <!--  3. 操作按钮  -->
+                <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                    <!--  关键：通过 CommandParameter 传递 AvailableFilesGrid 的 SelectedItems  -->
+                    <Button
+                        Height="30"
+                        Margin="5"
+                        Command="{Binding AddFileCommand}"
+                        CommandParameter="{Binding SelectedItems, ElementName=AvailableFilesGrid}"
+                        Content="添加 &gt;&gt;"
+                        Style="{StaticResource VSCodeToolButton}" />
+
+                    <!--  关键：通过 CommandParameter 传递 SelectedFilesGrid 的 SelectedItems  -->
+                    <Button
+                        Height="30"
+                        Margin="5"
+                        Background="#555"
+                        Command="{Binding RemoveFileCommand}"
+                        CommandParameter="{Binding SelectedItems, ElementName=SelectedFilesGrid}"
+                        Content="&lt;&lt; 删除"
+                        Style="{StaticResource VSCodeToolButton}" />
+                </StackPanel>
+
+            </Grid>
+
+            <GridSplitter Grid.Column="1" Style="{StaticResource VerticalGridSplitter}" />
+
+            <!--  4. 右侧：已选择的文件列表  -->
+            <Border Grid.Column="2" Background="#1e1e3f">
+                <DataGrid
+                    x:Name="SelectedFilesGrid"
+                    HorizontalContentAlignment="Stretch"
+                    AlternationCount="2"
+                    AutoGenerateColumns="False"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    CanUserAddRows="False"
+                    CanUserResizeColumns="True"
+                    CanUserResizeRows="True"
+                    DataGrid.CellStyle="{StaticResource CenterDataGridCellStyle}"
+                    DataGrid.ColumnHeaderStyle="{StaticResource DataGridColumnHeaderStyle}"
+                    DataGrid.RowHeaderStyle="{StaticResource DataGridRowHeaderStyle}"
+                    DataGrid.RowStyle="{StaticResource DataGridRowStyle}"
+                    GridLinesVisibility="None"
+                    HeadersVisibility="Column"
+                    HorizontalGridLinesBrush="#999"
+                    HorizontalScrollBarVisibility="Disabled"
+                    IsReadOnly="True"
+                    ItemsSource="{Binding SelectedFilesToShare}"
+                    RowHeaderWidth="0"
+                    RowHeight="20"
+                    ScrollViewer.VerticalScrollBarVisibility="Auto"
+                    SelectionMode="Extended"
+                    SelectionUnit="FullRow">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn
+                            Width="2*"
+                            Binding="{Binding FileName}"
+                            CellStyle="{StaticResource FileNameCellStyle}"
+                            Foreground="#dcdcdc"
+                            Header="文件名" />
+                        <DataGridTextColumn
+                            Width="*"
+                            Binding="{Binding ParentPath}"
+                            Foreground="#dcdcdc"
+                            Header="源路径" />
+                    </DataGrid.Columns>
+
+                    <!--  增加右键删除支持  -->
+                    <DataGrid.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem
+                                Command="{Binding DataContext.RemoveFileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding PlacementTarget.SelectedItems, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                Header="从列表中移除" />
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
+                </DataGrid>
+            </Border>
+        </Grid>
+
+
+
+
+
+
+        <StackPanel
+            Grid.Row="2"
+            Margin="0,10,0,0"
+            HorizontalAlignment="Right"
+            Orientation="Horizontal">
+            <Button
+                Width="80"
+                Height="28"
+                Margin="0,0,10,0"
+                Command="{Binding SaveCommand}"
+                Content="确定"
+                Style="{StaticResource VSCodeToolButton}" />
+            <Button
+                Width="80"
+                Background="#555"
+                Command="{Binding CancelCommand}"
+                Content="取消"
+                Style="{StaticResource VSCodeToolButton}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

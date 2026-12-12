@@ -1,0 +1,755 @@
+﻿<UserControl
+    x:Class="ElectricalModule.Views.GenerateReportDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="clr-namespace:Shared.Helpers;assembly=Shared"
+    xmlns:infra="clr-namespace:ElectricalModule.Infrastructure"
+    xmlns:prism="http://prismlibrary.com/"
+    prism:ViewModelLocator.AutoWireViewModel="True">
+
+    <prism:Dialog.WindowStyle>
+        <Style TargetType="Window">
+            <Setter Property="Width" Value="1100" />
+            <Setter Property="Height" Value="750" />
+            <Setter Property="Background" Value="#181A1F" />
+            <Setter Property="Foreground" Value="#f6f6f6" />
+            <Setter Property="ResizeMode" Value="CanResizeWithGrip" />
+            <Setter Property="prism:Dialog.WindowStartupLocation" Value="CenterOwner" />
+            <Setter Property="ShowInTaskbar" Value="False" />
+            <Setter Property="SizeToContent" Value="Manual" />
+        </Style>
+    </prism:Dialog.WindowStyle>
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <!--  VM 绑定代理：ContextMenu 在弹Popup 里脱离可视化树，
+              经本代理从模板内部绑定到对话框 VM（项目内既有模式）  -->
+        <helpers:BindingProxy x:Key="VMProxy" Data="{Binding}" />
+
+        <!--  暗黑按钮样式  -->
+        <Style x:Key="DarkToolButton" TargetType="Button">
+            <Setter Property="Background" Value="#262C38" />
+            <Setter Property="Foreground" Value="#94A3B8" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+
+        <!--  右键菜单样式  -->
+        <Style x:Key="DarkContextMenuStyle" TargetType="ContextMenu">
+            <Setter Property="Background" Value="#1E222B" />
+            <Setter Property="BorderBrush" Value="#2A2F3D" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="#f6f6f6" />
+            <Setter Property="Padding" Value="2" />
+        </Style>
+
+        <Style x:Key="DarkMenuItemStyle" TargetType="MenuItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#f6f6f6" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Padding" Value="16,5,20,5" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#262C38" />
+                    <Setter Property="Foreground" Value="#38BDF8" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Foreground" Value="#64748B" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="DarkSeparatorStyle" TargetType="Separator">
+            <Setter Property="Background" Value="#2A2F3D" />
+            <Setter Property="Margin" Value="2,2" />
+        </Style>
+
+        <!--  TabControl 选项卡暗黑主题样式  -->
+        <Style x:Key="DarkTabItemStyle" TargetType="TabItem">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border
+                            x:Name="TabBorder"
+                            Padding="12,5"
+                            Background="Transparent"
+                            BorderThickness="0,0,0,2">
+                            <ContentPresenter ContentSource="Header" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#262C38" />
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="#3B82F6" />
+                                <Setter Property="Foreground" Value="#f6f6f6" />
+                                <Setter Property="FontWeight" Value="Bold" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="False">
+                                <Setter Property="Foreground" Value="#64748B" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </UserControl.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <!--  主体双 Tab 区  -->
+            <RowDefinition Height="*" />
+            <!--  底部按钮 (设置 / 关闭)  -->
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!--  主体双选项卡  -->
+        <TabControl
+            Grid.Row="0"
+            Background="Transparent"
+            BorderThickness="0">
+
+            <!--  TAB 1: 报表 (已生成的实际图纸)  -->
+            <TabItem Header="报表" Style="{StaticResource DarkTabItemStyle}">
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="420" MinWidth="260" />
+                        <ColumnDefinition Width="4" />
+                        <ColumnDefinition Width="*" MinWidth="350" />
+                    </Grid.ColumnDefinitions>
+
+                    <!--  左树  -->
+                    <Border
+                        Grid.Column="0"
+                        Background="#14171E"
+                        BorderBrush="#2A2F3D"
+                        BorderThickness="1">
+                        <Grid Margin="6">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <!--  工具栏: 刷新 / + / 删除  -->
+                            <StackPanel
+                                Grid.Row="0"
+                                Margin="0,2,2,6"
+                                HorizontalAlignment="Right"
+                                Orientation="Horizontal">
+                                <Button
+                                    Command="{Binding RefreshCommand}"
+                                    Content="🔄"
+                                    Style="{StaticResource DarkToolButton}"
+                                    ToolTip="刷新报表" />
+                                <Button
+                                    Command="{Binding AddReportBlockCommand}"
+                                    Content="＋"
+                                    Foreground="#10B981"
+                                    Style="{StaticResource DarkToolButton}"
+                                    ToolTip="生成报表..." />
+                                <Button
+                                    Command="{Binding DeleteReportBlockCommand}"
+                                    Content="🗑"
+                                    Foreground="#EF4444"
+                                    Style="{StaticResource DarkToolButton}"
+                                    ToolTip="删除选中的报表块" />
+                            </StackPanel>
+                            <TreeView
+                                Grid.Row="1"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                infra:TreeViewSelection.SelectedItem="{Binding SelectedReportNode, Mode=TwoWay}"
+                                infra:TreeViewSelection.SelectOnRightClick="True"
+                                ItemsSource="{Binding TreeRootNodes}"
+                                ItemContainerStyle="{StaticResource ProductTreeViewItemStyle}">
+
+                                <TreeView.ItemTemplate>
+                                    <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                        <!--  点击树节点直接执行切换图纸命令  -->
+                                        <Border
+                                            Padding="2,1"
+                                            Background="Transparent"
+                                            Cursor="Hand">
+
+                                            <!--  核心分流：智能右键菜单 (根据 NodeType 决定菜单内容)  -->
+                                            <Border.ContextMenu>
+
+
+                                                <!--  右键菜单  -->
+                                                <ContextMenu
+                                                    Background="#1E222B"
+                                                    BorderBrush="#2A2F3D"
+                                                    BorderThickness="1">
+
+                                                    <MenuItem
+                                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.MenuAddCommand}"
+                                                        FontSize="11"
+                                                        Foreground="#f6f6f6"
+                                                        Header="新建... (N)" />
+                                                    <MenuItem
+                                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.MenuUpdateCommand}"
+                                                        FontSize="11"
+                                                        Foreground="#f6f6f6"
+                                                        Header="更新 (U)" />
+                                                    <MenuItem
+                                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.MenuDeleteCommand}"
+                                                        FontSize="11"
+                                                        Foreground="#f6f6f6"
+                                                        Header="删除报表块 (D)" />
+                                                    <MenuItem
+                                                        FontSize="11"
+                                                        Foreground="#64748B"
+                                                        Header="冻结报表页 (F)"
+                                                        IsEnabled="False" />
+                                                    <Separator Background="#2A2F3D" />
+                                                    <MenuItem
+                                                        FontSize="11"
+                                                        Foreground="#f6f6f6"
+                                                        Header="生成报表模板 (G)" />
+                                                    <Separator Background="#2A2F3D" />
+                                                    <MenuItem
+                                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.MenuOpenPageCommand}"
+                                                        FontSize="11"
+                                                        Foreground="#f6f6f6"
+                                                        Header="打开页 (O)" />
+
+                                                </ContextMenu>
+                                            </Border.ContextMenu>
+
+                                            <!--  节点图文呈现  -->
+                                            <StackPanel Margin="1,2" Orientation="Horizontal">
+                                                <TextBlock
+                                                    Margin="0,0,6,0"
+                                                    FontSize="11"
+                                                    FontWeight="Light"
+                                                    Foreground="#f6f6f6"
+                                                    Text="{Binding Icon}" />
+                                                <TextBlock
+                                                    VerticalAlignment="Center"
+                                                    FontSize="11"
+                                                    FontWeight="Light"
+                                                    Foreground="#f6f6f6"
+                                                    Text="{Binding Name}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </HierarchicalDataTemplate>
+                                </TreeView.ItemTemplate>
+
+                            </TreeView>
+                        </Grid>
+                    </Border>
+
+                    <GridSplitter Grid.Column="1" Style="{StaticResource VerticalGridSplitter}" />
+
+                    <!--  右属性表  -->
+                    <Border
+                        Grid.Column="2"
+                        Background="#14171E"
+                        BorderBrush="#2A2F3D"
+                        BorderThickness="1">
+
+                        <DataGrid
+                            AlternatingRowBackground="#181A1F"
+                            AutoGenerateColumns="False"
+                            Background="#14171E"
+                            BorderBrush="#2A2F3D"
+                            BorderThickness="1"
+                            CanUserAddRows="False"
+                            CanUserReorderColumns="False"
+                            CanUserResizeColumns="True"
+                            CanUserResizeRows="False"
+                            ColumnHeaderHeight="24"
+                            FontSize="11"
+                            Foreground="#f6f6f6"
+                            GridLinesVisibility="None"
+                            HeadersVisibility="Column"
+                            HorizontalGridLinesBrush="#262C38"
+                            ItemsSource="{Binding CurrentProperties}"
+                            RowBackground="#181A1F"
+                            RowHeight="22"
+                            ScrollViewer.CanContentScroll="True"
+                            ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                            ScrollViewer.VerticalScrollBarVisibility="Auto"
+                            SelectionMode="Single"
+                            SelectionUnit="Cell"
+                            VerticalGridLinesBrush="#262C38">
+
+                            <!--  ★ 4. 单元格样式：默认深色底线，选中时显示 EPLAN 特色的高亮框 ★  -->
+                            <DataGrid.CellStyle>
+                                <Style TargetType="{x:Type DataGridCell}">
+                                    <Setter Property="VerticalContentAlignment" Value="Center" />
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Padding" Value="4,0" />
+                                    <Setter Property="BorderBrush" Value="#262C38" />
+                                    <Setter Property="BorderThickness" Value="0,0,1,1" />
+                                    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                    <Style.Triggers>
+                                        <!--  单元格被选中时：四周显示高亮蓝色边框，背景微亮  -->
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="BorderBrush" Value="#0284C7" />
+                                            <Setter Property="BorderThickness" Value="1" />
+                                            <Setter Property="Background" Value="#172554" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.CellStyle>
+
+                            <!--  统一行高  -->
+                            <DataGrid.RowStyle>
+                                <Style TargetType="{x:Type DataGridRow}">
+                                    <Setter Property="MinHeight" Value="22" />
+                                    <Setter Property="Background" Value="#181A1F" />
+                                </Style>
+                            </DataGrid.RowStyle>
+
+                            <!--  表头样式  -->
+                            <DataGrid.ColumnHeaderStyle>
+                                <Style TargetType="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="#1E222B" />
+                                    <Setter Property="Foreground" Value="#94A3B8" />
+                                    <Setter Property="Padding" Value="8,4" />
+                                    <Setter Property="BorderThickness" Value="0,0,1,1" />
+                                    <Setter Property="BorderBrush" Value="#262C38" />
+                                </Style>
+                            </DataGrid.ColumnHeaderStyle>
+
+                            <DataGrid.Columns>
+                                <!--  ★ 属性名列：允许拖拽调节宽度 (CanUserResize="True") ★  -->
+                                <DataGridTextColumn
+                                    Width="220"
+                                    MinWidth="120"
+                                    Binding="{Binding PropertyName}"
+                                    CanUserResize="True"
+                                    FontWeight="Light"
+                                    Foreground="#F6F6F6"
+                                    Header="属性"
+                                    IsReadOnly="True">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="{x:Type TextBlock}">
+                                            <Setter Property="VerticalAlignment" Value="Center" />
+                                            <Setter Property="Padding" Value="4,0" />
+                                            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+
+                                <!--  ★ 数值列：自适应填充剩余宽度，且允许拖动 ★  -->
+                                <DataGridTemplateColumn
+                                    Width="*"
+                                    MinWidth="150"
+                                    CanUserResize="True"
+                                    Header="数值">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="2,0">
+                                                <!--  复选框  -->
+                                                <CheckBox
+                                                    VerticalAlignment="Center"
+                                                    IsChecked="{Binding BoolValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                    Visibility="{Binding IsCheckBox, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}" />
+
+                                                <!--  下拉框 (行业、表格)  -->
+                                                <ComboBox
+                                                    Height="20"
+                                                    Padding="2,0"
+                                                    Background="#1E222B"
+                                                    BorderThickness="0"
+                                                    Foreground="#f6f6f6"
+                                                    ItemsSource="{Binding SelectionList}"
+                                                    SelectedItem="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                    Style="{StaticResource ComboBoxStyle}"
+                                                    Visibility="{Binding IsComboBox, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}" />
+
+                                                <!--  带 ... 按钮的选择器 (起始页、页分类)  -->
+                                                <Grid Visibility="{Binding IsPicker, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="24" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBox
+                                                        Padding="2"
+                                                        VerticalAlignment="Center"
+                                                        Background="Transparent"
+                                                        BorderThickness="0"
+                                                        Foreground="#f6f6f6"
+                                                        Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                                    <Button
+                                                        Grid.Column="1"
+                                                        Height="18"
+                                                        Margin="2,0,0,0"
+                                                        Background="#262C38"
+                                                        BorderThickness="0"
+                                                        Command="{Binding DataContext.PropertyPickerCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}"
+                                                        Content="..."
+                                                        Cursor="Hand"
+                                                        Foreground="#94A3B8" />
+                                                </Grid>
+
+                                                <!--  普通输入框  -->
+                                                <TextBox
+                                                    Padding="2"
+                                                    VerticalAlignment="Center"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    FontWeight="Light"
+                                                    Foreground="#f6f6f6"
+                                                    IsEnabled="{Binding IsEnabled}"
+                                                    Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                    Visibility="{Binding IsText, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                    </Border>
+
+                </Grid>
+            </TabItem>
+
+            <!--  TAB 2: 模板 (生成规则配方库)  -->
+            <TabItem Header="模板" Style="{StaticResource DarkTabItemStyle}">
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="420" MinWidth="260" />
+                        <ColumnDefinition Width="4" />
+                        <ColumnDefinition Width="*" MinWidth="350" />
+                    </Grid.ColumnDefinitions>
+
+                    <!--  左侧：模板树与专属工具栏  -->
+                    <Border
+                        Grid.Column="0"
+                        Background="#14171E"
+                        BorderBrush="#2A2F3D"
+                        BorderThickness="1">
+                        <Grid Margin="6">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <!--  ★ 模板专属 5 键工具栏：执行(▷) / 新建(+) / 删除(🗑) / 导入(⤓) / 导出(⤒) ★  -->
+                            <StackPanel
+                                Grid.Row="0"
+                                Margin="0,2,2,6"
+                                HorizontalAlignment="Right"
+                                Orientation="Horizontal">
+                                <Button
+                                    Command="{Binding ExecuteTemplatesCommand}"
+                                    Content="▷"
+                                    Foreground="#38BDF8"
+                                    Style="{StaticResource DarkToolButton}"
+                                    ToolTip="执行生成所有报表 (一键生成)" />
+                                <Button
+                                    Command="{Binding AddTemplateRuleCommand}"
+                                    Content="＋"
+                                    Foreground="#10B981"
+                                    Style="{StaticResource DarkToolButton}"
+                                    ToolTip="新建模板..." />
+                                <Button
+                                    Command="{Binding DeleteTemplateRuleCommand}"
+                                    Content="🗑"
+                                    Foreground="#EF4444"
+                                    Style="{StaticResource DarkToolButton}"
+                                    ToolTip="删除模板" />
+                                <Button
+                                    Command="{Binding ImportTemplatesCommand}"
+                                    Content="⤓"
+                                    Style="{StaticResource DarkToolButton}"
+                                    ToolTip="从文件导入报表模板..." />
+                                <Button
+                                    Command="{Binding ExportTemplatesCommand}"
+                                    Content="⤒"
+                                    Style="{StaticResource DarkToolButton}"
+                                    ToolTip="导出模板到外部文件..." />
+                            </StackPanel>
+
+                            <!--  模板规则树  -->
+                            <TreeView
+                                Grid.Row="1"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                infra:TreeViewSelection.SelectedItem="{Binding SelectedTemplateNode, Mode=TwoWay}"
+                                infra:TreeViewSelection.SelectOnRightClick="True"
+                                ItemsSource="{Binding TemplateTreeRootNodes}"
+                                ItemContainerStyle="{StaticResource ProductTreeViewItemStyle}">
+
+
+                                <TreeView.ItemTemplate>
+                                    <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                        <!--  点击树节点直接执行切换图纸命令  -->
+                                        <Border
+                                            Padding="2,1"
+                                            Background="Transparent"
+                                            Cursor="Hand">
+
+                                            <!--  核心分流：智能右键菜单 (根据 NodeType 决定菜单内容)  -->
+                                            <Border.ContextMenu>
+
+                                                <!--  ★ 模板树专属暗黑右键菜单 ★  -->
+                                                <ContextMenu
+                                                    Background="#1E222B"
+                                                    BorderBrush="#2A2F3D"
+                                                    BorderThickness="1">
+                                                    <!--  新建 (N)  -->
+                                                    <MenuItem
+                                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.MenuTemplateAddCommand}"
+                                                        FontSize="11"
+                                                        Foreground="#f6f6f6"
+                                                        Header="新建 (N)" />
+
+                                                    <!--  删除 (D)  -->
+                                                    <MenuItem
+                                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.MenuTemplateDeleteCommand}"
+                                                        FontSize="11"
+                                                        Foreground="#EF4444"
+                                                        Header="删除 (D)" />
+
+                                                    <Separator Background="#2A2F3D" />
+
+                                                    <!--  生成报表 (G)  -->
+                                                    <MenuItem
+                                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.MenuTemplateGenerateCommand}"
+                                                        FontSize="11"
+                                                        Foreground="#38BDF8"
+                                                        Header="生成报表 (G)" />
+
+                                                    <Separator Background="#2A2F3D" />
+
+                                                    <!--  导入 (I) / 导出 (E)  -->
+                                                    <MenuItem
+                                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.ImportTemplatesCommand}"
+                                                        FontSize="11"
+                                                        Foreground="#f6f6f6"
+                                                        Header="导入 (I)..." />
+
+                                                    <MenuItem
+                                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.ExportTemplatesCommand}"
+                                                        FontSize="11"
+                                                        Foreground="#f6f6f6"
+                                                        Header="导出 (E)..." />
+                                                </ContextMenu>
+
+
+                                            </Border.ContextMenu>
+
+                                            <!--  节点图文呈现  -->
+                                            <StackPanel Margin="1,2" Orientation="Horizontal">
+                                                <TextBlock
+                                                    Margin="0,0,6,0"
+                                                    FontSize="11"
+                                                    FontWeight="Light"
+                                                    Foreground="#f6f6f6"
+                                                    Text="{Binding Icon}" />
+                                                <TextBlock
+                                                    VerticalAlignment="Center"
+                                                    FontSize="11"
+                                                    FontWeight="Light"
+                                                    Foreground="#f6f6f6"
+                                                    Text="{Binding Name}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </HierarchicalDataTemplate>
+                                </TreeView.ItemTemplate>
+                            </TreeView>
+                        </Grid>
+                    </Border>
+
+                    <GridSplitter Grid.Column="1" Style="{StaticResource VerticalGridSplitter}" />
+
+
+                    <!--  右侧：模板属性表  -->
+                    <Border
+                        Grid.Column="2"
+                        Background="#14171E"
+                        BorderBrush="#2A2F3D"
+                        BorderThickness="1">
+
+                        <DataGrid
+                            AlternatingRowBackground="#181A1F"
+                            AutoGenerateColumns="False"
+                            Background="#14171E"
+                            BorderBrush="#2A2F3D"
+                            BorderThickness="1"
+                            CanUserAddRows="False"
+                            CanUserReorderColumns="False"
+                            CanUserResizeColumns="True"
+                            CanUserResizeRows="False"
+                            ColumnHeaderHeight="24"
+                            FontSize="11"
+                            Foreground="#f6f6f6"
+                            GridLinesVisibility="None"
+                            HeadersVisibility="Column"
+                            HorizontalGridLinesBrush="#262C38"
+                            ItemsSource="{Binding CurrentTemplateProperties}"
+                            RowBackground="#181A1F"
+                            RowHeight="22"
+                            ScrollViewer.CanContentScroll="True"
+                            ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                            ScrollViewer.VerticalScrollBarVisibility="Auto"
+                            SelectionMode="Single"
+                            SelectionUnit="Cell"
+                            VerticalGridLinesBrush="#262C38">
+
+                            <!--  ★ 4. 单元格样式：默认深色底线，选中时显示 EPLAN 特色的高亮框 ★  -->
+                            <DataGrid.CellStyle>
+                                <Style TargetType="{x:Type DataGridCell}">
+                                    <Setter Property="VerticalContentAlignment" Value="Center" />
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Padding" Value="4,0" />
+                                    <Setter Property="BorderBrush" Value="#262C38" />
+                                    <Setter Property="BorderThickness" Value="0,0,1,1" />
+                                    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                    <Style.Triggers>
+                                        <!--  单元格被选中时：四周显示高亮蓝色边框，背景微亮  -->
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="BorderBrush" Value="#0284C7" />
+                                            <Setter Property="BorderThickness" Value="1" />
+                                            <Setter Property="Background" Value="#172554" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.CellStyle>
+
+                            <!--  统一行高  -->
+                            <DataGrid.RowStyle>
+                                <Style TargetType="{x:Type DataGridRow}">
+                                    <Setter Property="MinHeight" Value="22" />
+                                    <Setter Property="Background" Value="#181A1F" />
+                                </Style>
+                            </DataGrid.RowStyle>
+
+                            <!--  表头样式  -->
+                            <DataGrid.ColumnHeaderStyle>
+                                <Style TargetType="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="#1E222B" />
+                                    <Setter Property="Foreground" Value="#94A3B8" />
+                                    <Setter Property="Padding" Value="8,4" />
+                                    <Setter Property="BorderThickness" Value="0,0,1,1" />
+                                    <Setter Property="BorderBrush" Value="#262C38" />
+                                </Style>
+                            </DataGrid.ColumnHeaderStyle>
+
+                            <DataGrid.Columns>
+                                <!--  ★ 属性名列：允许拖拽调节宽度 (CanUserResize="True") ★  -->
+                                <DataGridTextColumn
+                                    Width="220"
+                                    MinWidth="120"
+                                    Binding="{Binding PropertyName}"
+                                    CanUserResize="True"
+                                    FontWeight="Light"
+                                    Foreground="#F6F6F6"
+                                    Header="属性"
+                                    IsReadOnly="True">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="{x:Type TextBlock}">
+                                            <Setter Property="VerticalAlignment" Value="Center" />
+                                            <Setter Property="Padding" Value="4,0" />
+                                            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+
+                                <!--  ★ 数值列：自适应填充剩余宽度，且允许拖动 ★  -->
+                                <DataGridTemplateColumn
+                                    Width="*"
+                                    MinWidth="150"
+                                    CanUserResize="True"
+                                    Header="数值">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="2,0">
+                                                <!--  复选框  -->
+                                                <CheckBox
+                                                    VerticalAlignment="Center"
+                                                    IsChecked="{Binding BoolValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                    Visibility="{Binding IsCheckBox, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}" />
+
+                                                <!--  下拉框 (行业、表格)  -->
+                                                <ComboBox
+                                                    Height="20"
+                                                    Padding="2,0"
+                                                    Background="#1E222B"
+                                                    BorderThickness="0"
+                                                    Foreground="#f6f6f6"
+                                                    ItemsSource="{Binding SelectionList}"
+                                                    SelectedItem="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                    Style="{StaticResource ComboBoxStyle}"
+                                                    Visibility="{Binding IsComboBox, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}" />
+
+                                                <!--  带 ... 按钮的选择器 (起始页、页分类)  -->
+                                                <Grid Visibility="{Binding IsPicker, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="24" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBox
+                                                        Padding="2"
+                                                        VerticalAlignment="Center"
+                                                        Background="Transparent"
+                                                        BorderThickness="0"
+                                                        Foreground="#f6f6f6"
+                                                        Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                                    <Button
+                                                        Grid.Column="1"
+                                                        Height="18"
+                                                        Margin="2,0,0,0"
+                                                        Background="#262C38"
+                                                        BorderThickness="0"
+                                                        Command="{Binding DataContext.PropertyPickerCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}"
+                                                        Content="..."
+                                                        Cursor="Hand"
+                                                        Foreground="#94A3B8" />
+                                                </Grid>
+
+                                                <!--  普通输入框  -->
+                                                <TextBox
+                                                    Padding="2"
+                                                    VerticalAlignment="Center"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    FontWeight="Light"
+                                                    Foreground="#f6f6f6"
+                                                    IsEnabled="{Binding IsEnabled}"
+                                                    Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                    Visibility="{Binding IsText, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!--  底部操作按钮  -->
+        <DockPanel Grid.Row="1" Margin="0,12,0,0">
+            <Button
+                Height="26"
+                Padding="12,0"
+                Background="#262C38"
+                BorderThickness="0"
+                Content="设置 (S)  ▼"
+                Foreground="#f6f6f6"
+                Style="{StaticResource VSCodeRunButton}" />
+            <Button
+                Width="85"
+                Height="26"
+                HorizontalAlignment="Right"
+                Background="#262C38"
+                BorderThickness="0"
+                Command="{Binding CloseCommand}"
+                Content="关闭 (C)"
+                Foreground="#f6f6f6"
+                Style="{StaticResource VSCodeRunButton}" />
+        </DockPanel>
+    </Grid>
+</UserControl>

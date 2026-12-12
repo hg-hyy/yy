@@ -1,0 +1,262 @@
+{
+  "targetUrl": "https://192.168.18.136/login",
+  "collectedAt": "2026-10-29T19:47:03.8061099+08:00",
+  "source": "TestStudio 实机取证（PlaywrightTools）",
+  "version": 1,
+  "hash": "b1f6325ed79a0466",
+  "pages": [
+    {
+      "menuPath": "系统概览",
+      "url": "/scwg/#/generalize",
+      "textSnapshot": "设备信息\n产品名称：\n富岛工控安全数采网关\n系統版本：\nV3.0.260612\n开机时间：\n2026-10-16 09:16:48\n运行时间：\n13天10小时29分钟59秒\n系统时间：\n2026-10-29 19:46:48\n上位机系统状态\nCPU使用率\n--\n0%\n内存使用率\n--\n0%\n总内存\n0G\n已使用\n0G\n磁盘使用率\n--\n0%\n总磁盘\n0G\n已使用\n0G\n通电时间\n--\n写入总量\n--\n下位机系统状态\nCPU使用率\n--\n0%\n内存使用率\n--\n0%\n总内存\n0G\n已使用\n0G\n磁盘使用率\n--\n0%\n总磁盘\n0G\n已使用\n0G\n通电时间\n--\n写入总量\n--\n采集发布状态\nUA 发布 1\nua1\n当前连接数:\n1\n当前会话数:\n1\n当前发布点数:\n5000\n上次更新时间:\n2026-10-29 19:46:41\nMqtt 发布 1\nmqtt_pub\n当前发布点数:\n2000\n上次推送时间:\n2026-10-29 19:46:42\nModbus 发布 1\nmd_pub\n当前发布点数:\n99\n上次接收时间:\n2026-10-29 19:46:40\nUA 采集 1\nUA采集185\n当前采集点数:\n5000\nGood:\n5000\nBad:\n0\nUncertain:\n0\n不存在:\n0\n上次发送采集时间:\n2026-10-29 19:46:57\nUA 采集 2\nwincc\n当前采集点数:\n0\nGood:\n0\nBad:\n0\nUncertain:\n0\n不存在:\n0\n上次发送采集时间:\n--\nUA 采集 3\nUAClient\n当前采集点数:\n3000\nGood:\n3000\nBad:\n0\nUncertain:\n0\n不存在:\n0\n上次发送采集时间:\n2026-10-29 19:46:56\nDA 采集 1\nDA\n当前采集点数:\n5000\nGood:\n5000\nBad:\n0\nUncertain:\n0\n不存在:\n0\n上次发送采集时间:\n2026-10-29 19:46:58\nModbus 采集 1\n安全数采网关modbus\n当前采集点数:\n102\nGood:\n99\nBad:\n--\nUncertain:\n--\n不存在:\n3\n上次发送采集时间:\n2026-10-29 19:46:56",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1532×928px — https://192.168.18.136/scwg/#/generalize?ts=1793274423000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "数据查询→点位查询",
+      "url": "/scwg/#/tagsSnapshot",
+      "textSnapshot": "采集源\n标签点\n质量\n查询结果导出\n序号\t标签点\n\t值\t质量\n\t原始时间\t采集时间\n1\n\t\nns=2;s=C.D.TAG2\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n2\n\t\nns=2;s=C.D.TAG3\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n3\n\t\nns=2;s=C.D.TAG4\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n4\n\t\nns=2;s=C.D.TAG5\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n5\n\t\nns=2;s=C.D.TAG6\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n6\n\t\nns=2;s=C.D.TAG7\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n7\n\t\nns=2;s=C.D.TAG8\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n8\n\t\nns=2;s=C.D.TAG9\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n9\n\t\nns=2;s=C.D.TAG10\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n10\n\t\nns=2;s=C.D.TAG11\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n11\n\t\nns=2;s=C.D.TAG12\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n12\n\t\nns=2;s=C.D.TAG13\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n13\n\t\nns=2;s=C.D.TAG14\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n14\n\t\nns=2;s=C.D.TAG15\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n15\n\t\nns=2;s=C.D.TAG16\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n16\n\t\nns=2;s=C.D.TAG17\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n17\n\t\nns=2;s=C.D.TAG18\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n18\n\t\nns=2;s=C.D.TAG19\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n19\n\t\nns=2;s=C.D.TAG20\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n20\n\t\nns=2;s=C.D.TAG21\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n21\n\t\nns=2;s=C.D.TAG22\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n22\n\t\nns=2;s=C.D.TAG23\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n23\n\t\nns=2;s=C.D.TAG24\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n24\n\t\nns=2;s=C.D.TAG25\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n25\n\t\nns=2;s=C.D.TAG26\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n26\n\t\nns=2;s=C.D.TAG27\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n27\n\t\nns=2;s=C.D.TAG28\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n28\n\t\nns=2;s=C.D.TAG29\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n29\n\t\nns=2;s=C.D.TAG30\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n30\n\t\nns=2;s=C.D.TAG31\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n31\n\t\nns=2;s=C.D.TAG32\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n32\n\t\nns=2;s=C.D.TAG33\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n33\n\t\nns=2;s=C.D.TAG34\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n34\n\t\nns=2;s=C.D.TAG35\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n35\n\t\nns=2;s=C.D.TAG36\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n36\n\t\nns=2;s=C.D.TAG37\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n37\n\t\nns=2;s=C.D.TAG38\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n38\n\t\nns=2;s=C.D.TAG39\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n39\n\t\nns=2;s=C.D.TAG40\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n40\n\t\nns=2;s=C.D.TAG41\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n41\n\t\nns=2;s=C.D.TAG42\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10-29 19:46:57\n\n\n42\n\t\nns=2;s=C.D.TAG43\n\t\n35.38326644897461\n\t\nGood\n\t\n2026-10-29 19:46:00\n\t\n2026-10",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/tagsSnapshot?ts=1793274424000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、点位查询、历史查询、标签点测试、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "数据查询→历史查询",
+      "url": "/scwg/#/history",
+      "textSnapshot": "查询选项\n时间范围\n-\n间隔取数\n最近1小时\n最近8小时\n最近1天\n最近1周\n查询\n显示数值\n图形",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/history?ts=1793274425000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、点位查询、历史查询、标签点测试、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "数据查询→标签点测试",
+      "url": "/scwg/#/pointtest",
+      "textSnapshot": "UA服务器地址：\n是否输入用户名、密码\n用户名：\n密码：\n模板下载\n导入采集点\n开始测试\n结果导出\n清空\n统计结果 : Good点数 0 个, Bad点数 0 个, Not_Exist点数 0 个\n标签点名称：\n查询\n序号\t标签点名称\n\t是否存在\t数值\n\t质量\n\t错误信息\n暂无数据\n共 0 条\n1\n前往页",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/pointtest?ts=1793274426000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、点位查询、历史查询、标签点测试、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "采集配置→OPCDA采集",
+      "url": "/scwg/#/daClientConnection",
+      "textSnapshot": "新建查询\n序号\t客户端id\t客户端名称\t状态\t操作\n1\n\t\nDAServer\n\t\nDA\n\t\n启用\n\t\n停用\n点位关联\n编辑\n删除",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/daClientConnection?ts=1793274427000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、OPCDA采集、OPCUA采集、MODBUS采集、MODBUS连接、点位分组、事件订阅、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "采集配置→OPCUA采集",
+      "url": "/scwg/#/uaClientConnection",
+      "textSnapshot": "AE下载新建查询\n序号\t客户端id\t客户端名称\t服务发现url\t状态\t操作\n1\n\t\nua1\n\t\nUA采集185\n\t\n\t\n启用\n\t\n停用\n点位关联\n事件关联\n编辑\n删除\n\n\n2\n\t\nwincc_ae\n\t\nwincc\n\t\n\t\n启用\n\t\n停用\n点位关联\n事件关联\n编辑\n删除\n\n\n3\n\t\nUAClient\n\t\nUAClient\n\t\n\t\n启用\n\t\n停用\n点位关联\n事件关联\n编辑\n删除",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/uaClientConnection?ts=1793274428000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、OPCDA采集、OPCUA采集、MODBUS采集、MODBUS连接、点位分组、事件订阅、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "采集配置→MODBUS采集",
+      "url": "/iotweb/modbusAcquisition",
+      "textSnapshot": "名称\n查询\n新建删除\n\t序号\t名称\t采集频率(s)\t备注\t操作\n\t\n1\n\t\nModbus1\n\t\n15\n\t\n\t\n编辑\n查看\n删除\n共 1 条\n1\n前往页",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/iotweb/modbusAcquisition?ts=1793274429000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、OPCDA采集、OPCUA采集、MODBUS采集、MODBUS连接、点位分组、事件订阅、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "采集配置→MODBUS连接",
+      "url": "/iotweb/modbusConnection",
+      "textSnapshot": "名称\n查询\n新建删除\n\t序号\t名称\t协议类型\t从站地址\t端口号\t从站ID\t超时时间(s)\t采集规则配置\t备注\t操作\n\t\n1\n\t\nModbus\n\t\nModbus TCP\n\t\n192.168.31.180\n\t\n502\n\t\n1\n\t\n30\n\t\nModbus1\n\t\n\t\n编辑\n删除\n共 1 条\n1\n前往页",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/iotweb/modbusConnection?ts=1793274430000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、OPCDA采集、OPCUA采集、MODBUS采集、MODBUS连接、点位分组、事件订阅、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "采集配置→点位分组",
+      "url": "/scwg/#/uaClientCollect",
+      "textSnapshot": "新建查询\n序号\t分组id\t分组名称\t原始时间戳\t点数\t采集类型\t采集周期(s)\t操作\n1\n\t\nDAG1\n\t\nDAG1\n\t\n是\n\t\n5000\n\t\n周期采集\n\t\n15\n\t\n编辑\n查看\n删除\n\n\n2\n\t\nDAG2\n\t\nDAG2\n\t\n是\n\t\n5000\n\t\n周期采集\n\t\n15\n\t\n编辑\n查看\n删除\n\n\n3\n\t\nDAG3\n\t\nDAG3\n\t\n是\n\t\n5000\n\t\n周期采集\n\t\n15\n\t\n编辑\n查看\n删除\n\n\n4\n\t\nDAG4\n\t\nDAG4\n\t\n是\n\t\n5000\n\t\n周期采集\n\t\n15\n\t\n编辑\n查看\n删除\n\n\n5\n\t\nDAG5\n\t\nDAG5\n\t\n是\n\t\n5000\n\t\n周期采集\n\t\n15\n\t\n编辑\n查看\n删除\n\n\n6\n\t\nua_182\n\t\nua_G1\n\t\n是\n\t\n5000\n\t\n周期采集\n\t\n15\n\t\n编辑\n查看\n删除\n\n\n7\n\t\nwincc\n\t\nwincc\n\t\n是\n\t\n10000\n\t\n周期采集\n\t\n15\n\t\n编辑\n查看\n删除\n\n\n8\n\t\nua_G2\n\t\nua_G2\n\t\n是\n\t\n5000\n\t\n周期采集\n\t\n15\n\t\n编辑\n查看\n删除\n\n\n9\n\t\nua_G3\n\t\nua_G3\n\t\n是\n\t\n5000\n\t\n周期采集\n\t\n15\n\t\n编辑\n查看\n删除\n\n\n10\n\t\nua_G4\n\t\nua_G4\n\t\n是\n\t\n5000\n\t\n周期采集\n\t\n15\n\t\n编辑\n查看\n删除\n\n\n11\n\t\nua_G5\n\t\nua_G5\n\t\n是\n\t\n5000\n\t\n周期采集\n\t\n15\n\t\n编辑\n查看\n删除\n\n\n12\n\t\ninplant scada\n\t\ninplant scada\n\t\n是\n\t\n3000\n\t\n周期采集\n\t\n15\n\t\n编辑\n查看\n删除",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/uaClientCollect?ts=1793274431000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、OPCDA采集、OPCUA采集、MODBUS采集、MODBUS连接、点位分组、事件订阅、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "采集配置→事件订阅",
+      "url": "/scwg/#/uaEvent",
+      "textSnapshot": "新建查询\n序号\t名称\t节点id\t操作\n1\n\t\nwincc_177\n\t\nns=0;i=2253\n\t\n编辑\n查看\n删除\n\n\n2\n\t\nifix191\n\t\nns=2;i=77\n\t\n编辑\n查看\n删除",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/uaEvent?ts=1793274432000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、OPCDA采集、OPCUA采集、MODBUS采集、MODBUS连接、点位分组、事件订阅、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "发布配置→OPCUA发布",
+      "url": "/scwg/#/uaServerConfig",
+      "textSnapshot": "新建查询\n序号\t服务端名称\t开启发现服务\t最大连接数\t最大监听数\t最大session数\t最大订阅数\t操作\n1\n\t\nua1\n\t\n否\n\t\n10\n\t\n\t\n10\n\t\n\t\n点位关联\n编辑\n删除",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/uaServerConfig?ts=1793274433000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、OPCUA发布、MQTT发布、MQTT发布规则、MODBUS发布、MODBUS发布规则、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "发布配置→MQTT发布",
+      "url": "/iotweb/mqttPublishConfig",
+      "textSnapshot": "名称\n查询\n新建\n\t序号\t名称\t服务器地址\t服务器端口\tSSL/TLS\tQoS\t发布格式\t发布规则\t状态\t是否启用\t备注\t操作\n\t\n1\n\t\nmqtt_pub\n\t\n192.168.18.208\n\t\n1883\n\t\n不启用\n\t\n至少一次（1）\n\t\n物联网标准格式\n\t\nmqtt_pub_reg\n\t\n\t\n\t\n\t\n编辑\n删除\n共 1 条\n1\n前往页",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/iotweb/mqttPublishConfig?ts=1793274434000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、OPCUA发布、MQTT发布、MQTT发布规则、MODBUS发布、MODBUS发布规则、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "发布配置→MQTT发布规则",
+      "url": "/iotweb/mqttPublishRule",
+      "textSnapshot": "名称\n查询\n新建\n\t序号\t组名称\t发布主题\t使用原始时间\t备注\t操作\n\t\n1\n\t\nmqtt_pub_reg\n\t\nscwg\n\t\n是\n\t\n\t\n编辑\n查看\n删除\n共 1 条\n1\n前往页",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/iotweb/mqttPublishRule?ts=1793274435000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、OPCUA发布、MQTT发布、MQTT发布规则、MODBUS发布、MODBUS发布规则、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "发布配置→MODBUS发布",
+      "url": "/iotweb/modbusPublishConfig",
+      "textSnapshot": "名称\n查询\n新建\n\t序号\t名称\tIP\t端口号\t发布规则\t状态\t启动\t备注\t操作\n\t\n1\n\t\nmd_pub\n\t\n192.168.18.136\n\t\n5022\n\t\nmd_pub\n\t\n\t\n\t\n\t\n编辑\n删除\n共 1 条\n1\n前往页",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/iotweb/modbusPublishConfig?ts=1793274436000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、OPCUA发布、MQTT发布、MQTT发布规则、MODBUS发布、MODBUS发布规则、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "发布配置→MODBUS发布规则",
+      "url": "/iotweb/modbusPublishRule",
+      "textSnapshot": "名称\n查询\n新建\n\t序号\t组名称\t从站id\t备注\t操作\n\t\n1\n\t\nmd_pub\n\t\n1\n\t\n\t\n编辑\n查看\n删除\n共 1 条\n1\n前往页",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/iotweb/modbusPublishRule?ts=1793274436000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、OPCUA发布、MQTT发布、MQTT发布规则、MODBUS发布、MODBUS发布规则、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "报警管理→报警事件",
+      "url": "/scwg/#/alarmEventQuery",
+      "textSnapshot": "报警时间范围\n-\n报警类型\n描述报警状态\n查询导出重置\n序号\t发生时间\t规则名称\t描述\t类型\t级别\t状态\n1\n\t\n2026-10-29 10:35:40\n\t\n上位机CPU使用率超限\n\t\n上位机CPU使用率超过阈值:20恢复正常\n\t\n系统报警\n\t\n高\n\t\n已恢复\n\n\n2\n\t\n2026-10-29 10:33:40\n\t\n上位机CPU使用率超限\n\t\n上位机CPU使用率超过阈值:20\n\t\n系统报警\n\t\n高\n\t\n报警中\n\n\n3\n\t\n2026-10-29 05:13:16\n\t\n上位机CPU使用率超限\n\t\n上位机CPU使用率超过阈值:20恢复正常\n\t\n系统报警\n\t\n高\n\t\n已恢复\n\n\n4\n\t\n2026-10-29 05:11:16\n\t\n上位机CPU使用率超限\n\t\n上位机CPU使用率超过阈值:20\n\t\n系统报警\n\t\n高\n\t\n报警中\n\n\n5\n\t\n2026-10-29 00:51:57\n\t\n上位机CPU使用率超限\n\t\n上位机CPU使用率超过阈值:20恢复正常\n\t\n系统报警\n\t\n高\n\t\n已恢复\n\n\n6\n\t\n2026-10-29 00:49:57\n\t\n上位机CPU使用率超限\n\t\n上位机CPU使用率超过阈值:20\n\t\n系统报警\n\t\n高\n\t\n报警中\n\n\n7\n\t\n2026-10-28 17:18:53\n\t\n上位机CPU使用率超限\n\t\n上位机CPU使用率超过阈值:20恢复正常\n\t\n系统报警\n\t\n高\n\t\n已恢复\n\n\n8\n\t\n2026-10-28 17:15:53\n\t\n上位机CPU使用率超限\n\t\n上位机CPU使用率超过阈值:20\n\t\n系统报警\n\t\n高\n\t\n报警中\n\n\n9\n\t\n2026-10-28 16:41:20\n\t\n上位机CPU使用率超限\n\t\n上位机CPU使用率超过阈值:20恢复正常\n\t\n系统报警\n\t\n高\n\t\n已恢复\n\n\n10\n\t\n2026-10-28 16:39:20\n\t\n上位机CPU使用率超限\n\t\n上位机CPU使用率超过阈值:20\n\t\n系统报警\n\t\n高\n\t\n报警中\n共 14 条\n12",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/alarmEventQuery?ts=1793274437000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、报警事件、报警历史、报警规则、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "报警管理→报警历史",
+      "url": "/scwg/#/alarmHistoryQuery",
+      "textSnapshot": "报警时间范围\n-\n报警类型\n报警内容报警状态\n查询导出重置\n序号\t报警名称\t报警内容\t设备名称\t类型\t发生时间\t恢复时间\t级别\t状态\n1\n\t\n上位机CPU使用率超限\n\t\n上位机CPU使用率超过阈值:20恢复正常\n\t\nup136\n\t\n系统报警\n\t\n2026-10-29 10:33:40\n\t\n2026-10-29 10:35:40\n\t\n高\n\t\n已恢复\n\n\n2\n\t\n上位机CPU使用率超限\n\t\n上位机CPU使用率超过阈值:20恢复正常\n\t\nup136\n\t\n系统报警\n\t\n2026-10-29 05:11:16\n\t\n2026-10-29 05:13:16\n\t\n高\n\t\n已恢复\n\n\n3\n\t\n上位机CPU使用率超限\n\t\n上位机CPU使用率超过阈值:20恢复正常\n\t\nup136\n\t\n系统报警\n\t\n2026-10-29 00:49:57\n\t\n2026-10-29 00:51:57\n\t\n高\n\t\n已恢复\n\n\n4\n\t\n上位机CPU使用率超限\n\t\n上位机CPU使用率超过阈值:20恢复正常\n\t\nup136\n\t\n系统报警\n\t\n2026-10-28 17:15:53\n\t\n2026-10-28 17:18:53\n\t\n高\n\t\n已恢复\n\n\n5\n\t\n上位机CPU使用率超限\n\t\n上位机CPU使用率超过阈值:20恢复正常\n\t\nup136\n\t\n系统报警\n\t\n2026-10-28 16:39:20\n\t\n2026-10-28 16:41:20\n\t\n高\n\t\n已恢复\n\n\n6\n\t\n上位机CPU使用率超限\n\t\n上位机CPU使用率超过阈值:20恢复正常\n\t\nup136\n\t\n系统报警\n\t\n2026-10-28 11:13:27\n\t\n2026-10-28 11:14:57\n\t\n高\n\t\n已恢复\n\n\n7\n\t\n上位机CPU使用率超限\n\t\n上位机CPU使用率超过阈值:20恢复正常\n\t\nup136\n\t\n系统报警\n\t\n2026-10-28 10:46:54\n\t\n2026-10-28 10:48:24\n\t\n高\n\t\n已恢复\n\n\n8\n\t\n上位机CPU使用率超限\n\t\n上位机CPU使用率超过阈值:20恢复正常\n\t\nup136\n\t\n系统报警\n\t\n2026-10-28 07:32:11\n\t\n2026-10-28 07:34:11\n\t\n高\n\t\n已恢复\n\n\n9\n\t\n上位机CPU使用率超限\n\t\n上位机CPU使用率超过阈值:20恢复正常\n\t\nup136\n\t\n系统报警\n\t\n2026-10-28 06:40:07\n\t\n2026-10-28 06:42:07\n\t\n高\n\t\n已恢复\n\n\n10\n\t\n上位机CPU使用率超限\n\t\n上位机CPU使用率超过阈值:20恢复正常\n\t\nup136\n\t\n系统报警\n\t\n2026-10-27 21:36:27\n\t\n2026-10-27 21:38:27\n\t\n高\n\t\n已恢复\n共 88 条\n1234569",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/alarmHistoryQuery?ts=1793274438000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、报警事件、报警历史、报警规则、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "报警管理→报警规则",
+      "url": "/scwg/#/alarmRuleConfig",
+      "textSnapshot": "系统监控阈值配置\n\nCPU告警阈值(%)\n内存告警阈值(%)\n磁盘告警阈值(%)\n防抖时间(秒)\n接收流量告警阈值(MB/s)\n发送流量告警阈值(MB/s)\n是否启用\n防抖启用\n保存\n\n业务报警配置\n\nOPC UA采集报警\nOPC DA采集报警\n保存",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/alarmRuleConfig?ts=1793274439000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、报警事件、报警历史、报警规则、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "日志管理→操作日志",
+      "url": "/scwg/#/systemLog",
+      "textSnapshot": "时间范围\n-\n功能模块\n对象名称\n操作类型\n消息内容状态\n查询重置导出\n序号\t时间\t功能模块\t对象名称\t操作类型\t状态\t消息内容\n1\n\t\n2026-10-29 19:32:30\n\t\nMQTT订阅规则\n\t\nmqtt_pub\n\t\n启用\n\t\n成功\n\t\n[System] 启用Mqtt发布端 [mqtt_pub] 成功\n\n\n2\n\t\n2026-10-29 19:03:03\n\t\nMQTT订阅规则\n\t\nmqtt_pub\n\t\n禁用\n\t\n成功\n\t\n[System] 禁用Mqtt发布端 [mqtt_pub] 成功\n\n\n3\n\t\n2026-10-29 19:02:22\n\t\nMQTT订阅规则\n\t\nmqtt_pub\n\t\n启用\n\t\n成功\n\t\n[System] 启用Mqtt发布端 [mqtt_pub] 成功\n\n\n4\n\t\n2026-10-29 18:48:22\n\t\nMQTT订阅规则\n\t\nmqtt_pub\n\t\n禁用\n\t\n成功\n\t\n[System] 禁用Mqtt发布端 [mqtt_pub] 成功\n\n\n5\n\t\n2026-10-29 18:47:41\n\t\nMQTT订阅规则\n\t\nmqtt_pub\n\t\n启用\n\t\n成功\n\t\n[System] 启用Mqtt发布端 [mqtt_pub] 成功\n\n\n6\n\t\n2026-10-29 18:43:21\n\t\nMQTT订阅规则\n\t\nmqtt_pub\n\t\n禁用\n\t\n成功\n\t\n[System] 禁用Mqtt发布端 [mqtt_pub] 成功\n\n\n7\n\t\n2026-10-29 18:42:36\n\t\nMQTT订阅规则\n\t\nmqtt_pub\n\t\n启用\n\t\n成功\n\t\n[System] 启用Mqtt发布端 [mqtt_pub] 成功\n\n\n8\n\t\n2026-10-29 18:41:46\n\t\nMQTT订阅规则\n\t\nmqtt_pub\n\t\n禁用\n\t\n成功\n\t\n[System] 禁用Mqtt发布端 [mqtt_pub] 成功\n\n\n9\n\t\n2026-10-29 18:41:05\n\t\nMQTT订阅规则\n\t\nmqtt_pub\n\t\n启用\n\t\n成功\n\t\n[System] 启用Mqtt发布端 [mqtt_pub] 成功\n\n\n10\n\t\n2026-10-29 18:36:45\n\t\nMQTT订阅规则\n\t\nmqtt_pub\n\t\n禁用\n\t\n成功\n\t\n[System] 禁用Mqtt发布端 [mqtt_pub] 成功\n共 42 条\n12345",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/systemLog?ts=1793274440000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、操作日志、业务日志、日志下载、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "日志管理→业务日志",
+      "url": "/scwg/#/businessLog",
+      "textSnapshot": "时间范围\n-\n功能模块\n对象名称\n操作类型\n消息内容状态\n查询重置导出\n序号\t时间\t功能模块\t对象名称\t操作类型\t状态\t消息内容\n1\n\t\n2026-10-29 19:47:12\n\t\n点位分组配置\n\t\nua_182\n\t\n数据\n\t\n成功\n\t\nUA客户端[UA采集185]周期采集分组[ua_G1], 总采集点位数: 5000, 成功采集点位数: 5000, GOOD点位数: 5000\n\n\n2\n\t\n2026-10-29 19:47:11\n\t\n点位分组配置\n\t\ninplant scada\n\t\n数据\n\t\n成功\n\t\nUA客户端[UAClient]周期采集分组[inplant scada], 总采集点位数: 3000, 成功采集点位数: 3000, GOOD点位数: 3000\n\n\n3\n\t\n2026-10-29 19:47:05\n\t\n事件订阅配置\n\t\nwincc_ae_0\n\t\n数据\n\t\n成功\n\t\nUA客户端 [wincc] 事件推送成功！事件总数：1\n\n\n4\n\t\n2026-10-29 19:46:57\n\t\n点位分组配置\n\t\nua_182\n\t\n数据\n\t\n成功\n\t\nUA客户端[UA采集185]周期采集分组[ua_G1], 总采集点位数: 5000, 成功采集点位数: 5000, GOOD点位数: 5000\n\n\n5\n\t\n2026-10-29 19:46:56\n\t\n点位分组配置\n\t\ninplant scada\n\t\n数据\n\t\n成功\n\t\nUA客户端[UAClient]周期采集分组[inplant scada], 总采集点位数: 3000, 成功采集点位数: 3000, GOOD点位数: 3000\n\n\n6\n\t\n2026-10-29 19:46:55\n\t\n事件订阅配置\n\t\nwincc_ae_0\n\t\n数据\n\t\n成功\n\t\nUA客户端 [wincc] 事件推送成功！事件总数：2\n\n\n7\n\t\n2026-10-29 19:46:42\n\t\n点位分组配置\n\t\nua_182\n\t\n数据\n\t\n成功\n\t\nUA客户端[UA采集185]周期采集分组[ua_G1], 总采集点位数: 5000, 成功采集点位数: 5000, GOOD点位数: 5000\n\n\n8\n\t\n2026-10-29 19:46:41\n\t\n点位分组配置\n\t\ninplant scada\n\t\n数据\n\t\n成功\n\t\nUA客户端[UAClient]周期采集分组[inplant scada], 总采集点位数: 3000, 成功采集点位数: 3000, GOOD点位数: 3000\n\n\n9\n\t\n2026-10-29 19:46:35\n\t\n事件订阅配置\n\t\nwincc_ae_0\n\t\n数据\n\t\n成功\n\t\nUA客户端 [wincc] 事件推送成功！事件总数：1\n\n\n10\n\t\n2026-10-29 19:46:27\n\t\n点位分组配置\n\t\nua_182\n\t\n数据\n\t\n成功\n\t\nUA客户端[UA采集185]周期采集分组[ua_G1], 总采集点位数: 5000, 成功采集点位数: 5000, GOOD点位数: 5000\n共 118049 条\n12345611805",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/businessLog?ts=1793274441000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、操作日志、业务日志、日志下载、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "日志管理→日志下载",
+      "url": "/scwg/#/newLogDownload",
+      "textSnapshot": "日志文件下载\n请填写文件路径:\n上位机获取\n下位机获取\n示例:\n/opt/richisland/ntp_client/logs",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/newLogDownload?ts=1793274442000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、操作日志、业务日志、日志下载、个人信息、修改密码、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "设备管理→系统状态",
+      "url": "/scwg/#/historyData",
+      "textSnapshot": "时间范围\n-\n间隔取数\n最近1小时\n最近8小时\n最近1天\n最近1周\n查询\nCPU使用率(%)\n上位机\n下位机\n10-29 18:47:23\n10-29 19:04:03\n10-29 19:20:43\n10-29 19:37:23\n0\n25\n50\n75\n100\n内存使用率(%)\n上位机\n下位机\n10-29 18:47:23\n10-29 19:04:03\n10-29 19:20:43\n10-29 19:37:23\n0\n25\n50\n75\n100\n磁盘使用率(%)\n上位机\n下位机\n10-29 18:47:23\n10-29 19:04:03\n10-29 19:20:43\n10-29 19:37:23\n0\n25\n50\n75\n100\n磁盘写入总量(TB)\n上位机\n下位机\n10-29 18:47:23\n10-29 19:04:03\n10-29 19:20:43\n10-29 19:37:23\n0\n50\n100\n150\n200\n250\n上位机网络流量(MBps)\n接收\n发送\n10-29 18:47:23\n10-29 19:04:03\n10-29 19:20:43\n10-29 19:37:23\n0\n25\n50\n75\n100\n下位机网络流量(MBps)\n接收\n发送\n10-29 18:47:23\n10-29 19:04:03\n10-29 19:20:43\n10-29 19:37:23\n0\n25\n50\n75\n100",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/historyData?ts=1793274443000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、系统状态、基础配置、设备配置、平台配置、设备控制、设备类型、备份还原、双机热备、访问控制、个人信息、修改密码、授权信息\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "设备管理→基础配置",
+      "url": "/scwg/#/deviceManagement",
+      "textSnapshot": "设备名称\n上位机网络配置\n下位机网络配置\n本机时间\n时钟同步设置\n其他\n上位机计算机名称:\n保存\n下位机计算机名称:\n保存",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/deviceManagement?ts=1793274444000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、系统状态、基础配置、设备配置、平台配置、设备控制、设备类型、备份还原、双机热备、访问控制、个人信息、修改密码、授权信息\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "设备管理→设备配置",
+      "url": "/iotweb/deviceManage",
+      "textSnapshot": "设备类型\n设备名称\n设备ID\n查询\n新增导入导出启动停止删除\n\t序号\t设备名称\t设备ID\t设备类型名称\t设备类型编码\t接入协议\t采集状态\t启停状态\t创建时间\t备注\t操作\n暂无数据\n共 0 条\n1\n前往页",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/iotweb/deviceManage?ts=1793274445000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、系统状态、基础配置、设备配置、平台配置、设备控制、设备类型、备份还原、双机热备、访问控制、个人信息、修改密码、授权信息\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "设备管理→平台配置",
+      "url": "/scwg/#/platform",
+      "textSnapshot": "设备ID：\n（与管控平台配置的设备ID一致）\n管控平台IP：\n产品名称：\n产品名称：\n是否同步平台：\n同步平台周期(秒)：\n保存",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/platform?ts=1793274446000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、系统状态、基础配置、设备配置、平台配置、设备控制、设备类型、备份还原、双机热备、访问控制、个人信息、修改密码、授权信息\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "设备管理→设备控制",
+      "url": "/scwg/#/deviceControl",
+      "textSnapshot": "重启上位机\n重启下位机\n磁盘清理",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/deviceControl?ts=1793274446000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、系统状态、基础配置、设备配置、平台配置、设备控制、设备类型、备份还原、双机热备、访问控制、个人信息、修改密码、授权信息\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "设备管理→设备类型",
+      "url": "/iotweb/productManage",
+      "textSnapshot": "新增\n序号\t设备类型\t设备类型编码\t接入协议\t数据保留时长(天)\t备注\t操作\n1\n\t\n安全数采网关\n\t\ndataAcq\n\t\nOPCDA,OPCUA,ModbusTcp\n\t\n1\n\t\n安全数采网关\n\t\n编辑\n删除\n\n\n2\n\t\n安全数采网关Modbus\n\t\ndataAcq1\n\t\nModbusTcp\n\t\n7\n\t\n\t\n编辑\n删除",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/iotweb/productManage?ts=1793274447000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、系统状态、基础配置、设备配置、平台配置、设备控制、设备类型、备份还原、双机热备、访问控制、个人信息、修改密码、授权信息\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "设备管理→备份还原",
+      "url": "/scwg/#/backupRestore",
+      "textSnapshot": "备份配置还原配置恢复出厂设置\n说明：\n\n采集发布配置：分组、协议采集、协议发布、事件订阅相关配置\n\n系统基础配置：基础配置(不含网络配置)、平台配置\n\n备份内容：\n采集发布配置\n系统基础配置\n备份位置：\n本地\n备注：\n备份\n备份记录：\n序号\t文件名称\t备份内容\t备注\t大小(KB)\t备份时间\t下载\n1\n\t\n20260226162035_conf_bak.zip\n\t\n采集发布配置, 系统基础配置\n\t\n\t\n192.3\n\t\n2026-02-26 16:20:36\n\t\n\n\n2\n\t\n20251110165819_conf_bak.zip\n\t\n采集发布配置, 系统基础配置\n\t\n\t\n113\n\t\n2025-11-10 16:58:19\n\t\n\n\n3\n\t\n20250930154718_conf_bak.zip\n\t\n采集发布配置, 系统基础配置\n\t\n\t\n75.2\n\t\n2025-09-30 15:47:18\n\t\n\n\n4\n\t\n20250929165649_conf_bak.zip\n\t\n采集发布配置, 系统基础配置\n\t\n\t\n75.1\n\t\n2025-09-29 16:56:49\n\t\n\n\n5\n\t\n20250929090846_conf_bak.zip\n\t\n采集发布配置, 系统基础配置\n\t\n\t\n57\n\t\n2025-09-29 09:08:46\n\t\n\n\n6\n\t\n20250929090748_conf_bak.zip\n\t\n采集发布配置, 系统基础配置\n\t\n\t\n57.1\n\t\n2025-09-29 09:07:48\n\t\n\n\n7\n\t\n20250929090741_conf_bak.zip\n\t\n采集发布配置\n\t\n\t\n39\n\t\n2025-09-29 09:07:41\n\t\n\n\n8\n\t\n20250918181725_conf_bak.zip\n\t\n采集发布配置\n\t\n\t\n39\n\t\n2025-09-18 18:17:25\n\t\n\n\n9\n\t\n20250918181534_conf_bak.zip\n\t\n采集发布配置\n\t\n\t\n74\n\t\n2025-09-18 18:15:34\n\t\n\n\n10\n\t\n20250918174138_conf_bak.zip\n\t\n采集发布配置, 系统基础配置\n\t\n\t\n74.4\n\t\n2025-09-18 17:41:38\n\t\n\n\n11\n\t\n20250806150359_conf_bak.zip\n\t\n采集发布配置, 系统基础配置\n\t\ntest\n\t\n10.3\n\t\n2025-08-06 15:03:59\n\t",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/backupRestore?ts=1793274448000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、系统状态、基础配置、设备配置、平台配置、设备控制、设备类型、备份还原、双机热备、访问控制、个人信息、修改密码、授权信息\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "设备管理→双机热备",
+      "url": "/scwg/#/hotStandby",
+      "textSnapshot": "系统状态\n当前角色:\n主机\n本机状态:\n正常\n对端状态:\n--\n基础配置\n启用热备：\n本机IP：\n设备1 IP：\n设备2 IP：\n设备1 优先级：\n优先级越大，则为主机\n设备2 优先级：\n优先级越大，则为主机\n心跳设置\n心跳间隔：\n单位：秒，大于30秒\n保存",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/hotStandby?ts=1793274449000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、系统状态、基础配置、设备配置、平台配置、设备控制、设备类型、备份还原、双机热备、访问控制、个人信息、修改密码、授权信息\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "设备管理→访问控制",
+      "url": "/scwg/#/accessControl",
+      "textSnapshot": "访问控制\n当前启用状态:\n是否开启:\n说明：开启时白名单和安全规则生效，禁用时配置不再生效\n是否重置:\n重置规则\n说明：重置规则将清空白名单和安全规则配置\n白名单IP管理安全规则\n添加可信IP\n序号\tIP地址/IP段\t类型\t描述\t创建时间\t更新时间\t\n暂无数据\n\t\t\t\t\t\t操作\n共 0 条\n1\n前往页\n配置工具访问控制\n允许所有\n说明：\n允许所有：将清除配置工具访问规则，允许所有IP访问\n增加规则后只有规则内的IP可以访问配置工具\n添加可信IP\n序号\tIP地址/IP段\t类型\t描述\t创建时间\t更新时间\t\n暂无数据\n\t\t\t\t\t\t操作\n前往页",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.136/scwg/#/accessControl?ts=1793274450000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、系统状态、基础配置、设备配置、平台配置、设备控制、设备类型、备份还原、双机热备、访问控制、个人信息、修改密码、授权信息\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "个人中心→个人信息",
+      "url": "/index/personalCenter",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、个人信息、消息中心、用户设置、用户反馈、在线用户、授权信息、修改密码、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "个人中心→消息中心",
+      "url": "/index/noticeCenter",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、个人信息、消息中心、用户设置、用户反馈、在线用户、授权信息、修改密码、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "个人中心→用户设置",
+      "url": "/index/settingsUsers",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、个人信息、消息中心、用户设置、用户反馈、在线用户、授权信息、修改密码、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "个人中心→用户反馈",
+      "url": "/index/userFeedback",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、个人信息、消息中心、用户设置、用户反馈、在线用户、授权信息、修改密码、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "个人中心→在线用户",
+      "url": "/index/showOnlineUser",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、个人信息、消息中心、用户设置、用户反馈、在线用户、授权信息、修改密码、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "个人中心→授权信息",
+      "url": "/index/licenseInfo",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、个人中心、个人信息、消息中心、用户设置、用户反馈、在线用户、授权信息、修改密码、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    }
+  ],
+  "IsEmpty": false
+}

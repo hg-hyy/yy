@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>SnapDim Probe</title>
+        <link rel="stylesheet" href="css/canvas.css" />
+        <script src="x6.min.js"></script>
+        <script src="dagre.min.js"></script>
+    </head>
+    <body>
+        <div id="container"></div>
+        <script>
+            // 探针环境没有 WPF 宿主，stub 掉宿主通信
+            window.postToHost = function () { };
+        </script>
+        <script src="js/1.graph.js"></script>
+        <script src="js/2.symboldef.js"></script>
+        <script src="js/3.graphdef.js"></script>
+        <script src="js/4.crosshair.js"></script>
+        <script src="js/5.interactions.js"></script>
+        <script src="js/6.junctions.js"></script>
+        <script src="js/7.bridge.js"></script>
+        <script src="js/8.Terminal.js"></script>
+        <script src="js/9.plc.js"></script>
+        <script src="js/10.placement.js"></script>
+        <script src="js/11.shortcuts.js"></script>
+        <script src="js/12.rightmenu.js"></script>
+        <script>
+            (function () {
+                const out = [];
+                let pass = 0, fail = 0;
+                function ok(name, cond, extra) {
+                    if (cond) { pass++; out.push("PASS  " + name + (extra ? "  [" + extra + "]" : "")); }
+                    else { fail++; out.push("FAIL  " + name + (extra ? "  [" + extra + "]" : "")); }
+                }
+                function nextFrame() { return new Promise(r => requestAnimationFrame(() => r())); }
+                async function settle(frames) {
+                    for (let i = 0; i < (frames || 5); i++) await nextFrame();
+                }
+                // 点到多边形边界的最小距离（判断返回点是否落在真实边线上）
+                function distToPolyEdges(pt, pts) {
+                    let m = Infinity;
+                    for (let i = 0; i < pts.length; i++) {
+                        const a = pts[i], b = pts[(i + 1) % pts.length];
+                        m = Math.min(m, projectPointToLineSegment(pt.x, pt.y, a.x, a.y, b.x, b.y).dist);
+                    }
+                    return m;
+                }
+                function computedFill(view, selector) {
+                    const el = view && view.findOne ? view.findOne(selector) : null;
+                    if (!el) return "(missing)";
+                    return getComputedStyle(el).fill;
+                }
+
+                (async () => {
+                    try {
+                        // ── 场景搭建（与绘图工具同一套节点配置）──
+                        const rhombus = graph.addNode({
+                            shape: "polygon",
+                            x: 400, y: 100, width: 160, height: 120, zIndex: 5,
+                            attrs: { body: { refPoints: "0.5,0 1,0.5 0.5,1 0,0.5", fill: "transparent", stroke: "#38BDF8", strokeWidth: 1 } },
+                            data: { isGeometricPrimitive: true, primitiveType: "rhombus" }
+                        });
+                        const triangle = graph.addNode({
+                            shape: "polygon",
+                            x: 400, y: 300, width: 160, height: 120, zIndex: 5,
+                            attrs: { body: { refPoints: "0.5,0 1,1 0,1", fill: "rgba(250, 204, 21, 0.1)", stroke: "#FACC15", strokeWidth: 1 } },
+                            data: { isGeometricPrimitive: true, primitiveType: "triangle" }
+                        });
+                        const circle = graph.addNode({
+                            shape: "electrical-symbol",
+                            x: 100, y: 400, width: 80, height: 80, zIndex: 5,
+                            markup: [{ tagName: "circle", selector: "body" }, { tagName: "text", selector: "label" }],
+                            attrs: { body: { cx: 40, cy: 40, r: 40, fill: "rgba(245, 158, 11, 0.05)", stroke: "#F59E0B", strokeWidth: 1 } },
+                            data: { isGeometricPrimitive: true, primitiveType: "circle" }
+                        });
+                        const wire = graph.addEdge({
+                            source: { x: 100, y: 100 }, target: { x: 150, y: 300 },
+                            router: { name: "normal" }, connector: { name: "normal" },
+                            attrs: { line: { stroke: "#38BDF8", strokeWidth: 1, targetMarker: null } },
+                            data: { isGeometricPrimitive: true, primitiveType: "line" }
+                        });
+                        await settle(8);
+
+                        // ── A. 多边形几何解析 ──
+                        // （typeof 守卫：反向验证跑旧实现时优雅降级为 FAIL 而非整体中断）
+                        const geom = typeof getPolygonGeom === "function" ? getPolygonGeom(rhombus) : null;
+                        ok("菱形几何解析出4个顶点", !!geom && geom.pts.length === 4,
+                            geom ? JSON.stringify(geom.pts.map(p => [Math.round(p.x), Math.round(p.y)])) : "null");
+                        const tgeom = typeof getPolygonGeom === "function" ? getPolygonGeom(triangle) : null;
+                        ok("三角形几何解析出3个顶点", !!tgeom && tgeom.pts.length === 3,
+                            tgeom ? JSON.stringify(tgeom.pts.map(p => [Math.round(p.x), Math.round(p.y)])) : "null");
+
+                        // ── B. 菱形斜边捕捉 ──
+                        // 顶点 (480,100) (560,160) (480,220) (400,160)；右上斜边中点 (520,130)
+                        let s = getSnapPoint(graph.localToClient({ x: 520, y: 130 }));
+                        ok("菱形斜边中点捕捉", !!s && s.type === "node" && s.node === rhombus &&
+                            Math.abs(s.x - 520) < 0.5 && Math.abs(s.y - 130) < 0.5 && s.polyKind === "mid",
+                            s ? "(" + s.x + "," + s.y + ") kind=" + s.polyKind : "null");
+
+                        // 斜边沿线点 t=0.25: (500,115)
+                        s = getSnapPoint(graph.localToClient({ x: 500, y: 115 }));
+                        ok("菱形斜边沿线垂足捕捉", !!s && s.type === "node" && s.node === rhombus &&
+                            Math.abs(s.x - 500) < 0.5 && Math.abs(s.y - 115) < 0.5,
+                            s ? "(" + s.x + "," + s.y + ") kind=" + s.polyKind : "null");
+
+                        // 内部点 (450,170)：旧实现吸到外框 (400,170)（不在边线上），新实现吸到真实边线
+                        s = getSnapPoint(graph.localToClient({ x: 450, y: 170 }));
+                        const onBoundary = !!s && s.type === "node" && s.node === rhombus &&
+                            geom && distToPolyEdges(s, geom.pts) <= 0.5;
+                        ok("菱形内部兜底投影到真实边线", onBoundary,
+                            s ? "(" + s.x + "," + s.y + ") 边距=" + (geom ? distToPolyEdges(s, geom.pts).toFixed(2) : "?") : "null");
+
+                        // 顶点 → terminal 绑定（元件移动时标注跟随的基础）
+                        s = getSnapPoint(graph.localToClient({ x: 480, y: 100 }));
+                        const term = toTerminal(s);
+                        ok("菱形顶点捕捉可绑定 terminal", !!term && term.cell === rhombus.id &&
+                            term.anchor && term.anchor.name === "topLeft" &&
+                            Math.abs(term.anchor.args.dx - 80) < 0.5 && Math.abs(term.anchor.args.dy) < 0.5,
+                            term.anchor ? JSON.stringify(term.anchor.args) : JSON.stringify(term));
+
+                        // ── C. 三角形斜边捕捉 ──
+                        // 顶点 (480,300) (560,420) (400,420)；斜边(480,300)-(560,420) 中点 (520,360)
+                        s = getSnapPoint(graph.localToClient({ x: 520, y: 360 }));
+                        ok("三角形斜边中点捕捉", !!s && s.type === "node" && s.node === triangle &&
+                            Math.abs(s.x - 520) < 0.5 && Math.abs(s.y - 360) < 0.5 && s.polyKind === "mid",
+                            s ? "(" + s.x + "," + s.y + ") kind=" + s.polyKind : "null");
+                        // 斜边沿线 t=0.3: (504,336)
+                        s = getSnapPoint(graph.localToClient({ x: 504, y: 336 }));
+                        ok("三角形斜边沿线垂足捕捉", !!s && s.type === "node" && s.node === triangle &&
+                            Math.abs(s.x - 504) < 0.5 && Math.abs(s.y - 336) < 0.5,
+                            s ? "(" + s.x + "," + s.y + ") kind=" + s.polyKind : "null");
+
+                        // ── D. 回归：圆心 / 导线端点捕捉不受影响 ──
+                        s = getSnapPoint(graph.localToClient({ x: 140, y: 440 }));
+                        ok("回归:圆心捕捉", !!s && s.type === "node" && s.node === circle && s.circleKind === "center" &&
+                            Math.abs(s.x - 140) < 0.5 && Math.abs(s.y - 440) < 0.5,
+                            s ? "(" + s.x + "," + s.y + ") kind=" + s.circleKind : "null");
+                        s = getSnapPoint(graph.localToClient({ x: 100, y: 100 }));
+                        ok("回归:导线端点捕捉", !!s && s.type === "edgePoint" && s.ratio === 0 &&
+                            Math.abs(s.x - 100) < 0.5 && Math.abs(s.y - 100) < 0.5,
+                            s ? "(" + s.x + "," + s.y + ") ratio=" + s.ratio : "null");
+
+                        // ── E. 尺寸标注边黑色填充修复 ──
+                        // 拖动产生折点(≥3点)的标注边：wrapper/line 绝不能吃 SVG 默认黑色填充
+                        const dimCfg = createDimensionEdgeConfig({ x: 200, y: 100 }, { x: 200, y: 400 });
+                        const dim = graph.addEdge(dimCfg);
+                        dim.prop("vertices", [{ x: 200, y: 380 }, { x: 300, y: 380 }]);
+                        await settle(8);
+                        const dv = graph.findViewByCell(dim);
+                        const fillW = computedFill(dv, "wrapper");
+                        const fillL = computedFill(dv, "line");
+                        ok("标注边wrapper填充=none", fillW === "none", "fill=" + fillW);
+                        ok("标注边line填充=none", fillL === "none", "fill=" + fillL);
+                        ok("标注边extSource填充=none", computedFill(dv, "extSource") === "none", "fill=" + computedFill(dv, "extSource"));
+
+                        // 对照组：默认 markup 的普通导线（manhattan 多点路径）一直是 none
+                        // （默认 markup 的选择器名与自定义 markup 不同，直接扫全部 path）
+                        const ctrl = graph.addEdge({
+                            source: { x: 600, y: 480 }, target: { x: 700, y: 480 },
+                            vertices: [{ x: 650, y: 560 }],
+                            router: { name: "manhattan", args: { step: 10, padding: 15 } },
+                            connector: { name: "rounded", args: { radius: 4 } },
+                            attrs: { line: { stroke: "#94A3B8", strokeWidth: 1, targetMarker: null, sourceMarker: null } }
+                        });
+                        await settle(8);
+                        const cv = graph.findViewByCell(ctrl);
+                        const ctrlPaths = cv ? Array.from(cv.container.querySelectorAll("path")) : [];
+                        const ctrlFills = ctrlPaths.map(p => getComputedStyle(p).fill);
+                        ok("对照:普通导线多点路径fill=none", ctrlFills.length >= 2 && ctrlFills.every(f => f === "none"),
+                            "paths=" + ctrlFills.join(","));
+
+                        // ── F. 标注绑定菱形顶点后，移动多边形标注跟随 ──
+                        const s2 = getSnapPoint(graph.localToClient({ x: 480, y: 100 }));
+                        const term2 = toTerminal(s2);
+                        out.push("INFO term2=" + JSON.stringify(term2.anchor ? term2.anchor.args : term2) +
+                            " snap=(" + s2.x + "," + s2.y + ") pos=" + JSON.stringify(rhombus.getPosition()));
+                        const dim2 = graph.addEdge(createDimensionEdgeConfig(term2, { x: 480, y: 400 }));
+                        await settle(8);
+                        const ends0 = getPathEnds(graph.findViewByCell(dim2));
+                        out.push("INFO 移动前 path端a=(" + ends0.a.x.toFixed(2) + "," + ends0.a.y.toFixed(2) + ")");
+                        rhombus.setPosition(430, 100);
+                        await settle(8);
+                        await new Promise(r => setTimeout(r, 120));   // 等 scheduleDimRefresh 双 rAF 落盘
+                        const ends = getPathEnds(graph.findViewByCell(dim2));
+                        ok("标注端跟随多边形顶点移动", !!ends && Math.abs(ends.a.x - 510) < 1.5 && Math.abs(ends.a.y - 100) < 1.5,
+                            ends ? "a=(" + ends.a.x.toFixed(1) + "," + ends.a.y.toFixed(1) + ") 期望=(510,100)" : "null");
+
+                        window.__PROBE_DONE__ = true;
+                    } catch (err) {
+                        fail++;   // 探针本身异常（如缺少新函数）必须计为失败，防止假绿
+                        out.push("ERR " + (err && err.stack ? err.stack : String(err)));
+                    }
+                    out.push("RESULT  pass=" + pass + "  fail=" + fail);
+                    window.__PROBE_TEXT__ = out.join("\n");
+                    const pre = document.createElement("pre");
+                    pre.textContent = out.join("\n");
+                    document.body.appendChild(pre);
+                })();
+            })();
+        </script>
+    </body>
+</html>

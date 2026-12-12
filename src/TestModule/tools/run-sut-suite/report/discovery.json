@@ -1,0 +1,280 @@
+{
+  "target": "https://192.168.18.149/login",
+  "generatedAt": "2026-10-29 08:31:51",
+  "total": 9,
+  "passed": 9,
+  "failed": 0,
+  "notRun": 0,
+  "items": [
+    {
+      "id": "REC-01",
+      "name": "REC-01 系统概览-页面结构",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "导航到系统概览",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统概览\"}",
+          "expected": "进入系统概览",
+          "status": "Finish",
+          "actual": "导航至 https://192.168.18.149/login",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "扫描系统概览页面结构",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "拿到页面控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1532×928px — https://192.168.18.149/scwg/#/generalize?ts=1793233871000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "REC-02",
+      "name": "REC-02 数据查询-页面结构",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "导航到数据查询",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询\"}",
+          "expected": "进入数据查询",
+          "status": "Finish",
+          "actual": "导航至 https://192.168.18.149/login",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "扫描数据查询页面结构",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "拿到页面控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1532×928px — https://192.168.18.149/scwg/#/generalize?ts=1793233876000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "REC-03",
+      "name": "REC-03 采集配置-页面结构",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "导航到采集配置",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"采集配置\"}",
+          "expected": "进入采集配置",
+          "status": "Finish",
+          "actual": "导航至 https://192.168.18.149/login",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "扫描采集配置页面结构",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "拿到页面控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1532×928px — https://192.168.18.149/scwg/#/generalize?ts=1793233881000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "REC-04",
+      "name": "REC-04 发布配置-页面结构",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "导航到发布配置",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"发布配置\"}",
+          "expected": "进入发布配置",
+          "status": "Finish",
+          "actual": "导航至 https://192.168.18.149/login",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "扫描发布配置页面结构",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "拿到页面控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1532×928px — https://192.168.18.149/scwg/#/generalize?ts=1793233885000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "REC-05",
+      "name": "REC-05 报警管理-页面结构",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "导航到报警管理",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"报警管理\"}",
+          "expected": "进入报警管理",
+          "status": "Finish",
+          "actual": "导航至 https://192.168.18.149/login",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "扫描报警管理页面结构",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "拿到页面控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1532×928px — https://192.168.18.149/scwg/#/generalize?ts=1793233889000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "REC-06",
+      "name": "REC-06 日志管理-页面结构",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "导航到日志管理",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"日志管理\"}",
+          "expected": "进入日志管理",
+          "status": "Finish",
+          "actual": "导航至 https://192.168.18.149/login",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "扫描日志管理页面结构",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "拿到页面控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1532×928px — https://192.168.18.149/scwg/#/generalize?ts=1793233893000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "REC-07",
+      "name": "REC-07 设备管理-页面结构",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "导航到设备管理",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理\"}",
+          "expected": "进入设备管理",
+          "status": "Finish",
+          "actual": "导航至 https://192.168.18.149/login",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "扫描设备管理页面结构",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "拿到页面控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1532×928px — https://192.168.18.149/scwg/#/generalize?ts=1793233898000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "REC-08",
+      "name": "REC-08 系统管理-页面结构",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "导航到系统管理",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统管理\"}",
+          "expected": "进入系统管理",
+          "status": "Finish",
+          "actual": "导航至 https://192.168.18.149/login",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "扫描系统管理页面结构",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "拿到页面控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1532×928px — https://192.168.18.149/scwg/#/generalize?ts=1793233903000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "REC-09",
+      "name": "REC-09 个人中心-页面结构",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "导航到个人中心",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"个人中心\"}",
+          "expected": "进入个人中心",
+          "status": "Finish",
+          "actual": "导航至 https://192.168.18.149/login",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "扫描个人中心页面结构",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "拿到页面控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1532×928px — https://192.168.18.149/scwg/#/generalize?ts=1793233907000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    }
+  ]
+}

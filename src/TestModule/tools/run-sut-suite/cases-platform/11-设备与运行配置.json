@@ -1,0 +1,90 @@
+{
+  "module": "管控平台 · 设备管理与运行配置",
+  "cases": [
+    {
+      "id": "PM-10",
+      "name": "网关状态-上下位机双曲线",
+      "priority": "P0",
+      "covers": "§2.2 / §6.2：CPU、内存、磁盘使用率按『上位机 | 下位机』双值展示",
+      "steps": [
+        { "action": "切换页签：historyData", "tool": "quick_navigate", "args": { "menuName": "设备管理→网关状态" }, "expected": "进入网关状态" },
+        { "action": "断言含 CPU 使用率曲线", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "CPU使用率(%)" }, "expected": "提供 CPU 历史曲线" },
+        { "action": "断言含内存使用率曲线", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "内存使用率(%)" }, "expected": "提供内存历史曲线" },
+        { "action": "断言含磁盘使用率曲线", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "磁盘使用率(%)" }, "expected": "提供磁盘历史曲线" },
+        { "action": "断言区分上位机维度", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "上位机" }, "expected": "可算隔离板卡两侧负载差值" },
+        { "action": "断言区分下位机维度", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "下位机" }, "expected": "可算隔离板卡两侧负载差值" },
+        { "action": "断言含磁盘写入总量曲线", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "磁盘写入总量" }, "expected": "提供磁盘写入总量曲线" }
+      ]
+    },
+    {
+      "id": "PM-11",
+      "name": "网关状态-时间范围与快捷区间",
+      "priority": "P1",
+      "covers": "§2.2 历史曲线查询的时间范围与快捷区间",
+      "steps": [
+        { "action": "切换页签：historyData", "tool": "quick_navigate", "args": { "menuName": "设备管理→网关状态" }, "expected": "进入网关状态" },
+        { "action": "断言含时间范围", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "时间范围" }, "expected": "可按时间范围查询" },
+        { "action": "断言含间隔取数", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "间隔取数" }, "expected": "可设置取数间隔" },
+        { "action": "断言含最近1小时快捷区间", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "最近1小时" }, "expected": "提供快捷时间区间" }
+      ]
+    },
+    {
+      "id": "PM-12",
+      "name": "设备配置-网关台账与在线状态列",
+      "priority": "P0",
+      "covers": "§2.2 设备管理：接入网关台账（设备名称/类型/在线状态/创建时间/备注）",
+      "steps": [
+        { "action": "切换页签：deviceManage", "tool": "quick_navigate", "args": { "menuName": "设备管理→设备配置" }, "expected": "进入设备配置" },
+        { "action": "断言含设备名称列", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "设备名称" }, "expected": "展示设备名称" },
+        { "action": "断言含设备类型列", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "设备类型" }, "expected": "展示设备类型" },
+        { "action": "断言含在线状态列", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "在线状态" }, "expected": "展示在线状态" },
+        { "action": "断言含备注列", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "备注" }, "expected": "展示网关配置说明" },
+        { "action": "断言可新增设备", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "新增" }, "expected": "支持新增网关" }
+      ]
+    },
+    {
+      "id": "PM-13",
+      "name": "设备配置-在线状态是否已回填（取证）",
+      "priority": "P0",
+      "covers": "§2.2 在线指示灯：设备配置页在线状态列应有值",
+      "steps": [
+        { "action": "切换页签：deviceManage", "tool": "quick_navigate", "args": { "menuName": "设备管理→设备配置" }, "expected": "进入设备配置" },
+        { "action": "读取设备配置页正文取证", "tool": "get_text", "args": { "selector": "body" }, "expected": "取证在线状态列是否有值" }
+      ]
+    },
+    {
+      "id": "PM-14",
+      "name": "设备类型-产品类型维护",
+      "priority": "P1",
+      "covers": "设备类型维护",
+      "steps": [
+        { "action": "切换页签：productManage", "tool": "quick_navigate", "args": { "menuName": "设备管理→设备类型" }, "expected": "进入设备类型" },
+        { "action": "读取设备类型页正文取证", "tool": "get_text", "args": { "selector": "body" }, "expected": "取证设备类型列表" }
+      ]
+    },
+    {
+      "id": "PM-15",
+      "name": "采集发布历史-采集/发布正常异常计数",
+      "priority": "P0",
+      "covers": "§6.1/§6.2：采集与发布的正常/异常个数（一致性与压力口径）",
+      "steps": [
+        { "action": "切换页签：cjState", "tool": "quick_navigate", "args": { "menuName": "设备管理→采集发布历史" }, "expected": "进入采集发布历史" },
+        { "action": "断言含 UA 采集计数", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "UA采集（个）" }, "expected": "提供 UA 采集点数统计" },
+        { "action": "断言含采集正常异常个数", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "正常个数" }, "expected": "区分正常/异常采集点数" },
+        { "action": "断言含发布正常异常个数", "tool": "assert", "args": { "selector": "body", "type": "text", "expected": "发布正常状态个数" }, "expected": "区分正常/异常发布状态数" }
+      ]
+    },
+    {
+      "id": "PM-16",
+      "name": "运行配置-查询设置与点位设置",
+      "priority": "P1",
+      "covers": "运行配置：查询设置 / 点位设置",
+      "steps": [
+        { "action": "切换页签：querySetting", "tool": "quick_navigate", "args": { "menuName": "运行配置→查询设置" }, "expected": "进入查询设置" },
+        { "action": "读取查询设置页正文取证", "tool": "get_text", "args": { "selector": "body" }, "expected": "取证查询设置内容" },
+        { "action": "切换页签：pointSetting", "tool": "quick_navigate", "args": { "menuName": "运行配置→点位设置" }, "expected": "进入点位设置" },
+        { "action": "读取点位设置页正文取证", "tool": "get_text", "args": { "selector": "body" }, "expected": "取证点位设置内容" }
+      ]
+    }
+  ]
+}

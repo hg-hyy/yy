@@ -1,0 +1,220 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="clr-namespace:Shared.Helpers"
+    xmlns:models="clr-namespace:Core.Models;assembly=Core"
+    xmlns:prism="http://prismlibrary.com/">
+
+    <!--  数据模板  -->
+    <HierarchicalDataTemplate DataType="{x:Type models:LocalFolderNode}" ItemsSource="{Binding Children}">
+        <Grid MinWidth="0" Margin="0,1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" MinWidth="0" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock
+                x:Name="TextIcon"
+                Grid.Column="0"
+                Width="20"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                FontFamily="{StaticResource Codicon}"
+                FontSize="14"
+                Foreground="{Binding IconColor}"
+                Text="{Binding Icon}" />
+
+            <TextBlock
+                x:Name="TextNode"
+                Grid.Column="1"
+                MinWidth="0"
+                Margin="5,0,5,0"
+                VerticalAlignment="Center"
+                FontSize="13"
+                Foreground="#D4D4D4"
+                Text="{Binding Name}"
+                TextTrimming="CharacterEllipsis"
+                ToolTip="{Binding Name}" />
+
+
+        </Grid>
+        <HierarchicalDataTemplate.Triggers>
+            <DataTrigger Binding="{Binding ItemType}" Value="Folder">
+                <Setter TargetName="TextNode" Property="Foreground" Value="#dcdcdc" />
+            </DataTrigger>
+        </HierarchicalDataTemplate.Triggers>
+    </HierarchicalDataTemplate>
+
+    <!--  TreeViewItem 样式  -->
+    <Style x:Key="LocalTreeViewStyle" TargetType="TreeViewItem">
+        <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+        <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TreeViewItem">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
+                        <Border
+                            x:Name="Bd"
+                            Padding="0,2"
+                            Background="Transparent"
+                            SnapsToDevicePixels="true">
+                            <Border.Resources>
+                                <!--  ✅ 修复2：关键！向上查找到 UserControl 的 DataContext  -->
+                                <helpers:BindingProxy x:Key="VMProxy" Data="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            </Border.Resources>
+                            <Border.ContextMenu>
+                                <ContextMenu
+                                    Background="#25254D"
+                                    BorderBrush="#4B4B8B"
+                                    Foreground="white">
+                                    <!--  新建文件夹菜单  -->
+
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.CreateFolderCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="新建文件夹 (Create)"
+                                        Style="{StaticResource VSCodeMenuItem}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEA80;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+
+                                    <Separator />
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.RefreshFolderIndexCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="同步索引 (Rsync)"
+                                        Style="{StaticResource VSCodeMenuItem}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEA77;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+
+                                    <Separator />
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.OpenShareDialogCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="共享文件(Share...)"
+                                        Style="{StaticResource VSCodeMenuItem}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEc25;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <Separator />
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.OpenUploadDialogCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="添加文件(Add...)"
+                                        Style="{StaticResource VSCodeMenuItem}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEA7f;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+
+                                    <Separator />
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.RenameCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="重命名"
+                                        Style="{StaticResource VSCodeMenuItem}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEae0;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <Separator />
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.GeneralDeleteCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Foreground="OrangeRed"
+                                        Header="删除文件夹 (Delete)"
+                                        Style="{StaticResource VSCodeMenuItem}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xea81;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                </ContextMenu>
+                            </Border.ContextMenu>
+
+                            <Grid Margin="5,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ToggleButton
+                                    x:Name="Expander"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    ClickMode="Press"
+                                    IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ToggleButton.Template>
+                                        <ControlTemplate TargetType="ToggleButton">
+                                            <TextBlock
+                                                x:Name="Arrow"
+                                                VerticalAlignment="Center"
+                                                FontFamily="{StaticResource Codicon}"
+                                                FontSize="12"
+                                                Foreground="#888"
+                                                Text="&#xEab6;" />
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsChecked" Value="True">
+                                                    <Setter TargetName="Arrow" Property="Text" Value="&#xEab4;" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </ToggleButton.Template>
+                                </ToggleButton>
+                                <ContentPresenter
+                                    x:Name="PART_Header"
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    ContentSource="Header" />
+                            </Grid>
+                        </Border>
+                        <ItemsPresenter
+                            x:Name="ItemsHost"
+                            Grid.Row="1"
+                            Margin="12,0,0,0"
+                            Visibility="Collapsed" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="ItemsHost" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="HasItems" Value="False">
+                            <Setter TargetName="Expander" Property="Visibility" Value="Hidden" />
+                        </Trigger>
+
+                        <!--  ✅ 修复4：改用 DataTrigger 绑定 IsMultiSelected，不再依赖 TreeView 内置的 IsSelected  -->
+                        <DataTrigger Binding="{Binding IsMultiSelected}" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#6126a5" />
+                        </DataTrigger>
+
+                        <!--  保留 IsSelected 触发器以防万一单选场景  -->
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#6126a5" />
+                        </Trigger>
+                        <Trigger SourceName="Bd" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#4a1e8a" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

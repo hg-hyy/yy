@@ -1,0 +1,232 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	  <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+	  <NoWarn>
+		  MAAI001;MEAI001;
+		  CS8600;CS8601;CS8602;CS8603;CS8604;
+		  CS8618;CS8619;CS8622;CS8625;CS8629;
+		  CS0219;CS0414;CS0108;CS8765;CS8766;
+		  CS4014;CS8620;CS8073;CS8714;NU1903
+	  </NoWarn>
+  </PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="CommunityToolkit.VectorData.InMemory" Version="1.0.1" />
+		<PackageReference Include="CommunityToolkit.VectorData.SqliteVec" Version="1.0.3-preview" />
+		<PackageReference Include="Microsoft.Build.Tasks.Git" Version="10.0.401">
+		  <PrivateAssets>all</PrivateAssets>
+		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Microsoft.Playwright" Version="1.65.0" />
+		<PackageReference Include="Microsoft.CodeAnalysis.CSharp.Scripting" Version="4.14.0" />
+		<!-- ★ 2026-11-29（运行时对齐）：Workflows / Generators / OpenAI / Abstractions / A2A / Shell
+		     全部锁到 1.28 批次。旧组合是 OpenAI 1.28 + Workflows 1.15 + Shell 1.11-preview，
+		     靠"碰巧没调到差异方法"才没炸——scribe 记录过同类事故：编译通过但运行时 MissingMethodException。
+		     A2A / Shell 在 1.28 只有 preview，这里**明确接受并锁死 261106.1**：项目本来就在用这两个包的
+		     preview，同批次反而消除了跨版本落差。回退方式＝把下面四行改回旧值（门禁 verify-provider-lockstep 会指出不一致）。 -->
+		<PackageReference Include="Microsoft.Agents.AI.Tools.Shell" Version="1.28.0-preview.261106.1" />
+		<PackageReference Include="Microsoft.Agents.AI.Workflows" Version="1.28.0" />
+		<PackageReference Include="Microsoft.Agents.AI.Workflows.Generators" Version="1.28.0">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<!-- ★ 2026-11-29：移除显式 Microsoft.Extensions.DependencyInjection 10.0.10。
+		     .NET 10 已自动提供该包（还原时给出 NU1510），显式引用只会在升级时制造一个假依赖。 -->
+		<!-- ★ 2026-12-01：纯托管 Opus 解码（浏览器 MediaRecorder 的 webm/ogg 默认就是 Opus）。
+		     用它把 webm/ogg 解成 PCM 再包 wav —— MEAI 的 input_audio 只认 wav/mp3，
+		     其余音频 mime 在 SDK 里被**静默删除**。没有任何原生依赖（Concentus 是纯 C#）。 -->
+		<PackageReference Include="Concentus" Version="2.2.2" />
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+		<PackageReference Include="Microsoft.Agents.AI.OpenAI" Version="1.28.0" />
+		<!-- A2A（Agent2Agent）：锁到与 Workflows 同批次 1.28.0-preview.261106.1（依赖 A2A SDK preview） -->
+		<PackageReference Include="Microsoft.Agents.AI.A2A" Version="1.28.0-preview.261106.1" />
+		<PackageReference Include="ModelContextProtocol" Version="2.4.0" />
+		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" />
+		<PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.10" />
+	  <!-- RAG 索引需要直接抽 docx/pdf 文本（与 Tools 的 DocumentService 同款依赖） -->
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.1.1" />
+    <PackageReference Include="PdfPig" Version="0.1.15" />
+    <PackageReference Include="System.Drawing.Common" Version="8.0.0" />
+    <!-- ★ 2026-12-01 A2A gRPC 绑定：A2A SDK 自身**不带 gRPC 传输**（纯 JSON/HTTP，proto 形状只是
+         序列化模型），所以服务端要自己编译 proto + 挂 Grpc.AspNetCore。 -->
+    <PackageReference Include="Grpc.AspNetCore" Version="2.84.0" />
+    <PackageReference Include="Grpc.Tools" Version="2.84.0" PrivateAssets="All" />
+    <PackageReference Include="A2A.Grpc" Version="1.0.0-preview4" />
+    <!-- 服务端改用官方 A2AServer 管线（JSON-RPC + gRPC 共用 IA2ARequestHandler） -->
+    <!-- ★ 2026-12-01 AG-UI 迁官方 SDK：事件形状/可选字段/序列化交给 AGUI.Abstractions，
+         不再手拼匿名对象（手拼的坑：optional 字段写成 null 会被官方客户端 zod 判类型错误）。 -->
+    <PackageReference Include="AGUI.Abstractions" Version="1.0.0" />
+    <PackageReference Include="A2A.AspNetCore" Version="1.0.0-preview4" />
+    <PackageReference Include="A2A.Grpc.AspNetCore" Version="1.0.0-preview4" />
+    <!-- A2A 任务持久化：官方 ITaskStore 的 SQLite 实现（与 chat_history.db 同一套驱动） -->
+    <!-- 版本跟 SoSModule 钉的 Microsoft.Data.Sqlite.Core 对齐：显式钉高版本会触发 NU1605 降级错误 -->
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.10" />
+  </ItemGroup>
+
+  <!-- ★ 2026-12-01：不再自编译 proto。服务端改用官方 A2AServer 管线
+       （A2A.AspNetCore + A2A.Grpc.AspNetCore），proto 由 A2A.Grpc 包提供，
+       我们只需实现 IAgentHandler（见 Grpc/TestStudioA2AHandler.cs）。 -->
+
+  <ItemGroup>
+    <!-- 默认技能（随产品发布，EnsureDefaultSkills 播种到工作区 SkillTemplates）。
+         DefaultSkills/*.json          = JSON 动态技能（SkillModel）
+         DefaultSkills/<name>/SKILL.md = 文件型技能（AgentFileSkill，Microsoft.Agents.AI 约定） -->
+    <!-- ★ 2026-10-28 路径铁律：DefaultSkills 构建产物必须落在输出目录的
+         TestStudio/DefaultSkills（与 SkillService.EnsureDefaultSkills 读取路径一致）。
+         拷贝目标路径由 %(TargetPath) 决定（不是 %(Link)——Link 只影响 IDE 显示）。 -->
+    <None Include="Templates\DefaultSkills\**\*.*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>TestStudio\DefaultSkills\%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
+    </None>
+    <!-- ★ 2026-11-04 多 Agent 协同：子 Agent 定义发行库（与 DefaultSkills 同一条路径铁律：
+         必须落在 {输出目录}\TestStudio\DefaultAgents，因为 AgentPaths.ReleaseRoot 就认这里。
+         少拷一次 = 产品里一个子 Agent 都没有，而现象只是"主 Agent 说没得派"，很难往构建上想。 -->
+    <None Include="Templates\DefaultAgents\*.md">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>TestStudio\DefaultAgents\%(Filename)%(Extension)</TargetPath>
+    </None>
+    <!-- ★ 2026-12-02 评测用例随产品发布（控制台 /eval 要能直接跑）。
+         与 DefaultSkills / DefaultAgents 同一条路径铁律：落在 {输出目录}\TestStudio\eval\cases，
+         因为 EvalCasePaths.ReleaseDir 就认这里。少拷一次 = 产品里 /eval 说"没找到用例"，
+         而现象看起来像"功能没做"，很难往构建上想。 -->
+    <None Include="..\..\eval\cases\*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>TestStudio\eval\cases\%(Filename)%(Extension)</TargetPath>
+    </None>
+    <EmbeddedResource Include="Resources\Prompts\enhance.md"></EmbeddedResource>
+    <EmbeddedResource Include="Resources\Prompts\execution.md"></EmbeddedResource>
+    <EmbeddedResource Include="Resources\Prompts\generation.md"></EmbeddedResource>
+    <EmbeddedResource Include="Resources\Prompts\postrule.md"></EmbeddedResource>
+    <EmbeddedResource Include="Resources\Prompts\role.md"></EmbeddedResource>
+    <!-- ★ 2026-10-23：自控模式 SOP（对话面板模式切换用，GetPrompt("control")） -->
+    <EmbeddedResource Include="Resources\Prompts\control.md"></EmbeddedResource>
+    <EmbeddedResource Include="Resources\Prompts\chat.md"></EmbeddedResource>
+    <EmbeddedResource Include="Resources\Prompts\systemarch.md"></EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tools\Tools.csproj" />
+  </ItemGroup>
+
+  <!-- ★ 让 ChatModule/tools/verify-tool-approval 回归 harness 能直接 new AgentService(...)
+       （AgentService 的构造函数是 internal：产品不需要对外暴露，但审批链必须能被真跑一遍）
+       注意：本项目有【产品目录】Tools\（命名空间 Agent.Tools），所以**不能**加
+       Compile Remove="tools\**" —— Windows 上 glob 不区分大小写，会连产品代码一起删掉。
+       harness 工程放在 ChatModule/tools/ 下，由 ChatModule.csproj 自行排除。 -->
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>verify-tool-approval</_Parameter1>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>verify-multimodal</_Parameter1>
+    </AssemblyAttribute>
+    <!-- ★ 2026-10-29：单元测试要直接验证 TakeSteps（LLM steps 数组 → TestCaseStep，
+         含可选 frame 字段）。产品行为不变，只是把内部纯函数暴露给测试程序集。 -->
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>Test</_Parameter1>
+    </AssemblyAttribute>
+    <!-- ★ 2026-12-09：压缩结构校验重试的真跑 harness 要直接 new 装饰器 -->
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>verify-compaction-prompt</_Parameter1>
+    </AssemblyAttribute>
+    <!-- ★ 2026-11-18: 应用级 SOP 的门禁要直接跑真的 Parse/Select/Render（纯函数，不建 Provider）。 -->
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>verify-app-sop</_Parameter1>
+    </AssemblyAttribute>
+    <!-- ★ 2026-11-18: 窗口轮换的门禁要直接跑真的 TrimToBudget（界面函数，不是完整 Provider）。 -->
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>verify-context-notes</_Parameter1>
+    </AssemblyAttribute>
+    <!-- ★ 2026-11-29: 离线故障场景回归要直接跑 ChatHistorySchema.Migrate（坏库处置是内部实现）。 -->
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>verify-offline-evals</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <!-- ★ 2026-11-03 通用化：构建前把产品前端同步进"带 runtime 的技能"（消灭手工 cp 漂移）。
+       清单 = build\runtime-sync.json（一行一个 {skill, src, dest}），脚本 = build\sync-runtime.mjs。
+       原来只有电气一份 sync-frontend.mjs，MindFlow 的 runtime/MindFlow 每次手工拷、必漏。
+       ★ 2026-10-28 增量教训沿用：无条件起 node 进程约 1~2 秒/次，是 dotnet run 慢的一环，
+         故用 Inputs/Outputs + stamp，只有前端比 stamp 新才跑。 -->
+  <ItemGroup>
+    <_SkillRuntimeForSync Include="$(MSBuildProjectDirectory)\..\TestStudio\wwwroot\Electrical\**\*.*" />
+    <_SkillRuntimeForSync Include="$(MSBuildProjectDirectory)\..\TestStudio\wwwroot\MindFlow\**\*.*" />
+  </ItemGroup>
+
+  <!-- ★★★ 2026-11-30（P1，`优化.md` §4.3「会被静默吞掉的错误」）：三处修正。
+       ① 脚本 `build\sync-runtime.mjs` 之前**不在 Inputs 里** ⇒ 只改脚本、没改被监视资源时，
+          同步根本不跑（改完前端同步逻辑"没生效"，还以为自己改错了）。
+       ② `Touch stamp` 之前是**无条件**的 ⇒ node 同步失败也留成功标记，之后一直跳过同步，
+          "长期使用旧技能运行时"这件事在构建日志里一个字都没有。
+       ③ 保留 ContinueOnError（CI 无 node 时不应阻断构建），但失败时**不写 stamp** + 留一条警告，
+          下次构建自动重试。 -->
+  <Target Name="SyncSkillRuntimeToSkills" BeforeTargets="Build"
+          Inputs="@(_SkillRuntimeForSync);$(MSBuildProjectDirectory)\build\runtime-sync.json;$(MSBuildProjectDirectory)\build\sync-runtime.mjs"
+          Outputs="$(IntermediateOutputPath)sync-runtime.stamp">
+    <!-- 路径用小写 build\：Windows 不区分大小写能跑，但 Tools\ 与 tools\ 同目录会让文件落进 C# 源码夹 -->
+    <PropertyGroup>
+      <_SyncExitCode>0</_SyncExitCode>
+    </PropertyGroup>
+    <Exec Condition="Exists('$(MSBuildProjectDirectory)\build\sync-runtime.mjs')"
+          Command="node &quot;$(MSBuildProjectDirectory)\build\sync-runtime.mjs&quot;"
+          ContinueOnError="true">
+      <Output TaskParameter="ExitCode" PropertyName="_SyncExitCode" />
+    </Exec>
+    <Touch Files="$(IntermediateOutputPath)sync-runtime.stamp" AlwaysCreate="true"
+           Condition="'$(_SyncExitCode)' == '0'" />
+    <ItemGroup>
+      <FileWrites Include="$(IntermediateOutputPath)sync-runtime.stamp" />
+    </ItemGroup>
+    <Warning Condition="'$(_SyncExitCode)' != '0'"
+             Text="[技能运行时同步] sync-runtime.mjs 退出码 $(_SyncExitCode)：本次不写成功标记，下次构建会重试" />
+  </Target>
+
+  <!-- ★★★ 2026-11-18 应用级指令与 SOP：必须落在 $(TargetDir)\TestStudio\
+       · ProjectInstructions 只认 <bin>/TestStudio/AGENTS.md（全局，跨工作区生效）
+       · AppSopContextProvider 只认 <bin>/TestStudio/SOP.md
+       少拷一次的表现是"提示词整段不生效"，而现象只是"agent 不听话"，很难往构建上想。 -->
+  <Target Name="CopyAppInstructionsIntoTestStudioFolder" AfterTargets="Build">
+    <ItemGroup>
+      <_AppInstructionSrc Include="$(MSBuildProjectDirectory)\Resources\AGENTS.md" />
+      <_AppInstructionSrc Include="$(MSBuildProjectDirectory)\Resources\SOP.md" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_AppInstructionSrc)" DestinationFolder="$(TargetDir)TestStudio\" SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- ★ 2026-10-28 路径铁律：把 DefaultSkills 拷到 $(TargetDir)\TestStudio\DefaultSkills。
+       CopyToOutputDirectory 的 %(Link)/%(TargetPath) 实测均不改目标路径（仍落输出根 Templates），
+       故用显式 Copy 精确指定 DestinationFiles。 -->
+  <Target Name="CopyDefaultSkillsIntoTestStudioFolder" AfterTargets="Build">
+    <ItemGroup>
+      <_DefaultSkillSrc Include="$(MSBuildProjectDirectory)\Templates\DefaultSkills\**\*.*" />
+    </ItemGroup>
+    <Message Importance="high" Text="[DefaultSkills] 源文件数: @(_DefaultSkillSrc-&gt;Count())  目标: $(TargetDir)TestStudio\DefaultSkills\" />
+    <Copy SourceFiles="@(_DefaultSkillSrc)" DestinationFiles="@(_DefaultSkillSrc->'$(TargetDir)TestStudio\DefaultSkills\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
+
+	<!-- 2026-11-21：Agent 的 HTTP/SSE 宿主（AgentWebHost）需要 Kestrel -->
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+	</ItemGroup>
+  <ItemGroup>
+    <!-- 2026-12-06：Tools 不再引用 Shared，使用方改为直接引用 -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 2026-12-06：本项目的 ImplicitUsings 不含 IO/Http（历史配置），显式补齐 -->
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+  </ItemGroup>
+
+</Project>

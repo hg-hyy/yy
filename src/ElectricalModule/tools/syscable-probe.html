@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>SystemCable Probe</title>
+        <link rel="stylesheet" href="css/canvas.css" />
+        <script src="x6.min.js"></script>
+        <script src="dagre.min.js"></script>
+    </head>
+    <body>
+        <div id="container"></div>
+        <script src="js/1.graph.js"></script>
+        <script src="js/2.symboldef.js"></script>
+        <script src="js/3.graphdef.js"></script>
+        <script src="js/4.crosshair.js"></script>
+        <script src="js/5.interactions.js"></script>
+        <script src="js/6.junctions.js"></script>
+        <script src="js/7.bridge.js"></script>
+        <script src="js/8.Terminal.js"></script>
+        <script src="js/9.plc.js"></script>
+        <script src="js/10.placement.js"></script>
+        <script src="js/11.shortcuts.js"></script>
+        <script src="js/12.rightmenu.js"></script>
+        <script src="js/13.systemdef.js"></script>
+        <script>
+            // =====================================================================
+            // 系统图「电缆连接端口 / 格兰头 / 电缆标记 / 电缆定义方向 /
+            //        自动连电缆 / 符号库同步 / 放置弹窗」端到端探针
+            //   由 tools/verify-syscable-dom.mjs 用 CDP 驱动本机 Chrome 打开并取回结果。
+            // =====================================================================
+            (function () {
+                const out = [];
+                let pass = 0,
+                    fail = 0;
+                const ok = (n, c, x) => {
+                    if (c) {
+                        pass++;
+                        out.push("PASS  " + n + (x ? "   [" + x + "]" : ""));
+                    } else {
+                        fail++;
+                        out.push("FAIL  " + n + (x ? "   [" + x + "]" : ""));
+                    }
+                };
+                const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+                const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+                // ★ 统计 DOM 里"顺时针 90°"的变换矩阵条数。
+                //   X6 会把 attrs.transform="rotate(-90)" 归一化成 matrix(a,b,c,d,e,f)，
+                //   a≈0 且 b≈-1 即代表 90° 旋转；一个旋转标签只会在 text 上产生 1 条
+                //   （电缆定义已移除 body 底框，不再有"底框 + 文字"两条）。
+                const countRot90 = () => Array.from(document.querySelectorAll("#container svg *"))
+                    .map((el) => String(el.getAttribute("transform") || ""))
+                    .filter((s) => {
+                        const m = /matrix\(([^)]+)\)/.exec(s);
+                        if (!m) return false;
+                        const v = m[1].split(",").map(Number);
+                        return Math.abs(v[0]) < 1e-6 && Math.abs(v[1] + 1) < 1e-6;
+                    }).length;
+
+                // ★ X6 的标签重绘是异步/批量的，DOM 落地时间不确定；
+                //   断言前必须等"语义值连续 3 帧一致"再取值（本项目既定纪律）。
+                const waitStable = async (fn, tries = 25, gap = 40) => {
+                    let last = null, same = 0;
+                    for (let i = 0; i < tries; i++) {
+                        const v = fn();
+                        if (v === last) {
+                            same++;
+                            if (same >= 2) return v;
+                        } else {
+                            same = 0;
+                            last = v;
+                        }
+                        await sleep(gap);
+                    }
+                    return last;
+                };
+
+                async function run() {
+                    try {
+                        // 拦截宿主消息，便于断言 postToHost 发出的内容
+                        window.__hostMsgs = [];
+                        window.chrome = {
+                            webview: {
+                                postMessage: (s) => {
+                                    try { window.__hostMsgs.push(JSON.parse(s)); } catch (e) { }
+                                },
+                            },
+                        };
+
+                        // ---------- 1. 系统符号带可吸附的电缆端口 ----------
+                        const sysKeys = Object.keys(SYMBOL_DEFS).filter((k) => k.indexOf("Sys_") === 0);
+                        ok("系统符号库非空且含新增图元（>= 13 个）", sysKeys.length >= 13, "sys=" + sysKeys.length);
+
+                        const noPort = sysKeys.filter((k) => !(SYMBOL_DEFS[k] && SYMBOL_DEFS[k].ports && SYMBOL_DEFS[k].ports.length));
+                        ok("全部系统符号都带电缆连接端口（ports 非空）", noPort.length === 0,
+                            noPort.length ? "缺端口 " + noPort.join(",") : sysKeys.length + " 个符号");
+
+                        const hiddenOk = sysKeys.every((k) => SYMBOL_DEFS[k].hidePortLabels === true);
+                        ok("系统符号端口不显示端子号（hidePortLabels=true）", hiddenOk);
+
+                        // 用户新加的图元（自带声明端口）不能被默认 PLAN 覆盖掉
+                        const pumpDef = SYMBOL_DEFS.Sys_Pump_Booster;
+                        ok("新增系统符号自带端口被保留（Sys_Pump_Booster 顶部 cableIn）",
+                            !!pumpDef && pumpDef.ports.length === 1 && pumpDef.ports[0].g === "top" &&
+                                pumpDef.ports[0].ids[0] === "cableIn",
+                            pumpDef ? JSON.stringify(pumpDef.ports[0]) : "missing");
+
+                        const cabDef = SYMBOL_DEFS.Sys_Cabinet;
+                        const cabIds = [].concat.apply([], cabDef.ports.map((p) => p.ids));
+                        const cabSides = cabDef.ports.map((p) => p.g);
+                        const cabBottom = cabDef.ports.filter((p) => p.g === "bottom")[0];
+                        // Round 4：控制箱改成「底部一排 6 个电缆格兰头 + 左右各 1 个备用口」——
+                        // 系统图 7 根电缆各占一条独立车道，不再挤在同一个口上导致导线共线。
+                        // Round 8：追加第 9 个底口 C9（声光报警 HA1 单独走线）→ 底部一排 7 个口。
+                        ok("控制箱含多方向电缆口（底部一排 7 个格兰头 + 左右备用）",
+                            cabDef.ports.length === 3 && cabIds.length === 9 &&
+                                !!cabBottom && cabBottom.ids.length === 7 &&
+                                cabSides.indexOf("left") >= 0 && cabSides.indexOf("right") >= 0,
+                            "sides=" + cabSides.join("/") + " ids=" + cabIds.length +
+                                " bottom=" + (cabBottom ? cabBottom.ids.length : -1));
+
+                        // ---------- 2. buildPortsConfig 提供 sys_gland 组 ----------
+                        const cfg = buildPortsConfig(cabDef, "Sys_Cabinet");
+                        ok("buildPortsConfig 暴露 sys_gland 端口组（可见、无端子号）",
+                            !!(cfg.groups && cfg.groups.sys_gland && cfg.groups.sys_gland.attrs.circle.magnet === true &&
+                                cfg.groups.sys_gland.attrs.circle.fill === "transparent"));
+                        ok("系统符号自身端口走透明 aux_port 组（隐藏吸附点）",
+                            cfg.items.length > 0 && cfg.items.every((it) => it.group === "aux_port"));
+
+                        // ---------- 3. 放置控制箱 ----------
+                        window.setSheetKind("system");
+                        const cab = createComponentAt("Sys_Cabinet", 400, 300);
+                        ok("控制箱可在系统图上创建并带端口",
+                            !!cab && cab.getPorts().length >= 3, "ports=" + (cab ? cab.getPorts().length : -1));
+                        const basePortIds = cab.getPorts().map((p) => String(p.id));
+
+                        // ---------- 4. addGlandPortToCell ----------
+                        const g1 = window.addGlandPortToCell(cab.id, "bottom");
+                        ok("在控制箱下侧添加格兰头成功（id=G1）",
+                            g1 && g1.ok === true && g1.portId === "G1", JSON.stringify(g1));
+                        const gp1 = cab.getPort("G1");
+                        const W = cab.getSize().width, H = cab.getSize().height;
+                        ok("格兰头端口落在下边界、沿边居中、组=sys_gland",
+                            !!gp1 && gp1.group === "sys_gland" && gp1.args.y === H &&
+                                gp1.args.x === Math.round((W / 2) / 10) * 10,
+                            gp1 ? "args=" + JSON.stringify(gp1.args) : "missing");
+
+                        const g2 = window.addGlandPortToCell(cab.id, "right", 30);
+                        const gp2 = cab.getPort("G2");
+                        ok("在控制箱右侧 30 处添加格兰头（id=G2, x=W）",
+                            g2 && g2.ok === true && g2.portId === "G2" && !!gp2 &&
+                                gp2.args.x === W && gp2.args.y === 30,
+                            gp2 ? "args=" + JSON.stringify(gp2.args) : "missing");
+
+                        ok("格兰头端口不显示端子号（text 为空）",
+                            cab.getPorts().filter((p) => p.group === "sys_gland")
+                                .every((p) => (p.attrs.text ? p.attrs.text.text : "") === ""));
+
+                        // ---------- 5. 格兰头随图纸 JSON 持久化 ----------
+                        const json = graph.toJSON();
+                        const cabJson = json.cells.find((c) => c.id === cab.id);
+                        const savedGlands = (cabJson.ports && cabJson.ports.items || []).filter((it) => it.group === "sys_gland");
+                        ok("格兰头端口写入 ports.items（随图纸保存）", savedGlands.length === 2,
+                            "saved=" + savedGlands.length);
+                        ok("格兰头端口组配置也随图纸保存",
+                            !!(cabJson.ports && cabJson.ports.groups && cabJson.ports.groups.sys_gland));
+
+                        // ---------- 6. 电缆连接：导线可吸附到系统符号端口 ----------
+                        const brk = createComponentAt("Breaker_1P", 700, 300);
+                        const brkPort = brk.getPorts()[0].id;
+                        const wireNum = (typeof nextWireNumber === "function") ? nextWireNumber() : "W001";
+                        const edge = graph.addEdge({
+                            source: { cell: cab.id, port: "C1" },
+                            target: { cell: brk.id, port: brkPort },
+                            attrs: { line: { stroke: "#38BDF8", strokeWidth: 1 } },
+                            data: { wireNumber: wireNum },
+                        });
+                        ok("导线可直接连到系统符号的端口（不落到元件体）",
+                            !!edge && edge.getSource().port === "C1" && edge.getSource().cell === cab.id,
+                            edge ? String(edge.getSource().port) : "no edge");
+
+                        // ---------- 7. 删除格兰头（连带干掉挂在它上面的导线） ----------
+                        const wire2 = graph.addEdge({
+                            source: { cell: cab.id, port: "G1" },
+                            target: { cell: brk.id, port: brkPort },
+                            attrs: { line: { stroke: "#38BDF8", strokeWidth: 1 } },
+                        });
+                        const beforeEdges = graph.getEdges().length;
+                        const rm = window.removeGlandPortFromCell(cab.id, "G1");
+                        ok("删除格兰头端口成功", rm && rm.ok === true && !cab.getPort("G1"), JSON.stringify(rm));
+                        ok("删除格兰头时同步清理挂在其上的导线",
+                            graph.getEdges().length === beforeEdges - 1 && graph.getCellById(wire2.id) === null);
+                        ok("删除只影响目标端口（G2 仍在）", !!cab.getPort("G2"));
+                        ok("系统符号自带的电缆口未被误删（C1 仍在）",
+                            basePortIds.indexOf("C1") >= 0 && !!cab.getPort("C1"));
+
+                        // ---------- 8. 放置端口模式归一化 ----------
+                        window.__hostMsgs.length = 0;
+                        const m1 = window.setGlandPlacementMode("auto");
+                        const modeMsgOn = window.__hostMsgs.filter((m) => m.type === "glandModeChanged").pop();
+                        const m2 = window.setGlandPlacementMode("left");
+                        const m3 = window.setGlandPlacementMode("乱写");
+                        const m4 = window.setGlandPlacementMode(null);
+                        const modeMsgOff = window.__hostMsgs.filter((m) => m.type === "glandModeChanged").pop();
+                        ok("setGlandPlacementMode 归一化（auto / left / 非法→auto / null→退出）",
+                            m1 === "auto" && m2 === "left" && m3 === "auto" && m4 === null && window._pendingGlandSide === null,
+                            [m1, m2, m3, String(m4)].join(","));
+                        ok("放置端口模式开关状态回传宿主（glandModeChanged on/off）",
+                            !!modeMsgOn && modeMsgOn.active === true && !!modeMsgOff && modeMsgOff.active === false,
+                            JSON.stringify([modeMsgOn, modeMsgOff]));
+
+                        // ---------- 9. 放置端口只允许落在系统符号上 ----------
+                        window.setGlandPlacementMode("auto");
+                        // 用一个"电气符号"节点触发放置：应被拒绝
+                        const nonSysBefore = brk.getPorts().length;
+                        graph.trigger("node:click", { node: brk, e: { clientX: 0, clientY: 0 } });
+                        const rejected = brk.getPorts().length === nonSysBefore;
+                        ok("放置端口在非系统符号上被拒绝（不新增端口）", rejected);
+                        window.setGlandPlacementMode(null);
+
+                        // ---------- 10. 电缆标记快速放置 ----------
+                        ok("内置常用电缆型号 == 3x2.5mm² / 2x1.5mm² / 5x2.5mm²",
+                            eq(window.CABLE_MARKER_SPECS, ["3x2.5mm²", "2x1.5mm²", "5x2.5mm²"]),
+                            JSON.stringify(window.CABLE_MARKER_SPECS));
+
+                        const cm = window.placeCableMarker("5x2.5mm²", "-W7");
+                        const cmNode = cm && cm.ok ? graph.getCellById(cm.nodeId) : null;
+                        ok("快速放置电缆标记（含指定型号）",
+                            !!cmNode && cmNode.getData().symbolType === "Cable_Marker" &&
+                                cmNode.getAttrByPath("spec/text") === "5x2.5mm²" &&
+                                cmNode.getAttrByPath("label/text") === "-W7",
+                            cmNode ? String(cmNode.getAttrByPath("spec/text")) : "no node");
+
+                        // ---------- 11. 通用符号跨图纸可用 ----------
+                        const allow = (t, k) => window.__isSymbolAllowedOnSheet(t, k);
+                        ok("系统图上允许放电缆标记 / 文本 / 图框（通用符号）",
+                            allow("Cable_Marker", "system") === true &&
+                            allow("TextNote", "system") === true &&
+                            allow("A3_Landscape", "system") === true);
+                        ok("系统图仍拒绝图形符号（强限定不变）",
+                            allow("Graph_Breaker_1P", "system") === false &&
+                            allow("Panel_Backplate", "system") === false);
+
+                        // ---------- 12. 悬空端子审计排除系统符号 ----------
+                        window.getDanglingPortsReport();
+                        const rep = (window.__hostMsgs.filter((m) => m.type === "danglingReport").pop() || { report: [] }).report;
+                        const touchedSys = rep.filter((r) => String(r.symbolType || "").indexOf("Sys_") === 0);
+                        ok("悬空端子审计不把系统符号的电缆口算作悬空端子",
+                            touchedSys.length === 0, "sys 悬空=" + touchedSys.length);
+
+                        // ---------- 13. 放置元件后的属性弹窗通知 ----------
+                        window.setSheetKind("schematic");
+                        window.__hostMsgs.length = 0;
+                        // 模拟一次单击放置（走 container click 通道）
+                        window._pendingComponentType = "Breaker_1P";
+                        window._ghostCell = null;
+                        const cont = document.getElementById("container");
+                        cont.dispatchEvent(new MouseEvent("click", {
+                            clientX: 500, clientY: 400, button: 0, bubbles: true, cancelable: true,
+                        }));
+                        const placedMsg = window.__hostMsgs.filter((m) => m.type === "componentPlaced").pop();
+                        ok("单击放置元件后向宿主发出 componentPlaced（用于弹出属性对话框）",
+                            !!placedMsg && !!placedMsg.id && placedMsg.symbolType === "Breaker_1P",
+                            placedMsg ? placedMsg.symbolType : "none");
+
+                        // ---------- 14. 电缆定义方向：默认跟随导线走向 ----------
+                        window.setSheetKind("system");
+                        const mkPair = (x1, y1, x2, y2) => {
+                            const a = createComponentAt("Breaker_1P", x1, y1);
+                            const b = createComponentAt("Breaker_1P", x2, y2);
+                            return graph.addEdge({
+                                source: { cell: a.id, port: a.getPorts()[0].id },
+                                target: { cell: b.id, port: b.getPorts()[0].id },
+                                attrs: { line: { stroke: "#38BDF8", strokeWidth: 1 } },
+                            });
+                        };
+                        const hEdge = mkPair(900, 200, 1200, 200);
+                        const vEdge = mkPair(1500, 200, 1500, 500);
+                        ok("水平导线走向判定 = h、默认电缆定义朝向 = 线上方(h-above)",
+                            window.cableWireAxisOf(hEdge) === "h" && window.defaultCableRotFor(hEdge) === "h-above",
+                            window.cableWireAxisOf(hEdge) + "/" + window.defaultCableRotFor(hEdge));
+                        ok("垂直导线走向判定 = v、默认电缆定义朝向 = 线右侧(v-right)",
+                            window.cableWireAxisOf(vEdge) === "v" && window.defaultCableRotFor(vEdge) === "v-right",
+                            window.cableWireAxisOf(vEdge) + "/" + window.defaultCableRotFor(vEdge));
+
+                        const r1 = window.setEdgeCableSpec(hEdge.id, "W9", "5*10mm²", "AC380V");
+                        ok("应用电缆定义后朝向默认跟随导线（h-above）并入 data",
+                            r1.ok === true && r1.rot === "h-above" && (hEdge.getData() || {}).cableLabelRot === "h-above",
+                            JSON.stringify(r1));
+                        const hl = hEdge.getLabels()[0];
+                        ok("水平电缆定义标签：偏置在线上方(y=-9) 且不旋转",
+                            !!hl && hl.position.offset.y === -9 && hl.position.offset.x === 0 && !hl.attrs.label.transform,
+                            hl ? JSON.stringify(hl.position.offset) : "no label");
+                        ok("电缆定义文本组合为「W9: 5*10mm² (AC380V)」",
+                            !!hl && hl.attrs.label.text === "W9: 5*10mm² (AC380V)",
+                            hl ? hl.attrs.label.text : "no label");
+
+                        window.setEdgeCableSpec(vEdge.id, "W10", "2*1.5mm²", "");
+                        const vl = vEdge.getLabels()[0];
+                        ok("垂直电缆定义标签：偏置在线右侧(x=10) 且文字旋转 -90°（方向与导线一致）",
+                            !!vl && vl.position.offset.x === 10 && vl.position.offset.y === 0 &&
+                                vl.attrs.label.transform === "rotate(-90)",
+                            vl ? JSON.stringify({ o: vl.position.offset, t: vl.attrs.label.transform }) : "no label");
+                        // ★ 需求：移除电缆定义的边框 → 不得再有 body 底框。
+                        //   但也不能变成"纯文字"：X6 会给导线标签的文字设 pointer-events:none，
+                        //   一旦没有底框，整块电缆定义就变成击穿区（点不中 / 拖不动 / Tab 没反应）。
+                        //   所以现在的契约是「透明命中矩形 + 文字」：没有可见边框，但保留命中区域。
+                        ok("电缆定义标签已无 body 底框（无可见边框）",
+                            !!vl && !(vl.attrs && vl.attrs.body) &&
+                                Array.isArray(vl.markup) && vl.markup.length === 2 &&
+                                vl.markup[0].tagName === "rect" && vl.markup[1].tagName === "text",
+                            vl ? JSON.stringify({ attrs: Object.keys(vl.attrs || {}), markup: vl.markup }) : "no label");
+                        ok("电缆定义标签的命中矩形不可见且显式开启命中",
+                            !!vl && !!vl.attrs.hit &&
+                                String(vl.attrs.hit.fill).toLowerCase() === "transparent" &&
+                                String(vl.attrs.hit.stroke).toLowerCase() === "none" &&
+                                vl.attrs.hit.pointerEvents === "all",
+                            vl && vl.attrs.hit ? JSON.stringify(vl.attrs.hit) : "no hit");
+
+                        // ---------- 15. Tab 旋转电缆定义（4 态循环） ----------
+                        const seen = [];
+                        for (let i = 0; i < 4; i++) seen.push(window.rotateCableDefinition(hEdge.id).rot);
+                        ok("Tab 旋转电缆定义按 4 态循环并回到原点",
+                            eq(seen, ["v-right", "h-below", "v-left", "h-above"]), JSON.stringify(seen));
+
+                        window.rotateCableDefinition(hEdge.id);
+                        const rotLbl = hEdge.getLabels()[0];
+                        ok("旋转到垂直态后标签真的带 rotate(-90) 且换到线右侧",
+                            (hEdge.getData() || {}).cableLabelRot === "v-right" &&
+                                rotLbl.attrs.label.transform === "rotate(-90)" && rotLbl.position.offset.x === 10,
+                            JSON.stringify({ rot: (hEdge.getData() || {}).cableLabelRot, t: rotLbl.attrs.label.transform }));
+
+                        ok("rotateCableDefinition 支持反向(delta=-1)轮转",
+                            window.rotateCableDefinition(hEdge.id, -1).rot === "h-above");
+
+                        // ★ 旋转必须是真的落到 DOM（不能只是内存属性好看），且双向可控：
+                        //   去掉边框后，一个旋转标签只在 text 上产生 1 条 -90° 矩阵。
+                        //   场景里此刻只有 vEdge 是垂直态 → 1 条；
+                        //   再把 hEdge 改成垂直态 → 2 条；改回水平态 → 又回到 1 条。
+                        //
+                        //   ★ 采样纪律：标签重绘是定时批处理的（实测 150~300ms），
+                        //     waitStable 会在"还没重绘"的 0 上连续 3 帧一致就提前收敛 →
+                        //     假的 rot=0。必须"等目标状态出现"再断言。
+                        const waitCount = async (pred, tries = 40, gap = 60) => {
+                            for (let i = 0; i < tries; i++) {
+                                const n = countRot90();
+                                if (pred(n)) return n;
+                                await sleep(gap);
+                            }
+                            return countRot90();
+                        };
+                        const rotOnlyV = await waitCount((n) => n >= 1);
+                        ok("垂直电缆定义的旋转真的落到 DOM（v-right → 1 条 -90° 矩阵）",
+                            rotOnlyV === 1, "rot=" + rotOnlyV);
+
+                        window.setCableDefinitionRot(hEdge.id, "v-left");
+                        const rotBoth = await waitCount((n) => n >= 2);
+                        window.setCableDefinitionRot(hEdge.id, "h-above");
+                        const rotBack = await waitCount((n) => n <= rotOnlyV);
+                        ok("电缆定义朝向双向驱动真实 DOM（+1 条垂直标签 = +1 条矩阵，改回水平再减回去）",
+                            rotBoth === rotOnlyV + 1 && rotBack === rotOnlyV,
+                            rotOnlyV + " → " + rotBoth + " → " + rotBack);
+
+                        ok("setCableDefinitionRot 非法朝向被拒绝",
+                            window.setCableDefinitionRot(hEdge.id, "nope").ok === false);
+                        ok("setCableDefinitionRot 指定『垂直·线左侧』生效",
+                            window.setCableDefinitionRot(hEdge.id, "v-left").ok === true &&
+                                (hEdge.getData() || {}).cableLabelRot === "v-left");
+
+                        // ---------- 16. 已有手动朝向不会被后续改规格重置 ----------
+                        window.setEdgeCableSpec(hEdge.id, "W9", "3*2.5mm²", "照明");
+                        ok("再次改规格时保留用户已选的电缆定义朝向（v-left）",
+                            (hEdge.getData() || {}).cableLabelRot === "v-left" &&
+                                hEdge.getLabels()[0].attrs.label.text === "W9: 3*2.5mm² (照明)");
+
+                        // ---------- 17. 选中设备 → 选中控制箱 → 自动连电缆 ----------
+                        const devA = createComponentAt("Sys_Pump_Booster", 200, 700);
+                        const cab2 = createComponentAt("Sys_Cabinet", 700, 700);
+                        window.clearPendingCableFrom();
+                        window.__hostMsgs.length = 0;
+                        graph.trigger("node:click", { node: devA, e: { clientX: 0, clientY: 0 } });
+                        const armedMsg = window.__hostMsgs.filter((m) => m.type === "statusNotice").pop();
+                        ok("单击系统设备后进入待连接状态并提示",
+                            !!window._pendingCableFrom && window._pendingCableFrom.id === devA.id &&
+                                !!armedMsg && /起点/.test(armedMsg.message || ""),
+                            armedMsg ? armedMsg.message : "no msg");
+
+                        const beforeCount = graph.getEdges().length;
+                        graph.trigger("node:click", { node: cab2, e: { clientX: 0, clientY: 0 } });
+                        const added = graph.getEdges().length - beforeCount;
+                        const cableEdges = graph.getEdges().filter((e) => (e.getData() || {}).isIndustrialCable);
+                        const madeCable = cableEdges[cableEdges.length - 1];
+                        ok("再单击控制箱 → 自动生成一根电缆导线", added === 1 && !!madeCable, "added=" + added);
+                        ok("自动生成的电缆已套用电缆定义（含朝向与标签）",
+                            !!madeCable && !!madeCable.getData().cableLabelRot &&
+                                madeCable.getLabels().length > 0,
+                            madeCable ? JSON.stringify(madeCable.getData().cableLabelRot) : "none");
+                        ok("自动生成的电缆两端分别接在设备与控制箱上",
+                            !!madeCable && (() => {
+                                const s = madeCable.getSource(), t = madeCable.getTarget();
+                                return (s.cell === devA.id && t.cell === cab2.id) || (s.cell === cab2.id && t.cell === devA.id);
+                            })());
+                        ok("自动连电缆后待连接状态被清除", window._pendingCableFrom === null);
+
+                        // 重复连接：不重复生成，并给出提示
+                        graph.trigger("node:click", { node: devA, e: {} });
+                        const dupBefore = graph.getEdges().length;
+                        window.__hostMsgs.length = 0;
+                        graph.trigger("node:click", { node: cab2, e: {} });
+                        const dupMsg = window.__hostMsgs.filter((m) => m.type === "statusNotice").pop();
+                        ok("已连过的两元件不会重复生成电缆",
+                            graph.getEdges().length === dupBefore && !!dupMsg && dupMsg.ok === false,
+                            dupMsg ? dupMsg.message : "no msg");
+                        ok("重复连接后待连接状态被清除", window._pendingCableFrom === null);
+
+                        // 点空白 / 再次点同一设备 → 取消
+                        graph.trigger("node:click", { node: devA, e: {} });
+                        graph.trigger("blank:click", {});
+                        ok("点空白处取消待连接状态", window._pendingCableFrom === null);
+                        graph.trigger("node:click", { node: devA, e: {} });
+                        graph.trigger("node:click", { node: devA, e: {} });
+                        ok("再次单击同一设备视为取消起点", window._pendingCableFrom === null);
+                        graph.trigger("node:click", { node: brk, e: {} });
+                        ok("电气符号不参与电缆配对（保持 null）", window._pendingCableFrom === null);
+
+                        // 放格兰头的那一次单击不能被后续钩子当成"第二次选择"而顺手连电缆
+                        const devB = createComponentAt("Sys_Lighting_Lamp", 200, 950);
+                        const cab3 = createComponentAt("Sys_Cabinet", 700, 950);
+                        graph.trigger("node:click", { node: devB, e: {} });   // 先武装电缆起点
+                        window.setGlandPlacementMode("bottom");
+                        const edgesBeforeG = graph.getEdges().length;
+                        graph.trigger("node:click", { node: cab3, e: { clientX: 0, clientY: 0 } }); // 放格兰头
+                        const glandAdded = cab3.getPorts().some((p) => p.group === "sys_gland");
+                        ok("放置端口的那次单击不会顺带自动连电缆",
+                            glandAdded && graph.getEdges().length === edgesBeforeG,
+                            "gland=" + glandAdded + " edges+=" + (graph.getEdges().length - edgesBeforeG));
+                        window.setGlandPlacementMode(null);
+
+                        // ---------- 18. 元件插入对话框同步元件库符号 ----------
+                        const n = window.syncCatalogSymbols([
+                            { id: "Sys_Cabinet", name: "箱", category: "控制箱" },
+                            { id: "Sys_Pump_Booster", name: "增压泵", category: "负载类" },
+                            { id: "Sys_Ex_Fan_Motor", name: "防爆风机", category: "负载类" },
+                            { id: "Breaker_1P", name: "QF 单极断路器 (1P)", category: "保护类" },
+                        ]);
+                        ok("syncCatalogSymbols 接收宿主下发的符号目录", n === 4, "n=" + n);
+                        ok("同步函数容忍非法入参（不抛异常）",
+                            window.syncCatalogSymbols("不是数组") === 0 &&
+                            window.syncCatalogSymbols("{坏json") === 0);
+
+                        window.setSheetKind("system");
+                        window.openSymbolLibraryDialog();
+                        await sleep(80);
+                        const tileNames = Array.from(document.querySelectorAll("#sl-grid .sl-tile-name"))
+                            .map((el) => el.textContent);
+                        ok("插入对话框（系统符号页签）已含新增系统图符号",
+                            tileNames.indexOf("增压泵") >= 0 && tileNames.indexOf("防爆风机") >= 0,
+                            tileNames.length + " 个: " + tileNames.slice(0, 6).join(" / "));
+                        const catText = Array.from(document.querySelectorAll("#sl-cats li"))
+                            .map((el) => el.textContent).join(",");
+                        ok("插入对话框分类含系统图专用分类（控制箱 / 传感器·仪表）",
+                            catText.indexOf("控制箱") >= 0 && catText.indexOf("传感器/仪表") >= 0,
+                            catText.slice(0, 120));
+                        const closeBtn = document.querySelector("#sl-close");
+                        if (closeBtn) closeBtn.click();
+                    } catch (e) {
+                        fail++;
+                        out.push("FAIL  探针异常: " + (e && e.stack ? e.stack : e));
+                    }
+
+                    const text = out.join("\n") + "\n----\npass=" + pass + " fail=" + fail;
+                    window.__PROBE_TEXT__ = text;
+                    const pre = document.createElement("pre");
+                    pre.textContent = text;
+                    document.body.appendChild(pre);
+                }
+
+                window.addEventListener("load", () => {
+                    setTimeout(() => { run(); }, 200);
+                });
+            })();
+        </script>
+    </body>
+</html>

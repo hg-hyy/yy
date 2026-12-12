@@ -1,0 +1,260 @@
+﻿<UserControl
+    x:Class="ElectricalModule.Views.DesignateConnectionsDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:prism="http://prismlibrary.com/"
+    prism:ViewModelLocator.AutoWireViewModel="True">
+
+    <prism:Dialog.WindowStyle>
+        <Style TargetType="Window">
+            <Setter Property="Title" Value="对连接进行说明" />
+            <Setter Property="Width" Value="700" />
+            <Setter Property="Height" Value="560" />
+            <Setter Property="Background" Value="#181A1F" />
+            <Setter Property="Foreground" Value="#E2E8F0" />
+            <Setter Property="ResizeMode" Value="NoResize" />
+            <Setter Property="prism:Dialog.WindowStartupLocation" Value="CenterOwner" />
+            <Setter Property="ShowInTaskbar" Value="False" />
+            <Setter Property="SizeToContent" Value="Manual" />
+        </Style>
+    </prism:Dialog.WindowStyle>
+
+    <!--  ★ 需求4：本窗所有 GroupBox 统一走美化的圆角卡片样式  -->
+    <UserControl.Resources>
+        <Style BasedOn="{StaticResource DialogGroupBoxStyle}" TargetType="GroupBox" />
+    </UserControl.Resources>
+
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <!--  顶部配置方案下拉 + 右侧 ... 按钮  -->
+            <RowDefinition Height="Auto" />
+            <!--  起始值/增量表格  -->
+            <RowDefinition Height="140" />
+            <!--  覆盖与避免重名下拉表单  -->
+            <RowDefinition Height="Auto" />
+            <!--  底部操作按钮  -->
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!--  1. 顶部方案下拉 (S) + 右侧核心 ... 按钮 (呼出图2配置弹窗)  -->
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="65" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="28" />
+            </Grid.ColumnDefinitions>
+            <TextBlock
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                FontSize="11"
+                Foreground="#94A3B8"
+                Text="设置: (S)" />
+            <ComboBox
+                Grid.Column="1"
+                Height="24"
+                Background="#14171E"
+                DisplayMemberPath="Name"
+                FontSize="11"
+                Foreground="#38BDF8"
+                ItemsSource="{Binding ConfigManager.Schemes}"
+                SelectedItem="{Binding CurrentScheme, Mode=TwoWay}"
+                Style="{StaticResource ComboBoxStyle}" />
+            <!--  ★★★ 核心 ... 按钮：点击打开图 2 的配置弹窗 ★★★  -->
+            <Button
+                Grid.Column="2"
+                Height="24"
+                Margin="3,0,0,0"
+                Background="#262C38"
+                BorderThickness="0"
+                Command="{Binding OpenConfigCommand}"
+                Content="..."
+                Foreground="#94A3B8"
+                ToolTip="打开连接编号方案配置中心..." />
+        </Grid>
+
+        <!--  2. 起始值/增量 (T) 表格 (DataGrid 移除左白列)  -->
+        <GroupBox
+            Grid.Row="1"
+            Margin="0,0,0,10"
+            Padding="6"
+            BorderBrush="#2A2F3D"
+            FontSize="11"
+            Foreground="#94A3B8"
+            Header="起始值/增量: (T)">
+            <DataGrid
+                CellStyle="{StaticResource DialogDataGridCellStyle}"
+                AlternatingRowBackground="#1F232B"
+                AutoGenerateColumns="False"
+                Background="#14171E"
+                BorderBrush="#2A2F3D"
+                CanUserAddRows="False"
+                FontSize="11"
+                Foreground="#E2E8F0"
+                GridLinesVisibility="Horizontal"
+                HeadersVisibility="Column"
+                HorizontalGridLinesBrush="#2A2F3D"
+                ItemsSource="{Binding CurrentRules}"
+                RowBackground="#181A1F"
+                RowHeaderWidth="0">
+                <DataGrid.ColumnHeaderStyle>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="#1E222B" />
+                        <Setter Property="Foreground" Value="#94A3B8" />
+                        <Setter Property="Padding" Value="6,4" />
+                        <Setter Property="FontWeight" Value="Bold" />
+                    </Style>
+                </DataGrid.ColumnHeaderStyle>
+                <DataGrid.Columns>
+                    <DataGridTextColumn
+                        Width="150"
+                        Binding="{Binding GroupName}"
+                        Header="连接组"
+                        IsReadOnly="True" />
+                    <DataGridTextColumn
+                        Width="120"
+                        Binding="{Binding Scope}"
+                        Header="范围"
+                        IsReadOnly="True" />
+                    <DataGridTextColumn
+                        Width="100"
+                        Binding="{Binding StartValue, Mode=TwoWay}"
+                        Header="起始值" />
+                    <DataGridTextColumn
+                        Width="100"
+                        Binding="{Binding Step, Mode=TwoWay}"
+                        Header="增量" />
+                    <DataGridCheckBoxColumn
+                        Width="60"
+                        Binding="{Binding IsGrouped, Mode=TwoWay}"
+                        Header="组" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </GroupBox>
+
+        <!--  3. 覆盖、避免重名与可见度表单  -->
+        <StackPanel Grid.Row="2">
+            <!--  覆盖 (O)  -->
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="90" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
+                    FontSize="11"
+                    Foreground="#94A3B8"
+                    Text="覆盖: (O)" />
+                <ComboBox
+                    Grid.Column="1"
+                    Height="24"
+                    Background="#14171E"
+                    FontSize="11"
+                    Foreground="#E2E8F0"
+                    SelectedIndex="0"
+                    Style="{StaticResource ComboBoxStyle}">
+                    <ComboBoxItem Content="除了 '手动放置'" />
+                    <ComboBoxItem Content="全部覆盖" />
+                    <ComboBoxItem Content="不覆盖现有编号" />
+                </ComboBox>
+            </Grid>
+
+            <!--  避免重名 (A)  -->
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="90" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
+                    FontSize="11"
+                    Foreground="#94A3B8"
+                    Text="避免重名: (A)" />
+                <ComboBox
+                    Grid.Column="1"
+                    Height="24"
+                    Background="#14171E"
+                    FontSize="11"
+                    Foreground="#E2E8F0"
+                    SelectedIndex="0"
+                    Style="{StaticResource ComboBoxStyle}">
+                    <ComboBoxItem Content="在整个项目中" />
+                    <ComboBoxItem Content="在当前结构中" />
+                    <ComboBoxItem Content="仅单页内" />
+                </ComboBox>
+            </Grid>
+
+            <!--  可见度 (V)  -->
+            <Grid Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="90" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
+                    FontSize="11"
+                    Foreground="#94A3B8"
+                    Text="可见度: (V)" />
+                <ComboBox
+                    Grid.Column="1"
+                    Height="24"
+                    Background="#14171E"
+                    FontSize="11"
+                    Foreground="#E2E8F0"
+                    SelectedIndex="0"
+                    Style="{StaticResource ComboBoxStyle}">
+                    <ComboBoxItem Content="均可见" />
+                    <ComboBoxItem Content="不可见" />
+                </ComboBox>
+            </Grid>
+
+            <!--  底部复选框群  -->
+            <CheckBox
+                Margin="0,0,0,6"
+                Content="标记为 '手动放置' (M)"
+                FontSize="11"
+                Foreground="#94A3B8" />
+            <CheckBox
+                Margin="0,0,0,6"
+                Content="应用到整个项目 (P)"
+                FontSize="11"
+                Foreground="#CBD5E1"
+                IsChecked="True" />
+            <CheckBox
+                Content="结果预览 (R)"
+                FontSize="11"
+                Foreground="#CBD5E1"
+                IsChecked="True" />
+        </StackPanel>
+
+        <!--  4. 底部确定与取消  -->
+        <StackPanel
+            Grid.Row="3"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            Orientation="Horizontal">
+            <Button
+                Width="80"
+                Height="26"
+                Margin="0,0,8,0"
+                Background="#2563EB"
+                BorderThickness="0"
+                Command="{Binding OkCommand}"
+                Content="确定"
+                FontWeight="Bold"
+                Foreground="White"
+                Style="{StaticResource VSCodeRunButton}" />
+            <Button
+                Width="70"
+                Height="26"
+                Background="#262C38"
+                BorderThickness="0"
+                Command="{Binding CancelCommand}"
+                Content="取消"
+                Foreground="#94A3B8"
+                Style="{StaticResource VSCodeRunButton}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

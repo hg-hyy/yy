@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    ProtocolKit —— 工业协议统一接入层（描述子驱动）。
+    目标：加一个协议 = 写一个 IProtocolProvider 实现并在注册表里登记一次，
+    流程引擎的节点表单、用例步骤工具、电气 PLC 面板都按描述子自动出现，不需要再改 UI 与提示词。
+    依赖纪律：只依赖协议库本身（NModbus / S7netplus），不引用 Tools/ElectricalModule/WPF 业务层，
+    由 Shared 统一带出，保证「Core ← Shared ← {Tools, ElectricalModule, Agent, TestModule}」都能传递拿到。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>
+      MAAI001;MEAI001;
+      CS8600;CS8601;CS8602;CS8603;CS8604;
+      CS8618;CS8619;CS8622;CS8625;CS8629;
+      CS0219;CS0414;CS0108;CS8765;CS8766;
+      CS4014;CS8620;CS8073;CS8714;NU1903
+    </NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NModbus" Version="3.0.83" />
+    <PackageReference Include="S7netplus" Version="0.20.0" />
+  </ItemGroup>
+
+  <!-- tools/ 下是独立回归工程（自带 csproj），不能并进本库编译 -->
+  <ItemGroup>
+    <Compile Remove="tools\**" />
+    <None Remove="tools\**" />
+    <Page Remove="tools\**" />
+  </ItemGroup>
+
+</Project>

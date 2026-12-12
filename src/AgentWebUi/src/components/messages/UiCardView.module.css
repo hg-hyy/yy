@@ -1,0 +1,112 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 12px;
+  background-color: var(--dsw-alias-bg-layer-2);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.table th,
+.table td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+}
+
+.table th {
+  font-weight: 600;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.done {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.metric {
+  min-width: 96px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background-color: var(--dsw-alias-bg-layer-1);
+}
+
+.metricLabel {
+  font-size: 11px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.metricValue {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.timeline li {
+  display: flex;
+  gap: 8px;
+}
+
+.time {
+  flex: 0 0 auto;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.empty {
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+}

@@ -1,0 +1,20 @@
+{
+  "name": "富岛安全隔离网关（192.168.18.136）",
+  "loginUrl": "https://192.168.18.136/login",
+
+  "userSelector": "input.el-input__inner[type='text']",
+  "passwordSelector": "input[type='password']",
+  "loginButtonSelector": "button.login-button",
+
+  "loggedInPathSegments": ["/index", "/scwg"],
+
+  "language": "zh-CN",
+  "languageStorageKey": "lang",
+
+  "menuJumpMode": "Auto",
+  "pageCarrier": "Auto",
+  "menuCacheKeyPattern": "_LOCAL_MENU_LIST$",
+  "menuWaitSeconds": 60,
+  "jumpMessageName": "radp::jumpMenu",
+  "enforceSameSite": true
+}

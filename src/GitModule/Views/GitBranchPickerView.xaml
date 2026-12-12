@@ -1,0 +1,364 @@
+<UserControl
+    x:Class="GitModule.Views.GitBranchPickerView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:views="clr-namespace:GitModule.Views"
+    xmlns:vm="clr-namespace:GitModule.ViewModels"
+    x:Name="PickerRoot">
+
+    <UserControl.Resources>
+
+        <!--  以下资源与 GitControlView 保持一致（分支切换弹层从该面板原样抽取，两处 UI 复用）  -->
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <views:InvertedBooleanToVisibilityConverter x:Key="InvBoolToVis" />
+        <views:EmptyStringToVisibilityConverter x:Key="EmptyToVisibleConverter" />
+        <views:BooleanToTabTagConverter x:Key="ActiveTabTagConverter" />
+
+        <Style x:Key="IconButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#CCCCCC" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Margin" Value="1,0,0,0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#505050" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style
+            x:Key="RowIconButton"
+            BasedOn="{StaticResource IconButton}"
+            TargetType="Button">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+
+        <!--  分支选择弹层：一行分支（用 Button 承载点击：Popup 内 MouseBinding 受鼠标捕获影响不触发）  -->
+        <DataTemplate x:Key="BranchEntryTemplate" DataType="{x:Type vm:GitBranchEntryViewModel}">
+            <Button
+                HorizontalContentAlignment="Stretch"
+                Command="{Binding SelectCommand}"
+                Cursor="Hand"
+                ToolTip="{Binding DisplayName}">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="Bd"
+                            Padding="10,4"
+                            Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2A2D2E" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+                <!--  水平 StackPanel 会以无限宽度测量子元素，TextTrimming 永不生效 → 用 Grid 约束名称列  -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        Margin="0,0,6,0"
+                        VerticalAlignment="Center"
+                        FontFamily="{StaticResource Codicon}"
+                        FontSize="12"
+                        Foreground="#8B8B8B"
+                        Text="&#xEA68;" />
+                    <TextBlock
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        FontSize="12"
+                        Foreground="#CCCCCC"
+                        Text="{Binding DisplayName}"
+                        TextTrimming="CharacterEllipsis" />
+                    <TextBlock
+                        Grid.Column="2"
+                        Margin="6,0,0,0"
+                        VerticalAlignment="Center"
+                        FontSize="10"
+                        Foreground="#73C991"
+                        Text="当前"
+                        Visibility="{Binding IsCurrent, Converter={StaticResource BoolToVis}}" />
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+        <!--  弹层页签（本地 / 远程）  -->
+        <Style x:Key="PickerTabButton" TargetType="Button">
+            <Setter Property="Padding" Value="0,3" />
+            <Setter Property="Margin" Value="0,0,14,0" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#8B8B8B" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <StackPanel>
+                            <ContentPresenter HorizontalAlignment="Center" />
+                            <Border
+                                x:Name="Underline"
+                                Height="2"
+                                Margin="0,3,0,0"
+                                Background="Transparent" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="#CCCCCC" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="active">
+                                <Setter Property="Foreground" Value="#CCA700" />
+                                <Setter TargetName="Underline" Property="Background" Value="#CCA700" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Button
+            x:Name="BranchButton"
+            HorizontalContentAlignment="Left"
+            Command="{Binding TogglePopupCommand}"
+            Cursor="Hand"
+            ToolTip="切换分支">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Border
+                        x:Name="Bd"
+                        Padding="8,4"
+                        Background="Transparent"
+                        BorderBrush="#4A4A4A"
+                        BorderThickness="0"
+                        CornerRadius="3">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ContentPresenter VerticalAlignment="Center" />
+                            <TextBlock
+                                Grid.Column="1"
+                                Margin="6,0,0,0"
+                                VerticalAlignment="Center"
+                                FontFamily="{StaticResource Codicon}"
+                                FontSize="10"
+                                Foreground="#CCCCCC"
+                                Text="&#xEAB4;" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#4A4A4A" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Button.Template>
+            <!--  水平 StackPanel 会以无限宽度测量子元素，TextTrimming 永不生效 → 用 Grid 约束名称列  -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    Margin="0,0,6,0"
+                    VerticalAlignment="Center"
+                    FontFamily="{StaticResource Codicon}"
+                    FontSize="12"
+                    Foreground="#CCCCCC"
+                    Text="&#xEA68;" />
+                <TextBlock
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    FontSize="12"
+                    Foreground="#CCCCCC"
+                    Text="{Binding CurrentBranchDisplay}"
+                    TextTrimming="CharacterEllipsis" />
+            </Grid>
+        </Button>
+
+        <!--  分支选择弹层  -->
+        <Popup
+            x:Name="BranchPopup"
+            AllowsTransparency="True"
+            HorizontalOffset="{Binding PopupHorizontalOffset, ElementName=PickerRoot}"
+            IsOpen="{Binding IsOpen, Mode=TwoWay}"
+            Opened="OnBranchPopupOpened"
+            Placement="{Binding PopupPlacement, ElementName=PickerRoot}"
+            PlacementTarget="{Binding ElementName=BranchButton}"
+            PopupAnimation="Fade"
+            StaysOpen="False">
+            <Border
+                x:Name="PopupBorder"
+                Width="{Binding PopupWidth, ElementName=PickerRoot}"
+                Margin="0,4,0,0"
+                Background="#252526"
+                BorderBrush="#3C3C3C"
+                BorderThickness="1"
+                CornerRadius="4">
+                <Border.Effect>
+                    <DropShadowEffect
+                        BlurRadius="12"
+                        Opacity="0.45"
+                        ShadowDepth="2" />
+                </Border.Effect>
+                <StackPanel Margin="10,8,10,8">
+                    <!--  筛选 + 新建分支  -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border
+                            Padding="6,3"
+                            Background="#3C3C3C"
+                            BorderBrush="#0E639C"
+                            BorderThickness="1"
+                            CornerRadius="2">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox
+                                    x:Name="BranchFilterBox"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    CaretBrush="#CCCCCC"
+                                    FontSize="12"
+                                    Foreground="#CCCCCC"
+                                    Text="{Binding BranchFilter, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Margin="4,0,0,0"
+                                    VerticalAlignment="Center"
+                                    FontFamily="{StaticResource Codicon}"
+                                    FontSize="11"
+                                    Foreground="#8B8B8B"
+                                    IsHitTestVisible="False"
+                                    Text="&#xEA6D;" />
+                                <TextBlock
+                                    Grid.Column="0"
+                                    Margin="2,0,0,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="12"
+                                    Foreground="#8B8B8B"
+                                    IsHitTestVisible="False"
+                                    Text="筛选分支"
+                                    Visibility="{Binding Text, ElementName=BranchFilterBox, Converter={StaticResource EmptyToVisibleConverter}}" />
+                            </Grid>
+                        </Border>
+                        <Button
+                            Grid.Column="1"
+                            Margin="6,0,0,0"
+                            Padding="8,3"
+                            Background="#3A3D41"
+                            Command="{Binding ToggleCreateBranchCommand}"
+                            Content="新建分支(N)"
+                            Cursor="Hand"
+                            FontSize="11"
+                            Foreground="#CCCCCC"
+                            Style="{StaticResource VSCodeRunButton}" />
+                        <Button
+                            Grid.Column="2"
+                            Margin="4,0,0,0"
+                            Command="{Binding OpenBranchesCommand}"
+                            Content="&#xEA7C;"
+                            FontFamily="{StaticResource Codicon}"
+                            Style="{StaticResource RowIconButton}"
+                            ToolTip="分支管理（创建/删除/上游）" />
+                    </Grid>
+
+                    <!--  新建分支输入行  -->
+                    <Grid Margin="0,6,0,0" Visibility="{Binding IsCreatingBranch, Converter={StaticResource BoolToVis}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox
+                            Padding="6,3"
+                            Background="#3C3C3C"
+                            BorderBrush="#4A4A4A"
+                            BorderThickness="1"
+                            CaretBrush="#CCCCCC"
+                            FontSize="12"
+                            Foreground="#CCCCCC"
+                            Text="{Binding NewBranchName, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Command="{Binding CreateBranchInlineCommand}" Gesture="Enter" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <Button
+                            Grid.Column="1"
+                            Margin="6,0,0,0"
+                            Padding="8,3"
+                            Background="#0E639C"
+                            Command="{Binding CreateBranchInlineCommand}"
+                            Content="创建"
+                            Cursor="Hand"
+                            FontSize="11"
+                            Foreground="White" />
+                    </Grid>
+
+                    <!--  页签：本地 / 远程  -->
+                    <StackPanel Margin="0,8,0,2" Orientation="Horizontal">
+                        <Button
+                            Command="{Binding ShowLocalBranchesCommand}"
+                            Content="本地"
+                            Style="{StaticResource PickerTabButton}"
+                            Tag="{Binding IsLocalTabActive, Converter={StaticResource ActiveTabTagConverter}}" />
+                        <Button
+                            Command="{Binding ShowRemoteBranchesCommand}"
+                            Content="远程"
+                            Style="{StaticResource PickerTabButton}"
+                            Tag="{Binding IsRemoteTabActive, Converter={StaticResource ActiveTabTagConverter}}" />
+                    </StackPanel>
+
+                    <!--  分支列表  -->
+                    <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemTemplate="{StaticResource BranchEntryTemplate}" ItemsSource="{Binding FilteredBranches}" />
+                    </ScrollViewer>
+                    <TextBlock
+                        Margin="2,6,0,2"
+                        FontSize="11"
+                        Foreground="#8B8B8B"
+                        Text="没有匹配的分支"
+                        Visibility="{Binding HasFilteredBranches, Converter={StaticResource InvBoolToVis}}" />
+                </StackPanel>
+            </Border>
+        </Popup>
+    </Grid>
+
+</UserControl>

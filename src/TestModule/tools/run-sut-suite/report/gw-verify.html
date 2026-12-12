@@ -1,0 +1,427 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>数采网关SUT 1.0 - 测试报告</title><style>
+body{font-family:'Microsoft YaHei',Segoe UI,sans-serif;margin:24px;color:#1f2937;background:#f8fafc}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 10px}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:12px 16px;min-width:120px}
+.num{font-size:22px;font-weight:600}.lbl{font-size:12px;color:#6b7280}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
+th,td{border:1px solid #e5e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f1f5f9}.pass{color:#16a34a}.fail{color:#dc2626}.skip{color:#d97706}
+details{margin:4px 0}summary{cursor:pointer;color:#1d4ed8}
+.meta{color:#6b7280;font-size:12px}</style></head><body>
+<h1>数采网关SUT 1.0</h1>
+<div class="meta">生成时间 2026-10-29 19:34:04 ｜ 目标 https://192.168.18.149/login ｜ 产品 数采网关SUT / 1.0</div>
+<div class="cards">
+<div class="card"><div class="num">52</div><div class="lbl">用例总数</div></div>
+<div class="card"><div class="num pass">0</div><div class="lbl">通过</div></div>
+<div class="card"><div class="num fail">0</div><div class="lbl">失败</div></div>
+<div class="card"><div class="num skip">0</div><div class="lbl">含跳过</div></div>
+<div class="card"><div class="num">175</div><div class="lbl">步骤总数</div></div>
+<div class="card"><div class="num pass">0</div><div class="lbl">步骤通过</div></div>
+<div class="card"><div class="num fail">0</div><div class="lbl">步骤失败</div></div>
+<div class="card"><div class="num skip">0</div><div class="lbl">步骤跳过</div></div>
+</div>
+<h2 id="coverage">需求 ↔ 用例覆盖矩阵</h2>
+<div class="meta">需求条目 65 项 ｜ 已覆盖 65 项 ｜ 覆盖率 <b>100%</b> ｜ 未覆盖/未验证 65 项</div>
+<table><tr><th>#</th><th>需求条目</th><th>用例数</th><th>通过</th><th>失败</th><th>跳过</th><th>关联缺陷</th><th>涉及用例</th></tr>
+<tr id="req-1"><td>1</td><td class="pass">§4.2 点位查询：根据名称查询配置的发布点状态</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-7">[DQ-08] DQ-08 点位查询-按名称检索输入框（文档 §4.2 要求）</a></td></tr>
+<tr id="req-2"><td>2</td><td class="pass">§6.1 数据一致性：发布侧状态与平台同步配置</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-46">[SC-02] SC-02 场景一-数据一致性：平台同步开关与发布状态可见</a></td></tr>
+<tr id="req-3"><td>3</td><td class="pass">§6.1 数据一致性：需由管控平台侧比对（网关侧是否有可下发的核对入口）</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-52">[SC-07] SC-07 场景一-管控平台联动入口（网关侧缺口核查）</a></td></tr>
+<tr id="req-4"><td>4</td><td class="pass">§6.1 数据一致性验证：下位机采集点位值与管控平台发布值同步</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-45">[SC-01] SC-01 场景一-数据一致性：网关侧可读取采集点位质量</a></td></tr>
+<tr id="req-5"><td>5</td><td class="pass">§6.2 双机隔离压力测试：监控『上位机 | 下位机』CPU/内存负载差值</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-47">[SC-03] SC-03 场景二-隔离压力：双机负载差值可观测</a></td></tr>
+<tr id="req-6"><td>6</td><td class="pass">§6.3 磁盘空间 &gt; 90% → 触发报警记录及审计日志</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-49">[SC-05] SC-05 场景三-异常模拟：磁盘/资源阈值告警与审计留痕</a></td></tr>
+<tr id="req-7"><td>7</td><td class="pass">§6.3 断开下位机网线 → 检查管控平台『采集状态』是否变红</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-48">[SC-04] SC-04 场景三-异常模拟：采集状态可判定</a></td></tr>
+<tr id="req-8"><td>8</td><td class="pass">§6.3 断网线后『采集状态』是否变红 —— 取证概览页实际提供的状态字段</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-51">[SC-08] SC-08 场景三-网关概览的采集发布状态取证</a></td></tr>
+<tr id="req-9"><td>9</td><td class="pass">§6.4 国产化适配：麒麟/欧拉下功能对等性验证</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-50">[SC-06] SC-06 场景四-国产化适配：版本与运行信息可追溯</a></td></tr>
+<tr id="req-10"><td>10</td><td class="pass">2.2 / 4.5 审计：操作日志可查</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-29">[LG-01] LG-01 操作日志-审计流水</a></td></tr>
+<tr id="req-11"><td>11</td><td class="pass">4.1 采集发布状态：采集点数/发送时间</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-3">[OV-03] OV-03 系统概览-采集发布状态</a></td></tr>
+<tr id="req-12"><td>12</td><td class="pass">4.1 设备信息：名称/版本号/运行时间/开机时间</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-1">[OV-01] OV-01 系统概览-设备信息区块</a></td></tr>
+<tr id="req-13"><td>13</td><td class="pass">4.1 系统状态：cpu/内存/磁盘 双值显示（上位机|下位机）</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-2">[OV-02] OV-02 系统概览-上下位机双值指标</a></td></tr>
+<tr id="req-14"><td>14</td><td class="pass">4.2 标签点测试：导入标签点</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-11">[DQ-07] DQ-07 标签点测试-导入与结果字段</a></td></tr>
+<tr id="req-15"><td>15</td><td class="pass">4.2 点位查询：查询无结果时的空态</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-6">[DQ-03] DQ-03 点位查询-空结果不报错</a></td></tr>
+<tr id="req-16"><td>16</td><td class="pass">4.2 点位查询：点名称/值/质量/时间</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-4">[DQ-01] DQ-01 点位查询-列表与分页</a></td></tr>
+<tr id="req-17"><td>17</td><td class="pass">4.2 点位查询：根据名称查询</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-5">[DQ-02] DQ-02 点位查询-按名称检索</a></td></tr>
+<tr id="req-18"><td>18</td><td class="pass">4.2 历史查询：间隔取数 秒/分钟/小时</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-9">[DQ-05] DQ-05 历史查询-取数间隔粒度</a></td></tr>
+<tr id="req-19"><td>19</td><td class="pass">4.2 历史查询：开始/结束时间 + 快捷查询（最近一小时/8小时/一天/一周）</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-8">[DQ-04] DQ-04 历史查询-时间范围与快捷区间</a></td></tr>
+<tr id="req-20"><td>20</td><td class="pass">4.2 历史查询：可以图形和表格两种形式展示</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-10">[DQ-06] DQ-06 历史查询-图形与表格双形态</a></td></tr>
+<tr id="req-21"><td>21</td><td class="pass">4.3 点位分组：配置采集的点位信息：名称</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-15">[AC-04] AC-04 点位分组-名称/点数/采集周期</a></td></tr>
+<tr id="req-22"><td>22</td><td class="pass">4.3 事件订阅：配置报警事件订阅</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-16">[AC-05] AC-05 事件订阅-报警事件订阅配置</a></td></tr>
+<tr id="req-23"><td>23</td><td class="pass">4.3 MODBUS采集：采集配置</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-14">[AC-03] AC-03 MODBUS采集-配置表单</a></td></tr>
+<tr id="req-24"><td>24</td><td class="pass">4.3 OPCDA采集：采集配置</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-12">[AC-01] AC-01 OPCDA采集-配置表单</a></td></tr>
+<tr id="req-25"><td>25</td><td class="pass">4.3 OPCUA采集：采集配置</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-13">[AC-02] AC-02 OPCUA采集-配置表单</a></td></tr>
+<tr id="req-26"><td>26</td><td class="pass">4.4 MODBUS发布：发布规则配置</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-21">[PB-05] PB-05 MODBUS发布规则-规则配置</a></td></tr>
+<tr id="req-27"><td>27</td><td class="pass">4.4 MODBUS发布：发布配置</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-20">[PB-04] PB-04 MODBUS发布-配置表单</a></td></tr>
+<tr id="req-28"><td>28</td><td class="pass">4.4 MQTT发布：发布规则配置</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-19">[PB-03] PB-03 MQTT发布规则-主题与规则</a></td></tr>
+<tr id="req-29"><td>29</td><td class="pass">4.4 MQTT发布：Mqtt发布配置</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-18">[PB-02] PB-02 MQTT发布-配置表单</a></td></tr>
+<tr id="req-30"><td>30</td><td class="pass">4.4 OPCUA发布：发布配置</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-17">[PB-01] PB-01 OPCUA发布-配置表单</a></td></tr>
+<tr id="req-31"><td>31</td><td class="pass">4.4 Windows兼容端（文档要求：转回 OPC DA Server / OPC A&amp;E Server 适配旧系统）</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-22">[PB-06] PB-06 Windows兼容端-OPC DA回写能力</a></td></tr>
+<tr id="req-32"><td>32</td><td class="pass">4.5 报警规则：报警阈值配置</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-26">[AL-04] AL-04 报警规则-阈值触发配置</a></td></tr>
+<tr id="req-33"><td>33</td><td class="pass">4.5 报警规则：防抖机制（持续N分钟超标才触发报警）</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-27">[AL-05] AL-05 报警规则-防抖机制（持续N分钟超标才触发）</a></td></tr>
+<tr id="req-34"><td>34</td><td class="pass">4.5 报警规则：系统资源 cpu/内存/流量/磁盘；业务报警 采集/发布状态</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-28">[AL-06] AL-06 报警规则-系统资源与业务报警覆盖</a></td></tr>
+<tr id="req-35"><td>35</td><td class="pass">4.5 报警历史：报警历史查询</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-25">[AL-03] AL-03 报警历史-历史查询</a></td></tr>
+<tr id="req-36"><td>36</td><td class="pass">4.5 报警事件：报警事件查询</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-23">[AL-01] AL-01 报警事件-查询列表</a></td></tr>
+<tr id="req-37"><td>37</td><td class="pass">4.5 报警事件：查询条件</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-24">[AL-02] AL-02 报警事件-按条件检索</a></td></tr>
+<tr id="req-38"><td>38</td><td class="pass">4.6 / 架构 §6.2 隔离压力：监控『上位机 | 下位机』负载差值</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-35">[DM-02] DM-02 系统状态-上下位机维度可分别查看</a></td></tr>
+<tr id="req-39"><td>39</td><td class="pass">4.6 备份还原：备份与还原配置</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-39">[DM-06] DM-06 备份还原-备份/还原/恢复出厂</a></td></tr>
+<tr id="req-40"><td>40</td><td class="pass">4.6 访问控制：白名单IP管理</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-42">[DM-09] DM-09 访问控制-白名单 IP 管理</a></td></tr>
+<tr id="req-41"><td>41</td><td class="pass">4.6 访问控制：基于源IP</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-41">[DM-08] DM-08 访问控制-五元组精细控制</a></td></tr>
+<tr id="req-42"><td>42</td><td class="pass">4.6 基础配置：上</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-36">[DM-03] DM-03 基础配置-设备名称与网络</a></td></tr>
+<tr id="req-43"><td>43</td><td class="pass">4.6 基础配置：时间同步配置</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-37">[DM-04] DM-04 基础配置-时间同步</a></td></tr>
+<tr id="req-44"><td>44</td><td class="pass">4.6 平台配置：设备id</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-38">[DM-05] DM-05 平台配置-接入管控平台</a></td></tr>
+<tr id="req-45"><td>45</td><td class="pass">4.6 双机热备：双机热备配置</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-40">[DM-07] DM-07 双机热备-主备配置</a></td></tr>
+<tr id="req-46"><td>46</td><td class="pass">4.6 系统状态：CPU</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-34">[DM-01] DM-01 系统状态-资源使用率历史曲线</a></td></tr>
+<tr id="req-47"><td>47</td><td class="pass">5 运行环境：版本/授权可查询（国产化适配追溯）</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-44">[SM-02] SM-02 版本信息-版本与授权可追溯</a></td></tr>
+<tr id="req-48"><td>48</td><td class="pass">采集周期</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-15">[AC-04] AC-04 点位分组-名称/点数/采集周期</a></td></tr>
+<tr id="req-49"><td>49</td><td class="pass">传输协议（TCP/UDP）的五元组精细控制</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-41">[DM-08] DM-08 访问控制-五元组精细控制</a></td></tr>
+<tr id="req-50"><td>50</td><td class="pass">磁盘使用率历史曲线展示与查询</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-34">[DM-01] DM-01 系统状态-资源使用率历史曲线</a></td></tr>
+<tr id="req-51"><td>51</td><td class="pass">点数</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-15">[AC-04] AC-04 点位分组-名称/点数/采集周期</a></td></tr>
+<tr id="req-52"><td>52</td><td class="pass">多租户（租户列表）</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-43">[SM-01] SM-01 系统管理-租户隔离</a></td></tr>
+<tr id="req-53"><td>53</td><td class="pass">管控平台IP</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-38">[DM-05] DM-05 平台配置-接入管控平台</a></td></tr>
+<tr id="req-54"><td>54</td><td class="pass">恢复出厂设置</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-39">[DM-06] DM-06 备份还原-备份/还原/恢复出厂</a></td></tr>
+<tr id="req-55"><td>55</td><td class="pass">目的端口</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-41">[DM-08] DM-08 访问控制-五元组精细控制</a></td></tr>
+<tr id="req-56"><td>56</td><td class="pass">内存</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-34">[DM-01] DM-01 系统状态-资源使用率历史曲线</a></td></tr>
+<tr id="req-57"><td>57</td><td class="pass">审计：操作日志应有可追溯流水（取证当前实际条数）</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-32">[LG-05] LG-05 操作日志-审计流水留痕取证</a></td></tr>
+<tr id="req-58"><td>58</td><td class="pass">审计检索能力</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-30">[LG-02] LG-02 操作日志-按关键字检索</a></td></tr>
+<tr id="req-59"><td>59</td><td class="pass">审计日志可下载归档</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-33">[LG-04] LG-04 日志下载-离线留痕</a></td></tr>
+<tr id="req-60"><td>60</td><td class="pass">是否同步平台</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-38">[DM-05] DM-05 平台配置-接入管控平台</a></td></tr>
+<tr id="req-61"><td>61</td><td class="pass">网络</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-36">[DM-03] DM-03 基础配置-设备名称与网络</a></td></tr>
+<tr id="req-62"><td>62</td><td class="pass">下位机设备名称</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-36">[DM-03] DM-03 基础配置-设备名称与网络</a></td></tr>
+<tr id="req-63"><td>63</td><td class="pass">显示点名称/值/时间/质量</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-11">[DQ-07] DQ-07 标签点测试-导入与结果字段</a></td></tr>
+<tr id="req-64"><td>64</td><td class="pass">业务日志查询</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-31">[LG-03] LG-03 业务日志-业务流水</a></td></tr>
+<tr id="req-65"><td>65</td><td class="pass">阈值触发</td><td>1</td><td>0</td><td class="">0</td><td class="">0</td><td></td><td><a href="#case-26">[AL-04] AL-04 报警规则-阈值触发配置</a></td></tr>
+</table>
+<div class="meta skip">⚠ 未覆盖/未验证需求（需排期或明确标注「本期不实现」）：§4.2 点位查询：根据名称查询配置的发布点状态、§6.1 数据一致性：发布侧状态与平台同步配置、§6.1 数据一致性：需由管控平台侧比对（网关侧是否有可下发的核对入口）、§6.1 数据一致性验证：下位机采集点位值与管控平台发布值同步、§6.2 双机隔离压力测试：监控『上位机 | 下位机』CPU/内存负载差值、§6.3 磁盘空间 &gt; 90% → 触发报警记录及审计日志、§6.3 断开下位机网线 → 检查管控平台『采集状态』是否变红、§6.3 断网线后『采集状态』是否变红 —— 取证概览页实际提供的状态字段、§6.4 国产化适配：麒麟/欧拉下功能对等性验证、2.2 / 4.5 审计：操作日志可查、4.1 采集发布状态：采集点数/发送时间、4.1 设备信息：名称/版本号/运行时间/开机时间、4.1 系统状态：cpu/内存/磁盘 双值显示（上位机|下位机）、4.2 标签点测试：导入标签点、4.2 点位查询：查询无结果时的空态、4.2 点位查询：点名称/值/质量/时间、4.2 点位查询：根据名称查询、4.2 历史查询：间隔取数 秒/分钟/小时、4.2 历史查询：开始/结束时间 + 快捷查询（最近一小时/8小时/一天/一周）、4.2 历史查询：可以图形和表格两种形式展示、4.3 点位分组：配置采集的点位信息：名称、4.3 事件订阅：配置报警事件订阅、4.3 MODBUS采集：采集配置、4.3 OPCDA采集：采集配置、4.3 OPCUA采集：采集配置、4.4 MODBUS发布：发布规则配置、4.4 MODBUS发布：发布配置、4.4 MQTT发布：发布规则配置、4.4 MQTT发布：Mqtt发布配置、4.4 OPCUA发布：发布配置、4.4 Windows兼容端（文档要求：转回 OPC DA Server / OPC A&amp;E Server 适配旧系统）、4.5 报警规则：报警阈值配置、4.5 报警规则：防抖机制（持续N分钟超标才触发报警）、4.5 报警规则：系统资源 cpu/内存/流量/磁盘；业务报警 采集/发布状态、4.5 报警历史：报警历史查询、4.5 报警事件：报警事件查询、4.5 报警事件：查询条件、4.6 / 架构 §6.2 隔离压力：监控『上位机 | 下位机』负载差值、4.6 备份还原：备份与还原配置、4.6 访问控制：白名单IP管理、4.6 访问控制：基于源IP、4.6 基础配置：上、4.6 基础配置：时间同步配置、4.6 平台配置：设备id、4.6 双机热备：双机热备配置、4.6 系统状态：CPU、5 运行环境：版本/授权可查询（国产化适配追溯）、采集周期、传输协议（TCP/UDP）的五元组精细控制、磁盘使用率历史曲线展示与查询、点数、多租户（租户列表）、管控平台IP、恢复出厂设置、目的端口、内存、审计：操作日志应有可追溯流水（取证当前实际条数）、审计检索能力、审计日志可下载归档、是否同步平台、网络、下位机设备名称、显示点名称/值/时间/质量、业务日志查询、阈值触发</div>
+<h2>用例明细</h2>
+<details id="case-1"><summary>· [OV-01] OV-01 系统概览-设备信息区块 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-12">4.1 设备信息：名称/版本号/运行时间/开机时间</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sysgailang</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>切回主框架</td><td><code>switch_to_main_frame</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言概览页含设备信息区块</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>断言概览页含系统状态区块</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-2"><summary>· [OV-02] OV-02 系统概览-上下位机双值指标 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-13">4.1 系统状态：cpu/内存/磁盘 双值显示（上位机|下位机）</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sysgailang</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>切回主框架</td><td><code>switch_to_main_frame</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言概览页含 CPU 指标</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>断言概览页含内存指标</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>5</td><td>断言概览页标注上位机维度</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-3"><summary>· [OV-03] OV-03 系统概览-采集发布状态 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-11">4.1 采集发布状态：采集点数/发送时间</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sysgailang</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>切回主框架</td><td><code>switch_to_main_frame</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言概览页含采集相关统计</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-4"><summary>· [DQ-01] DQ-01 点位查询-列表与分页 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-16">4.2 点位查询：点名称/值/质量/时间</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：tagsSnapshot</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言存在数据表格</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言存在分页统计</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>断言列表含质量字段</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>5</td><td>断言列表含时间字段</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-5"><summary>· [DQ-02] DQ-02 点位查询-按名称检索 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-17">4.2 点位查询：根据名称查询</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：tagsSnapshot</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言存在名称检索输入框</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>点击查询按钮</td><td><code>click_by_text</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>断言查询后表格仍可见</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-6"><summary>· [DQ-03] DQ-03 点位查询-空结果不报错 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-15">4.2 点位查询：查询无结果时的空态</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：tagsSnapshot</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言存在采集源筛选维度</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>点击查询按钮</td><td><code>click_by_text</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>断言无结果时分页统计仍可见</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-7"><summary>· [DQ-08] DQ-08 点位查询-按名称检索输入框（文档 §4.2 要求） <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-1">§4.2 点位查询：根据名称查询配置的发布点状态</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：tagsSnapshot</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言存在按名称检索的输入框</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言展示点位原始时间与采集时间</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-8"><summary>· [DQ-04] DQ-04 历史查询-时间范围与快捷区间 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-19">4.2 历史查询：开始/结束时间 + 快捷查询（最近一小时/8小时/一天/一周）</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sjcx_historySearch</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言含快捷区间最近1小时</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含时间范围输入</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-9"><summary>· [DQ-05] DQ-05 历史查询-取数间隔粒度 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-18">4.2 历史查询：间隔取数 秒/分钟/小时</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sjcx_historySearch</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言含取数间隔设置</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-10"><summary>· [DQ-06] DQ-06 历史查询-图形与表格双形态 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-20">4.2 历史查询：可以图形和表格两种形式展示</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sjcx_historySearch</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言提供图形展示形态</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言提供数值表格形态</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-11"><summary>· [DQ-07] DQ-07 标签点测试-导入与结果字段 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-14">4.2 标签点测试：导入标签点</a>、<a href="#req-63">显示点名称/值/时间/质量</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：pointtest</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言存在导入采集点入口</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言提供模板下载</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>断言提供开始测试与结果导出</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-12"><summary>· [AC-01] AC-01 OPCDA采集-配置表单 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-24">4.3 OPCDA采集：采集配置</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_cjpz_opcdaColl</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言采集客户端列表可见</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含客户端启用停用状态</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>断言含点位关联入口</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-13"><summary>· [AC-02] AC-02 OPCUA采集-配置表单 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-25">4.3 OPCUA采集：采集配置</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_cjpz_opcuaColl</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言采集客户端列表可见</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含服务发现地址配置</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>断言含事件关联入口</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-14"><summary>· [AC-03] AC-03 MODBUS采集-配置表单 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-23">4.3 MODBUS采集：采集配置</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：modbusAcquisition</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言采集分组列表可见</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含备注列</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-15"><summary>· [AC-04] AC-04 点位分组-名称/点数/采集周期 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-21">4.3 点位分组：配置采集的点位信息：名称</a>、<a href="#req-51">点数</a>、<a href="#req-48">采集周期</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_group_tags</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言含采集周期列</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含点数列</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-16"><summary>· [AC-05] AC-05 事件订阅-报警事件订阅配置 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-22">4.3 事件订阅：配置报警事件订阅</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：ua-event</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言订阅列表可见</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言可查看订阅详情</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-17"><summary>· [PB-01] PB-01 OPCUA发布-配置表单 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-30">4.4 OPCUA发布：发布配置</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_pub_opcua</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言发布服务端列表可见</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含连接与会话配额</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>断言含发布点位关联入口</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-18"><summary>· [PB-02] PB-02 MQTT发布-配置表单 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-29">4.4 MQTT发布：Mqtt发布配置</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：mqttPublishConfig</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言存在发布配置表格</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含代理地址配置</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-19"><summary>· [PB-03] PB-03 MQTT发布规则-主题与规则 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-28">4.4 MQTT发布：发布规则配置</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：mqttPublishRule</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言存在规则表格</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含主题配置</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-20"><summary>· [PB-04] PB-04 MODBUS发布-配置表单 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-27">4.4 MODBUS发布：发布配置</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：modbusPublishConfig</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言发布从站列表可见</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含发布规则入口</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-21"><summary>· [PB-05] PB-05 MODBUS发布规则-规则配置 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-26">4.4 MODBUS发布：发布规则配置</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：modbusPublishRule</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言存在规则表格</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-22"><summary>· [PB-06] PB-06 Windows兼容端-OPC DA回写能力 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-31">4.4 Windows兼容端（文档要求：转回 OPC DA Server / OPC A&amp;E Server 适配旧系统）</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_pub_opcua</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言发布配置内含 Windows 兼容端入口</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言发布配置内含 OPC DA 兼容说明</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-23"><summary>· [AL-01] AL-01 报警事件-查询列表 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-36">4.5 报警事件：报警事件查询</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_alarmEventQuery</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言存在报警事件表格</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言存在分页统计</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-24"><summary>· [AL-02] AL-02 报警事件-按条件检索 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-37">4.5 报警事件：查询条件</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_alarmEventQuery</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言存在条件输入框</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>点击查询按钮</td><td><code>click_by_text</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>断言查询后事件表格可见</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-25"><summary>· [AL-03] AL-03 报警历史-历史查询 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-35">4.5 报警历史：报警历史查询</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_alarmHistoryQuery</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言存在历史表格</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言存在时间范围选择</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-26"><summary>· [AL-04] AL-04 报警规则-阈值触发配置 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-32">4.5 报警规则：报警阈值配置</a>、<a href="#req-65">阈值触发</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_alarmRuleConfig</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言系统监控阈值配置可见</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含磁盘告警阈值</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>断言含告警启用开关</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-27"><summary>· [AL-05] AL-05 报警规则-防抖机制（持续N分钟超标才触发） <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-33">4.5 报警规则：防抖机制（持续N分钟超标才触发报警）</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_alarmRuleConfig</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言含防抖/持续时间配置</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含持续时间单位说明</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-28"><summary>· [AL-06] AL-06 报警规则-系统资源与业务报警覆盖 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-34">4.5 报警规则：系统资源 cpu/内存/流量/磁盘；业务报警 采集/发布状态</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_alarmRuleConfig</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言支持 CPU 资源告警</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言支持磁盘资源告警</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>断言支持采集状态业务告警</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>5</td><td>断言支持发布状态业务告警</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-29"><summary>· [LG-01] LG-01 操作日志-审计流水 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-10">2.2 / 4.5 审计：操作日志可查</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_rzsj_optlog</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言审计字段齐全</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含操作类型与消息内容</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-30"><summary>· [LG-02] LG-02 操作日志-按关键字检索 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-58">审计检索能力</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_rzsj_optlog</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言存在日志检索输入框</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-31"><summary>· [LG-03] LG-03 业务日志-业务流水 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-64">业务日志查询</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_rzsj_businesslog</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言存在业务日志表格</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-32"><summary>· [LG-05] LG-05 操作日志-审计流水留痕取证 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-57">审计：操作日志应有可追溯流水（取证当前实际条数）</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_rzsj_optlog</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>读取操作日志页正文取证</td><td><code>get_text</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-33"><summary>· [LG-04] LG-04 日志下载-离线留痕 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-59">审计日志可下载归档</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_rzsj_logDownload</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言含下载能力</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-34"><summary>· [DM-01] DM-01 系统状态-资源使用率历史曲线 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-46">4.6 系统状态：CPU</a>、<a href="#req-56">内存</a>、<a href="#req-50">磁盘使用率历史曲线展示与查询</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sbgl_sys_state</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言含 CPU 使用率曲线</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含内存使用率曲线</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>断言含磁盘写入总量曲线</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-35"><summary>· [DM-02] DM-02 系统状态-上下位机维度可分别查看 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-38">4.6 / 架构 §6.2 隔离压力：监控『上位机 | 下位机』负载差值</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sbgl_sys_state</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言可区分上位机</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言可区分下位机</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-36"><summary>· [DM-03] DM-03 基础配置-设备名称与网络 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-42">4.6 基础配置：上</a>、<a href="#req-62">下位机设备名称</a>、<a href="#req-61">网络</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sbgl_jcpz</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言含设备名称配置</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含上位机网络配置</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>断言含下位机网络配置</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-37"><summary>· [DM-04] DM-04 基础配置-时间同步 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-43">4.6 基础配置：时间同步配置</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sbgl_jcpz</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言含时钟同步设置</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-38"><summary>· [DM-05] DM-05 平台配置-接入管控平台 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-44">4.6 平台配置：设备id</a>、<a href="#req-53">管控平台IP</a>、<a href="#req-60">是否同步平台</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sbgl_platform</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言含管控平台地址配置</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含设备标识配置</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-39"><summary>· [DM-06] DM-06 备份还原-备份/还原/恢复出厂 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-39">4.6 备份还原：备份与还原配置</a>、<a href="#req-54">恢复出厂设置</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sbgl_reset</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言含备份能力</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含还原能力</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>断言含恢复出厂设置</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-40"><summary>· [DM-07] DM-07 双机热备-主备配置 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-45">4.6 双机热备：双机热备配置</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sbgl_hotbak</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言含热备配置</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-41"><summary>· [DM-08] DM-08 访问控制-五元组精细控制 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-41">4.6 访问控制：基于源IP</a>、<a href="#req-55">目的端口</a>、<a href="#req-49">传输协议（TCP/UDP）的五元组精细控制</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sbgl_fwkz</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>切换到安全规则页签</td><td><code>click_by_text</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含源 IP 维度</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>断言含目的端口维度</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>5</td><td>断言含传输协议维度</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-42"><summary>· [DM-09] DM-09 访问控制-白名单 IP 管理 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-40">4.6 访问控制：白名单IP管理</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sbgl_fwkz</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言含白名单能力</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-43"><summary>· [SM-01] SM-01 系统管理-租户隔离 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-52">多租户（租户列表）</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：ZHLB</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>切回主框架</td><td><code>switch_to_main_frame</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含租户标识</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-44"><summary>· [SM-02] SM-02 版本信息-版本与授权可追溯 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-47">5 运行环境：版本/授权可查询（国产化适配追溯）</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sysgailang</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>切回主框架</td><td><code>switch_to_main_frame</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言概览页含版本信息</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-45"><summary>· [SC-01] SC-01 场景一-数据一致性：网关侧可读取采集点位质量 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-4">§6.1 数据一致性验证：下位机采集点位值与管控平台发布值同步</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：tagsSnapshot</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言可读取点位质量</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言可读取点位采集时间</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-46"><summary>· [SC-02] SC-02 场景一-数据一致性：平台同步开关与发布状态可见 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-2">§6.1 数据一致性：发布侧状态与平台同步配置</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sbgl_platform</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言含平台同步开关</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>切换页签：scwg_pub_opcua</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>断言发布侧可见运行状态</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-47"><summary>· [SC-03] SC-03 场景二-隔离压力：双机负载差值可观测 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-5">§6.2 双机隔离压力测试：监控『上位机 | 下位机』CPU/内存负载差值</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sbgl_sys_state</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言含 CPU 使用率曲线</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含内存维度</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>切换页签：scwg_group_tags</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>5</td><td>断言可见点位规模统计</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-48"><summary>· [SC-04] SC-04 场景三-异常模拟：采集状态可判定 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-7">§6.3 断开下位机网线 → 检查管控平台『采集状态』是否变红</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sysgailang</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>切回主框架</td><td><code>switch_to_main_frame</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言概览含采集状态指标</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>切换页签：scwg_rzsj_optlog</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>5</td><td>断言操作日志可追溯异常事件</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-49"><summary>· [SC-05] SC-05 场景三-异常模拟：磁盘/资源阈值告警与审计留痕 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-6">§6.3 磁盘空间 &gt; 90% → 触发报警记录及审计日志</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_alarmRuleConfig</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言含磁盘阈值告警项</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含阈值百分比语义</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>切换页签：scwg_alarmHistoryQuery</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>5</td><td>断言报警历史可查</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-50"><summary>· [SC-06] SC-06 场景四-国产化适配：版本与运行信息可追溯 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-9">§6.4 国产化适配：麒麟/欧拉下功能对等性验证</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sysgailang</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>切回主框架</td><td><code>switch_to_main_frame</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言可见版本号</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>4</td><td>断言可见运行时长</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-51"><summary>· [SC-08] SC-08 场景三-网关概览的采集发布状态取证 <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-8">§6.3 断网线后『采集状态』是否变红 —— 取证概览页实际提供的状态字段</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sysgailang</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>切回主框架</td><td><code>switch_to_main_frame</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>读取概览页正文取证</td><td><code>get_text</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+<details id="case-52"><summary>· [SC-07] SC-07 场景一-管控平台联动入口（网关侧缺口核查） <span class="">[NotRun]</span> <span class="meta">需求：<a href="#req-3">§6.1 数据一致性：需由管控平台侧比对（网关侧是否有可下发的核对入口）</a></span></summary>
+<table><tr><th>#</th><th>步骤</th><th>工具</th><th>状态</th><th>分类</th><th>实际结果</th></tr>
+<tr><td>1</td><td>切换页签：scwg_sbgl_platform</td><td><code>quick_navigate</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>2</td><td>断言含管控平台地址配置</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+<tr><td>3</td><td>断言含设备标识配置</td><td><code>assert</code></td><td>未运行</td><td></td><td></td></tr>
+</table></details>
+</body></html>

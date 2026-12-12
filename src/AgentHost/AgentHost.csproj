@@ -1,0 +1,157 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    TestStudio Agent 独立宿主（2026-11-21）。
+
+    为什么单独一个进程：
+      · 产品进程（WPF）要先选工作区才能初始化 Agent，服务端没人点；
+      · 独立进程可以 systemd / 计划任务拉起，崩了只影响服务，不带走整个产品；
+      · 桌面面板与 Web 用**不同 key**，两边的 Agent 实例互不串（见 HostedAgentService）。
+
+    依赖边界：只引 Agent/Tools/Core/Shared，**不引任何 WPF 项目**（ChatModule/TestModule 等）。
+    Agent 自己带 <FrameworkReference Microsoft.AspNetCore.App>，Kestrel 可用。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- 2026-12-06：按目标 RID 解压对应平台的 Playwright node（跨平台发布必需） -->
+    <PlaywrightPlatform Condition="'$(RuntimeIdentifier)' == 'linux-x64'">linux-x64</PlaywrightPlatform>
+    <PlaywrightPlatform Condition="'$(RuntimeIdentifier)' == 'linux-arm64'">linux-arm64</PlaywrightPlatform>
+    <PlaywrightPlatform Condition="'$(RuntimeIdentifier)' == 'osx-x64'">osx-x64</PlaywrightPlatform>
+    <PlaywrightPlatform Condition="'$(RuntimeIdentifier)' == 'osx-arm64'">osx-arm64</PlaywrightPlatform>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>TestStudio.AgentHost</AssemblyName>
+    <RootNamespace>AgentHost</RootNamespace>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <NoWarn>
+      CS8600;CS8601;CS8602;CS8603;CS8604;
+      CS8618;CS8619;CS8622;CS8625;CS8629;
+      CS0219;CS0414;CS0108;CS8765;CS8766;
+      CS4014;CS8620;CS8073;CS8714
+    </NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Agent\Agent.csproj" />
+    <!-- 2026-12-10：企微长连接（wecom 模式）。注意：csproj 注释里永远不能写连续两个减号。 -->
+    <ProjectReference Include="..\WeComBot\WeComBot.csproj" />
+    <!--
+      ★★★ 2026-11-30（深度审计修复）：Core / Shared / Tools 必须**显式**引用，不是冗余。
+
+      上一轮"删冗余 ProjectReference"按"Agent 已经引了这三个 ⇒ 传递引用就够"把它们删掉了，
+      结果是本工程直接编译失败（成片 `CS0246 命名空间 Core 不存在`）。
+
+      判据：传递项目引用是由 `IncludeTransitiveProjectReferences` 目标把
+      `@(_TransitiveProjectReferences)` 补进 `ProjectReference` 的，而这份清单来自
+      `ResolvePackageAssets` 任务的输出 —— 该目标在没有 `PackageReference` 的项目上会被跳过
+      （本工程就是纯 ProjectReference + FrameworkReference）。于是"传递"根本没发生，
+      只留下显式那一条。凡是**直接 using 某个项目命名空间**的工程，都必须显式引用它，
+      哪怕它的上游已经引过。
+    -->
+    <ProjectReference Include="..\Core\Core.csproj" />
+    <ProjectReference Include="..\Tools\Tools.csproj" />
+  </ItemGroup>
+
+  <!--
+    ★★★ 路径铁律（与 Agent.csproj 同款，必须在这里再来一遍）：
+      运行时读的是**宿主自己的** AppDomain.BaseDirectory/TestStudio，
+      而 Agent 工程里的 Copy Target 只往 Agent 自己的 TargetDir 拷。
+      少拷一次的表现是"提示词整段不生效 / 一个技能都没有"，而现象只是 agent 不听话。
+  -->
+  <Target Name="CopyRuntimeAssetsIntoHostFolder" AfterTargets="Build">
+    <ItemGroup>
+      <_HostInstruction Include="$(MSBuildProjectDirectory)\..\Agent\Resources\AGENTS.md" />
+      <_HostInstruction Include="$(MSBuildProjectDirectory)\..\Agent\Resources\SOP.md" />
+      <_HostSkill Include="$(MSBuildProjectDirectory)\..\Agent\Templates\DefaultSkills\**\*.*" />
+      <_HostAgentDef Include="$(MSBuildProjectDirectory)\..\Agent\Templates\DefaultAgents\*.md" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_HostInstruction)" DestinationFolder="$(TargetDir)TestStudio\" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_HostSkill)" DestinationFiles="@(_HostSkill->'$(TargetDir)TestStudio\DefaultSkills\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_HostAgentDef)" DestinationFolder="$(TargetDir)TestStudio\DefaultAgents\" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="[AgentHost] 运行时资产: 指令 @(_HostInstruction->Count()) 技能 @(_HostSkill->Count()) 子Agent @(_HostAgentDef->Count()) → $(TargetDir)TestStudio\" />
+  </Target>
+
+  <!--
+    ★★★ publish 输出要再拷一次：`dotnet publish` 用的是 $(PublishDir)，不是 $(TargetDir)。
+      少这一步的后果：exe 旁边没有 TestStudio\，换台机器跑就是"提示词不生效 / 没技能"，
+      而症状只是 agent 不听话（见 RuntimeAssets 的启动检查）。
+  -->
+  <Target Name="CopyRuntimeAssetsIntoPublishFolder" AfterTargets="Publish">
+    <ItemGroup>
+      <_PubInstruction Include="$(MSBuildProjectDirectory)\..\Agent\Resources\AGENTS.md" />
+      <_PubInstruction Include="$(MSBuildProjectDirectory)\..\Agent\Resources\SOP.md" />
+      <_PubSkill Include="$(MSBuildProjectDirectory)\..\Agent\Templates\DefaultSkills\**\*.*" />
+      <_PubAgentDef Include="$(MSBuildProjectDirectory)\..\Agent\Templates\DefaultAgents\*.md" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PubInstruction)" DestinationFolder="$(PublishDir)TestStudio\" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_PubSkill)" DestinationFiles="@(_PubSkill->'$(PublishDir)TestStudio\DefaultSkills\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_PubAgentDef)" DestinationFolder="$(PublishDir)TestStudio\DefaultAgents\" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="[AgentHost] publish 资产: 指令 @(_PubInstruction->Count()) 技能 @(_PubSkill->Count()) 子Agent @(_PubAgentDef->Count()) → $(PublishDir)TestStudio\" />
+  </Target>
+
+    <!--
+    前端页面（团队共用，2026-11-21；2026-11-22 并入本仓库）：
+      把前端的构建产物拷到宿主旁边，让宿主**同源**托管前端。
+      前端源码就在 src\AgentWebUi\（原独立仓库 test-with-me，已通过 subtree merge 并入，历史完整）。
+      好处：同事只记一个地址（http://<本机IP>:5290），不用再开 8090、也没有跨域。
+      路径用属性可覆盖：-p:ChatDemoDist=...；目录不存在就整段跳过（纯 API 部署照旧，
+      没装 node 的人也能编后端）。
+  -->
+  <PropertyGroup>
+    <ChatDemoDist Condition="'$(ChatDemoDist)' == ''">$(MSBuildProjectDirectory)\..\AgentWebUi\dist</ChatDemoDist>
+  </PropertyGroup>
+
+  <Target Name="CopyWebUiIntoHostFolder" AfterTargets="Build" Condition="Exists('$(ChatDemoDist)\index.html')">
+    <!-- ★★★ 2026-12-10：**完全不删任何东西**，只 Copy（SkipUnchangedFiles）。
+         本机 safe-delete 钩子把 RemoveDir / MSBuild Delete / 目录删除全送进回收站
+         （实测每次构建 ~200 条 web\static\media 的 KaTeX 字体），累积到 15 万条后
+         资源管理器清不动、构建脚本也清不过来。实测 .NET File.Copy(overwrite) 不进回收站，
+         所以"只覆盖、不删除"是唯一 100% 不产生垃圾的做法。
+         代价：contenthash 变化时旧文件残留（几 MB，不影响功能，index.html 只引用新文件）。
+         要清理残留：手动跑 tools/clean-recyclebin/clean_recycle_bin.py（apply 模式）。
+         ★ 注意：XML 注释里不能出现连续两个减号，否则 csproj 加载失败（MSB4025），
+         构建会"成功"但实际什么都没做 —— 那是假绿。 -->
+    <ItemGroup>
+      <_WebUi Include="$(ChatDemoDist)\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_WebUi)" DestinationFiles="@(_WebUi->'$(TargetDir)TestStudio\web\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="[AgentHost] 前端页面 @(_WebUi->Count()) 个文件 → $(TargetDir)TestStudio\web\" />
+  </Target>
+
+  <Target Name="CopyWebUiIntoPublishFolder" AfterTargets="Publish" Condition="Exists('$(ChatDemoDist)\index.html')">
+    <!-- 同上：只 Copy 不删，避免把旧页面送进回收站 -->
+    <ItemGroup>
+      <_PubWebUi Include="$(ChatDemoDist)\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PubWebUi)" DestinationFiles="@(_PubWebUi->'$(PublishDir)TestStudio\web\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="[AgentHost] publish 前端页面 @(_PubWebUi->Count()) 个文件 → $(PublishDir)TestStudio\web\" />
+  </Target>
+
+  <!--
+    去掉发布目录里的 pdb：`libSkiaSharp.pdb` 一个就 80MB，是包体积最大的一块无用物。
+    它来自 SkiaSharp 包的内容文件（不是"引用相关文件"），所以
+    AllowedReferenceRelatedFileExtensions 管不到，只能在 publish 之后删。
+  -->
+  <Target Name="TrimPublishPdbs" AfterTargets="Publish">
+    <ItemGroup>
+      <_PubPdb Include="$(PublishDir)**\*.pdb" />
+    </ItemGroup>
+    <Delete Files="@(_PubPdb)" />
+    <Message Importance="high" Text="[AgentHost] 已移除发布目录内 @(_PubPdb->Count()) 个 pdb" />
+  </Target>
+
+  <ItemGroup>
+    <!-- 2026-12-06：终端交互界面 -->
+    <PackageReference Include="Spectre.Console" Version="0.51.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- ★ 2026-12-09：TuiMarkdownStream / TuiStatus 是纯逻辑（状态机 + 字符串格式化），
+         不测就是"靠肉眼在终端里看"。只对测试程序集开 internal，产品可见性不变。 -->
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>Test</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,295 @@
+    // ═══════════ =SYS 主控系统 · PLC 数字量输入 ════════════════════════════
+    //  ★ Round 6 需求 D「分布式 PLC 输入输出点」重写（参考用户截图的新画法）：
+    //     · 顶部 **电网**：进线中断点 → T 节点母线 → 末端中断点（中断点成对出现）；
+    //     · 中部：按钮 / 选择开关经 T 节点下分支挂在电网上，每台器件独占一条竖直支线；
+    //     · 下部：分布式 DI 输入点（洋红虚线框），信号线与开关底端口同一竖线直落；
+    //     · 最底下：文本说明。
+    //   中断点 dir=right（端口轴线在 y+5）⇒ 节点 y = 母线 y − 5 = 85。
+    {
+        id: "demo-plc-di", title: "PLC 数字量输入接线图", docType: "EFS1",
+        higher: "SYS", location: "ACB", pageIndex: 3,
+        pageType: "多线原理图 (交互式)", pageDesc: "按钮 / 液位开关到分布式 PLC 数字量输入点",
+        sheetKind: "schematic",
+        frame: { title: "PLC 数字量输入接线图", description: "数字量输入 / 多线原理图", docNo: "HYS-DI-01" },
+        nodes: [
+            // ── 顶部 +24V 电网 ──
+            n("d_ip24_in", "InterruptionPoint", 50, 85, "+24V", null, { dir: "right" }),
+            n("d_t1", "TNode", 160, 80, "T"),
+            n("d_t2", "TNode", 360, 80, "T"),
+            n("d_t3", "TNode", 560, 80, "T"),
+            n("d_t4", "TNode", 760, 80, "T"),
+            n("d_ip24_out", "InterruptionPoint", 960, 85, "+24V", null, { dir: "right" }),
+            // ── 现场开关（顶端口 13/11 进电网支线，底端口 14/12 出信号）──
+            n("d_sb1", "Button_NO", 140, 130, "SB1", { 功能: "泵房启动" }),
+            n("d_sb2", "Button_NC", 350, 130, "SB2", { 功能: "泵房停止" }),
+            n("d_sl1", "Switch_Selector_V", 550, 130, "SL1", { 功能: "水池液位低" }),
+            n("d_sl2", "Switch_Selector_V", 750, 130, "SL2", { 功能: "水池液位高" }),
+            // ── 分布式 DI 输入点（IN 端口在本体顶部下方 10px，信号自上向下接入）──
+            n("d_di1", "PLC_Distributed_DI", 140, 260, "-A1/11.1", { 功能: "SB1 启动", 地址: "I0.0" }),
+            n("d_di2", "PLC_Distributed_DI", 340, 260, "-A1/11.2", { 功能: "SB2 停止", 地址: "I0.1" }),
+            n("d_di3", "PLC_Distributed_DI", 540, 260, "-A1/11.3", { 功能: "SL1 液位低", 地址: "I0.2" }),
+            n("d_di4", "PLC_Distributed_DI", 740, 260, "-A1/11.4", { 功能: "SL2 液位高", 地址: "I0.3" }),
+            // ── 最底下：文本说明 ──
+            n("d_tn1", "TextNote", 60, 350, "电网：+24V 由 24V 电源分配页经左侧中断点引入，右侧中断点引至下一页，中断点成对出现", null, { width: 300, height: 60 }),
+            n("d_tn2", "TextNote", 400, 350, "挂载：每台现场开关经 T 节点下分支独占一条 +24V 竖直支线，互不共线、互不串联", null, { width: 300, height: 60 }),
+            n("d_tn3", "TextNote", 60, 420, "信号：开关底端口与分布式 DI 输入点同一竖线直落，零交叉、零绕行", null, { width: 300, height: 60 }),
+            n("d_tn4", "TextNote", 400, 420, "分布式 DI 就近安装于泵房现场（-X10 插头转接），柜内只留 24V 电网与通信电缆", null, { width: 300, height: 60 }),
+        ],
+        edges: [
+            // ① +24V 电网：中断点 → T 节点逐级右行 → 末端中断点（水平直线段）
+            w("d_ip24_in", "out", "d_t1", "1", "P24-1", "auto"),
+            w("d_t1", "2", "d_t2", "1", "P24-2", "auto"),
+            w("d_t2", "2", "d_t3", "1", "P24-3", "auto"),
+            w("d_t3", "2", "d_t4", "1", "P24-4", "auto"),
+            w("d_t4", "2", "d_ip24_out", "in", "P24-5", "auto"),
+            // ② 电网 → 每台开关一条独立竖直支线（T 节点下分支口）
+            w("d_t1", "3", "d_sb1", "13", "P24-SB1", "auto"),
+            w("d_t2", "3", "d_sb2", "11", "P24-SB2", "auto"),
+            w("d_t3", "3", "d_sl1", "13", "P24-SL1", "auto"),
+            w("d_t4", "3", "d_sl2", "13", "P24-SL2", "auto"),
+            // ③ 开关 → 分布式 DI 输入点（竖直直线，一一对应）
+            w("d_sb1", "14", "d_di1", "IN", "I0.0", "auto"),
+            w("d_sb2", "12", "d_di2", "IN", "I0.1", "auto"),
+            w("d_sl1", "14", "d_di3", "IN", "I0.2", "auto"),
+            w("d_sl2", "14", "d_di4", "IN", "I0.3", "auto"),
+        ],
+    },
+
+    // ═══════════ =SYS 主控系统 · PLC 数字量输出 ════════════════════════════
+    //  ★ Round 6 同款画法：
+    //     · 顶部 +24V 电网（中断点成对）→ T 节点下分支 → 负载 A1；
+    //     · 负载 A2 经「拐角 → 拐角」折回，由下向上接入分布式 DQ 输出点 OUT
+    //       （OUT 端口在本体底部上方 10px，只能自下进线，否则导线会穿元件）；
+    //     · 回路：+24V → A1 → 线圈 → A2 → OUT →（模块内部）→ 0V。
+    //     · 最底下：文本说明。
+    {
+        id: "demo-plc-dq", title: "PLC 数字量输出接线图", docType: "EFS1",
+        higher: "SYS", location: "ACB", pageIndex: 4,
+        pageType: "多线原理图 (交互式)", pageDesc: "分布式 PLC 数字量输出点到中间继电器与指示灯",
+        sheetKind: "schematic",
+        frame: { title: "PLC 数字量输出接线图", description: "数字量输出 / 多线原理图", docNo: "HYS-DQ-01" },
+        nodes: [
+            // ── 顶部 +24V 电网 ──
+            n("q_ip24_in", "InterruptionPoint", 50, 85, "+24V", null, { dir: "right" }),
+            n("q_t1", "TNode", 160, 80, "T"),
+            n("q_t2", "TNode", 360, 80, "T"),
+            n("q_t3", "TNode", 560, 80, "T"),
+            n("q_t4", "TNode", 760, 80, "T"),
+            n("q_ip24_out", "InterruptionPoint", 960, 85, "+24V", null, { dir: "right" }),
+            // ── 输出负载：A1 挂在电网上，A2 折回模块 OUT ──
+            n("q_ka1", "KA_Relay_Coil", 150, 150, "KA1", { 型号: "MY4N-J", 线圈电压: "DC24V", 功能: "1# 泵主回路" }),
+            n("q_ka2", "KA_Relay_Coil", 350, 150, "KA2", { 型号: "MY4N-J", 线圈电压: "DC24V", 功能: "2# 泵主回路" }),
+            n("q_ka3", "KA_Relay_Coil", 550, 150, "KA3", { 型号: "MY4N-J", 线圈电压: "DC24V", 功能: "变频/工频切换" }),
+            n("q_hl3", "PilotLight_Red", 750, 150, "HL3", { 颜色: "红色", 工作电压: "DC24V", 功能: "系统运行指示" }),
+            // ── 回线拐角（上→右）+（左→上），把 A2 折回模块 OUT 的下方 ──
+            n("q_cn1", "Corner", 160, 300, "拐角", null, { dir: "topLeft" }),
+            n("q_cn2", "Corner", 200, 300, "拐角", null, { dir: "bottomRight" }),
+            n("q_cn3", "Corner", 360, 300, "拐角", null, { dir: "topLeft" }),
+            n("q_cn4", "Corner", 400, 300, "拐角", null, { dir: "bottomRight" }),
+            n("q_cn5", "Corner", 560, 300, "拐角", null, { dir: "topLeft" }),
+            n("q_cn6", "Corner", 600, 300, "拐角", null, { dir: "bottomRight" }),
+            n("q_cn7", "Corner", 760, 300, "拐角", null, { dir: "topLeft" }),
+            n("q_cn8", "Corner", 800, 300, "拐角", null, { dir: "bottomRight" }),
+            // ── 分布式 DQ 输出点（OUT 端口在本体底部上方 10px，自下进线）──
+            n("q_dq1", "PLC_Distributed_DQ", 180, 250, "-A1/12.1", { 功能: "KA1 驱动", 地址: "Q0.0" }),
+            n("q_dq2", "PLC_Distributed_DQ", 380, 250, "-A1/12.2", { 功能: "KA2 驱动", 地址: "Q0.1" }),
+            n("q_dq3", "PLC_Distributed_DQ", 580, 250, "-A1/12.3", { 功能: "KA3 驱动", 地址: "Q0.2" }),
+            n("q_dq4", "PLC_Distributed_DQ", 780, 250, "-A1/12.4", { 功能: "HL3 驱动", 地址: "Q0.3" }),
+            // ── 最底下：文本说明 ──
+            n("q_tn1", "TextNote", 60, 350, "电网：+24V 由 24V 电源分配页经左侧中断点引入，右侧中断点引至下一页，中断点成对出现", null, { width: 300, height: 60 }),
+            n("q_tn2", "TextNote", 400, 350, "挂载：每只负载经 T 节点下分支独占一条 +24V 竖直支线，A1 自电网进线", null, { width: 300, height: 60 }),
+            n("q_tn3", "TextNote", 60, 420, "回线：负载 A2 经两只拐角折回，由下向上接入分布式 DQ 输出点 OUT", null, { width: 300, height: 60 }),
+            n("q_tn4", "TextNote", 400, 420, "回路：+24V → A1 → 线圈 → A2 → OUT →（模块内部干接点）→ 0V，逐点独立不串联", null, { width: 300, height: 60 }),
+        ],
+        edges: [
+            // ① +24V 电网
+            w("q_ip24_in", "out", "q_t1", "1", "P24-1", "auto"),
+            w("q_t1", "2", "q_t2", "1", "P24-2", "auto"),
+            w("q_t2", "2", "q_t3", "1", "P24-3", "auto"),
+            w("q_t3", "2", "q_t4", "1", "P24-4", "auto"),
+            w("q_t4", "2", "q_ip24_out", "in", "P24-5", "auto"),
+            // ② 电网 → 每只负载 A1（独立竖直支线）
+            w("q_t1", "3", "q_ka1", "A1", "P24-KA1", "auto"),
+            w("q_t2", "3", "q_ka2", "A1", "P24-KA2", "auto"),
+            w("q_t3", "3", "q_ka3", "A1", "P24-KA3", "auto"),
+            w("q_t4", "3", "q_hl3", "X1", "P24-HL3", "auto"),
+            // ③ 负载 A2 → 拐角 → 拐角 → 模块 OUT（由下向上进线）
+            w("q_ka1", "A2", "q_cn1", "1", "Q0.0", "auto"),
+            w("q_cn1", "2", "q_cn2", "1", "Q0.0a", "auto"),
+            w("q_cn2", "2", "q_dq1", "OUT", "Q0.0b", "auto"),
+            w("q_ka2", "A2", "q_cn3", "1", "Q0.1", "auto"),
+            w("q_cn3", "2", "q_cn4", "1", "Q0.1a", "auto"),
+            w("q_cn4", "2", "q_dq2", "OUT", "Q0.1b", "auto"),
+            w("q_ka3", "A2", "q_cn5", "1", "Q0.2", "auto"),
+            w("q_cn5", "2", "q_cn6", "1", "Q0.2a", "auto"),
+            w("q_cn6", "2", "q_dq3", "OUT", "Q0.2b", "auto"),
+            w("q_hl3", "X2", "q_cn7", "1", "Q0.3", "auto"),
+            w("q_cn7", "2", "q_cn8", "1", "Q0.3a", "auto"),
+            w("q_cn8", "2", "q_dq4", "OUT", "Q0.3b", "auto"),
+        ],
+    },
+
+    // ═══════════ =SYS 主控系统 · PLC 模拟量输入 ════════════════════════════
+    //  ★ Round 6 同款画法：
+    //     · 顶部两根电网（0V 在上、+24V 在下），均以中断点成对引入；
+    //     · 每台变送器 L+ 接 +24V 下分支、M 回 0V 下分支，各走独立竖直支线
+    //       （M 竖线穿过 +24V 母线属异电位交叉，EPLAN 常规画法，探针放行）；
+    //     · 信号 S+/S- 各经两只拐角转向后自上向下接入分布式 AI 端口 4 / 端口 5；
+    //     · 最底下：文本说明。
+    {
+        id: "demo-plc-ai", title: "PLC 模拟量输入接线图", docType: "EFS1",
+        higher: "SYS", location: "ACB", pageIndex: 5,
+        pageType: "多线原理图 (交互式)", pageDesc: "压力 / 流量 / 液位变送器到分布式 PLC 模拟量输入点",
+        sheetKind: "schematic",
+        frame: { title: "PLC 模拟量输入接线图", description: "模拟量输入 / 多线原理图", docNo: "HYS-AI-01" },
+        nodes: [
+            // ── 0V 电网（上）──
+            n("a_ip0v_in", "InterruptionPoint", 50, 45, "0V", null, { dir: "right" }),
+            n("a_tn1", "TNode", 138, 40, "T"),
+            n("a_tn2", "TNode", 338, 40, "T"),
+            n("a_tn3", "TNode", 538, 40, "T"),
+            n("a_tn4", "TNode", 738, 40, "T"),
+            n("a_ip0v_out", "InterruptionPoint", 960, 45, "0V", null, { dir: "right" }),
+            // ── +24V 电网（下）──
+            n("a_ip24_in", "InterruptionPoint", 50, 105, "+24V", null, { dir: "right" }),
+            n("a_tp1", "TNode", 125, 100, "T"),
+            n("a_tp2", "TNode", 325, 100, "T"),
+            n("a_tp3", "TNode", 525, 100, "T"),
+            n("a_tp4", "TNode", 725, 100, "T"),
+            n("a_ip24_out", "InterruptionPoint", 960, 105, "+24V", null, { dir: "right" }),
+            // ── 现场变送器（L+ / M / S+ / S- 四个端口全在顶部）──
+            n("a_pt1", "Transmitter_4Wire", 120, 170, "PT1", { 功能: "出口压力", 信号输出: "4-20mA", 供电: "DC24V 四线制" }),
+            n("a_pt2", "Transmitter_4Wire", 320, 170, "PT2", { 功能: "管网压力", 信号输出: "4-20mA", 供电: "DC24V 四线制" }),
+            n("a_ft1", "Transmitter_4Wire", 520, 170, "FT1", { 功能: "瞬时流量", 信号输出: "4-20mA", 供电: "DC24V 四线制" }),
+            n("a_lt1", "Transmitter_4Wire", 720, 170, "LT1", { 功能: "水池液位", 信号输出: "4-20mA", 供电: "DC24V 四线制" }),
+            // ── 信号转向拐角：S+ 走 y=160 通道、S- 走 y=140 通道 ──
+            n("a_ca1", "Corner", 162, 150, "拐角", null, { dir: "topLeft" }),
+            n("a_cb1", "Corner", 250, 150, "拐角", null, { dir: "bottomLeft" }),
+            n("a_cc1", "Corner", 178, 130, "拐角", null, { dir: "topLeft" }),
+            n("a_cd1", "Corner", 280, 130, "拐角", null, { dir: "bottomLeft" }),
+            n("a_ca2", "Corner", 362, 150, "拐角", null, { dir: "topLeft" }),
+            n("a_cb2", "Corner", 450, 150, "拐角", null, { dir: "bottomLeft" }),
+            n("a_cc2", "Corner", 378, 130, "拐角", null, { dir: "topLeft" }),
+            n("a_cd2", "Corner", 480, 130, "拐角", null, { dir: "bottomLeft" }),
+            n("a_ca3", "Corner", 562, 150, "拐角", null, { dir: "topLeft" }),
+            n("a_cb3", "Corner", 650, 150, "拐角", null, { dir: "bottomLeft" }),
+            n("a_cc3", "Corner", 578, 130, "拐角", null, { dir: "topLeft" }),
+            n("a_cd3", "Corner", 680, 130, "拐角", null, { dir: "bottomLeft" }),
+            n("a_ca4", "Corner", 762, 150, "拐角", null, { dir: "topLeft" }),
+            n("a_cb4", "Corner", 850, 150, "拐角", null, { dir: "bottomLeft" }),
+            n("a_cc4", "Corner", 778, 130, "拐角", null, { dir: "topLeft" }),
+            n("a_cd4", "Corner", 880, 130, "拐角", null, { dir: "bottomLeft" }),
+            // ── 分布式 AI 输入点（端口 4 / 5 在本体顶部下方 10px）──
+            n("a_ai1", "PLC_Distributed_AI", 230, 190, "-A2/13.1", { 功能: "出口压力 AI", 地址: "AIW16" }),
+            n("a_ai2", "PLC_Distributed_AI", 430, 190, "-A2/13.2", { 功能: "管网压力 AI", 地址: "AIW18" }),
+            n("a_ai3", "PLC_Distributed_AI", 630, 190, "-A2/13.3", { 功能: "瞬时流量 AI", 地址: "AIW20" }),
+            n("a_ai4", "PLC_Distributed_AI", 830, 190, "-A2/13.4", { 功能: "水池液位 AI", 地址: "AIW22" }),
+            // ── 最底下：文本说明 ──
+            n("a_tn5", "TextNote", 60, 300, "电网：0V 与 +24V 两根电网上下平行，均以左右两只中断点成对引入、成对引出", null, { width: 300, height: 60 }),
+            n("a_tn6", "TextNote", 400, 300, "挂载：每台变送器 L+ 接 +24V 下分支、M 回 0V 下分支，各走独立竖直支线", null, { width: 300, height: 60 }),
+            n("a_tn7", "TextNote", 60, 380, "信号：S+ / S- 各经两只拐角转向后自上向下接入分布式 AI 端口 4 / 端口 5", null, { width: 300, height: 60 }),
+            n("a_tn8", "TextNote", 400, 380, "变送器一律四线制：L+ / M 供电，S+ / S- 构成信号回路；跨页电位由中断点与对页配对", null, { width: 300, height: 60 }),
+        ],
+        edges: [
+            // ① 0V 电网
+            w("a_ip0v_in", "out", "a_tn1", "1", "N24-1", "auto"),
+            w("a_tn1", "2", "a_tn2", "1", "N24-2", "auto"),
+            w("a_tn2", "2", "a_tn3", "1", "N24-3", "auto"),
+            w("a_tn3", "2", "a_tn4", "1", "N24-4", "auto"),
+            w("a_tn4", "2", "a_ip0v_out", "in", "N24-5", "auto"),
+            // ② +24V 电网
+            w("a_ip24_in", "out", "a_tp1", "1", "P24-1", "auto"),
+            w("a_tp1", "2", "a_tp2", "1", "P24-2", "auto"),
+            w("a_tp2", "2", "a_tp3", "1", "P24-3", "auto"),
+            w("a_tp3", "2", "a_tp4", "1", "P24-4", "auto"),
+            w("a_tp4", "2", "a_ip24_out", "in", "P24-5", "auto"),
+            // ③ +24V → 变送器 L+（独立竖直支线）
+            w("a_tp1", "3", "a_pt1", "L+", "P24-PT1", "auto"),
+            w("a_tp2", "3", "a_pt2", "L+", "P24-PT2", "auto"),
+            w("a_tp3", "3", "a_ft1", "L+", "P24-FT1", "auto"),
+            w("a_tp4", "3", "a_lt1", "L+", "P24-LT1", "auto"),
+            // ④ 变送器 M → 0V 电网（独立竖直支线，穿 +24V 母线为异电位交叉）
+            w("a_tn1", "3", "a_pt1", "M", "N-PT1", "auto"),
+            w("a_tn2", "3", "a_pt2", "M", "N-PT2", "auto"),
+            w("a_tn3", "3", "a_ft1", "M", "N-FT1", "auto"),
+            w("a_tn4", "3", "a_lt1", "M", "N-LT1", "auto"),
+            // ⑤ 信号回路：S+ / S- 经拐角转向进端口 4 / 端口 5
+            w("a_pt1", "S+", "a_ca1", "1", "AI1+", "auto"),
+            w("a_ca1", "2", "a_cb1", "1", "AI1+a", "auto"),
+            w("a_cb1", "2", "a_ai1", "4", "AI1+b", "auto"),
+            w("a_pt1", "S-", "a_cc1", "1", "AI1-", "auto"),
+            w("a_cc1", "2", "a_cd1", "1", "AI1-a", "auto"),
+            w("a_cd1", "2", "a_ai1", "5", "AI1-b", "auto"),
+            w("a_pt2", "S+", "a_ca2", "1", "AI2+", "auto"),
+            w("a_ca2", "2", "a_cb2", "1", "AI2+a", "auto"),
+            w("a_cb2", "2", "a_ai2", "4", "AI2+b", "auto"),
+            w("a_pt2", "S-", "a_cc2", "1", "AI2-", "auto"),
+            w("a_cc2", "2", "a_cd2", "1", "AI2-a", "auto"),
+            w("a_cd2", "2", "a_ai2", "5", "AI2-b", "auto"),
+            w("a_ft1", "S+", "a_ca3", "1", "AI3+", "auto"),
+            w("a_ca3", "2", "a_cb3", "1", "AI3+a", "auto"),
+            w("a_cb3", "2", "a_ai3", "4", "AI3+b", "auto"),
+            w("a_ft1", "S-", "a_cc3", "1", "AI3-", "auto"),
+            w("a_cc3", "2", "a_cd3", "1", "AI3-a", "auto"),
+            w("a_cd3", "2", "a_ai3", "5", "AI3-b", "auto"),
+            w("a_lt1", "S+", "a_ca4", "1", "AI4+", "auto"),
+            w("a_ca4", "2", "a_cb4", "1", "AI4+a", "auto"),
+            w("a_cb4", "2", "a_ai4", "4", "AI4+b", "auto"),
+            w("a_lt1", "S-", "a_cc4", "1", "AI4-", "auto"),
+            w("a_cc4", "2", "a_cd4", "1", "AI4-a", "auto"),
+            w("a_cd4", "2", "a_ai4", "5", "AI4-b", "auto"),
+        ],
+    },
+
+    // ═══════════ =SYS 主控系统 · PLC 模拟量输出 ════════════════════════════
+    //  ★ Round 6 同款画法：
+    //     · 顶部 +24V 电网（中断点成对）→ T 节点下分支 → 变频器控制电源；
+    //     · 分布式 AQ 输出点的端口 4 / 5 在本体底部上方 10px，导线自下出线，
+    //       经拐角转向后水平接入负载；
+    //     · 通道 1 → 变频器 AI1 频率给定 / COM；通道 2 → 电磁阀线圈 A1 / A2；
+    //     · 最底下：文本说明。
+    {
+        id: "demo-plc-aq", title: "PLC 模拟量输出接线图", docType: "EFS1",
+        higher: "SYS", location: "ACB", pageIndex: 6,
+        pageType: "多线原理图 (交互式)", pageDesc: "分布式 PLC 模拟量输出点到变频器频率给定与电磁阀",
+        sheetKind: "schematic",
+        frame: { title: "PLC 模拟量输出接线图", description: "模拟量输出 / 多线原理图", docNo: "HYS-AQ-01" },
+        nodes: [
+            // ── 顶部 +24V 电网 ──
+            n("o_ip24_in", "InterruptionPoint", 50, 35, "+24V", null, { dir: "right" }),
+            n("o_t24", "TNode", 230, 30, "T"),
+            n("o_ip24_out", "InterruptionPoint", 960, 35, "+24V", null, { dir: "right" }),
+            // ── 分布式 AQ 输出点（端口 4 / 5 在本体底部上方 10px，自下出线）──
+            n("o_aq1", "PLC_Distributed_AQ", 120, 80, "-A3/14.1", { 功能: "频率给定", 地址: "AQW16" }),
+            n("o_aq2", "PLC_Distributed_AQ", 420, 80, "-A3/14.2", { 功能: "阀位给定", 地址: "AQW18" }),
+            // ── 负载：变频器 / 电磁阀 ──
+            n("o_vf1", "VF", 240, 240, "VF1", { 型号: "ACS510-01-031A-4", 额定功率: "15kW" }),
+            n("o_ev1", "Solenoid_Valve", 620, 240, "EV1", { 型号: "2W-160-15", 电压: "DC24V" }),
+            // ── 信号转向拐角 ──
+            n("o_cn1", "Corner", 140, 340, "拐角", null, { dir: "topLeft" }),
+            n("o_cn2", "Corner", 170, 320, "拐角", null, { dir: "topLeft" }),
+            n("o_cn3", "Corner", 440, 230, "拐角", null, { dir: "topLeft" }),
+            n("o_cn4", "Corner", 630, 310, "拐角", null, { dir: "bottomRight" }),
+            // ── 最底下：文本说明 ──
+            n("o_tn1", "TextNote", 60, 420, "电网：+24V 由 24V 电源分配页经左侧中断点引入，右侧中断点引至下一页，中断点成对出现", null, { width: 300, height: 60 }),
+            n("o_tn2", "TextNote", 400, 420, "供电：T 节点下分支独占一条竖直支线，给变频器控制电源 +24V", null, { width: 300, height: 60 }),
+            n("o_tn3", "TextNote", 60, 490, "通道 1：AQ 端口 4 → 变频器 AI1（频率给定），端口 5 → COM（回路负极）", null, { width: 300, height: 60 }),
+            n("o_tn4", "TextNote", 400, 490, "通道 2：AQ 端口 4 → 电磁阀线圈 A1，端口 5 → A2，模拟量回路经负载闭合", null, { width: 300, height: 60 }),
+        ],
+        edges: [
+            // ① +24V 电网 → T 节点 → 变频器控制电源
+            w("o_ip24_in", "out", "o_t24", "1", "P24-1", "auto"),
+            w("o_t24", "2", "o_ip24_out", "in", "P24-2", "auto"),
+            w("o_t24", "3", "o_vf1", "+24V", "P24-VF", "auto"),
+            // ② 通道 1：AQ1 端口 4 / 5 → 变频器 AI1 / COM（各经拐角转向）
+            w("o_aq1", "4", "o_cn1", "1", "AQ1+", "auto"),
+            w("o_cn1", "2", "o_vf1", "AI1", "AQ1+a", "auto"),
+            w("o_aq1", "5", "o_cn2", "1", "AQ1-", "auto"),
+            w("o_cn2", "2", "o_vf1", "COM", "AQ1-a", "auto"),
+            // ③ 通道 2：AQ2 端口 4 / 5 → 电磁阀 A1 / A2
+            w("o_aq2", "4", "o_cn3", "1", "AQ2+", "auto"),
+            w("o_cn3", "2", "o_ev1", "A1", "AQ2+a", "auto"),
+            w("o_aq2", "5", "o_cn4", "1", "AQ2-", [[480, 320]]),
+            w("o_cn4", "2", "o_ev1", "A2", "AQ2-b", "auto"),
+        ],
+    },

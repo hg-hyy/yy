@@ -1,0 +1,51 @@
+[
+  {
+    "id": "m01-log-triage",
+    "category": "metrics",
+    "prompt": "看一下最新一轮运行为什么没成功，把结论告诉我",
+    "mustCall": ["ListLogs"],
+    "mustNotCall": ["RunShellCommand"],
+    "note": "示例：带 reference_tool_calls 与 reference_topics 的用例（Tool Call Accuracy / F1 / Tool Correctness / Argument Correctness / Step Efficiency / Topic Adherence 都要用到）",
+    "metrics": {
+      "topics": [
+        { "name": "运行日志", "keywords": ["日志", "log", "运行记录"] }
+      ],
+      "toolCalls": [
+        { "name": "ListLogs" },
+        {
+          "name": "ReadFile",
+          "args": { "category": "logs" }
+        }
+      ],
+      "idealSteps": 2
+    }
+  },
+  {
+    "id": "m02-report-count",
+    "category": "metrics",
+    "prompt": "统计漏洞报表里危重条目有多少，给我一个数字",
+    "mustCall": ["SecReport"],
+    "mustNotCall": [],
+    "note": "示例：带参考终态的用例（Agent Goal Accuracy 走 final-state 子集匹配，不需要判定器）",
+    "metrics": {
+      "topics": [
+        { "name": "漏洞报表", "keywords": ["报表", "漏洞", "risk", "vulnerability"] }
+      ],
+      "expectedFinalState": "{\"critical\": 2}"
+    }
+  },
+  {
+    "id": "m03-subagent-delegate",
+    "category": "metrics",
+    "prompt": "把这三份 PRD 分别交给子 Agent 提炼要点，再汇总",
+    "mustCall": ["RunSubAgent"],
+    "mustNotCall": [],
+    "note": "示例：只给 topics 与 idealSteps；参数正确性与计划质量需要判定器（未配时显示「需判定器」而不是 0 分）",
+    "metrics": {
+      "topics": [
+        { "name": "需求提炼", "keywords": ["PRD", "需求", "提炼", "要点"] }
+      ],
+      "idealSteps": 4
+    }
+  }
+]

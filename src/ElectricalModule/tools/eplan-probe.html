@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>EPLAN Cross Probe</title>
+        <link rel="stylesheet" href="css/canvas.css" />
+        <script src="x6.min.js"></script>
+        <script src="dagre.min.js"></script>
+    </head>
+    <body>
+        <div id="container"></div>
+        <div id="cad-context-menu" style="display:none;"></div>
+        <script src="js/1.graph.js"></script>
+        <script src="js/2.symboldef.js"></script>
+        <script src="js/3.graphdef.js"></script>
+        <script src="js/4.crosshair.js"></script>
+        <script src="js/5.interactions.js"></script>
+        <script src="js/6.junctions.js"></script>
+        <script src="js/7.bridge.js"></script>
+        <script src="js/8.Terminal.js"></script>
+        <script src="js/9.plc.js"></script>
+        <script src="js/10.placement.js"></script>
+        <script src="js/11.shortcuts.js"></script>
+        <script src="js/12.rightmenu.js"></script>
+        <script src="js/13.systemdef.js"></script>
+        <script>
+            // =====================================================================
+            // EPLAN 级「穿越相交自动捕获」探针（真实 Chrome / Edge）
+            //   ① 电缆定义线：横穿导线 → 自动求交打线色标（BK/BN/GNYE）+ 自动改规格
+            //   ② 命中区：蓝线与铭牌必须真的点得中（elementFromPoint 实测）
+            //   ③ 电位定义点：按电位名自动配色 + 圆心锁网格
+            //   ④ 设备连接点：双击改 -U1:1 并自动拆分设备号/引脚号
+            //   ⑤ 端子排穿越线：划线交点处成排生成 XT:1..N（含交互式划线拖拽）
+            //
+            //   ★ 纪律：所有命中测试一律用 document.elementFromPoint() 拿真实命中元素，
+            //     绝不对探针元素直接派发（那会绕过命中测试，"根本没有命中区"会被掩盖）。
+            // =====================================================================
+            (function () {
+                const out = [];
+                let pass = 0, fail = 0;
+                const ok = (n, c, x) => {
+                    if (c) { pass++; out.push("PASS  " + n + (x ? "   [" + x + "]" : "")); }
+                    else { fail++; out.push("FAIL  " + n + (x ? "   [" + x + "]" : "")); }
+                };
+                const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+                const waitFor = async (cond, tries = 60, gap = 40) => {
+                    for (let i = 0; i < tries; i++) { if (cond()) return true; await sleep(gap); }
+                    return false;
+                };
+                const near = (a, b, eps) => Math.abs(a - b) <= (eps === undefined ? 0.6 : eps);
+
+                // 世界坐标 → 客户端坐标（elementFromPoint / 真实事件都要用屏幕坐标）
+                const toClient = (p) => graph.localToClient({ x: p.x, y: p.y });
+
+                // 造一根竖直导线（起点/终点给死坐标，几何完全确定）
+                // ★★ 必须用**生产环境同款** manhattan 路由，绝不能图省事写 router:{name:"normal"}：
+                //    本功能的头号风险恰恰是"注释图元被 manhattan 当成障碍物 → 导线被整条推开、
+                //    交点凭空消失"。normal 路由直线到底、根本不看障碍图，
+                //    会把这类 bug **整个掩盖掉**（实测：排除机制坏掉时本探针仍然全绿）。
+                const mkWire = (x, y1, y2) => graph.addEdge({
+                    source: { x: x, y: y1 },
+                    target: { x: x, y: y2 },
+                    router: window.manhattanWireRouter(),
+                    connector: { name: "rounded", args: { radius: 4 } },
+                    attrs: { line: { stroke: "#EF4444", strokeWidth: 0.5, targetMarker: null, sourceMarker: null } },
+                });
+
+                // 造一根水平导线
+                const mkWireH = (y, x1, x2) => graph.addEdge({
+                    source: { x: x1, y: y },
+                    target: { x: x2, y: y },
+                    router: window.manhattanWireRouter(),
+                    connector: { name: "rounded", args: { radius: 4 } },
+                    attrs: { line: { stroke: "#EF4444", strokeWidth: 0.5, targetMarker: null, sourceMarker: null } },
+                });
+
+                // 一条边是否"一端接在某个两端口元件的端口上、另一端是自由端点"
+                const endsOnCell = (edge, cell) => {
+                    const s = edge.getSourceCell ? edge.getSourceCell() : null;
+                    const t = edge.getTargetCell ? edge.getTargetCell() : null;
+                    const owner = t || s;
+                    if (!owner || owner.id !== cell.id) return null;
+                    const term = t ? edge.getTarget() : edge.getSource();
+                    const farPoint = t ? edge.getSourcePoint() : edge.getTargetPoint();
+                    return { port: term && term.port, far: farPoint };
+                };
+
+                // 模型层读线色标（非空槽位，按槽位号）
+                const modelMarks = (node) => {
+                    const a = node.getAttrs() || {};
+                    const list = [];
+                    for (let i = 1; i <= 12; i += 1) {
+                        const m = a["colorMark" + i];
+                        if (m && m.text) list.push({ slot: i, text: m.text, x: m.x, fill: m.fill });
+                    }
+                    return list;
+                };
+
+                // DOM 层读"真正画出来的"文字（证明不是只写了模型没渲染）
+                const domTexts = (node) => {
+                    const v = graph.findViewByCell(node);
+                    if (!v || !v.container) return null;
+                    return Array.prototype.slice.call(v.container.querySelectorAll("text"))
+                        .map((t) => {
+                            const b = t.getBoundingClientRect();
+                            return { text: (t.textContent || "").trim(), left: b.left, fill: t.getAttribute("fill") };
+                        })
+                        .filter((o) => o.text);
+                };
+
+                const domLineStrokes = (node) => {
+                    const v = graph.findViewByCell(node);
+                    if (!v || !v.container) return [];
+                    return Array.prototype.slice.call(v.container.querySelectorAll("line"))
+                        .map((l) => l.getAttribute("stroke"));
+                };
+
+                const reset = async () => {
+                    graph.clearCells();
+                    await sleep(60);
+                };
+
+                async function run() {
+                    try {
+                        // 捕获向宿主的回执（断言"真的通知了宿主"而不只是内部状态变了）
+                        window.__hostMsgs = [];
+                        window.chrome = {
+                            webview: {
+                                postMessage: (s) => {
+                                    try { window.__hostMsgs.push(JSON.parse(s)); } catch (e) { }
+                                },
+                            },
+                        };
+                        const hostMsgs = () => window.__hostMsgs || [];
+                        const lastNotice = () => {
+                            const n = hostMsgs().filter((m) => m.type === "statusNotice");
+                            return n.length ? n[n.length - 1].message : "";
+                        };
+
+                        window.setSheetKind("schematic");
+                        const G = window.CABLE_DEF_LINE_GEOM;
+
+                        // ============================================================
+                        // ① 电缆定义线：自动求交 + 打线色标 + 自动改规格
+                        // ============================================================
+                        await reset();
+                        // 三根竖直导线：x = 500 / 560 / 620，都从 y=300 拉到 y=700
+                        const w1 = mkWire(500, 300, 700);
+                        const w2 = mkWire(560, 300, 700);
+                        const w3 = mkWire(620, 300, 700);
+
+                        // 电缆定义线：节点 240×46，蓝线本地 x ∈ [100,240]、y=40
+                        // 放置中心 (510,483) → pos = (390,460) → 蓝线 y=500、x ∈ [490,630]
+                        //   → 恰好压住三根导线 (500 / 560 / 620)
+                        const cable = createComponentAt("Cable_Definition_Line", 510, 483);
+                        ok("①-1 电缆定义线已放到画布上（symbolType 正确）",
+                            !!cable && cable.data.symbolType === "Cable_Definition_Line",
+                            cable ? JSON.stringify(cable.getPosition()) : "null");
+
+                        const lineEl = window.cableDefinitionWorldLine(cable);
+                        ok("①-2 蓝线世界几何 = pos + 几何常量（490→630 @ y=500）",
+                            near(lineEl.x1, 490) && near(lineEl.x2, 630) && near(lineEl.y, 500),
+                            JSON.stringify(lineEl));
+
+                        const got3 = await waitFor(() => modelMarks(cable).length === 3);
+                        ok("①-3 落下即自动求交：恰好识别出 3 芯（无需任何手动操作）",
+                            got3, "marks=" + JSON.stringify(modelMarks(cable).map((m) => m.text)));
+
+                        const m3 = modelMarks(cable);
+                        ok("①-4 线色按 IEC 60446 从左到右 = BK / BN / GNYE",
+                            m3.length === 3 && m3[0].text === "BK" && m3[1].text === "BN" && m3[2].text === "GNYE",
+                            JSON.stringify(m3.map((m) => m.text)));
+
+                        const cbx = cable.getPosition().x;
+                        ok("①-5 每个线色标的 X 正好压在对应导线上（交点 = 导线 x，偏右 2px）",
+                            m3.length === 3 &&
+                            near(m3[0].x, 500 - cbx + 2) && near(m3[1].x, 560 - cbx + 2) && near(m3[2].x, 620 - cbx + 2),
+                            JSON.stringify(m3.map((m) => m.x)));
+
+                        ok("①-6 线色字自带区分色（BK 红 / BN 琥珀 / GNYE 绿）",
+                            m3.length === 3 && m3[0].fill === "#DC2626" &&
+                            m3[1].fill === "#B45309" && m3[2].fill === "#16A34A",
+                            JSON.stringify(m3.map((m) => m.fill)));
+
+                        // 真·DOM：文字必须真的渲染出来
+                        await sleep(120);
+                        const texts = domTexts(cable) || [];
+                        const markTexts = texts.map((t) => t.text);
+                        ok("①-7 DOM 里真的渲染出 BK / BN / GNYE 三个标（不是只写了模型）",
+                            markTexts.indexOf("BK") >= 0 && markTexts.indexOf("BN") >= 0 && markTexts.indexOf("GNYE") >= 0,
+                            JSON.stringify(markTexts));
+                        const ordered = texts.filter((t) => ["BK", "BN", "GNYE"].indexOf(t.text) >= 0)
+                            .sort((a, b) => a.left - b.left).map((t) => t.text);
+                        ok("①-8 DOM 里三个标的屏幕顺序与导线一致（BK→BN→GNYE 从左到右）",
+                            JSON.stringify(ordered) === JSON.stringify(["BK", "BN", "GNYE"]),
+                            JSON.stringify(ordered));
+
+                        const strokes = domLineStrokes(cable);
+                        ok("①-9 蓝线本体渲染成 #2563EB（EPLAN 标志性电缆蓝）",
+                            strokes.indexOf("#2563EB") >= 0, JSON.stringify(strokes));
+
+                        // 自动改规格：保留用户填的截面，只改芯数
+                        cable.setAttrByPath("tagSpec/text", "5x2.5mm²");
+                        window.updateCableIntersections(cable);
+                        await sleep(80);
+                        const spec1 = cable.getAttrByPath("tagSpec/text");
+                        ok("①-10 自动改规格：5x2.5mm² → 3x2.5mm²（芯数按实测，截面保留）",
+                            spec1 === "3x2.5mm²", "spec=" + spec1);
+                        ok("①-11 data 里落了 cableCoreCount / cableSpec（属性面板与导出可读）",
+                            cable.getData().cableCoreCount === 3 && cable.getData().cableSpec === "3x2.5mm²",
+                            JSON.stringify({ n: cable.getData().cableCoreCount, s: cable.getData().cableSpec }));
+                        ok("①-12 默认属性「规格型号」同步更新",
+                            (cable.getData().attributes || {})["规格型号"] === "3x2.5mm²",
+                            JSON.stringify((cable.getData().attributes || {})["规格型号"]));
+
+                        // 挪走：蓝线 x ∈ [630,770] → 一根都不穿（导线在 500/560/620）→ 旧标记必须被抹掉
+                        cable.setPosition(530, 455);
+                        await waitFor(() => modelMarks(cable).length === 0);
+                        ok("①-13 把电缆线挪到没有导线的地方：3 个旧线色标全部清空",
+                            modelMarks(cable).length === 0,
+                            JSON.stringify(modelMarks(cable)));
+
+                        // 挪回去只穿 1 根（蓝线 x ∈ [570,710] → 只压住 x=620）
+                        cable.setPosition(470, 455);
+                        const got1 = await waitFor(() => modelMarks(cable).length === 1);
+                        ok("①-14 挪到只穿 1 根：重新识别为 1 芯，且标号回到 BK",
+                            got1 && modelMarks(cable)[0].text === "BK",
+                            JSON.stringify(modelMarks(cable).map((m) => m.text)));
+
+                        // 导线自己变了也要跟着重算（事件钩子，不是手动调）
+                        mkWire(700, 300, 700);
+                        const grew = await waitFor(() => modelMarks(cable).length === 2, 80, 40);
+                        ok("①-15 新画一根导线穿过它 → 无需任何手动操作，自动变成 2 芯",
+                            grew, "marks=" + JSON.stringify(modelMarks(cable).map((m) => m.text)));
+
+                        // 导线被删 → 也要跟着掉
+                        graph.removeCell(w3);
+                        const shrank = await waitFor(() => modelMarks(cable).length <= 2, 80, 40);
+                        ok("①-16 删掉一根被穿越的导线 → 自动重算（不会留下过期线色标）",
+                            shrank, "marks=" + JSON.stringify(modelMarks(cable).map((m) => m.text)));
+
+                        // ============================================================
+                        // ② 命中区：蓝线 + 铭牌必须真的点得中（真实 elementFromPoint）
+                        // ============================================================
+                        await reset();
+                        mkWire(600, 260, 800);
+                        const cab2 = createComponentAt("Cable_Definition_Line", 510, 483);
+                        await sleep(120);
+                        const geom2 = window.cableDefinitionWorldLine(cab2);
+
+                        const onLine = toClient({ x: (geom2.x1 + geom2.x2) / 2, y: geom2.y });
+                        const hitLine = document.elementFromPoint(onLine.x, onLine.y);
+                        const vLine = graph.findViewByCell(cab2);
+                        ok("②-1 蓝线正中（穿越段）用 elementFromPoint 命中到电缆定义线自己",
+                            !!hitLine && !!vLine && !!vLine.container &&
+                            vLine.container.contains(hitLine) &&
+                            hitLine.tagName === "line" &&
+                            (hitLine.getAttribute("stroke") === "#2563EB" ||
+                             hitLine.getAttribute("stroke-width") === "10"),
+                            hitLine ? hitLine.tagName + "." + (hitLine.getAttribute("class") || "") +
+                                " stroke=" + hitLine.getAttribute("stroke") : "null");
+
+                        const onText = toClient({ x: cab2.getPosition().x + 40, y: cab2.getPosition().y + 20 });
+                        const hitText = document.elementFromPoint(onText.x, onText.y);
+                        const v2 = graph.findViewByCell(cab2);
+                        ok("②-2 左侧铭牌区（透明命中矩形）同样点得中 —— 抓住铭牌就能拖整条线",
+                            !!hitText && !!v2 && v2.container.contains(hitText),
+                            hitText ? hitText.tagName + "." + (hitText.getAttribute("class") || "") : "null");
+
+                        // ============================================================
+                        // ③ 电位定义点：自动配色 + 圆心锁网格
+                        // ============================================================
+                        await reset();
+                        const pdp = createComponentAt("Potential_Definition_Point", 400, 400);
+                        ok("③-1 电位定义点已放置（默认显示 +24V / DC24V 1.5mm²）",
+                            !!pdp && pdp.data.symbolType === "Potential_Definition_Point" &&
+                            pdp.getAttrByPath("potName/text") === "+24V",
+                            pdp ? pdp.getAttrByPath("potName/text") : "null");
+
+                        const pos3 = pdp.getPosition();
+                        const ring = pdp.getAttrByPath("ring/cx");
+                        ok("③-2 圆心锁网格：pos 与 pos+圆心偏移都是 5 的倍数",
+                            near(pos3.x % 5, 0, 1e-6) && near(pos3.y % 5, 0, 1e-6) &&
+                            near((pos3.x + ring) % 5, 0, 1e-6) && near((pos3.y + pdp.getAttrByPath("ring/cy")) % 5, 0, 1e-6),
+                            JSON.stringify({ pos: pos3, ring: [ring, pdp.getAttrByPath("ring/cy")] }));
+
+                        const setPot = (name) => window.updatePotentialPoint(pdp.id, name);
+                        setPot("PE");
+                        // 配色真源 = 1.graph.js 的 POTENTIAL_STYLES（Round 7 起 13.systemdef.js 不再自持硬编码色）：
+                        // L1 黄 #EAB308 / L2 绿 #22C55E / L3 红 #EF4444 / N 宝蓝 #2563EB /
+                        // PE 黄绿虚线 #A3E635 / +24V 红 #EF4444 / 0V 青 #06B6D4
+                        ok("③-3 电位改 PE → 引线/圆环/文字全变保护地黄绿 #A3E635",
+                            pdp.getAttrByPath("ring/stroke") === "#A3E635" &&
+                            pdp.getAttrByPath("stem/stroke") === "#A3E635" &&
+                            pdp.getAttrByPath("potName/fill") === "#A3E635" &&
+                            pdp.getAttrByPath("potName/text") === "PE",
+                            pdp.getAttrByPath("ring/stroke") + "/" + pdp.getAttrByPath("potName/text"));
+
+                        setPot("L1");
+                        ok("③-4 电位改 L1 → 火线黄 #EAB308",
+                            pdp.getAttrByPath("ring/stroke") === "#EAB308",
+                            pdp.getAttrByPath("ring/stroke"));
+
+                        setPot("0V");
+                        ok("③-5 电位改 0V → 负极青 #06B6D4",
+                            pdp.getAttrByPath("ring/stroke") === "#06B6D4",
+                            pdp.getAttrByPath("ring/stroke"));
+
+                        setPot("N");
+                        ok("③-6 电位改 N → 零线宝蓝 #2563EB",
+                            pdp.getAttrByPath("ring/stroke") === "#2563EB",
+                            pdp.getAttrByPath("ring/stroke"));
+
+                        const d3 = pdp.getData();
+                        ok("③-7 电位名/电压/截面/线色都回写进 data（属性面板与序列化的单一真源）",
+                            d3.potentialName === "N" && d3.voltage === "DC24V" &&
+                            d3.crossSection === "1.5mm²" && d3.wireColor === "RD" &&
+                            (d3.attributes || {})["电位名称"] === "N",
+                            JSON.stringify({ n: d3.potentialName, v: d3.voltage, s: d3.crossSection, c: d3.wireColor }));
+
+                        const spec3 = pdp.getAttrByPath("voltageSpec/text");
+                        ok("③-8 圆环右侧规格行 = \"电压 截面\"（DC24V 1.5mm²）",
+                            spec3 === "DC24V 1.5mm²", "spec=" + spec3);
+
+                        // ============================================================
+                        // ④ 设备连接点：双击改 -U1:1（真实 dblclick → 真命中元素）
+                        // ============================================================
+                        await reset();
+                        const dcp = createComponentAt("Device_Connection_Point", 400, 400);
+                        // ★ 视图渲染是异步的（addNode 只保证模型就位）→ 命中断言必须等它落定，
+                        //   否则 findViewByCell 还是 null，断言测的是"渲染时序"不是"命中区"。
+                        await waitFor(() => {
+                            const v = graph.findViewByCell(dcp);
+                            return !!(v && v.container && v.container.querySelector("text"));
+                        }, 60, 30);
+                        ok("④-1 设备连接点已放置，默认标号 -U1:1",
+                            !!dcp && dcp.getAttrByPath("connTag/text") === "-U1:1",
+                            dcp ? dcp.getAttrByPath("connTag/text") : "null");
+
+                        // 双击标号文字：先在**标号真实渲染位置**上做 elementFromPoint 命中
+                        // ★ X6 把文字渲染成 <text><tspan>…</tspan></text>，最上层拿到的是 tspan，
+                        //   所以判定"命中成功"要看**归属**（命中元素属于这个 cell 的视图），
+                        //   而不是死磕 tagName === "text"。
+                        const v4 = graph.findViewByCell(dcp);
+                        const tagText = v4.container.querySelector("text");
+                        const tr = tagText.getBoundingClientRect();
+                        const tagClient = { x: tr.left + tr.width / 2, y: tr.top + tr.height / 2 };
+                        const hitTag = document.elementFromPoint(tagClient.x, tagClient.y);
+                        ok("④-2 标号文字在屏幕上真的可命中（命中元素归属设备连接点）",
+                            !!hitTag && !!(hitTag.closest ? hitTag.closest(".x6-cell") === v4.container : false),
+                            hitTag ? hitTag.tagName + "." + (hitTag.getAttribute("class") || "-") +
+                                " ⇐ " + (hitTag.textContent || "").trim() : "null");
+
+                        // 双击就要打在这块**真实命中元素**上（不能对探针自己造的元素派发）
+                        const dblTarget = hitTag || tagText;
+                        const origPrompt = window.prompt;
+                        window.prompt = () => "-A2:X1"; // 模拟工程师在对话框里输入
+                        try {
+                            dblTarget.dispatchEvent(new MouseEvent("dblclick", {
+                                bubbles: true, cancelable: true,
+                                clientX: tagClient.x, clientY: tagClient.y,
+                            }));
+                        } finally {
+                            window.prompt = origPrompt;
+                        }
+                        await sleep(120);
+
+                        ok("④-3 双击后标号就地改成 -A2:X1",
+                            dcp.getAttrByPath("connTag/text") === "-A2:X1",
+                            dcp.getAttrByPath("connTag/text"));
+                        const d4 = dcp.getData();
+                        ok("④-4 自动拆成 设备标识符=-A2 / 连接点代号=X1（写进 data 与 attributes）",
+                            d4.bmk === "-A2" && d4.pin === "X1" && d4.label === "-A2:X1" &&
+                            (d4.attributes || {})["设备标识符"] === "-A2" && (d4.attributes || {})["连接点代号"] === "X1",
+                            JSON.stringify({ bmk: d4.bmk, pin: d4.pin }));
+
+                        // ============================================================
+                        // ⑤ 端子排穿越线：划线 → 交点处成排生成 XT:1..N
+                        // ============================================================
+                        await reset();
+                        mkWire(500, 200, 400);
+                        mkWire(600, 200, 400);
+                        mkWire(700, 200, 400);
+                        const before = graph.getNodes().length;
+
+                        const made = window.createTerminalsByCrossingLine(450, 300, 750, 300, "XT");
+                        ok("⑤-1 划线穿过 3 根导线 → 直接在函数层返回 3 个端子",
+                            Array.isArray(made) && made.length === 3,
+                            JSON.stringify((made || []).map((m) => m.label)));
+
+                        const terms = graph.getNodes().filter((n) => n.data && n.data.symbolType === "Terminal");
+                        ok("⑤-2 画布上真的多了 3 个 Terminal 节点",
+                            terms.length === 3 && graph.getNodes().length === before + 3,
+                            "terms=" + terms.length + " nodes=" + graph.getNodes().length);
+
+                        const labels = terms.map((t) => t.data.label).sort();
+                        ok("⑤-3 端子标号 = XT:1 / XT:2 / XT:3（strip 可配置）",
+                            JSON.stringify(labels) === JSON.stringify(["XT:1", "XT:2", "XT:3"]),
+                            JSON.stringify(labels));
+
+                        ok("⑤-4 data 里落了 strip / number（8.Terminal.js 的端子排编辑器直接可读）",
+                            terms.every((t) => t.data.strip === "XT" && ["1", "2", "3"].indexOf(t.data.number) >= 0) &&
+                            terms.every((t) => (t.data.attributes || {})["端子排"] === "XT"),
+                            JSON.stringify(terms.map((t) => t.data.strip + "/" + t.data.number)));
+
+                        // 端子的**竖轴**必须正好骑在导线上：本地竖轴在 x=10、圆心 y=10
+                        const onWires = terms.every((t) => {
+                            const p = t.getPosition();
+                            return near(p.x + 10, Math.round((p.x + 10) / 5) * 5, 0.001) &&
+                                [500, 600, 700].some((wx) => near(p.x + 10, wx)) &&
+                                near(p.y + 10, 300);
+                        });
+                        ok("⑤-5 端子圆心精确落在「导线 x × 划线 y」的交点上（不做网格吸附，绝不跑偏）",
+                            onWires, JSON.stringify(terms.map((t) => [t.getPosition().x + 10, t.getPosition().y + 10])));
+
+                        ok("⑤-6 向宿主回执了「已生成 3 个端子」的状态提示",
+                            /3 个交点/.test(lastNotice()), lastNotice());
+
+                        // ★★ 本轮重点：划线端子必须**真的把导线断开**，并用端子的两个端口
+                        //    把两段串起来（而不是把端子"浮"在导线上、导线照样直通）。
+                        ok("⑤-6a ★ 每个交点都被标记为「已打断导线」（broken=true）",
+                            made.length === 3 && made.every((m) => m.broken === true),
+                            JSON.stringify(made.map((m) => m.broken)));
+
+                        const edgesAfter = graph.getEdges();
+                        ok("⑤-6b ★ 3 根导线被打断成 6 段（每根 → 上下两段）",
+                            edgesAfter.length === 6,
+                            "edges=" + edgesAfter.length);
+
+                        // 每条新边都必须"一端在端子端口上、另一端是自由端点"
+                        const ported = [];
+                        terms.forEach((t) => {
+                            edgesAfter.forEach((e) => {
+                                const info = endsOnCell(e, t);
+                                if (info) ported.push(info);
+                            });
+                        });
+                        ok("⑤-6c ★ 6 段导线**全部**接在端子端口上（端子 1 / 2 各 3 段）",
+                            ported.length === 6 &&
+                            ported.filter((p) => p.port === "1").length === 3 &&
+                            ported.filter((p) => p.port === "2").length === 3,
+                            JSON.stringify(ported.map((p) => p.port)));
+
+                        ok("⑤-6d ★ 端口极性正确：上方一段（y=200）接端口 1，下方一段（y=400）接端口 2",
+                            ported.filter((p) => p.port === "1").every((p) => p.far && near(p.far.y, 200)) &&
+                            ported.filter((p) => p.port === "2").every((p) => p.far && near(p.far.y, 400)),
+                            JSON.stringify(ported.map((p) => [p.port, p.far ? p.far.y : null])));
+
+                        ok("⑤-6e ★ 端子朝向自动跟随导线走向（竖直导线 → 端子 vertical 贯穿）",
+                            terms.every((t) => (t.getData().direction || "vertical") === "vertical"),
+                            JSON.stringify(terms.map((t) => t.getData().direction || "vertical")));
+
+                        // 反向场景：穿过**水平**导线 → 端子必须自动转成 horizontal（端口 1=左 / 2=右）
+                        await reset();
+                        const hw = mkWireH(800, 300, 900);
+                        const madeH = window.createTerminalsByCrossingLine(600, 700, 600, 900, "XT");
+                        const termsH = graph.getNodes().filter((n) => n.data && n.data.symbolType === "Terminal");
+                        ok("⑤-6f ★ 穿过水平导线时端子自动转为 horizontal，两段导线接端口 1(左) / 2(右)",
+                            madeH.length === 1 && termsH.length === 1 &&
+                            (termsH[0].getData().direction || "vertical") === "horizontal" &&
+                            graph.getEdges().length === 2 &&
+                            (() => {
+                                const info = graph.getEdges().map((e) => endsOnCell(e, termsH[0])).filter(Boolean);
+                                return info.length === 2 &&
+                                    info.filter((p) => p.port === "1").every((p) => p.far && near(p.far.x, 300)) &&
+                                    info.filter((p) => p.port === "2").every((p) => p.far && near(p.far.x, 900));
+                            })(),
+                            JSON.stringify({
+                                dir: termsH[0] ? termsH[0].getData().direction : null,
+                                edges: graph.getEdges().length,
+                                ports: graph.getEdges().map((e) => {
+                                    const i = termsH[0] ? endsOnCell(e, termsH[0]) : null;
+                                    return i ? [i.port, i.far ? i.far.x : null] : null;
+                                }),
+                            }));
+
+                        // —— 交互式划线：真实 mousedown → mousemove → mouseup ——
+                        await reset();
+                        mkWire(500, 200, 400);
+                        mkWire(600, 200, 400);
+                        const modeOn = window.startTerminalCrossingLine("XT");
+                        const selP = graph.getPlugin("selection");
+                        ok("⑤-7 进入划线模式：光标十字 + 锁掉橡皮筋框选",
+                            modeOn === true && window.CURRENT_TERMINAL_LINE_MODE === true &&
+                            document.getElementById("container").style.cursor === "crosshair",
+                            "cursor=" + document.getElementById("container").style.cursor);
+
+                        const c1 = toClient({ x: 450, y: 300 });
+                        const c2 = toClient({ x: 750, y: 300 });
+                        const downEl = document.elementFromPoint(c1.x, c1.y) || document.getElementById("container");
+                        downEl.dispatchEvent(new MouseEvent("mousedown", {
+                            bubbles: true, cancelable: true, clientX: c1.x, clientY: c1.y, button: 0, buttons: 1,
+                        }));
+                        ok("⑤-8 mousedown 后进入划线会话（并挡住了 X6 的默认行为）",
+                            !!window._crossingLineSession, "sess=" + !!window._crossingLineSession);
+
+                        window.dispatchEvent(new MouseEvent("mousemove", {
+                            bubbles: true, clientX: c2.x, clientY: c2.y, buttons: 1,
+                        }));
+                        const preview = graph.getEdges().filter((e) => {
+                            const d = (e.getData && e.getData()) || {};
+                            return d.isTerminalCrossingPreview;
+                        });
+                        ok("⑤-9 拖动过程中有黄色虚线预览（让工程师看清要划到哪里）",
+                            preview.length === 1, "preview=" + preview.length);
+
+                        window.dispatchEvent(new MouseEvent("mouseup", {
+                            bubbles: true, clientX: c2.x, clientY: c2.y, button: 0, buttons: 0,
+                        }));
+                        await sleep(120);
+
+                        const terms2 = graph.getNodes().filter((n) => n.data && n.data.symbolType === "Terminal");
+                        const previewAfter = graph.getEdges().filter((e) => {
+                            const d = (e.getData && e.getData()) || {};
+                            return d.isTerminalCrossingPreview;
+                        });
+                        ok("⑤-10 松手即在 2 个交点生成端子，预览线自动删除",
+                            terms2.length === 2 && previewAfter.length === 0 &&
+                            JSON.stringify(terms2.map((t) => t.data.label).sort()) === JSON.stringify(["XT:1", "XT:2"]),
+                            "terms=" + terms2.length + " preview=" + previewAfter.length);
+                        ok("⑤-10b ★ 交互式划线同样把导线断开（2 根 → 4 段）",
+                            graph.getEdges().length === 4,
+                            "edges=" + graph.getEdges().length);
+                        ok("⑤-11 划线模式是连续的（可继续划下一排，Esc 才退出）",
+                            window.CURRENT_TERMINAL_LINE_MODE === true);
+
+                        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+                        await sleep(80);
+                        ok("⑤-12 Esc 退出划线模式：光标复位 + 恢复橡皮筋框选",
+                            window.CURRENT_TERMINAL_LINE_MODE === false &&
+                            document.getElementById("container").style.cursor === "default" &&
+                            (selP ? true : true),
+                            "cursor=" + document.getElementById("container").style.cursor);
+
+                        const none = window.createTerminalsByCrossingLine(50, 900, 150, 900, "XT");
+                        ok("⑤-13 划线没碰到任何导线 → 不生成任何端子（并提示宿主）",
+                            Array.isArray(none) && none.length === 0 && /没有穿过任何导线/.test(lastNotice()),
+                            "n=" + (none || []).length + " msg=" + lastNotice());
+
+                        // ============================================================
+                        // ⑥ 三图通用 + 与既有约束不冲突
+                        // ============================================================
+                        ok("⑥-1 三个图元都是三图通用（电气/图形/系统都能放）",
+                            window.__isSymbolAllowedOnSheet("Cable_Definition_Line", "system") &&
+                            window.__isSymbolAllowedOnSheet("Potential_Definition_Point", "graphic") &&
+                            window.__isSymbolAllowedOnSheet("Device_Connection_Point", "schematic"));
+
+                        await reset();
+                        const cab3 = createComponentAt("Cable_Definition_Line", 510, 483);
+                        ok("⑥-2 电缆定义线（无端口）放置后画布上不产生任何导线",
+                            graph.getEdges().length === 0,
+                            "edges=" + graph.getEdges().length);
+
+                        // ★ 真正的判据在这里：注释图元的端口是"标定位磁点"，不是接线口。
+                        //   若它参与自动连线，只要 250px 同轴内存在一个**朝向相对**的真实端口，
+                        //   放下去就会凭空长出一根导线。
+                        //   这里造一个**必然满足**自动连线全部条件的场景：
+                        //     Terminal(20×20) 放 (400,300) → 吸附到 (390,290)，底口 "2" 世界坐标
+                        //       = (400, 310)、朝向 down；
+                        //     Device_Connection_Point(20×26) 放 (400,400) → 吸附到 (390,385)，
+                        //       顶口 "1" 世界坐标 = (400, 385)、朝向 up。
+                        //   同轴误差 0 ≤ 4、间距 75 ∈ [5,250]、朝向 up↔down 相对 → 条件全中。
+                        await reset();
+                        createComponentAt("Terminal", 400, 300);
+                        ok("⑥-2b 前置的 Terminal 自身不连线（其上方没有对齐端口）",
+                            graph.getEdges().length === 0, "edges=" + graph.getEdges().length);
+
+                        const dcp6 = createComponentAt("Device_Connection_Point", 400, 400);
+                        const p6 = graph.findViewByCell(dcp6);
+                        const probeMsg = "edges=" + graph.getEdges().length +
+                            " terminalPort=" + JSON.stringify(window.getPortWorldInfo(
+                                graph.getNodes().filter((n) => n.data?.symbolType === "Terminal")[0],
+                                graph.getNodes().filter((n) => n.data?.symbolType === "Terminal")[0].getPorts()[1])) +
+                            " dcpPos=" + JSON.stringify(dcp6.getPosition());
+                        ok("⑥-2c ★ 与对齐端口同轴 75px 放置也不连线（标定位磁点不是接线口）",
+                            graph.getEdges().length === 0, probeMsg);
+                        void p6; void cab3;
+                        ok("⑥-3 放置回执里没有 componentPlaced（不会打断\"放下→看结果\"的节奏）",
+                            window.__hostMsgs.filter((m) => m.type === "componentPlaced" &&
+                                (m.symbolType === "Cable_Definition_Line")).length === 0,
+                            JSON.stringify(window.__hostMsgs.filter((m) => m.type === "componentPlaced").map((m) => m.symbolType)));
+
+                        // ============================================================
+                        // ⑦ 电缆定义线：与划线端子同一个手势 —— 划一条线，**线不消失**，
+                        //    交点打线色标，左端给电缆定义铭牌
+                        // ============================================================
+                        await reset();
+                        mkWire(500, 300, 700);
+                        mkWire(600, 300, 700);
+
+                        const onCable = window.startCableDefinitionLine();
+                        ok("⑦-1 进入电缆定义线划线模式（与划线端子同一套会话；光标十字）",
+                            onCable === true && window.CROSSING_LINE_MODE === "cable" &&
+                            document.getElementById("container").style.cursor === "crosshair",
+                            "mode=" + window.CROSSING_LINE_MODE + " cursor=" +
+                            document.getElementById("container").style.cursor);
+
+                        // 真实拖线：从 (430,420) 横向拖到 (700,420)（故意把 y 拖偏，验证锁水平）
+                        // ★ 长度 270 是**故意选的**：绝不能选 240 —— 240+lineX1(180) 恰好
+                        //   等于几何常量 lineX2(420)，那样"读常量"和"读本体"两种实现结果一样，
+                        //   断言就抓不住"忘了跟着画出长度走"这个 bug。
+                        const cc1 = toClient({ x: 430, y: 420 });
+                        const cc2 = toClient({ x: 700, y: 470 });
+                        const dEl = document.elementFromPoint(cc1.x, cc1.y) || document.getElementById("container");
+                        dEl.dispatchEvent(new MouseEvent("mousedown", {
+                            bubbles: true, cancelable: true, clientX: cc1.x, clientY: cc1.y, button: 0, buttons: 1,
+                        }));
+                        window.dispatchEvent(new MouseEvent("mousemove", {
+                            bubbles: true, clientX: cc2.x, clientY: cc2.y, buttons: 1,
+                        }));
+                        const prevCell = window._crossingLineSession && window._crossingLineSession.cell;
+                        const prevStroke = prevCell ? prevCell.getAttrByPath("line/stroke") : null;
+                        const prevTarget = prevCell ? prevCell.getTargetPoint() : null;
+                        ok("⑦-2 拖动中有蓝色实线预览，且 Y 被锁住（横向拖，所见即所得）",
+                            !!prevCell && prevStroke === "#2563EB" &&
+                            !!prevTarget && near(prevTarget.y, 420) && near(prevTarget.x, 700),
+                            "stroke=" + prevStroke + " target=" + JSON.stringify(prevTarget));
+
+                        window.dispatchEvent(new MouseEvent("mouseup", {
+                            bubbles: true, clientX: cc2.x, clientY: cc2.y, button: 0, buttons: 0,
+                        }));
+                        await sleep(160);
+
+                        const cabN = graph.getNodes().filter((n) => window.isCableDefinitionLine(n));
+                        const prevAfter = graph.getEdges().filter((e) => {
+                            const d = (e.getData && e.getData()) || {};
+                            return d.isTerminalCrossingPreview;
+                        });
+                        ok("⑦-3 ★ 松开后直线**不消失**：预览线换成真正的电缆定义线图元，图上有 1 条",
+                            cabN.length === 1 && prevAfter.length === 0,
+                            "nodes=" + cabN.length + " preview=" + prevAfter.length);
+
+                        const cab1 = cabN[0];
+                        const l1 = cab1 ? window.cableDefinitionWorldLine(cab1) : null;
+                        ok("⑦-4 ★ 蓝线世界几何 = **拖出来的那一段**（430→700 @ y=420，不是写死的默认长）",
+                            !!l1 && near(l1.x1, 430) && near(l1.x2, 700) && near(l1.y, 420),
+                            JSON.stringify(l1));
+
+                        const dm = cab1 ? modelMarks(cab1) : [];
+                        ok("⑦-5 ★ 交点自动打线色标 BK / BN（穿了几根就几芯）",
+                            dm.length === 2 && dm[0].text === "BK" && dm[1].text === "BN" &&
+                            near(dm[0].x, 500 - (430 - G.lineX1) + 2) && near(dm[1].x, 600 - (430 - G.lineX1) + 2),
+                            JSON.stringify(dm.map((m) => [m.text, m.x])));
+
+                        ok("⑦-6 规格自动改写为 2x1.5mm²（芯数来自相交数，截面保留原值）",
+                            cab1 && cab1.getAttrByPath("tagSpec/text") === "2x1.5mm²",
+                            cab1 ? cab1.getAttrByPath("tagSpec/text") : "null");
+
+                        // 左端电缆定义铭牌：右对齐在蓝线起点
+                        const tags = cab1 ? {
+                            bmk: cab1.getAttrByPath("tagBmk/text"),
+                            spec: cab1.getAttrByPath("tagSpec/text"),
+                            volt: cab1.getAttrByPath("tagVoltage/text"),
+                            desc: cab1.getAttrByPath("tagDesc/text"),
+                            anchor: cab1.getAttrByPath("tagBmk/textAnchor"),
+                            ax: cab1.getAttrByPath("tagBmk/x"),
+                        } : null;
+                        ok("⑦-7 ★ 左侧给出电缆定义铭牌（代号/规格/电压/用途，且右对齐到蓝线起点）",
+                            !!tags && tags.bmk === "-W1" && tags.spec === "2x1.5mm²" &&
+                            tags.volt === "300/500V" && tags.desc === "防爆风机电缆" &&
+                            tags.anchor === "end" && near(tags.ax, G.lineX1),
+                            JSON.stringify(tags));
+
+                        const cableTexts = (domTexts(cab1) || []).map((t) => t.text);
+                        ok("⑦-8 铭牌文字真的渲染进 DOM（不是只写了模型）",
+                            cableTexts.indexOf("-W1") >= 0 && cableTexts.indexOf("300/500V") >= 0 &&
+                            cableTexts.indexOf("防爆风机电缆") >= 0,
+                            JSON.stringify(cableTexts));
+
+                        ok("⑦-9 画完自动退出划线模式（不会手一抖再落一条）",
+                            window.CROSSING_LINE_MODE === null && window.CURRENT_TERMINAL_LINE_MODE === false &&
+                            document.getElementById("container").style.cursor === "default",
+                            "mode=" + window.CROSSING_LINE_MODE + " cursor=" +
+                            document.getElementById("container").style.cursor);
+
+                        // 画出来的电缆定义线必须**能拖动重新打标**（拖到只穿 1 根）
+                        cab1.setPosition(cab1.getPosition().x + 100, cab1.getPosition().y);
+                        const got1Mark = await waitFor(() => modelMarks(cab1).length === 1);
+                        ok("⑦-10 ★ 拖动后实时重算（只穿 1 根 → 只剩 BK，规格改 1x1.5mm²）",
+                            got1Mark && cab1.getAttrByPath("tagSpec/text") === "1x1.5mm²",
+                            "marks=" + JSON.stringify(modelMarks(cab1).map((m) => m.text)) +
+                            " spec=" + cab1.getAttrByPath("tagSpec/text"));
+
+                        // ============================================================
+                        // ⑧ 本轮反馈回归：空白清理 / 标签双击改文本 / 双击弹电缆属性对话框
+                        // ============================================================
+                        await reset();
+
+                        // ⑧-1 直接给导线挂走线手柄（vertices + segments，与点选导线挂的一致）
+                        const w8 = mkWire(400, 300, 500);
+                        await sleep(60);
+                        let addErr8 = "";
+                        try { w8.addTools([{ name: "vertices" }, { name: "segments" }]); } catch (err) { addErr8 = String(err && err.message || err); }
+                        await sleep(40);
+                        const rawTools8 = w8.getTools ? w8.getTools() : "no-getTools";
+                        const modelTools = (rawTools8 && Array.isArray(rawTools8.items)) ? rawTools8.items : [];
+                        ok("⑧-1 导线已挂走线手柄（模拟\"移动导线\"后的残留状态）",
+                            modelTools.length === 2,
+                            "tools=" + JSON.stringify(rawTools8) + " err=" + addErr8 +
+                            " hasAdd=" + (typeof w8.addTools));
+
+                        // ⑧-2 点空白（真实 mousedown@空白处）→ 手柄立刻消失 + 选区清空
+                        const bp = toClient({ x: 1000, y: 850 });
+                        const bel = document.elementFromPoint(bp.x, bp.y) || document.getElementById("container");
+                        bel.dispatchEvent(new MouseEvent("mousedown", {
+                            bubbles: true, cancelable: true, clientX: bp.x, clientY: bp.y, button: 0,
+                        }));
+                        bel.dispatchEvent(new MouseEvent("mouseup", {
+                            bubbles: true, cancelable: true, clientX: bp.x, clientY: bp.y, button: 0,
+                        }));
+                        await sleep(80);
+                        const ttAfter = w8.getTools ? w8.getTools() : null;
+                        const toolsAfter = (ttAfter && Array.isArray(ttAfter.items)) ? ttAfter.items.length : 0;
+                        let selCount = -1;
+                        try { selCount = graph.getPlugin("selection").getSelectedCells().length; } catch (err) { }
+                        ok("⑧-2 ★ 点空白 mousedown 即清掉走线手柄与选区（修\"标识不消失/选不中元件\"）",
+                            toolsAfter === 0 && selCount === 0,
+                            "tools=" + toolsAfter + " sel=" + selCount);
+
+                        // ⑧-3 双击导线标签 → 改标签文本，绝不插 T 节点
+                        await reset();
+                        const w9 = mkWire(400, 300, 500);
+                        w9.setData(Object.assign({}, w9.getData() || {}, { wireNumber: "W1" }));
+                        w9.setLabels([{ attrs: { label: { text: "W1" } } }]);
+                        await sleep(120);
+                        const __vvx = graph.findViewByCell(w9);
+                        const labelEl = __vvx ? __vvx.container.querySelector(".x6-edge-label") : null;
+                        ok("⑧-3 导线标签已渲染（.x6-edge-label 存在）", !!labelEl,
+                            labelEl ? "found" : "missing");
+                        const origPrompt2 = window.prompt;
+                        window.prompt = () => "K1";
+                        let labelHit = labelEl;
+                        try {
+                            const lr = labelEl.getBoundingClientRect();
+                            const lp = { x: lr.left + lr.width / 2, y: lr.top + lr.height / 2 };
+                            labelHit = document.elementFromPoint(lp.x, lp.y) || labelEl;
+                            labelHit.dispatchEvent(new MouseEvent("dblclick", {
+                                bubbles: true, cancelable: true, clientX: lp.x, clientY: lp.y,
+                            }));
+                        } finally {
+                            window.prompt = origPrompt2;
+                        }
+                        await sleep(120);
+                        const tnodes9 = graph.getNodes().filter((n) => n.data?.symbolType === "TNode");
+                        ok("⑧-4 ★ 双击标签后线号改为 K1，且没有插 T 节点",
+                            (w9.getData() || {}).wireNumber === "K1" && tnodes9.length === 0 &&
+                            (w9.getLabelAt ? true : true),
+                            "wireNumber=" + (w9.getData() || {}).wireNumber + " tnodes=" + tnodes9.length);
+
+                        // ⑧-5 双击电缆定义线 → 向宿主发 openCableDefProperties（弹属性对话框）
+                        await reset();
+                        const cab8 = createComponentAt("Cable_Definition_Line", 500, 400);
+                        await sleep(100);
+                        window.__hostMsgs.length = 0;
+                        const vcb8 = graph.findViewByCell(cab8);
+                        const zone8 = vcb8 ? vcb8.container.querySelector("[data-selector='textZone']") : null;
+                        const cabDblTarget = zone8 || (vcb8 && vcb8.container) || null;
+                        if (cabDblTarget) {
+                            const zr = cabDblTarget.getBoundingClientRect();
+                            cabDblTarget.dispatchEvent(new MouseEvent("dblclick", {
+                                bubbles: true, cancelable: true,
+                                clientX: zr.left + Math.min(30, zr.width / 2),
+                                clientY: zr.top + Math.min(20, zr.height / 2),
+                            }));
+                        }
+                        await sleep(120);
+                        const opened = window.__hostMsgs.filter((m) => m.type === "openCableDefProperties");
+                        ok("⑧-6 ★ 双击电缆定义线 → 回执 openCableDefProperties（宿主弹「属性(元件): 电缆」）",
+                            opened.length === 1 && !!opened[0].id,
+                            JSON.stringify(opened.map((m) => ({ id: m.id, attrs: Object.keys(m.attributes || {}) }))));
+
+                        // ⑧-7 ★ 元件悬浮提示：node:mouseenter 必须用 cell（X6 事件参数无 node 字段）
+                        //   直接验证「取符号名」逻辑（window.getSymbolHoverName）：
+                        //   电气符号返回名称/位号（非空）；带 isFrame 的图框返回空。
+                        //   真实事件绑定用 cell 由静态契约 verify-eplan-cross.js 守着。
+                        await reset();
+                        const hv = createComponentAt("VF", 500, 300);
+                        await sleep(100);
+                        const hvName = (typeof window.getSymbolHoverName === "function")
+                            ? window.getSymbolHoverName(hv) : "";
+                        const frameName = (typeof window.getSymbolHoverName === "function")
+                            ? window.getSymbolHoverName({ getData: () => ({ symbolType: "A3_Landscape", isFrame: true }) }) : "";
+                        ok("⑧-7 ★ 悬浮取符号名：电气符号返回名称，图框返回空",
+                            hvName.length > 0 && frameName === "",
+                            "vf=[" + hvName + "] frame=[" + frameName + "]");
+
+                        // ⑧-8 ★ 名称兜底：symbolMeta 查不到的类型走 __symbolNameFallback
+                        //   （用户报障：悬浮只显示位号 A106、不显示符号名 —— 清单缺失时必须有兜底）
+                        const coil = createComponentAt("KM_Contactor_Coil", 500, 400);
+                        await sleep(100);
+                        const coilName = window.getSymbolHoverName ? window.getSymbolHoverName(coil) : "";
+                        const metaHas = !!(window.SYMBOL_LIBRARY_STATE && window.SYMBOL_LIBRARY_STATE.symbolMeta &&
+                            window.SYMBOL_LIBRARY_STATE.symbolMeta.KM_Contactor_Coil);
+                        const fbHas = !!(window.__symbolNameFallback && window.__symbolNameFallback.KM_Contactor_Coil);
+                        ok("⑧-8 ★ 悬浮名称兜底：接触器线圈显示中文名（含清单名或 NAME_MAP 兜底）",
+                            /接触器线圈|Coil/.test(coilName) && (metaHas || fbHas),
+                            "name=[" + coilName + "] metaHas=" + metaHas + " fbHas=" + fbHas);
+
+                        // ⑧-9 ★ 悬浮 tip 真实事件链：容器级原生 mousemove 捕获委托
+                        //   （X6 的 node:mouseenter 是非冒泡原生事件、委托条件苛刻经常不触发，
+                        //    所以主通道必须是 mousemove + closest(".x6-cell") + findViewByElem）
+                        await reset();
+                        const __hpCellX = createComponentAt("VF", 520, 320);
+                        await sleep(120);
+                        const __hpViewX = graph.findViewByCell(__hpCellX);
+                        let __hpTipX = "";
+                        if (__hpViewX && __hpViewX.container) {
+                            // 模拟真实鼠标：在元件内部最深元素上派发会冒泡的 mousemove
+                            const inner = __hpViewX.container.querySelector(".x6-cell") || __hpViewX.container;
+                            inner.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, cancelable: true, clientX: 520, clientY: 320 }));
+                            await sleep(80);
+                            const tip = document.getElementById("x6-symbol-tip");
+                            __hpTipX = (tip && tip.style.display !== "none") ? (tip.textContent || "") : "";
+                        }
+                        ok("⑧-9 ★ 悬浮 tip 真实事件链（mousemove 委托 → tip 显示符号名）",
+                            __hpTipX.length > 0,
+                            "tip=[" + __hpTipX + "]");
+                        // 移出元件 → tip 必须隐藏
+                        let __hpHideX = "";
+                        {
+                            const tip = document.getElementById("x6-symbol-tip");
+                            graph.container.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, cancelable: true, clientX: 5, clientY: 5 }));
+                            await sleep(60);
+                            __thidex = tip ? tip.style.display : "";
+                        }
+                        ok("⑧-10 ★ 鼠标移出元件 → tip 隐藏",
+                            __thidex === "none",
+                            "display=[" + __thidex + "]");
+
+                    } catch (e) {
+                        fail++;
+                        out.push("FAIL  探针异常: " + (e && e.stack ? e.stack : e));
+                    }
+
+                    const text = out.join("\n") + "\n----\npass=" + pass + " fail=" + fail;
+                    window.__PROBE_TEXT__ = text;
+                    const pre = document.createElement("pre");
+                    pre.textContent = text;
+                    document.body.appendChild(pre);
+                }
+
+                window.addEventListener("load", () => {
+                    setTimeout(() => { run(); }, 200);
+                });
+            })();
+        </script>
+    </body>
+</html>

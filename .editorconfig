@@ -1,0 +1,15 @@
+root = true
+
+# ── xUnit1051：调用"可接受 CancellationToken 的方法"时建议传 TestContext.Current.CancellationToken ──
+#
+# 为什么在测试工程里关掉，而不是逐点改：
+#   1) 命中 196 处、分布在 30 个测试文件、涉及 40 余种签名；其中不少调用带命名参数
+#      （如 broker.AskAsync(Prompt(), timeoutSeconds: 30)），无法统一追加位置实参，只能逐个手改。
+#   2) 被调用的对象几乎都是进程内桩件与内存存储（Sqlite 临时库、FakeAgent、内置工具），
+#      单次调用是毫秒级，取消语义没有可观测价值。
+#   3) 真按建议传入 TestContext.Current.CancellationToken 会带来行为变化：测试超时/取消时
+#      抛 OperationCanceledException，会把"断言失败"伪装成"取消"，反而更难定位。
+#
+# 新测试若确实需要响应取消（长耗时、真进程/真网络），请显式传 token，不要依赖这条设置。
+[Tests/StudioTest/**.cs]
+dotnet_diagnostic.xUnit1051.severity = none

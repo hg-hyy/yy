@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    WeComBot —— 企业微信智能机器人接入（长连接）。
+
+    依赖纪律：**只依赖 Core**（要 AtomicFile / DataRoot / ILogService），不引用 Agent / WPF / Tools。
+    这样 TUI（AgentHost，net10.0）和 WPF（TestStudio，net10.0-windows）都能引用同一个壳。
+
+    为什么单独成库而不是塞进 AgentHost：
+      ① 协议层（帧模型/解析/构造）是纯函数，必须能脱离网络单测；
+      ② 三个宿主（AgentHost 的 wecom 模式 / WPF ImModule / 独立服务）要共用同一份实现；
+      ③ 企微没有 C# SDK，协议随时可能变 —— 集中在一个库，改动面最小。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>
+      MAAI001;MEAI001;
+      CS8600;CS8601;CS8602;CS8603;CS8604;
+      CS8618;CS8619;CS8622;CS8625;CS8629;
+      CS0219;CS0414;CS0108;CS8765;CS8766;
+      CS4014;CS8620;CS8073;CS8714;NU1903
+    </NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Core.csproj" />
+  </ItemGroup>
+
+</Project>

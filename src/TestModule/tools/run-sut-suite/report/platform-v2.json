@@ -1,0 +1,554 @@
+{
+  "target": "https://192.168.3.246/login",
+  "generatedAt": "2026-10-29 16:15:41",
+  "total": 11,
+  "passed": 11,
+  "failed": 0,
+  "steps": 36,
+  "stepsPassed": 36,
+  "stepsFailed": 0,
+  "items": [
+    {
+      "id": "PM-20",
+      "name": "PM-20 使用日志-审计留痕取证",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：AUDITLOG",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统管理→使用日志\"}",
+          "expected": "进入使用日志",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 系统管理→使用日志（顶层页面，主框架已切换）。",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "使用日志是顶层路由页面",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[SwitchToMainFrame] [切换到主页面成功]",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "读取使用日志页正文取证",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "取证审计流水条数与字段",
+          "status": "Finish",
+          "passed": true,
+          "actual": "富岛安全数采网关管控平台\n网关监视\n设备管理\n运行配置\n系统管理\n个人中心\n配置中心\n超级管理员 \n消息\n使用日志\n系统日志\n资源管理\n用户管理\n组织管理\n角色管理\n权限审计\n定时任务\n设置\n应用管理\n租户\n所属租户\n组织\n姓名\n操作内容\n操作时间\n至\n导出\n查询\n组织管理\n暂无数据\n姓名\t登录名\t操作内容\t执行结果\tIP地址\t操作时间\t详情\t\n超级管理员\n\t\nadministrator\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 16:03:39\n\t\n查看详情\n\n\n超级管理员\n\t\nadministrator\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 13:52:51\n\t\n查看详情\n\n\n超级管理员\n\t\nadministrator\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 11:36:41\n\t\n查看详情\n\n\n超级管理员\n\t\nadministrator\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 11:34:48\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\n登出\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 11:34:31\n\t\n查看详情\n\n\n超级管理员\n\t\nadministrator\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 10:29:30\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\nAuthorize role\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 10:12:14\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\nAuthorize role\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 10:12:12\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 10:11:09\n\t\n查看详情\n\n\n超级管理员\n\t\nadministrator\n\t\n登出\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 10:10:51\n\t\n查看详情\n\n\n超级管理员\n\t\nadministrator\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 10:08:39\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\n登出\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 10:08:20\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 10:05:44\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\n登出\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 10:05:39\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 10:05:35\n\t\n查看详情\n\n\n超级管理员\n\t\nadministrator\n\t\n登出\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 10:03:44\n\t\n查看详情\n\n\n超级管理员\n\t\nadministrator\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 09:58:08\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\n登出\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 09:57:52\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\nAuthorize role\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 09:57:43\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\nAuthorize role\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 09:47:42\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\nAuthorize role\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 09:43:36\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\nAuthorize role\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 09:33:34\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\nAuthorize role\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 09:29:49\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\nAuthorize role\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 09:29:48\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\nAuthorize role\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 09:29:06\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\nAuthorize role\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 09:29:06\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 09:27:30\n\t\n查看详情\n\n\n超级管理员\n\t\nadministrator\n\t\n登出\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 09:27:19\n\t\n查看详情\n\n\n非法用户\n\t\nprobe_user_not_exist\n\t\n登录\n\t\n失败\n\t\n192.168.20.166\n\t\n2026-10-29 09:20:43\n\t\n查看详情\n\n\ntest1\n\t\ntest1\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 09:20:06\n\t\n查看详情\n\n\n超级管理员\n\t\nadministrator\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 09:09:52\n\t\n查看详情\n\n\n超级管理员\n\t\nadministrator\n\t\n登出\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 09:09:48\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\nAuthorize role\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 09:04:33\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 09:04:32\n\t\n查看详情\n\n\n超级管理员\n\t\nadministrator\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 09:02:41\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\n登出\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 09:02:25\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 08:59:47\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\nAuthorize role\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 08:59:31\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 08:59:28\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 08:59:13\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 08:53:44\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\nAuthorize role\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 08:53:44\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 08:52:19\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\n登出\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 08:50:47\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 08:49:59\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\nAuthorize role\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 08:48:42\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 08:48:40\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\nAuthorize role\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 08:46:40\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\nAuthorize role\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 08:46:38\n\t\n查看详情\n\n\ntest\n\t\ntest\n\t\n登录\n\t\n成功\n\t\n192.168.20.166\n\t\n2026-10-29 08:46:36\n\t\n查看详情\n共 659 条\n12345614\n前往页",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PM-21",
+      "name": "PM-21 权限审计-权限变更可追溯",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：permissionAudit",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统管理→权限审计\"}",
+          "expected": "进入权限审计",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 系统管理→权限审计（顶层页面，主框架已切换）。",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "权限审计是顶层路由页面",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[SwitchToMainFrame] [切换到主页面成功]: 已在主页面，无需重复切换",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "读取权限审计页正文取证",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "取证权限审计内容",
+          "status": "Finish",
+          "passed": true,
+          "actual": "富岛安全数采网关管控平台\n网关监视\n设备管理\n运行配置\n系统管理\n个人中心\n配置中心\n超级管理员 \n消息\n使用日志\n系统日志\n资源管理\n用户管理\n组织管理\n角色管理\n权限审计\n定时任务\n设置\n应用管理\n租户\n所属租户\n角色权限\n菜单权限\n角色权限\nTENANTADMIN\n交付运维人员\n系统运维人员\nIT管理员\n决策领导\nPDT成员\ntest\n姓名\t登录名\t组织名称\n暂无数据\n共 0 条\n1\n前往页",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PM-22",
+      "name": "PM-22 用户管理-账号与角色",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：userManage",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统管理→用户管理\"}",
+          "expected": "进入用户管理",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 系统管理→用户管理（顶层页面，主框架已切换）。",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "顶层路由页面",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[SwitchToMainFrame] [切换到主页面成功]: 已在主页面，无需重复切换",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "读取用户管理页正文取证",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "取证用户列表",
+          "status": "Finish",
+          "passed": true,
+          "actual": "富岛安全数采网关管控平台\n网关监视\n设备管理\n运行配置\n系统管理\n个人中心\n配置中心\n超级管理员 \n消息\n使用日志\n系统日志\n资源管理\n用户管理\n组织管理\n角色管理\n权限审计\n定时任务\n设置\n应用管理\n租户\n所属租户\n新建用户\n导入用户\n导出用户\n批量角色管理\n批量删除\n组织信息\n 富岛科技 (33)\n 富岛科技 (33)\n 产品研发中心 (9)\n 测试部 (4)\n 智能硬件部 (1)\n 工程技术研究院 (2)\n 应用软件部 (1)\n 总裁办 (5)\n 财务部 (1)\n 能源事业部 (8)\n 供应链部 (4)\n 人力资源与行政部 (1)\n 质量与信息化部 (2)\n 物流监管事业部 (1)\n 调离人员 (0)\n\t姓名\t组织名称\t手机号\t邮箱\t账号状态\t操作\t\n\t\nShelly\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\ntest\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\ntest1\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n曹红伟\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n常翠丽\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n陈夕松\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n陈锡山\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n陈相军\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n冯晓东\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n葛鹏程\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n何时新\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n贺圣才\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n黄海洋\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n黄远远\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n刘文静\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n璩泽刚\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n任艳刚\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n邵业正\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n沈俊\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n施超\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n苏\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n谭启明\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n吴小芳\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n相桂霞\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n徐开宏\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n杨坤明\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n杨夕岭\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n叶彦斐\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n张凤\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n\n\n\t\n张勇气\n\t\n富岛科技\n\t\n\t\n\t\n\t\n角色权限\n编辑\n更多 \n共 33 条\n12\n前往页",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PM-23",
+      "name": "PM-23 在线用户与用户登录分析",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：ONLINEUSER",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统管理→系统日志→在线用户\"}",
+          "expected": "进入在线用户",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 系统管理→系统日志→在线用户（顶层页面，主框架已切换）。",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "顶层路由页面",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[SwitchToMainFrame] [切换到主页面成功]: 已在主页面，无需重复切换",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "读取在线用户页正文取证",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "取证在线会话",
+          "status": "Finish",
+          "passed": true,
+          "actual": "富岛安全数采网关管控平台\n网关监视\n设备管理\n运行配置\n系统管理\n个人中心\n配置中心\n超级管理员 \n消息\n使用日志\n系统日志\n在线用户\n用户登录分析\n反馈管理\n资源管理\n用户管理\n组织管理\n角色管理\n权限审计\n定时任务\n设置\n应用管理\n租户\n姓名\n当前在线人数：1人\n登录名\t姓名\t组织\t登录时间\tIP地址\t操作\nadministrator\n\t\n超级管理员\n\t\n\t\n2026-10-29 16:03:39\n\t\n192.168.20.166\n\t\n共 1 条\n1\n前往页",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PM-24",
+      "name": "PM-24 租户列表-多租户隔离",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：ZHLB",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统管理→租户→租户列表\"}",
+          "expected": "进入租户列表",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 系统管理→租户→租户列表（顶层页面，主框架已切换）。",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "顶层路由页面",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[SwitchToMainFrame] [切换到主页面成功]: 已在主页面，无需重复切换",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "读取租户列表页正文取证",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "取证租户列表",
+          "status": "Finish",
+          "passed": true,
+          "actual": "富岛安全数采网关管控平台\n网关监视\n设备管理\n运行配置\n系统管理\n个人中心\n配置中心\n超级管理员 \n消息\n使用日志\n系统日志\n资源管理\n用户管理\n组织管理\n角色管理\n权限审计\n定时任务\n设置\n应用管理\n租户\n租户列表\n新建租户\n租户名称\t默认租户\t创建时间\t备注\t操作\n富岛科技\n\t\n否\n\t\n2024-05-11 10:52:25\n\t\n预置租户\n\t\n编辑\n删除\n共 1 条\n1\n前往页",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PM-25",
+      "name": "PM-25 授权信息-授权可追溯",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：licenseInfo",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"个人中心→授权信息\"}",
+          "expected": "进入授权信息",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 个人中心→授权信息（顶层页面，主框架已切换）。",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "顶层路由页面",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[SwitchToMainFrame] [切换到主页面成功]: 已在主页面，无需重复切换",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "读取授权信息页正文取证",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "取证授权信息",
+          "status": "Finish",
+          "passed": true,
+          "actual": "富岛安全数采网关管控平台\n网关监视\n设备管理\n运行配置\n系统管理\n个人中心\n配置中心\n超级管理员 \n消息\n个人信息\n消息中心\n用户设置\n用户反馈\n在线用户\n授权信息\nLicense信息\n产品名称 :\n富岛安全隔离网关软件V3.0\n版权所有 :\n南京富岛软件有限公司\n使用权授予 :\n南京富岛信息工程有限公司\n授权类型 :\n无限期版\n状态 :\n授权成功\n到期时间 :\nLicense激活\n产品授权成功\n选择文件 :\n激活 请选择一个*.lic文件\n设备信息 :\n获取",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PM-30",
+      "name": "PM-30 场景一-数据一致性：采集点数与采集发布历史口径可对照",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"网关监视\"}",
+          "expected": "进入网关监视",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 网关监视。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame230']]），URL: https://192.168.3.246/scwg/#/deviceStatus?ts=1793261679000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取网关监视页正文取证",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "取证每台网关的采集点数",
+          "status": "Finish",
+          "passed": true,
+          "actual": "设备总数\n2\n在线数量\n1\n采集异常\n2\n列筛选\n\t\t\t\t\t\t\t采集点数\t启动时间\tCPU使用(%)\t内存使用(%)\t磁盘使用(%)\t磁盘通电(天)\t磁盘写入(TB)\t接收速度(MB/s)\t发送速度(MB/s)\t备注\n\t\t\t\t\t\t\t102\t2026-10-16 09:16:48\t\n1.0\n|\n--\n\t\n43.5\n|\n--\n\t\n18.9\n|\n--\n\t\n721.0\n|\n0\n\t\n80.0\n|\n--\n\t\n0.0\n|\n--\n\t\n0.0\n|\n--\n\t\n乐研2U PVE 1、USB隔离卡(250114) 2、银河麒麟+银河麒麟 3、上下位机均为富岛工控机ICPC03（4核） 上位机16G内存 下位机8G内存 4、25年7月15日安全隔离网关V3.0.250625版本升级后重新进行稳定性跟踪\n\n\t\t\t\t\t\t\t\t\t\n|\n\t\n|\n\t\n|\n\t\n|\n\t\n|\n\t\n|\n\t\n|\n\t\nUSB\n序号\t设备名称\t在线\t发布状态\t采集状态\t运行天数\tIP地址\t\t\t\t\t\t\t\t\t\t\n1\t\n网关136#\n\t\n\t\n正常\n\t\n异常\n\t\n13\n\t\n192.168.18.136\n\t\t\t\t\t\t\t\t\t\t\n2\t\n网关170#\n\t\n\t\n异常\n\t\n异常\n\t\n\t\n192.168.18.170\n\t\t\t\t\t\t\t\t\t\t\n共 2 条\n1\n前往页\n导出",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "切换页签：cjState",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→采集发布历史\"}",
+          "expected": "进入采集发布历史",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→采集发布历史。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame236']]），URL: https://192.168.3.246/scwg/#/cjState?ts=1793261680000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "读取采集发布历史页正文取证",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "取证采集/发布正常异常个数",
+          "status": "Finish",
+          "passed": true,
+          "actual": "设备名称\n时间范围\n-\n间隔取数\n最近1小时\n最近8小时\n最近1天\n最近1周\n查询\nUA采集（个）\nOPCUA采集正常个数\nOPCUA采集异常个数\n10-29 15:14:41\n10-29 15:31:21\n10-29 15:48:01\n10-29 16:04:41\n0\n2\n4\n6\n8\n10\nUA发布（个）\nOPCUA发布正常状态个数\nOPCUA发布异常状态个数\n10-29 15:14:41\n10-29 15:31:21\n10-29 15:48:01\n10-29 16:04:41\n0\n2\n4\n6\n8\n10\nDA采集（个）\nOPCDA采集正常个数\nOPCDA采集异常个数\n10-29 15:14:41\n10-29 15:31:21\n10-29 15:48:01\n10-29 16:04:41\n0\n2\n4\n6\n8\n10",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PM-31",
+      "name": "PM-31 场景二-隔离压力：双机负载差值数据源齐备",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：historyData",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→网关状态\"}",
+          "expected": "进入网关状态",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→网关状态。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame231']]），URL: https://192.168.3.246/scwg/#/historyData?ts=1793261682000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言提供 CPU 双值曲线",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"CPU使用率(%)\"}",
+          "expected": "具备差值计算数据源",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 'CPU使用率(%)'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言提供内存双值曲线",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"内存使用率(%)\"}",
+          "expected": "具备差值计算数据源",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '内存使用率(%)'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言提供上下位机网络收发速率",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"发送速度(MB/s)\"}",
+          "expected": "可观察隔离板卡两侧吞吐差",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '发送速度(MB/s)'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PM-32",
+      "name": "PM-32 场景三-异常模拟：平台侧采集/发布状态可判红",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"网关监视\"}",
+          "expected": "进入网关监视",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 网关监视。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame230']]），URL: https://192.168.3.246/scwg/#/deviceStatus?ts=1793261683000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言列表提供采集状态判红字段",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"采集状态\"}",
+          "expected": "平台侧可按采集状态判红",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '采集状态'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言列表提供发布状态判红字段",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"发布状态\"}",
+          "expected": "平台侧可按发布状态判红",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '发布状态'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "读取网关监视页正文取证",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "取证异常设备的采集/发布状态值",
+          "status": "Finish",
+          "passed": true,
+          "actual": "设备总数\n2\n在线数量\n1\n采集异常\n2\n列筛选\n\t\t\t\t\t\t\t采集点数\t启动时间\tCPU使用(%)\t内存使用(%)\t磁盘使用(%)\t磁盘通电(天)\t磁盘写入(TB)\t接收速度(MB/s)\t发送速度(MB/s)\t备注\n\t\t\t\t\t\t\t102\t2026-10-16 09:16:48\t\n1.0\n|\n--\n\t\n43.5\n|\n--\n\t\n18.9\n|\n--\n\t\n721.0\n|\n0\n\t\n80.0\n|\n--\n\t\n0.0\n|\n--\n\t\n0.0\n|\n--\n\t\n乐研2U PVE 1、USB隔离卡(250114) 2、银河麒麟+银河麒麟 3、上下位机均为富岛工控机ICPC03（4核） 上位机16G内存 下位机8G内存 4、25年7月15日安全隔离网关V3.0.250625版本升级后重新进行稳定性跟踪\n\n\t\t\t\t\t\t\t\t\t\n|\n\t\n|\n\t\n|\n\t\n|\n\t\n|\n\t\n|\n\t\n|\n\t\nUSB\n序号\t设备名称\t在线\t发布状态\t采集状态\t运行天数\tIP地址\t\t\t\t\t\t\t\t\t\t\n1\t\n网关136#\n\t\n\t\n正常\n\t\n异常\n\t\n13\n\t\n192.168.18.136\n\t\t\t\t\t\t\t\t\t\t\n2\t\n网关170#\n\t\n\t\n异常\n\t\n异常\n\t\n\t\n192.168.18.170\n\t\t\t\t\t\t\t\t\t\t\n共 2 条\n1\n前往页\n导出",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PM-33",
+      "name": "PM-33 场景四-国产化适配：运行环境可追溯",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"网关监视\"}",
+          "expected": "进入网关监视",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 网关监视。状态: [SwitchToIframe] iframe 已刷新（URL 未变: https://192.168.3.246/scwg/#/deviceStatus），引用已更新",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言备注记录国产操作系统",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"麒麟\"}",
+          "expected": "备注中应可追溯国产 OS 与硬件配置",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '麒麟'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言备注记录网关软件版本",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"250625\"}",
+          "expected": "备注中应记录网关版本，便于回归对版",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '250625'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PM-34",
+      "name": "PM-34 管控平台-配置中心可访问",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：sysconfigcenter",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"配置中心\"}",
+          "expected": "进入配置中心",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 配置中心。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame134']]），URL: https://192.168.3.246/nacos/?ts=1793261685000#/login?namespace=&pageSize=&pageNo=",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "顶层路由页面",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[SwitchToMainFrame] [切换到主页面成功]",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "读取配置中心页正文取证",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "取证配置中心可访问性",
+          "status": "Finish",
+          "passed": true,
+          "actual": "富岛安全数采网关管控平台\n网关监视\n设备管理\n运行配置\n系统管理\n个人中心\n配置中心\n超级管理员 \n消息",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    }
+  ]
+}

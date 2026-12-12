@@ -1,0 +1,51 @@
+# CI 集成示例 · 用 TestStudio 的 run-sut-suite 跑 Web 回归并把结果喂给 CI
+#
+# 前提（很重要，缺一不可）：
+#   1) Runner 必须是 **Windows**，且已装 .NET 10 桌面运行时；
+#   2) 被测系统（SUT）与本 Runner 网络可达；
+#   3) TestStudio 必须在 Runner 的**同一个用户会话**里启动，并点开左侧「功能测试」打开内置浏览器
+#      —— 执行链用的是产品自带的 WebView2（CDP 9222），不是另起一个浏览器。
+#      这是"用被测工具自己跑"的硬约束：无人值守机需要预先登录一次（账户会话保持）。
+#   4) 口令只经环境变量注入（SUT_USER / SUT_PASS），**不得写进仓库**。
+#
+# 产物：
+#   report/junit.xml        → GitLab「测试」页直接解析
+#   report/sut-report.html  → 报告页（含需求↔用例覆盖矩阵）
+#   report/sut-report.md    → 人读的详细报告
+#
+# 退出码：0=全部通过  1=有失败  2=环境问题（CDP 未就绪/用例目录空）
+
+stages:
+  - test
+
+web-regression:
+  stage: test
+  tags:
+    - windows          # 必须 Windows runner
+  timeout: 1h
+  variables:
+    # 口令走 GitLab CI/CD Variables（masked + protected），不要写在这里
+    SUT_URL: "https://192.168.18.149/login"
+    SUT_USER: $SUT_USER
+    SUT_PASS: $SUT_PASS
+  before_script:
+    # 用离线还原避免 CI 机连不上 nuget.org（本仓库包已全部在全局缓存里）
+    - dotnet restore Tests/StudioTest/Test.csproj --configfile ci/offline-nuget.config
+  script:
+    - >
+      dotnet run --project src/TestModule/tools/run-sut-suite --
+      --url %SUT_URL%
+      --cases src/TestModule/tools/run-sut-suite/cases
+      --out report/sut-report.md
+      --requirements src/TestModule/tools/run-sut-suite/cases/requirements.txt
+      --timeout 1800
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - report/
+    reports:
+      junit:
+        - report/junit.xml
+  # 说明：有失败不希望整条流水线红掉时可临时放开下面一行；默认按退出码判红
+  # allow_failure: true

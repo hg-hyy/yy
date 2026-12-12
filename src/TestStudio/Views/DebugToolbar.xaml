@@ -1,0 +1,151 @@
+﻿<Window
+    x:Class="TestStudio.Views.DebugToolbar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:prism="http://prismlibrary.com/"
+    Title="DebugToolbarWindow"
+    Width="250"
+    Height="32"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    AllowsTransparency="True"
+    Background="Transparent"
+    ResizeMode="NoResize"
+    ShowInTaskbar="False"
+    SizeToContent="Width"
+    WindowStyle="None">
+
+    <Window.Resources>
+
+        <!--  通用按钮样式  -->
+        <Style x:Key="DebugBtn" TargetType="Button">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Margin" Value="3,0" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="ToolTipService.InitialShowDelay" Value="200" />
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="bg"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+
+                            <!--  Hover  -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#444" />
+                            </Trigger>
+
+                            <!--  Press  -->
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#555" />
+                            </Trigger>
+
+                            <!--  禁用  -->
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  分隔线  -->
+        <Style TargetType="Separator">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Margin" Value="6,6" />
+            <Setter Property="Background" Value="#555" />
+        </Style>
+
+    </Window.Resources>
+
+    <!--  外层容器  -->
+    <Border
+        Padding="0"
+        Background="#2D2D2D"
+        BorderBrush="#3F3F3F"
+        BorderThickness="1"
+        CornerRadius="0">
+
+        <Border.Effect>
+            <DropShadowEffect
+                BlurRadius="14"
+                Opacity="0.35"
+                ShadowDepth="2" />
+        </Border.Effect>
+
+        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+
+            <!--  ▶ 运行全部  -->
+            <Label
+                Content=""
+                FontFamily="{StaticResource Codicon}"
+                Foreground="#89D185"
+                ToolTip="drag" />
+            <!--  ▶ 运行全部  -->
+            <Button
+                Command="{Binding RunAllCommand}"
+                Content="&#xeb2c;"
+                FontFamily="{StaticResource Codicon}"
+                Foreground="#89D185"
+                Style="{StaticResource DebugBtn}"
+                ToolTip="运行全部" />
+
+            <!--  ▶ 运行选中  -->
+            <Button
+                Command="{Binding RunPickCommand}"
+                Content="&#xebb1;"
+                FontFamily="{StaticResource Codicon}"
+                Foreground="#3B82F6"
+                Style="{StaticResource DebugBtn}"
+                ToolTip="运行选中" />
+
+            <Separator />
+
+            <!--  ⬅ 上一个  -->
+            <Button
+                Command="{Binding PrevCommand}"
+                Content="&#xea9b;"
+                FontFamily="{StaticResource Codicon}"
+                Foreground="#CCCCCC"
+                Style="{StaticResource DebugBtn}"
+                ToolTip="上一个" />
+
+            <!--  ➡ 下一个  -->
+            <Button
+                Command="{Binding NextCommand}"
+                Content="&#xea9c;"
+                FontFamily="{StaticResource Codicon}"
+                Foreground="#CCCCCC"
+                Style="{StaticResource DebugBtn}"
+                ToolTip="下一个" />
+
+            <Separator />
+
+            <!--  ⏹ 停止  -->
+            <Button
+                Command="{Binding StopCommand}"
+                Content="&#xead7;"
+                FontFamily="{StaticResource Codicon}"
+                Foreground="#F48771"
+                Style="{StaticResource DebugBtn}"
+                ToolTip="停止" />
+
+            <Label
+                Content=""
+                FontFamily="{StaticResource Codicon}"
+                Foreground="#89D185"
+                ToolTip="drag" />
+        </StackPanel>
+    </Border>
+</Window>

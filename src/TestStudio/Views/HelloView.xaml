@@ -1,0 +1,1117 @@
+﻿<UserControl
+    x:Class="TestStudio.Views.HelloView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:TestStudio.Views"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:prism="http://prismlibrary.com/"
+    d:DesignHeight="800"
+    d:DesignWidth="1300"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="#25253A" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Margin" Value="6" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+
+            <!--  Triggers 必须紧跟在 Setter 后面  -->
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#2D2D44" />
+                    <Setter Property="BorderBrush" Value="#60A5FA" />
+                    <!--  悬浮时增加发光效果  -->
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect
+                                BlurRadius="12"
+                                Opacity="0.4"
+                                ShadowDepth="0"
+                                Color="#60A5FA" />
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="ProgressBar">
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="8">
+                            <Grid ClipToBounds="True">
+                                <Rectangle x:Name="PART_Track" />
+                                <Border
+                                    x:Name="PART_Indicator"
+                                    HorizontalAlignment="Left"
+                                    Background="{TemplateBinding Foreground}"
+                                    CornerRadius="8" />
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ProjectCardButtonStyle" TargetType="Button">
+
+            <Setter Property="Background" Value="#25253A" />
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="Border"
+                            Margin="0"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="6">
+
+                            <ContentPresenter />
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#094771" />
+                            </Trigger>
+
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#005A9E" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </UserControl.Resources>
+
+    <Grid Background="#222233">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="35" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!--  标题  -->
+        <Grid Height="35" Margin="10,0">
+            <Grid.ColumnDefinitions>
+                <!--  标题列  -->
+                <ColumnDefinition Width="Auto" />
+                <!--  占位列（会自动伸缩）  -->
+                <ColumnDefinition Width="*" />
+                <!--  控件列  -->
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!--  1. 左侧：标题  -->
+            <TextBlock
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                FontSize="24"
+                FontWeight="Bold"
+                Foreground="#E2E8F0"
+                Text="Dashboard" />
+
+            <!--  2. 中间：当前统计范围（产品）  -->
+            <TextBlock
+                Grid.Column="1"
+                Margin="16,0,0,0"
+                VerticalAlignment="Center"
+                FontSize="12"
+                Foreground="#94A3B8"
+                Text="{Binding CurrentProductName, StringFormat='当前产品：{0}'}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding CurrentProductName}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding CurrentProductName}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <!--  3. 右侧：刷新  -->
+            <StackPanel
+                Grid.Column="2"
+                VerticalAlignment="Center"
+                Orientation="Horizontal">
+                <!--  刷新按钮  -->
+                <Button
+                    Background="Transparent"
+                    Command="{Binding RefrshCommand}"
+                    Content="&#xeb37;"
+                    FontFamily="{StaticResource Codicon}"
+                    Foreground="#888"
+                    Style="{StaticResource VSCodeToolButton}"
+                    ToolTip="刷新" />
+            </StackPanel>
+        </Grid>
+
+        <!--  正文：首屏固定不整页滚动，只有活动/需求列表在各自面板内滚动  -->
+        <Grid
+            Grid.Row="1"
+            Margin="0"
+            Background="Transparent">
+
+            <Grid Margin="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="auto" />
+                    <RowDefinition Height="auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!--  统计卡片1  -->
+                <UniformGrid Margin="5,0" Columns="6">
+
+                    <!--  开发需求  -->
+                    <Border Margin="5" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Foreground="#94A3B8" Text="开发需求 数量" />
+                            <TextBlock
+                                FontSize="20"
+                                Foreground="#6EE7B7"
+                                Text="{Binding TotalPRDs}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  详细设计  -->
+                    <Border Margin="5" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Foreground="#94A3B8" Text="详细设计 数量" />
+                            <TextBlock
+                                FontSize="20"
+                                Foreground="#6EE7B7"
+                                Text="{Binding TotalDSDs}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  测试方案  -->
+                    <Border Margin="5" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Foreground="#94A3B8" Text="测试方案 数量" />
+                            <TextBlock
+                                FontSize="20"
+                                Foreground="White"
+                                Text="{Binding TotalPlans}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  测试用例  -->
+                    <Border Margin="5" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Foreground="#94A3B8" Text="测试用例 数量" />
+                            <TextBlock
+                                FontSize="20"
+                                Foreground="#60A5FA"
+                                Text="{Binding TotalCases}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  测试结果  -->
+                    <Border
+                        Margin="5"
+                        Style="{StaticResource CardStyle}"
+                        ToolTip="每次执行生成一份结果文件">
+                        <StackPanel>
+                            <TextBlock Foreground="#94A3B8" Text="测试结果文件" />
+                            <TextBlock
+                                FontSize="20"
+                                Foreground="#F87171"
+                                Text="{Binding TotalResults}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  bug  -->
+                    <Border Margin="5" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Foreground="#94A3B8" Text="BUG 数量" />
+                            <TextBlock
+                                FontSize="20"
+                                Foreground="#F87171"
+                                Text="{Binding TotalBugs}" />
+                        </StackPanel>
+                    </Border>
+
+                </UniformGrid>
+
+                <!--  统计卡片 2  -->
+                <UniformGrid
+                    Grid.Row="1"
+                    Margin="5,0"
+                    Columns="6">
+
+                    <!--  测试报告  -->
+                    <Border Margin="5" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Foreground="#94A3B8" Text="测试报告 数量" />
+                            <TextBlock
+                                FontSize="20"
+                                Foreground="White"
+                                Text="{Binding TotalReports}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  业务场景  -->
+                    <Border Margin="5" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Foreground="#94A3B8" Text="业务场景 数量" />
+                            <TextBlock
+                                FontSize="20"
+                                Foreground="#6EE7B7"
+                                Text="{Binding TotalScenarios}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  测试流程  -->
+                    <Border Margin="5" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Foreground="#94A3B8" Text="测试流程 数量" />
+                            <TextBlock
+                                FontSize="20"
+                                Foreground="#60A5FA"
+                                Text="{Binding TotalFlows}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  API  -->
+                    <Border Margin="5" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Foreground="#94A3B8" Text="API数量" />
+                            <TextBlock
+                                FontSize="20"
+                                Foreground="#F87171"
+                                Text="{Binding TotalApis}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  脚本  -->
+                    <Border Margin="5" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Foreground="#94A3B8" Text="脚本 数量" />
+                            <TextBlock
+                                FontSize="20"
+                                Foreground="#F87171"
+                                Text="{Binding TotalScripts}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  SKILL  -->
+                    <Border Margin="5" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Foreground="#94A3B8" Text="SKILL 数量" />
+                            <TextBlock
+                                FontSize="20"
+                                Foreground="#F87171"
+                                Text="{Binding TotalSkills}" />
+                        </StackPanel>
+                    </Border>
+
+                </UniformGrid>
+
+                <!--  主体  -->
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="0.7*" />
+                        <ColumnDefinition Width="0.3*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!--  左  -->
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="4*" />
+                        </Grid.RowDefinitions>
+
+                        <!--  测试用例统计  -->
+                        <UniformGrid
+                            Grid.Row="0"
+                            Margin="5,0,0,0"
+                            Columns="5">
+
+                            <!--  测试用例总条数  -->
+                            <Border
+                                Margin="5"
+                                Padding="8"
+                                Style="{StaticResource CardStyle}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <StackPanel Grid.Row="0" Orientation="Horizontal" />
+                                    <TextBlock
+                                        Grid.Row="1"
+                                        Margin="5,0,0,5"
+                                        FontFamily="{StaticResource DisplayFont}"
+                                        FontSize="36"
+                                        FontWeight="Bold"
+                                        Foreground="{StaticResource TextPrimaryBrush}"
+                                        Text="{Binding TotalTestCaseItems}" />
+                                    <StackPanel Grid.Row="2" Orientation="Horizontal">
+                                        <TextBlock
+                                            FontSize="12"
+                                            Foreground="{StaticResource TextSecondaryBrush}"
+                                            Text="测试用例总条数" />
+                                        <TextBlock
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextSecondaryBrush}"
+                                            Text="{Binding TotalCases, StringFormat='共 {0} 个用例文件'}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!--  通过率  -->
+                            <Border
+                                Margin="5"
+                                Padding="8"
+                                Style="{StaticResource CardStyle}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock
+                                        Grid.Row="1"
+                                        Margin="5,0,0,5"
+                                        FontFamily="{StaticResource DisplayFont}"
+                                        FontSize="36"
+                                        FontWeight="Bold"
+                                        Foreground="{StaticResource AccentGreenBrush}"
+                                        Text="{Binding PassRate, StringFormat='{}{0:F1}%'}" />
+                                    <TextBlock
+                                        Grid.Row="2"
+                                        Margin="0,0,0,5"
+                                        FontSize="12"
+                                        Foreground="{StaticResource TextSecondaryBrush}"
+                                        Text="通过率（已出结果）" />
+                                    <ProgressBar
+                                        Grid.Row="3"
+                                        Foreground="{StaticResource AccentGreenBrush}"
+                                        Maximum="100"
+                                        Style="{StaticResource ProgressBarStyle}"
+                                        Value="{Binding PassRate}" />
+                                    <TextBlock
+                                        Grid.Row="4"
+                                        Margin="0,6,0,0"
+                                        FontSize="10"
+                                        Foreground="{StaticResource TextSecondaryBrush}"
+                                        Text="{Binding PassRateDetail}" />
+                                </Grid>
+                            </Border>
+
+                            <!--  未执行用例条数  -->
+                            <Border
+                                Margin="5"
+                                Padding="8"
+                                Style="{StaticResource CardStyle}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock
+                                        Grid.Row="1"
+                                        Margin="5,0,0,5"
+                                        FontFamily="{StaticResource DisplayFont}"
+                                        FontSize="36"
+                                        FontWeight="Bold"
+                                        Foreground="{StaticResource AccentRedBrush}"
+                                        Text="{Binding NotRunCount}" />
+                                    <TextBlock
+                                        Grid.Row="2"
+                                        FontSize="12"
+                                        Foreground="{StaticResource TextSecondaryBrush}"
+                                        Text="未执行用例条数" />
+                                </Grid>
+                            </Border>
+
+                            <!--  执行失败用例条数  -->
+                            <Border
+                                Margin="5"
+                                Padding="8"
+                                Style="{StaticResource CardStyle}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock
+                                        Grid.Row="1"
+                                        Margin="5,0,0,5"
+                                        FontFamily="{StaticResource DisplayFont}"
+                                        FontSize="36"
+                                        FontWeight="Bold"
+                                        Foreground="{StaticResource AccentRedBrush}"
+                                        Text="{Binding FailedCount}" />
+                                    <TextBlock
+                                        Grid.Row="2"
+                                        FontSize="12"
+                                        Foreground="{StaticResource TextSecondaryBrush}"
+                                        Text="执行失败用例条数" />
+                                </Grid>
+                            </Border>
+
+                            <!--  跳过/待复核用例条数  -->
+                            <Border
+                                Margin="5"
+                                Padding="8"
+                                Style="{StaticResource CardStyle}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock
+                                        Grid.Row="1"
+                                        Margin="5,0,0,5"
+                                        FontFamily="{StaticResource DisplayFont}"
+                                        FontSize="36"
+                                        FontWeight="Bold"
+                                        Foreground="#FBBF24"
+                                        Text="{Binding SkippedCount}" />
+                                    <TextBlock
+                                        Grid.Row="2"
+                                        FontSize="12"
+                                        Foreground="{StaticResource TextSecondaryBrush}"
+                                        Text="跳过/待复核条数" />
+                                </Grid>
+                            </Border>
+
+                        </UniformGrid>
+
+                        <!--  产品信息  -->
+                        <Grid Grid.Row="1" Margin="10,5,5,0">
+                            <!--  专门负责阴影和背景的层  -->
+                            <Border Background="#25253A" CornerRadius="8">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="BorderBrush" Value="Transparent" />
+                                        <Setter Property="BorderThickness" Value="1" />
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="#2D2D44" />
+                                                <Setter Property="BorderBrush" Value="#60A5FA" />
+                                                <Setter Property="Effect">
+                                                    <Setter.Value>
+                                                        <DropShadowEffect
+                                                            BlurRadius="12"
+                                                            Opacity="0.4"
+                                                            ShadowDepth="0"
+                                                            Color="#60A5FA" />
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                            </Border>
+
+                            <!--  专门负责内容的层（不应用 Effect，文字绝对清晰）  -->
+                            <Grid Margin="16,8">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock
+                                    Margin="0,0,0,10"
+                                    FontSize="18"
+                                    FontWeight="Bold"
+                                    Foreground="White"
+                                    Text="产品信息" />
+
+                                <ItemsControl Grid.Row="1" ItemsSource="{Binding RecentProjects}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button
+                                                HorizontalContentAlignment="Stretch"
+                                                Background="#25253A"
+                                                BorderThickness="0"
+                                                Command="{Binding DataContext.OpenProductStructureCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                Cursor="Hand"
+                                                Style="{StaticResource ProjectCardButtonStyle}">
+                                                <Border
+                                                    Margin="0,5"
+                                                    Padding="5"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    CornerRadius="6">
+                                                    <Grid>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Foreground="BurlyWood" Text="📦" />
+                                                            <TextBlock
+                                                                Margin="10,0,2,0"
+                                                                FontWeight="SemiBold"
+                                                                Foreground="#A5B4FC"
+                                                                Text="{Binding ProductName}" />
+                                                            <TextBlock
+                                                                FontWeight="SemiBold"
+                                                                Foreground="#15B4FC"
+                                                                Text="{Binding LastActiveVersion}" />
+                                                        </StackPanel>
+                                                        <TextBlock
+                                                            HorizontalAlignment="Right"
+                                                            VerticalAlignment="Center"
+                                                            FontSize="11"
+                                                            Foreground="#dcdcdc"
+                                                            Text="查看详情" />
+                                                    </Grid>
+                                                </Border>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                            </Grid>
+                        </Grid>
+
+                        <!--  最近活动看板  -->
+                        <Grid Grid.Row="2" Margin="10,10,5,5">
+                            <!--  专门负责阴影和背景的层  -->
+                            <Border Background="#25253A" CornerRadius="8">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="BorderBrush" Value="Transparent" />
+                                        <Setter Property="BorderThickness" Value="1" />
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="#2D2D44" />
+                                                <Setter Property="BorderBrush" Value="#60A5FA" />
+                                                <Setter Property="Effect">
+                                                    <Setter.Value>
+                                                        <DropShadowEffect
+                                                            BlurRadius="12"
+                                                            Opacity="0.4"
+                                                            ShadowDepth="0"
+                                                            Color="#60A5FA" />
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                            </Border>
+
+                            <!--  专门负责内容的层（不应用 Effect，文字绝对清晰）  -->
+                            <Grid Margin="16">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Grid Margin="0,0,0,15">
+                                    <TextBlock
+                                        FontSize="18"
+                                        FontWeight="Bold"
+                                        Foreground="White"
+                                        Text="最近活动" />
+                                    <TextBlock
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        FontSize="11"
+                                        Foreground="#94A3B8"
+                                        Text="{Binding Activities.Count, StringFormat='共 {0} 条'}"
+                                        ToolTip="TestStudio 全局活动记录（所有工作空间、产品、版本）" />
+                                </Grid>
+
+                                <!--  1. ListBox  -->
+                                <ListBox
+                                    Grid.Row="1"
+                                    HorizontalContentAlignment="Stretch"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    ItemsSource="{Binding Activities}"
+                                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                    ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                    SelectedItem="{Binding SelectedActivity}"
+                                    SelectionChanged="Activities_SelectionChanged"
+                                    SnapsToDevicePixels="True"
+                                    TextOptions.TextFormattingMode="Display"
+                                    TextOptions.TextRenderingMode="Auto"
+                                    UseLayoutRounding="True">
+
+                                    <!--  2. 自定义每一项的容器样式（处理选中和悬浮）  -->
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Setter Property="Cursor" Value="Hand" />
+                                            <Setter Property="Margin" Value="0,2" />
+                                            <Setter Property="Padding" Value="0" />
+                                            <Setter Property="ToolTip" Value="点击查看该活动的详细日志" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ListBoxItem">
+                                                        <!--  这里的 Border 负责背景高亮  -->
+                                                        <Border
+                                                            x:Name="ItemBorder"
+                                                            Padding="10,8"
+                                                            Background="{TemplateBinding Background}"
+                                                            BorderBrush="Transparent"
+                                                            BorderThickness="2,0,0,0"
+                                                            CornerRadius="6">
+                                                            <!--  左侧选中指示条  -->
+                                                            <ContentPresenter />
+                                                        </Border>
+
+                                                        <ControlTemplate.Triggers>
+                                                            <!--  悬浮状态  -->
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="ItemBorder" Property="Background" Value="#1AFFFFFF" />
+                                                            </Trigger>
+                                                            <!--  选中状态  -->
+                                                            <Trigger Property="IsSelected" Value="True">
+                                                                <Setter TargetName="ItemBorder" Property="Background" Value="#254F46E5" />
+                                                                <!--  淡淡的紫色  -->
+                                                                <Setter TargetName="ItemBorder" Property="BorderBrush" Value="#4F46E5" />
+                                                                <!--  左边框高亮  -->
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+
+                                    <!--  3. 数据模板（保持原来的内容布局）  -->
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <!--  圆点  -->
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <!--  时间  -->
+                                                    <ColumnDefinition Width="*" />
+                                                    <!--  内容  -->
+                                                </Grid.ColumnDefinitions>
+
+                                                <Ellipse
+                                                    Grid.Column="0"
+                                                    Width="10"
+                                                    Height="10"
+                                                    Margin="5,0,15,0"
+                                                    Fill="{Binding StatusColor}">
+                                                    <Ellipse.Effect>
+                                                        <DropShadowEffect
+                                                            BlurRadius="8"
+                                                            Opacity="0.6"
+                                                            ShadowDepth="0"
+                                                            Color="{Binding StatusColor}" />
+                                                    </Ellipse.Effect>
+                                                </Ellipse>
+
+                                                <TextBlock
+                                                    Grid.Column="1"
+                                                    Margin="0,0,20,0"
+                                                    VerticalAlignment="Center"
+                                                    FontFamily="{StaticResource MonoFont}"
+                                                    FontSize="13"
+                                                    Foreground="#94A3B8"
+                                                    Text="{Binding Timestamp, StringFormat={}{0:yyyy-M-d HH:mm:ss}}" />
+
+                                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock
+                                                            FontSize="14"
+                                                            FontWeight="SemiBold"
+                                                            Foreground="#E2E8F0"
+                                                            Text="{Binding User}" />
+                                                        <TextBlock
+                                                            Margin="8,0"
+                                                            FontSize="14"
+                                                            Foreground="#94A3B8"
+                                                            Text="{Binding Action}" />
+                                                        <TextBlock
+                                                            FontSize="14"
+                                                            FontWeight="Bold"
+                                                            Foreground="#60A5FA"
+                                                            Text="{Binding Target}" />
+                                                    </StackPanel>
+                                                    <TextBlock
+                                                        Margin="0,2,0,0"
+                                                        FontSize="10"
+                                                        Foreground="#64748B"
+                                                        Text="{Binding ScopeText}"
+                                                        TextTrimming="CharacterEllipsis"
+                                                        ToolTip="{Binding ScopeText}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+
+                            </Grid>
+                        </Grid>
+
+                    </Grid>
+
+                    <!--  右：近 7 天执行趋势 + 版本需求  -->
+                    <Grid Grid.Column="1" Margin="0,0,5,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!--  近 7 天执行趋势  -->
+                        <Border
+                            Grid.Row="0"
+                            Margin="5,0,5,0"
+                            Padding="14"
+                            Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <TextBlock
+                                    FontSize="16"
+                                    FontWeight="Bold"
+                                    Foreground="White"
+                                    Text="近 7 天执行趋势" />
+                                <TextBlock
+                                    Margin="0,4,0,0"
+                                    FontSize="10"
+                                    Foreground="#94A3B8"
+                                    Text="{Binding TrendSummary}" />
+
+                                <Grid Height="96" Margin="0,12,0,0">
+                                    <ItemsControl ItemsSource="{Binding Trend}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <UniformGrid Columns="7" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel VerticalAlignment="Bottom">
+                                                    <TextBlock
+                                                        HorizontalAlignment="Center"
+                                                        FontSize="10"
+                                                        Foreground="#94A3B8"
+                                                        Text="{Binding Total}" />
+                                                    <Grid
+                                                        Height="60"
+                                                        Margin="0,2"
+                                                        VerticalAlignment="Bottom">
+                                                        <StackPanel VerticalAlignment="Bottom">
+                                                            <Rectangle
+                                                                Width="14"
+                                                                Height="{Binding FailedHeight}"
+                                                                Fill="#F87171"
+                                                                RadiusX="2"
+                                                                RadiusY="2" />
+                                                            <Rectangle
+                                                                Width="14"
+                                                                Height="{Binding PassedHeight}"
+                                                                Fill="#34D399"
+                                                                RadiusX="2"
+                                                                RadiusY="2" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                    <TextBlock
+                                                        HorizontalAlignment="Center"
+                                                        FontSize="10"
+                                                        Foreground="#64748B"
+                                                        Text="{Binding DayLabel}" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <!--  空状态  -->
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        FontSize="11"
+                                        Foreground="#475569"
+                                        Text="近 7 天暂无执行记录">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding TrendTotal}" Value="0">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+
+                                <StackPanel Margin="0,6,0,0" Orientation="Horizontal">
+                                    <Rectangle
+                                        Width="8"
+                                        Height="8"
+                                        Fill="#34D399"
+                                        RadiusX="4"
+                                        RadiusY="4" />
+                                    <TextBlock
+                                        Margin="5,0,12,0"
+                                        FontSize="10"
+                                        Foreground="#94A3B8"
+                                        Text="通过" />
+                                    <Rectangle
+                                        Width="8"
+                                        Height="8"
+                                        Fill="#F87171"
+                                        RadiusX="4"
+                                        RadiusY="4" />
+                                    <TextBlock
+                                        Margin="5,0,0,0"
+                                        FontSize="10"
+                                        Foreground="#94A3B8"
+                                        Text="失败" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!--  版本需求：当前版本号 / 定版时间 / 从需求文档正文提取的需求标题  -->
+                        <Border
+                            Grid.Row="1"
+                            Margin="5,10,5,5"
+                            Padding="10"
+                            Style="{StaticResource CardStyle}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock
+                                        FontSize="16"
+                                        FontWeight="Bold"
+                                        Foreground="White"
+                                        Text="版本需求"
+                                        ToolTip="仅统计数据文件名称包含当前项目名称的需求文档" />
+                                    <TextBlock
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        FontSize="10"
+                                        Foreground="#94A3B8"
+                                        Text="{Binding CurrentVersionRequirementCount, StringFormat='共 {0} 条'}" />
+                                </Grid>
+
+                                <StackPanel Grid.Row="1" Orientation="Horizontal">
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        FontSize="11"
+                                        Foreground="#94A3B8"
+                                        Text="当前版本" />
+                                    <TextBlock
+                                        Margin="8,0,0,0"
+                                        VerticalAlignment="Center"
+                                        FontSize="13"
+                                        FontWeight="SemiBold"
+                                        Foreground="#E2E8F0"
+                                        Text="{Binding CurrentVersionName}" />
+                                    <Border
+                                        Margin="10,0,0,0"
+                                        Padding="6,1"
+                                        VerticalAlignment="Center"
+                                        CornerRadius="4">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="#3315B4FC" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsCurrentVersionFixed}" Value="True">
+                                                        <Setter Property="Background" Value="#33FAD026" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            FontSize="10"
+                                            Text="{Binding CurrentVersionFixedText}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#15B4FC" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsCurrentVersionFixed}" Value="True">
+                                                            <Setter Property="Foreground" Value="#FAD026" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Border>
+                                </StackPanel>
+
+                                <!--  2026-11-10：需求纪要会议结论里的版本号与定版时间（解析自 PRDocuments 下的纪要）  -->
+                                <TextBlock
+                                    Grid.Row="2"
+                                    Margin="0,6,0,0"
+                                    FontSize="11"
+                                    Foreground="#FAD026"
+                                    Text="{Binding VersionInfoText, StringFormat='纪要结论：{0}'}"
+                                    TextWrapping="Wrap">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding VersionInfoText}" Value="">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <Border
+                                    Grid.Row="3"
+                                    Margin="0,10,0,0"
+                                    Padding="10,8"
+                                    Background="#1E1E30"
+                                    CornerRadius="6">
+                                    <Grid>
+                                        <ScrollViewer
+                                            VerticalAlignment="Stretch"
+                                            VerticalContentAlignment="Top"
+                                            HorizontalScrollBarVisibility="Disabled"
+                                            VerticalScrollBarVisibility="Hidden">
+                                            <ItemsControl VerticalAlignment="Top" ItemsSource="{Binding CurrentVersionRequirements}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button
+                                                            HorizontalContentAlignment="Stretch"
+                                                            Background="Transparent"
+                                                            BorderThickness="0"
+                                                            Command="{Binding DataContext.OpenRequirementCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Cursor="Hand"
+                                                            ToolTip="在需求列表中按编号查看该需求">
+                                                            <Button.Template>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border
+                                                                        x:Name="RowBorder"
+                                                                        Padding="4,2"
+                                                                        Background="{TemplateBinding Background}"
+                                                                        CornerRadius="4">
+                                                                        <ContentPresenter HorizontalAlignment="Stretch" />
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                            <Setter TargetName="RowBorder" Property="Background" Value="#1AFFFFFF" />
+                                                                        </Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </Button.Template>
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                    <ColumnDefinition Width="*" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <Border
+                                                                    Grid.Column="0"
+                                                                    Width="18"
+                                                                    Height="18"
+                                                                    Margin="0,1,9,0"
+                                                                    VerticalAlignment="Top"
+                                                                    Background="#1F34D399"
+                                                                    CornerRadius="4">
+                                                                    <TextBlock
+                                                                        HorizontalAlignment="Center"
+                                                                        VerticalAlignment="Center"
+                                                                        FontSize="11"
+                                                                        FontWeight="Bold"
+                                                                        Foreground="#34D399"
+                                                                        Text="✓" />
+                                                                </Border>
+
+                                                                <!--  需求标号：来自正文「需求22035：…」  -->
+                                                                <Border
+                                                                    Grid.Column="1"
+                                                                    Margin="0,1,9,0"
+                                                                    Padding="7,1"
+                                                                    VerticalAlignment="Top"
+                                                                    CornerRadius="4">
+                                                                    <Border.Style>
+                                                                        <Style TargetType="Border">
+                                                                            <Setter Property="Background" Value="#1F60A5FA" />
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding HasId}" Value="False">
+                                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </Border.Style>
+                                                                    <TextBlock
+                                                                        VerticalAlignment="Center"
+                                                                        FontSize="11"
+                                                                        FontWeight="SemiBold"
+                                                                        Foreground="#93C5FD"
+                                                                        Text="{Binding NumberText}" />
+                                                                </Border>
+
+                                                                <TextBlock
+                                                                    Grid.Column="2"
+                                                                    VerticalAlignment="Top"
+                                                                    FontSize="13"
+                                                                    Foreground="#E2E8F0"
+                                                                    LineHeight="20"
+                                                                    Text="{Binding Title}"
+                                                                    TextWrapping="Wrap"
+                                                                    ToolTip="{Binding Title}" />
+                                                            </Grid>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+
+                                        <TextBlock
+                                            MinHeight="40"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            FontSize="11"
+                                            Foreground="#475569"
+                                            Text="当前版本暂无名称包含项目的需求文档"
+                                            TextAlignment="Center"
+                                            TextWrapping="Wrap">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding CurrentVersionRequirementCount}" Value="0">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                </Grid>
+
+            </Grid>
+
+        </Grid>
+
+    </Grid>
+</UserControl>

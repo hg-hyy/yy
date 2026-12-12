@@ -1,0 +1,255 @@
+{
+  "targetUrl": "https://192.168.3.246/login",
+  "collectedAt": "2026-10-29T16:58:44.0362885+08:00",
+  "source": "TestStudio 实机取证（PlaywrightTools）",
+  "version": 2,
+  "hash": "5cb430ff0ff69425",
+  "pages": [
+    {
+      "menuPath": "网关监视",
+      "url": "/scwg/#/deviceStatus",
+      "textSnapshot": "设备总数\n2\n在线数量\n1\n采集异常\n2\n列筛选\n\t\t\t\t\t\t\t采集点数\t启动时间\tCPU使用(%)\t内存使用(%)\t磁盘使用(%)\t磁盘通电(天)\t磁盘写入(TB)\t接收速度(MB/s)\t发送速度(MB/s)\t备注\n\t\t\t\t\t\t\t102\t2026-10-16 09:16:49\t\n1.1\n|\n--\n\t\n43.5\n|\n--\n\t\n18.9\n|\n--\n\t\n721.0\n|\n0\n\t\n80.0\n|\n--\n\t\n0.0\n|\n--\n\t\n0.0\n|\n--\n\t\n乐研2U PVE 1、USB隔离卡(250114) 2、银河麒麟+银河麒麟 3、上下位机均为富岛工控机ICPC03（4核） 上位机16G内存 下位机8G内存 4、25年7月15日安全隔离网关V3.0.250625版本升级后重新进行稳定性跟踪\n\n\t\t\t\t\t\t\t\t\t\n|\n\t\n|\n\t\n|\n\t\n|\n\t\n|\n\t\n|\n\t\n|\n\t\nUSB\n序号\t设备名称\t在线\t发布状态\t采集状态\t运行天数\tIP地址\t\t\t\t\t\t\t\t\t\t\n1\t\n网关136#\n\t\n\t\n正常\n\t\n异常\n\t\n13\n\t\n192.168.18.136\n\t\t\t\t\t\t\t\t\t\t\n2\t\n网关170#\n\t\n\t\n异常\n\t\n异常\n\t\n\t\n192.168.18.170\n\t\t\t\t\t\t\t\t\t\t\n共 2 条\n1\n前往页\n导出",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1532×928px — https://192.168.3.246/scwg/#/deviceStatus?ts=1793264324000\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "设备管理→网关状态",
+      "url": "/scwg/#/historyData",
+      "textSnapshot": "设备名称\n时间范围\n-\n间隔取数\n最近1小时\n最近8小时\n最近1天\n最近1周\n查询\nCPU使用率(%)\n上位机\n10-29 15:58:45\n10-29 16:15:25\n10-29 16:32:05\n10-29 16:48:45\n0\n25\n50\n75\n100\n内存使用率(%)\n上位机\n10-29 15:58:45\n10-29 16:15:25\n10-29 16:32:05\n10-29 16:48:45\n0\n25\n50\n75\n100\n磁盘使用率(%)\n上位机\n10-29 15:58:45\n10-29 16:15:25\n10-29 16:32:05\n10-29 16:48:45\n0\n25\n50\n75\n100\n磁盘写入总量(TB)\n上位机\n10-29 15:58:45\n10-29 16:15:25\n10-29 16:32:05\n10-29 16:48:45\n0\n50\n100\n150\n200\n250\n接收速度(MB/s)\n上位机\n10-29 15:58:45\n10-29 16:15:25\n10-29 16:32:05\n10-29 16:48:45\n0\n0.02\n0.04\n0.06\n0.08\n发送速度(MB/s)\n上位机\n10-29 15:58:45\n10-29 16:32:05\n0\n0.002\n0.004\n0.006\n0.008",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.3.246/scwg/#/historyData?ts=1793264324000\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、网关状态、设备配置、设备类型、采集发布历史、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "设备管理→设备配置",
+      "url": "/scwg/#/deviceManage",
+      "textSnapshot": "设备类型\n设备名称\n查询\n新增删除\n\t序号\t设备名称\t设备类型\t在线状态\t创建时间\t备注\t操作\n\t\n1\n\t网关136#\t数采网关\t\n\t2025-08-06 08:51:17\t\n乐研2U PVE 1、USB隔离卡(250114) 2、银河麒麟+银河麒麟 3、上下位机均为富岛工控机ICPC03（4核） 上位机16G内存 下位机8G内存 4、25年7月15日安全隔离网关V3.0.250625版本升级后重新进行稳定性跟踪\n\t\n编辑\n删除\n\n\n\t\n2\n\t网关170#\t数采网关\t\n\t2024-11-18 18:48:53\t\nUSB\n\t\n编辑\n删除\n共 2 条\n1\n前往页",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.3.246/scwg/#/deviceManage?ts=1793264326000\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、网关状态、设备配置、设备类型、采集发布历史、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "设备管理→设备类型",
+      "url": "/iotweb/productManage",
+      "textSnapshot": "新增\n序号\t设备类型\t设备类型编码\t接入协议\t数据保留时长(天)\t备注\t操作\n1\n\t\n数采网关\n\t\nscwg\n\t\n\t\n7\n\t\n\t\n编辑\n删除",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.3.246/iotweb/productManage?ts=1793264326000\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、网关状态、设备配置、设备类型、采集发布历史、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "设备管理→采集发布历史",
+      "url": "/scwg/#/cjState",
+      "textSnapshot": "设备名称\n时间范围\n-\n间隔取数\n最近1小时\n最近8小时\n最近1天\n最近1周\n查询\nUA采集（个）\nOPCUA采集正常个数\nOPCUA采集异常个数\n10-29 15:58:48\n10-29 16:15:28\n10-29 16:32:08\n10-29 16:48:48\n0\n2\n4\n6\n8\n10\nUA发布（个）\nOPCUA发布正常状态个数\nOPCUA发布异常状态个数\n10-29 15:58:48\n10-29 16:15:28\n10-29 16:32:08\n10-29 16:48:48\n0\n2\n4\n6\n8\n10\nDA采集（个）\nOPCDA采集正常个数\nOPCDA采集异常个数\n10-29 15:58:48\n10-29 16:15:28\n10-29 16:32:08\n10-29 16:48:48\n0\n2\n4\n6\n8\n10",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.3.246/scwg/#/cjState?ts=1793264327000\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、网关状态、设备配置、设备类型、采集发布历史、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "运行配置→查询设置",
+      "url": "/iotweb/queryConfig",
+      "textSnapshot": "设备类型和设备设置\n显示查询设备类型\n显示查询选项中的设备名称\n时间设置\n间隔取数\n历史曲线表格聚合相同时刻数据\n时间只显示最近一天以内的选项\n历史曲线、实时监控时间精度设置为秒（默认毫秒）\n时间间隔（毫秒）\n曲线设置\n历史曲线图表显示Y轴\n历史曲线图表Y轴左右展示\n实时监控\n实时监控显示更新实时值按钮\n数据查询\n数据过滤异常值\n确 定",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.3.246/iotweb/queryConfig?ts=1793264328000\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、查询设置、点位设置、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "运行配置→点位设置",
+      "url": "/iotweb/pointConfig",
+      "textSnapshot": "设备类型\n确 定\n数采网关\n总采集点数\nOPCUA发布正常状态个数\nOPCUA发布异常状态个数\nopcda采集正常个数\nopcda采集异常个数\nopcua采集正常个数\nopcua采集异常个数\n上位机开机时间\n下位机开机时间\n上位机cpu使用率\n上位机内存使用率\n上位机内存已使用\n上位机磁盘使用率\n上位机磁盘通电时间\n上位机磁盘总写入量\n下位机cpu使用率\n下位机内存使用率\n下位机内存已使用\n下位机磁盘使用率\n下位机磁盘通电时间\n下位机磁盘总写入量",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.3.246/iotweb/pointConfig?ts=1793264329000\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、查询设置、点位设置、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→使用日志",
+      "url": "/index/audit",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→系统日志→在线用户",
+      "url": "/index/onlineUser",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→系统日志→用户登录分析",
+      "url": "/index/userStatistics",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→系统日志→反馈管理",
+      "url": "/index/feedbackManagement",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→资源管理→产品管理",
+      "url": "/index/product",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→资源管理→页面资源",
+      "url": "/index/pages",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→资源管理→接口资源",
+      "url": "/index/interface",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→资源管理→数据资源",
+      "url": "/index/data",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→用户管理",
+      "url": "/index/userManage",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→组织管理",
+      "url": "/index/departmentManage",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→角色管理",
+      "url": "/index/roleManage",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→权限审计",
+      "url": "/index/permissionAudit",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→定时任务→任务列表",
+      "url": "/index/task",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→定时任务→任务执行记录",
+      "url": "/index/record",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→设置→主题设置",
+      "url": "/index/theme",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→设置→系统设置",
+      "url": "/index/system",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→设置→自定义工具栏",
+      "url": "/index/toolbar",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→设置→水印设置",
+      "url": "/index/watermark",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→设置→公告设置",
+      "url": "/index/bulletin",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→应用管理",
+      "url": "/index/appManage",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "系统管理→租户→租户列表",
+      "url": "/index/lessee",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、使用日志、在线用户、用户登录分析、反馈管理、产品管理、页面资源、接口资源、数据资源、用户管理、组织管理、角色管理、权限审计、任务列表、任务执行记录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "个人中心→个人信息",
+      "url": "/index/personalCenter",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、个人信息、消息中心、用户设置、用户反馈、在线用户、授权信息、修改密码、版本说明、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "个人中心→消息中心",
+      "url": "/index/noticeCenter",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、个人信息、消息中心、用户设置、用户反馈、在线用户、授权信息、修改密码、版本说明、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "个人中心→用户设置",
+      "url": "/index/settingsUsers",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、个人信息、消息中心、用户设置、用户反馈、在线用户、授权信息、修改密码、版本说明、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "个人中心→用户反馈",
+      "url": "/index/userFeedback",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、个人信息、消息中心、用户设置、用户反馈、在线用户、授权信息、修改密码、版本说明、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "个人中心→在线用户",
+      "url": "/index/showOnlineUser",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、个人信息、消息中心、用户设置、用户反馈、在线用户、授权信息、修改密码、版本说明、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "个人中心→授权信息",
+      "url": "/index/licenseInfo",
+      "textSnapshot": "",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [不存在]\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、个人信息、消息中心、用户设置、用户反馈、在线用户、授权信息、修改密码、版本说明、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]: 无 iframe，所有操作直接在主页面执行\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    },
+    {
+      "menuPath": "配置中心",
+      "url": "/nacos/",
+      "textSnapshot": "En\n首页文档博客社区Nacos企业版\n\n一个更易于构建云原生应用的动态服务发现、配置管理和服务管理平台\n\n登录\n内部系统，不可暴露到公网\n提交\nuser not found!\nuser not found!",
+      "structureSnapshot": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1532×928px — https://192.168.3.246/nacos/?ts=1793264355000\r\n弹窗容器: [不存在]\r\n菜单项: 网关监视、设备管理、运行配置、系统管理、个人中心、配置中心、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+      "note": ""
+    }
+  ],
+  "IsEmpty": false
+}

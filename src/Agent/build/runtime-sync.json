@@ -1,0 +1,14 @@
+{
+  "targets": [
+    {
+      "skill": "electrical-schematic-gen",
+      "src": "src/TestStudio/wwwroot/Electrical",
+      "dest": "runtime/Electrical"
+    },
+    {
+      "skill": "mindflow-diagram",
+      "src": "src/TestStudio/wwwroot/MindFlow",
+      "dest": "runtime/MindFlow"
+    }
+  ]
+}

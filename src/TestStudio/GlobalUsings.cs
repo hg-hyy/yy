@@ -1,0 +1,9 @@
+global using Prism.Mvvm;
+global using Prism.Commands;
+global using Prism.Events;
+global using Prism.Ioc;
+global using Prism.Navigation;
+global using Prism.Navigation.Regions;
+global using Prism.Dialogs;
+global using Prism.Modularity;
+global using Prism.DryIoc;

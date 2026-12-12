@@ -1,0 +1,430 @@
+{
+  "target": "https://192.168.3.246/login",
+  "generatedAt": "2026-10-29 14:07:37",
+  "total": 7,
+  "passed": 6,
+  "failed": 1,
+  "steps": 29,
+  "stepsPassed": 28,
+  "stepsFailed": 1,
+  "items": [
+    {
+      "id": "PM-10",
+      "name": "PM-10 网关状态-上下位机双曲线",
+      "status": "Failed",
+      "productStatus": "Skipped",
+      "error": "",
+      "failedSteps": 1,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：historyData",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→网关状态\"}",
+          "expected": "进入网关状态",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→网关状态。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame231']]），URL: https://192.168.3.246/scwg/#/historyData?ts=1793254031000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含 CPU 使用率曲线",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"CPU使用率(%)\"}",
+          "expected": "提供 CPU 历史曲线",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 'CPU使用率(%)'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含内存使用率曲线",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"内存使用率(%)\"}",
+          "expected": "提供内存历史曲线",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '内存使用率(%)'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言含磁盘使用率曲线",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"磁盘使用率(%)\"}",
+          "expected": "提供磁盘历史曲线",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '磁盘使用率(%)'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 5,
+          "action": "断言区分上位机维度",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"上位机\"}",
+          "expected": "可算隔离板卡两侧负载差值",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '上位机'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 6,
+          "action": "断言区分下位机维度",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"下位机\"}",
+          "expected": "可算隔离板卡两侧负载差值",
+          "status": "Skipped",
+          "passed": false,
+          "actual": "[人工跳过] 无人值守运行：自动跳过该步骤｜原始失败：断言失败（缓冲重试3次后仍未通过）: [IFrame] [断言失败]: 期望包含 '下位机', 实际为 '设备名称\n时间范围\n-\n间隔取数\n最近1小时\n最近8小时\n最近1天\n最近1周\n查询\nCPU使用率(%)\n上位机\n10-29 13:07:12\n10-29 13:23:52\n10-29 13:40:32\n10-29 13:57:12\n0\n25\n50\n75\n100\n内存使用率(%)\n上位机\n10-29 13:07:12\n10-29 13:23:52\n10-29 13:40:32\n10-29 13:57:12\n0\n25\n50\n75\n100\n磁盘使用率(%)\n上位机\n10-29 13:07:12\n10-29 13:23:52\n10-29 13:40:32\n10-29 13:57:12\n0\n25\n50\n75\n100\n磁盘写入总量(TB)\n上位机\n10-29 13:07:12\n10-29 13:23:52\n10-29 13:40:32\n10-29 13:57:12\n0\n50\n100\n150\n200\n250\n接收速度(MB/s)\n上位机\n10-29 13:07:12\n10-29 13:40:32\n0\n0.0025\n0.005\n0.0075\n0.01\n发送速度(MB/s)\n上位机\n10-29 13:07:12\n10-29 13:40:32\n0\n0.0025\n0.005\n0.0075\n0.01'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 7,
+          "action": "断言含磁盘写入总量曲线",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"磁盘写入总量\"}",
+          "expected": "提供磁盘写入总量曲线",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '磁盘写入总量'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PM-11",
+      "name": "PM-11 网关状态-时间范围与快捷区间",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：historyData",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→网关状态\"}",
+          "expected": "进入网关状态",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→网关状态。状态: [SwitchToIframe] iframe 已刷新（URL 未变: https://192.168.3.246/scwg/#/historyData），引用已更新",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含时间范围",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"时间范围\"}",
+          "expected": "可按时间范围查询",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '时间范围'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含间隔取数",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"间隔取数\"}",
+          "expected": "可设置取数间隔",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '间隔取数'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言含最近1小时快捷区间",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"最近1小时\"}",
+          "expected": "提供快捷时间区间",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '最近1小时'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PM-12",
+      "name": "PM-12 设备配置-网关台账与在线状态列",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：deviceManage",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→设备配置\"}",
+          "expected": "进入设备配置",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→设备配置。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame233']]），URL: https://192.168.3.246/scwg/#/deviceManage?ts=1793254046000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含设备名称列",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"设备名称\"}",
+          "expected": "展示设备名称",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '设备名称'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含设备类型列",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"设备类型\"}",
+          "expected": "展示设备类型",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '设备类型'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言含在线状态列",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"在线状态\"}",
+          "expected": "展示在线状态",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '在线状态'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 5,
+          "action": "断言含备注列",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"备注\"}",
+          "expected": "展示网关配置说明",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '备注'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 6,
+          "action": "断言可新增设备",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"新增\"}",
+          "expected": "支持新增网关",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '新增'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PM-13",
+      "name": "PM-13 设备配置-在线状态是否已回填（取证）",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：deviceManage",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→设备配置\"}",
+          "expected": "进入设备配置",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→设备配置。状态: [SwitchToIframe] iframe 已刷新（URL 未变: https://192.168.3.246/scwg/#/deviceManage），引用已更新",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取设备配置页正文取证",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "取证在线状态列是否有值",
+          "status": "Finish",
+          "passed": true,
+          "actual": "设备类型\n设备名称\n查询\n新增删除\n\t序号\t设备名称\t设备类型\t在线状态\t创建时间\t备注\t操作\n\t\n1\n\t网关136#\t数采网关\t\n\t2025-08-06 08:51:17\t\n乐研2U PVE 1、USB隔离卡(250114) 2、银河麒麟+银河麒麟 3、上下位机均为富岛工控机ICPC03（4核） 上位机16G内存 下位机8G内存 4、25年7月15日安全隔离网关V3.0.250625版本升级后重新进行稳定性跟踪\n\t\n编辑\n删除\n\n\n\t\n2\n\t网关170#\t数采网关\t\n\t2024-11-18 18:48:53\t\nUSB\n\t\n编辑\n删除\n共 2 条\n1\n前往页",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PM-14",
+      "name": "PM-14 设备类型-产品类型维护",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：productManage",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→设备类型\"}",
+          "expected": "进入设备类型",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→设备类型。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame234']]），URL: https://192.168.3.246/iotweb/productManage?ts=1793254049000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取设备类型页正文取证",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "取证设备类型列表",
+          "status": "Finish",
+          "passed": true,
+          "actual": "新增\n序号\t设备类型\t设备类型编码\t接入协议\t数据保留时长(天)\t备注\t操作\n1\n\t\n数采网关\n\t\nscwg\n\t\n\t\n7\n\t\n\t\n编辑\n删除",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PM-15",
+      "name": "PM-15 采集发布历史-采集/发布正常异常计数",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：cjState",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→采集发布历史\"}",
+          "expected": "进入采集发布历史",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→采集发布历史。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame236']]），URL: https://192.168.3.246/scwg/#/cjState?ts=1793254051000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "断言含 UA 采集计数",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"UA采集（个）\"}",
+          "expected": "提供 UA 采集点数统计",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 'UA采集（个）'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "断言含采集正常异常个数",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"正常个数\"}",
+          "expected": "区分正常/异常采集点数",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '正常个数'",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "断言含发布正常异常个数",
+          "tool": "assert",
+          "args": "{\"selector\":\"body\",\"type\":\"text\",\"expected\":\"发布正常状态个数\"}",
+          "expected": "区分正常/异常发布状态数",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[IFrame] [断言成功]: 文本包含 '发布正常状态个数'",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PM-16",
+      "name": "PM-16 运行配置-查询设置与点位设置",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：querySetting",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"运行配置→查询设置\"}",
+          "expected": "进入查询设置",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 运行配置→查询设置。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame232']]），URL: https://192.168.3.246/iotweb/queryConfig?ts=1793254053000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取查询设置页正文取证",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "取证查询设置内容",
+          "status": "Finish",
+          "passed": true,
+          "actual": "设备类型和设备设置\n显示查询设备类型\n显示查询选项中的设备名称\n时间设置\n间隔取数\n历史曲线表格聚合相同时刻数据\n时间只显示最近一天以内的选项\n历史曲线、实时监控时间精度设置为秒（默认毫秒）\n时间间隔（毫秒）\n曲线设置\n历史曲线图表显示Y轴\n历史曲线图表Y轴左右展示\n实时监控\n实时监控显示更新实时值按钮\n数据查询\n数据过滤异常值\n确 定",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "切换页签：pointSetting",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"运行配置→点位设置\"}",
+          "expected": "进入点位设置",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 运行配置→点位设置。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame235']]），URL: https://192.168.3.246/iotweb/pointConfig?ts=1793254055000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "读取点位设置页正文取证",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "取证点位设置内容",
+          "status": "Finish",
+          "passed": true,
+          "actual": "设备类型\n确 定\n数采网关\n总采集点数\nOPCUA发布正常状态个数\nOPCUA发布异常状态个数\nopcda采集正常个数\nopcda采集异常个数\nopcua采集正常个数\nopcua采集异常个数\n上位机开机时间\n下位机开机时间\n上位机cpu使用率\n上位机内存使用率\n上位机内存已使用\n上位机磁盘使用率\n上位机磁盘通电时间\n上位机磁盘总写入量\n下位机cpu使用率\n下位机内存使用率\n下位机内存已使用\n下位机磁盘使用率\n下位机磁盘通电时间\n下位机磁盘总写入量",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    }
+  ]
+}

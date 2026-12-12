@@ -1,0 +1,17 @@
+{
+  "profiles": {
+    "TestStudio": {
+      "commandName": "Project",
+      "remoteDebugEnabled": false,
+      "remoteDebugMachine": "DESKTOP-53N2EAN:4026",
+      "authenticationMode": "Windows"
+    },
+    "远程调试": {
+      "commandName": "Project",
+      "workingDirectory": "C:\\TestStudio\\src\\TestStudio\\bin\\Debug\\net10.0-windows10.0.19041.0",
+      "remoteDebugEnabled": true,
+      "remoteDebugMachine": "DESKTOP-53N2EAN:4026",
+      "authenticationMode": "Windows"
+    }
+  }
+}

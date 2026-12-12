@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>Scale Probe</title>
+        <link rel="stylesheet" href="css/canvas.css" />
+        <script src="x6.min.js"></script>
+        <script src="dagre.min.js"></script>
+    </head>
+    <body>
+        <div id="container"></div>
+        <script src="js/1.graph.js"></script>
+        <script src="js/2.symboldef.js"></script>
+        <script src="js/3.graphdef.js"></script>
+        <script src="js/4.crosshair.js"></script>
+        <script src="js/5.interactions.js"></script>
+        <script src="js/6.junctions.js"></script>
+        <script src="js/7.bridge.js"></script>
+        <script src="js/8.Terminal.js"></script>
+        <script src="js/9.plc.js"></script>
+        <script>
+            // =====================================================================
+            // 节点缩放一致性探针（真实 X6 渲染环境 + 真实 DOM 屏幕坐标，零 mock）
+            //
+            //   核心命题：外框尺寸变化时，内部图元间距与端口坐标**同步**等比变化，
+            //   即 contentGroup 的 scale 变换与端口 args 用的是同一组系数。
+            //
+            //   由 tools/verify-scale-dom.mjs 用 CDP 驱动本机 Chrome 打开并取回结果。
+            // =====================================================================
+            (function () {
+                const out = [];
+                let pass = 0,
+                    fail = 0;
+
+                function ok(name, cond, extra) {
+                    if (cond) {
+                        pass++;
+                        out.push("PASS  " + name + (extra ? "   [" + extra + "]" : ""));
+                    } else {
+                        fail++;
+                        out.push("FAIL  " + name + (extra ? "   [" + extra + "]" : ""));
+                    }
+                }
+                const near = (a, b, tol) => Math.abs(a - b) <= (tol === undefined ? 0.75 : tol);
+                const r2 = (v) => Math.round(v * 100) / 100;
+                const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+
+                // X6 的 renderer 用 requestAnimationFrame 批量提交；这里等到节点
+                // 真正挂载进 SVG 且端口有非零包围盒后再做 DOM 量测。
+                async function settle(cell) {
+                    for (let i = 0; i < 90; i++) {
+                        await nextFrame();
+                        const v = graph.findViewByCell(cell);
+                        if (!v || !v.container) continue;
+                        const ports = v.container.querySelectorAll(".x6-port");
+                        if (!ports.length) continue;
+                        const r = ports[0].getBoundingClientRect();
+                        if (r.width || r.height) return true;
+                    }
+                    return false;
+                }
+
+                function mk(type, x, y) {
+                    const def = SYMBOL_DEFS[type];
+                    if (!def) throw new Error("未知符号类型: " + type);
+                    const attrs =
+                        typeof def.attrs === "function"
+                            ? def.attrs(def.color)
+                            : JSON.parse(JSON.stringify(def.attrs || {}));
+                    return graph.addNode({
+                        shape: "electrical-symbol",
+                        x: x,
+                        y: y,
+                        width: def.width,
+                        height: def.height,
+                        data: { symbolType: type, label: type, attributes: {} },
+                        attrs: attrs,
+                        markup: def.markup,
+                        ports: buildPortsConfig(def, type),
+                    });
+                }
+
+                function contentTransform(cell) {
+                    const view = graph.findViewByCell(cell);
+                    if (!view) return "<no-view>";
+                    const g = window.resolveContentGroup(view);
+                    if (!g) return "<no-group>";
+                    return g.getAttribute("transform") || "";
+                }
+                function portArgs(cell, id) {
+                    const p = (cell.getPorts() || []).find((x) => x.id === id);
+                    return p && p.args ? p.args : null;
+                }
+                function portDomEl(cell, id) {
+                    const view = graph.findViewByCell(cell);
+                    if (!view || !view.container) return null;
+                    // X6 把端口 id 写在内部的圆上（<circle port="1">），容器 <g> 只有 class
+                    const hit = view.container.querySelector('.x6-port [port="' + id + '"]');
+                    return hit ? hit.closest(".x6-port") || hit : null;
+                }
+                /** 端口中心在**屏幕坐标系**中的位置（含 contentGroup 变换与画布缩放，最真实） */
+                function portScreen(cell, id) {
+                    const el = portDomEl(cell, id);
+                    if (!el) return null;
+                    const r = el.getBoundingClientRect();
+                    if (!r || (!r.width && !r.height)) return null;
+                    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+                }
+                function nodeLeft(cell) {
+                    const v = graph.findViewByCell(cell);
+                    if (!v || !v.container) return null;
+                    const r = v.container.getBoundingClientRect();
+                    return r.width || r.height ? r.left : null;
+                }
+                /** 节点内图形（圆）中最靠右者的屏幕 x —— 用来核对内部图元是否同步缩放 */
+                function circleMaxScreenX(cell) {
+                    const v = graph.findViewByCell(cell);
+                    if (!v) return null;
+                    const cs = v.container.querySelectorAll("circle");
+                    let best = null;
+                    for (let i = 0; i < cs.length; i++) {
+                        const r = cs[i].getBoundingClientRect();
+                        if (!r.width && !r.height) continue;
+                        const cx = r.left + r.width / 2;
+                        if (best === null || cx > best) best = cx;
+                    }
+                    return best;
+                }
+
+                async function run() {
+                    try {
+                        // =========================================================
+                        // 场景 1：3P 断路器（三相触点 / 端口严格在 x = 20 / 60 / 100）
+                        // =========================================================
+                        const DEF = SYMBOL_DEFS.Breaker_3P;
+                        const W0 = DEF.width,
+                            H0 = DEF.height;
+                        const items = buildPortsConfig(DEF, "Breaker_3P").items || [];
+                        const topIds = items.filter((i) => i.args.y === 0).map((i) => i.id);
+                        const botIds = items.filter((i) => i.args.y > 0).map((i) => i.id);
+                        const xOf = (id) => items.find((i) => i.id === id).args.x;
+                        const maxY = Math.max.apply(null, items.map((i) => i.args.y));
+                        out.push(
+                            "INFO  断路器 " + W0 + "×" + H0 + "；上排端口 " + topIds.join(",") + "；下排 " + botIds.join(","),
+                        );
+
+                        const qf = mk("Breaker_3P", 200, 200);
+                        await settle(qf);
+
+                        ok("初始 contentGroup 无缩放矩阵", contentTransform(qf) === "", contentTransform(qf) || "(空)");
+                        const firstTop = topIds[0];
+                        ok("初始端口 " + firstTop + " 在 x=" + xOf(firstTop), near(portArgs(qf, firstTop).x, xOf(firstTop)),
+                            "x=" + (portArgs(qf, firstTop) || {}).x);
+
+                        const screen0 = topIds.map((id) => portScreen(qf, id));
+                        ok("初始 DOM 端口已挂载（屏幕坐标可用）", screen0.every((s) => !!s),
+                            screen0[0] ? r2(screen0[0].x) + "," + r2(screen0[0].y) : "null");
+
+                        // ---- 等比放大 2 倍 ----
+                        window.scaleComponentSize(qf.id, 2);
+                        let s = qf.getSize();
+                        ok("×2 后外框 " + W0 * 2 + "×" + H0 * 2, near(s.width, W0 * 2) && near(s.height, H0 * 2),
+                            s.width + "×" + s.height);
+                        ok("×2 后矩阵 = scale(2 2)", contentTransform(qf).indexOf("scale(2 2)") >= 0, contentTransform(qf));
+                        ok("×2 后全部端口坐标 = 基准 × 2（间距同步）",
+                            items.every((i) => near(portArgs(qf, i.id).x, i.args.x * 2) && near(portArgs(qf, i.id).y, i.args.y * 2)),
+                            items.map((i) => i.id + ":" + r2(portArgs(qf, i.id).x)).join(" "));
+
+                        // ★ 真实 DOM 屏幕坐标验证：同排端口间距必须真的翻倍
+                        await settle(qf);
+                        const screen2 = topIds.map((id) => portScreen(qf, id));
+                        const gap0 = screen0[1] && screen0[0] ? screen0[1].x - screen0[0].x : NaN;
+                        const gap2 = screen2[1] && screen2[0] ? screen2[1].x - screen2[0].x : NaN;
+                        ok("★ DOM 实测：端口屏幕间距翻倍", !!gap0 && near(gap2 / gap0, 2, 0.06),
+                            r2(gap0) + "px → " + r2(gap2) + "px（×" + r2(gap2 / gap0) + "）");
+
+                        // ---- 直接改宽高（等比 1.5）----
+                        window.setComponentSize(qf.id, Math.round(W0 * 1.5), Math.round(H0 * 1.5));
+                        s = qf.getSize();
+                        ok("改尺寸后外框 " + Math.round(W0 * 1.5) + "×" + Math.round(H0 * 1.5),
+                            near(s.width, Math.round(W0 * 1.5)) && near(s.height, Math.round(H0 * 1.5)),
+                            s.width + "×" + s.height);
+                        ok("改尺寸后矩阵 = scale(1.5 1.5)", contentTransform(qf).indexOf("scale(1.5 1.5)") >= 0,
+                            contentTransform(qf));
+
+                        // ---- ★ 关键：非等比（只拉宽、不改高）----
+                        window.setComponentSize(qf.id, W0 * 2, H0);
+                        ok("非等比矩阵 = scale(2 1)", contentTransform(qf).indexOf("scale(2 1)") >= 0, contentTransform(qf));
+                        ok("非等比：横向端口 = 基准 × 2", near(portArgs(qf, topIds[1]).x, xOf(topIds[1]) * 2),
+                            "x=" + r2(portArgs(qf, topIds[1]).x));
+                        ok("非等比：纵向端口 = 基准 × 1（高度未变，不应漂移）",
+                            near(portArgs(qf, topIds[0]).y, 0) && near(portArgs(qf, botIds[0]).y, maxY),
+                            portArgs(qf, topIds[0]).y + "/" + portArgs(qf, botIds[0]).y);
+
+                        // ---- 来回改能精确还原（无累积漂移）----
+                        window.setComponentSize(qf.id, W0, H0);
+                        ok("还原 " + W0 + "×" + H0 + " 后矩阵为空", contentTransform(qf) === "", contentTransform(qf) || "(空)");
+                        ok("还原后端口全部回到基准值",
+                            items.every((i) => near(portArgs(qf, i.id).x, i.args.x) && near(portArgs(qf, i.id).y, i.args.y)),
+                            items.map((i) => i.id + ":" + r2(portArgs(qf, i.id).x)).join(" "));
+                        await settle(qf);
+                        const screenBack = topIds.map((id) => portScreen(qf, id));
+                        ok("★ DOM 实测：还原后屏幕间距复原",
+                            !!gap0 && !!screenBack[1] && near(screenBack[1].x - screenBack[0].x, gap0, 0.6),
+                            r2(screenBack[1] ? screenBack[1].x - screenBack[0].x : NaN) + " vs " + r2(gap0));
+
+                        // ---- 反复缩放不漂移 ----
+                        for (let i = 0; i < 10; i++) {
+                            window.scaleComponentSize(qf.id, 1.3);
+                            window.scaleComponentSize(qf.id, 1);
+                        }
+                        ok("×1.3 / ×1 交替 10 轮后仍精确还原",
+                            near(qf.getSize().width, W0) && near(portArgs(qf, topIds[2]).x, xOf(topIds[2])) && contentTransform(qf) === "",
+                            qf.getSize().width + "×" + qf.getSize().height + "  x=" + r2(portArgs(qf, topIds[2]).x));
+
+                        // =========================================================
+                        // 场景 2：安装板（四角安装孔 20/780 — 上一版"只变外框"的重灾区）
+                        // =========================================================
+                        const PDEF = SYMBOL_DEFS.Panel_Backplate;
+                        const plate = mk("Panel_Backplate", 1200, 900);
+                        await settle(plate);
+                        ok("安装板初始 " + PDEF.width + "×" + PDEF.height,
+                            near(plate.getSize().width, PDEF.width) && near(plate.getSize().height, PDEF.height),
+                            plate.getSize().width + "×" + plate.getSize().height);
+                        ok("安装板初始矩阵为空", contentTransform(plate) === "", contentTransform(plate) || "(空)");
+                        const holeX0 = circleMaxScreenX(plate);
+                        const left0 = nodeLeft(plate);
+                        const off0 = holeX0 !== null && left0 !== null ? holeX0 - left0 : NaN;
+
+                        window.setComponentSize(plate.id, 1000, 600);
+                        ok("安装板 1000×600 → scale(1.25 1)", contentTransform(plate).indexOf("scale(1.25 1)") >= 0,
+                            contentTransform(plate));
+                        ok("安装板外框已变 1000×600",
+                            near(plate.getSize().width, 1000) && near(plate.getSize().height, 600),
+                            plate.getSize().width + "×" + plate.getSize().height);
+                        const holeX1 = circleMaxScreenX(plate);
+                        const left1 = nodeLeft(plate);
+                        const off1 = holeX1 !== null && left1 !== null ? holeX1 - left1 : NaN;
+                        // ★ Round 8：角孔改用 refDx/refDy 相对右下角定位（见 3.graphdef.js）。
+                        //   契约 = 孔恒贴板边，内缩量取自真源 refDx，板宽变化时孔位跟着走、内缩不漂移。
+                        //   （旧断言写的是"距左边距 ×1.25" —— 那是旧实现孔 cx 写死 780、仅被内容缩放
+                        //     拉伸到 975 的巧合，并非真实契约。）
+                        const holeDef = (PDEF.attrs || {}).holeTR || {};
+                        const inset = Math.abs(Number(holeDef.refDx) || 20);
+                        const holeGap0 = PDEF.width - off0;          // 初始 800 - 780 = 20
+                        const holeGap1 = 1000 - off1 / 1.25;         // 缩放后 1000 - 980 = 20
+                        ok("★ DOM 实测：安装孔恒贴板右下角（板宽 " + PDEF.width + "→1000，内缩 " + inset + "px 不漂移）",
+                            near(holeGap0, inset, 0.6) && near(holeGap1, inset, 0.6),
+                            "距右边 " + r2(holeGap0) + "px → " + r2(holeGap1) + "px（孔 " + r2(off0) + " → " +
+                            r2(off1 / 1.25) + "，板宽 " + PDEF.width + " → 1000）");
+
+                        window.setComponentSize(plate.id, PDEF.width, PDEF.height);
+                        ok("安装板还原后矩阵为空", contentTransform(plate) === "", contentTransform(plate) || "(空)");
+                        await settle(plate);
+                        const off2 = circleMaxScreenX(plate) - nodeLeft(plate);
+                        ok("安装板还原后安装孔回到原位", !!off0 && near(off2, off0, 0.6),
+                            r2(off0) + "px → " + r2(off2) + "px");
+
+                        // =========================================================
+                        // 场景 3：自适应文本框不参与内容缩放（否则字会被拉变形）
+                        // =========================================================
+                        const note = mk("TextNote", 400, 900);
+                        await settle(note);
+                        window.setComponentSize(note.id, 280, 100);
+                        ok("文本框改尺寸后外框 280×100",
+                            near(note.getSize().width, 280) && near(note.getSize().height, 100),
+                            note.getSize().width + "×" + note.getSize().height);
+                        ok("文本框不叠加内容缩放（矩阵为空）", contentTransform(note) === "", contentTransform(note) || "(空)");
+
+                        // =========================================================
+                        // 场景 4：旧图纸脏数据自动归位（scaleModel 缺失的"只改外框"状态）
+                        // =========================================================
+                        const legacy = graph.addNode({
+                            shape: "electrical-symbol",
+                            x: 2000,
+                            y: 200,
+                            width: 1000,
+                            height: 750,
+                            data: {
+                                symbolType: "Panel_Backplate",
+                                baseWidth: 1000, // 旧版 setComponentSize 把基准写成了用户目标尺寸
+                                baseHeight: 750,
+                                currentScale: 1, // 且没有任何内容缩放
+                                portBase: {},
+                            },
+                            attrs: SYMBOL_DEFS.Panel_Backplate.attrs(SYMBOL_DEFS.Panel_Backplate.color),
+                            markup: SYMBOL_DEFS.Panel_Backplate.markup,
+                        });
+                        await settle(legacy);
+                        window.ensureNodeBaseData(legacy);
+                        window.scheduleNodeVisualRefresh(legacy);
+                        const ld = legacy.getData();
+                        ok("旧数据基准归位 800×600", near(ld.baseWidth, 800) && near(ld.baseHeight, 600),
+                            ld.baseWidth + "×" + ld.baseHeight);
+                        ok("旧数据缩放反推 1.25", near(ld.scaleX, 1.25) && near(ld.scaleY, 1.25), ld.scaleX + "×" + ld.scaleY);
+                        ok("旧数据 scaleModel 升级为 2", ld.scaleModel === 2, "scaleModel=" + ld.scaleModel);
+                        ok("旧数据矩阵补上 scale(1.25 1.25)", contentTransform(legacy).indexOf("scale(1.25 1.25)") >= 0,
+                            contentTransform(legacy));
+
+                        // =========================================================
+                        // 场景 5：方向切换后缩放不丢（normalizeComponentScale）
+                        // =========================================================
+                        const term = mk("Terminal", 2600, 300);
+                        await settle(term);
+                        window.scaleComponentSize(term.id, 2);
+                        const beforeSize = { w: term.getSize().width, h: term.getSize().height };
+                        window.rotateTerminal(term);
+                        const afterSize = term.getSize();
+                        const td = term.getData();
+                        ok("端子方向切换后外框尺寸不变",
+                            near(afterSize.width, beforeSize.w) && near(afterSize.height, beforeSize.h),
+                            beforeSize.w + "×" + beforeSize.h + " → " + afterSize.width + "×" + afterSize.height);
+                        ok("端子方向切换后 scaleX 仍为 2", near(td.scaleX, 2), "scaleX=" + td.scaleX);
+                        ok("端子方向切换后矩阵仍为 scale(2 2)", contentTransform(term).indexOf("scale(2 2)") >= 0,
+                            contentTransform(term));
+                    } catch (err) {
+                        fail++;
+                        out.push("EXCEPTION  " + (err && err.stack ? err.stack : err));
+                    }
+
+                    out.unshift("RESULT  pass=" + pass + "  fail=" + fail);
+                    const pre = document.createElement("pre");
+                    pre.id = "probe-result";
+                    pre.textContent = out.join("\n");
+                    document.body.appendChild(pre);
+                    window.__PROBE_TEXT__ = out.join("\n");
+                    document.title = "PROBE pass=" + pass + " fail=" + fail;
+                }
+
+                setTimeout(() => {
+                    run();
+                }, 300);
+            })();
+        </script>
+    </body>
+</html>

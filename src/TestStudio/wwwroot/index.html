@@ -1,0 +1,1300 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <style>
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #1e1e1e;
+        }
+
+        /* 父容器：全屏 Flex */
+        #main-layout {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #editor-container {
+            width: 100%;
+            min-width: 100px;
+            height: 100%;
+            border-right: 1px solid #333;
+        }
+
+        /* ✅ 分割条：初始隐藏 */
+        #resizer {
+            width: 4px;
+            cursor: col-resize;
+            background-color: #252526;
+            display: none;
+            z-index: 10;
+        }
+
+            #resizer:hover, #resizer.active {
+                background-color: #007ACC;
+            }
+
+        /* ✅ 预览区：初始隐藏 */
+        #preview-container {
+            flex: 1;
+            min-width: 100px;
+            height: 100%;
+            overflow-y: auto;
+            padding: 30px;
+            display: none;
+            background-color: #111;
+            color: #ddd;
+            font-family: 'Segoe UI', sans-serif;
+            box-sizing: border-box;
+        }
+
+        /* 防止拖拽时选中文字 */
+        .resizing {
+            cursor: col-resize;
+            user-select: none;
+        }
+
+        /* 预览区内的美化样式 */
+        .scenario-header {
+            border-left: 5px solid #3280FC;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+
+            .scenario-header h1 {
+                color: #fff;
+                font-size: 24px;
+                margin: 0;
+            }
+
+        .scenario-meta {
+            color: #666;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            background: #1a1a1a;
+            margin-bottom: 8px;
+            padding: 10px 15px;
+            border-radius: 4px;
+            border-left: 3px solid #333;
+            transition: 0.2s;
+        }
+
+            .step-item:hover {
+                background: #222;
+                border-left-color: #3280FC;
+            }
+
+        .step-no {
+            color: #444;
+            font-family: Consolas;
+            min-width: 25px;
+            font-size: 13px;
+        }
+
+        /* 关键字标签 */
+        .badge {
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-right: 12px;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .bg-given {
+            background: #0e3b5e;
+            color: #4fc1ff;
+        }
+
+        .bg-when {
+            background: #4d3800;
+            color: #ffca28;
+        }
+
+        .bg-then {
+            background: #1b4d24;
+            color: #81c784;
+        }
+
+        .bg-and {
+            background: #333;
+            color: #aaa;
+        }
+
+        .step-text {
+            font-size: 14px;
+            color: #ccc;
+        }
+
+            .step-text b {
+                color: #3280FC;
+            }
+        /* 高亮引号内的参数 */
+
+        /* Markdown 预览（ScenarioView 的 .md 文件） */
+        .md-preview {
+            color: #d4d4d4;
+            font-size: 14px;
+            line-height: 1.75;
+        }
+
+            .md-preview h1,
+            .md-preview h2,
+            .md-preview h3,
+            .md-preview h4,
+            .md-preview h5,
+            .md-preview h6 {
+                color: #a599e9;
+                margin: 20px 0 10px;
+                padding-bottom: 6px;
+                border-bottom: 1px solid #3d3d5c;
+            }
+
+            .md-preview p {
+                margin: 8px 0;
+            }
+
+            .md-preview a {
+                color: #6366f1;
+                text-decoration: none;
+            }
+
+                .md-preview a:hover {
+                    text-decoration: underline;
+                }
+
+            .md-preview code {
+                font-family: Consolas, 'Courier New', monospace;
+                background: #252537;
+                padding: 2px 6px;
+                border-radius: 4px;
+                font-size: 13px;
+            }
+
+            .md-preview pre {
+                background: #252537;
+                border: 1px solid #3d3d5c;
+                border-radius: 6px;
+                padding: 14px;
+                overflow-x: auto;
+                margin: 12px 0;
+            }
+
+                .md-preview pre code {
+                    background: transparent;
+                    padding: 0;
+                }
+
+            .md-preview table {
+                border-collapse: collapse;
+                width: 100%;
+                margin: 12px 0;
+            }
+
+            .md-preview th,
+            .md-preview td {
+                border: 1px solid #3d3d5c;
+                padding: 8px 12px;
+                text-align: left;
+            }
+
+            .md-preview th {
+                background: #252537;
+                color: #a599e9;
+            }
+
+            .md-preview tr:nth-child(even) {
+                background: #1e1e38;
+            }
+
+            .md-preview blockquote {
+                border-left: 3px solid #6366f1;
+                margin: 12px 0;
+                padding: 8px 16px;
+                color: #94a3b8;
+                background: #1e1e38;
+                border-radius: 0 4px 4px 0;
+            }
+
+            .md-preview img {
+                max-width: 100%;
+                border-radius: 4px;
+            }
+
+            .md-preview hr {
+                border: none;
+                border-top: 1px solid #3d3d5c;
+                margin: 16px 0;
+            }
+
+            .md-preview ul,
+            .md-preview ol {
+                padding-left: 24px;
+                margin: 8px 0;
+            }
+
+            .md-preview li {
+                margin: 4px 0;
+            }
+
+        /* 滚动条美化 */
+        #preview-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #preview-container::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        /* AI Diff 高亮 */
+        .ai-diff-added {
+            background-color: rgba(40, 167, 69, 0.15) !important;
+            border-left: 3px solid #28a745 !important;
+        }
+
+        .ai-diff-removed {
+            background-color: rgba(220, 53, 69, 0.10) !important;
+            border-left: 3px solid #dc3545 !important;
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .ai-diff-glyph-added::before {
+            content: '+';
+            color: #28a745;
+            font-weight: bold;
+        }
+        /* 新增行背景 */
+        .ai-diff-added {
+            background-color: rgba(40, 167, 69, 0.2) !important; /* 浅绿色背景 */
+        }
+
+        /* 删除行的指示器（在当前行顶部显示红线） */
+        .ai-diff-removed-line {
+            border-top: 2px solid rgba(220, 53, 69, 0.8) !important;
+        }
+
+        /* 左侧边栏条 */
+        .ai-diff-glyph-added {
+            background: #28a745;
+            width: 5px !important;
+            margin-left: 3px;
+        }
+
+        .ai-diff-glyph-removed {
+            background: #dc3545;
+            width: 5px !important;
+            margin-left: 3px;
+        }
+
+        /*  gutter 图标 */
+        .ai-diff-glyph-added::before {
+            content: '+';
+            color: #28a745;
+            font-size: 10px;
+            font-weight: bold;
+            display: block;
+            text-align: center;
+        }
+
+        /* 新增内容：淡绿色背景 + 左侧深绿条 */
+        .ai-diff-added-bg {
+            background-color: rgba(40, 167, 69, 0.25) !important;
+        }
+
+        .ai-diff-added-glyph {
+            background: #28a745;
+            width: 4px !important;
+        }
+
+            .ai-diff-added-glyph::before {
+                content: '+';
+                color: #28a745;
+                font-weight: bold;
+                margin-left: 10px;
+            }
+
+        /* 删除指示：浅红色背景 + 左侧深红条 */
+        .ai-diff-removed-bg {
+            background-color: rgba(220, 53, 69, 0.15) !important;
+            border-top: 2px solid #dc3545; /* 在当前行顶部加一条红线表示这里删了东西 */
+        }
+
+        .ai-diff-removed-glyph {
+            background: #dc3545;
+            width: 4px !important;
+        }
+
+            .ai-diff-removed-glyph::before {
+                content: '-';
+                color: #dc3545;
+                font-weight: bold;
+                margin-left: 10px;
+            }
+
+        /* ── Git 源代码管理 Diff（monaco.editor.createDiffEditor 双栏） ── */
+        #git-diff-container {
+            display: none;
+            width: 100%;
+            height: 100%;
+            background-color: #1e1e1e;
+        }
+
+            #git-diff-container .monaco-diff-editor {
+                width: 100%;
+                height: 100%;
+            }
+    </style>
+</head>
+
+<body>
+    <div id="main-layout">
+        <div id="editor-container"></div>
+        <div id="git-diff-container"></div>
+        <div id="resizer"></div>
+        <div id="preview-container"></div>
+    </div>
+
+    <script src="monaco/min/vs/loader.js"></script>
+    
+    <script>
+        require.config({ paths: { vs: 'monaco/min/vs' } });
+
+        require(['vs/editor/editor.main'], function () {
+
+            // 0. Unicode 高亮策略
+            //    中文正文用全角标点是对的（GB/T 15834《标点符号用法》），不是"易混字符"。
+            //    但 Monaco 默认把（）：，。逐字符标黄 —— 打开一份测试方案/测试报告，
+            //    满屏都是 "The character U+FF08 could be confused with U+0028"，
+            //    把真正值得看的提示埋掉了。
+            //
+            //    做法是白名单而不是一刀切关掉：
+            //    - ambiguousCharacters 仍开着 => 全角数字/字母（１２３、ａｂｃ）、
+            //      西里尔/希腊同形字照样标出。JSON 步骤里混进一个全角数字是真事故。
+            //    - invisibleCharacters 仍开着 => Word「另存为文本」留下的 BEL(U+0007)、
+            //      U+000B 仍会提示，这正是上一轮 txt 乱码的真凶。
+            //    - 只把「中文标点」本身加入 allowedCharacters。
+            window.__tsUnicodeHighlight = {
+                ambiguousCharacters: true,
+                invisibleCharacters: true,
+                allowedCharacters: {
+                    // 句读
+                    '，': true, '。': true, '、': true, '；': true, '：': true,
+                    '？': true, '！': true, '…': true, '—': true, '·': true,
+                    // 引号与括号
+                    '“': true, '”': true, '‘': true, '’': true,
+                    '（': true, '）': true, '【': true, '】': true,
+                    '《': true, '》': true, '〈': true, '〉': true,
+                    '「': true, '」': true, '『': true, '』': true,
+                    // 中文文档里常见的全角符号
+                    '～': true, '％': true, '／': true, '＜': true, '＞': true,
+                    '＝': true, '＋': true, '－': true, '＊': true, '＆': true,
+                    '＃': true, '＠': true, '｜': true, '＂': true, '＇': true,
+                },
+            };
+
+            // 1. 定义自定义主题
+            monaco.editor.defineTheme('myVsCodeDark', {
+                base: 'vs-dark', // 基础主题：vs (白), vs-dark (黑), hc-black (高对比度)
+                inherit: true,   // 是否继承基础主题的语法高亮规则
+                rules: [
+                    // 这里可以自定义特定代码块的颜色，例如 Gherkin 关键字
+                    { token: 'keyword', foreground: '569CD6', fontStyle: 'bold' },
+                    { token: 'string', foreground: 'CE9178' },
+                    { token: 'comment', foreground: '6A9955' }
+                ],
+                colors: {
+                    // ✅ 修改背景颜色
+                    'editor.background': '#2D2B55',
+
+                    // ✅ 修改默认字体颜色
+                    'editor.foreground': '#E6E6E6',
+
+                    // 修改光标颜色
+                    'editorCursor.foreground': '#58A6FF',
+
+                    // 修改当前行突出显示的背景色
+                    'editor.lineHighlightBackground': '#455a64',
+
+                    // 修改行号颜色
+                    'editorLineNumber.foreground': '#A599E9',
+
+                    // 修改行号激活颜色（当前行）
+                    'editorLineNumber.activeForeground': '#A599E9',
+
+                    // 修改选择区域背景
+                    'editor.selectionBackground': '#288603',
+
+                    "editorIndentGuide.activeBackground1": "#09eb54", //缩进参考线颜色
+                }
+            });
+
+            // 1.5 注册 Gherkin 语言（Monaco 基础语言包不包含 gherkin，
+            //     不注册时 .feature 内容只能按纯文本显示、SET_LANGUAGE 也不生效）
+            (function registerGherkin() {
+                if (monaco.languages.getLanguages().some(l => l.id === 'gherkin')) return;
+
+                monaco.languages.register({
+                    id: 'gherkin',
+                    extensions: ['.feature'],
+                    aliases: ['Gherkin', 'Feature']
+                });
+
+                monaco.languages.setMonarchTokensProvider('gherkin', {
+                    tokenizer: {
+                        root: [
+                            [/^\s*#.*$/, 'comment'],
+                            [/^\s*(Feature|Rule|Scenario Outline|Scenario Template|Scenario|Background|Examples|Example):/, 'keyword'],
+                            [/^\s*(Given|When|Then|And|But)(?=\s|$)/, 'keyword.step'],
+                            [/^\s*\*/, 'keyword.step'],
+                            [/\|[^|]*\|/, 'string'],
+                            [/"[^"]*"/, 'string'],
+                            [/<[^>]+>/, 'variable'],
+                            [/\b\d+(\.\d+)?\b/, 'number']
+                        ]
+                    }
+                });
+
+                monaco.languages.setLanguageConfiguration('gherkin', {
+                    comments: { lineComment: '#' },
+                    autoClosingPairs: [
+                        { open: '"', close: '"' },
+                        { open: '<', close: '>' },
+                        { open: '(', close: ')' }
+                    ]
+                });
+            })();
+
+            // 2. 创建编辑器并应用字体配置
+            window.editor = monaco.editor.create(document.getElementById('editor-container'), {
+                value: '',
+                language: 'gherkin',
+                theme: 'myVsCodeDark',
+                automaticLayout: true,
+                wordWrap: 'on',
+                wrappingStrategy: 'advanced', // 更好的换行算法
+                minimap: { enabled: true },
+                glyphMargin: true,          // ✅ 加这一行，左侧图标才会显示
+                contextmenu: true,
+                // AI 幽灵补全：不开这个选项，registerInlineCompletionsProvider 不会展示
+                inlineSuggest: { enabled: true },
+                // 中文标点白名单（见文件上方 __tsUnicodeHighlight）
+                unicodeHighlight: window.__tsUnicodeHighlight,
+
+                // 字体相关配置
+                fontFamily: '"Cascadia Code light", "JetBrains Mono", Consolas, "Courier New", monospace',
+                mouseWheelZoom: false, 
+                fontSize: 14,               // 字体大小
+                fontWeight: 'normal',       // 字体粗细
+                lineHeight: 0,             // 行高 (解决 AvalonEdit 那种行间距问题)
+                fontLigatures: true,        // 是否启用字体连字 (部分编程字体支持)
+
+                // 其他 UI 优化
+                automaticLayout: true,
+                scrollBeyondLastLine: false, // 滚动不超出最后一行
+                renderLineHighlight: 'all',  // 高亮整行
+                cursorBlinking: 'smooth',    // 光标平滑闪烁
+            });
+
+
+            // ── AI Inline Completion 
+            (function setupAiInlineCompletion() {
+                let pendingResolve = null;   // 持有当前补全的 Promise resolve
+                let debounceTimer = null;
+                let lastSuggestion = "";     // 缓存最新一次 AI 返回的建议
+
+                // 1. 注册 Inline Completions Provider
+                monaco.languages.registerInlineCompletionsProvider(
+                    // 对所有语言生效；也可以改成 ['gherkin', 'markdown', 'plaintext']
+                    { pattern: '**' },
+                    {
+                        provideInlineCompletions(model, position, context, token) {
+                            // 取光标前的全部内容作为 prompt
+                            const textUntilCursor = model.getValueInRange({
+                                startLineNumber: 1, startColumn: 1,
+                                endLineNumber: position.lineNumber,
+                                endColumn: position.column
+                            });
+
+                            // 若内容太短，不触发
+                            if (textUntilCursor.trim().length < 10) {
+                                return { items: [] };
+                            }
+
+                            return new Promise((resolve) => {
+                                // debounce：停止输入 600ms 后才向 C# 发请求
+                                clearTimeout(debounceTimer);
+                                if (pendingResolve) {
+                                    pendingResolve({ items: [] }); // 取消上一次
+                                    pendingResolve = null;
+                                }
+                                pendingResolve = resolve;
+
+                                debounceTimer = setTimeout(() => {
+                                    // 取消检测（用户已接受/离开）
+                                    if (token.isCancellationRequested) {
+                                        resolve({ items: [] });
+                                        return;
+                                    }
+
+                                    // 新请求开始：清空上一轮残留的流式片段，避免前后补全拼接
+                                    lastSuggestion = "";
+
+                                    // 向 WPF 发出补全请求
+                                    window.chrome.webview.postMessage({
+                                        type: 'AI_COMPLETE_REQUEST',
+                                        value: textUntilCursor,
+                                        fullText: model.getValue(),
+                                        language: model.getLanguageId(),
+                                        line: position.lineNumber,
+                                        col: position.column
+                                    });
+
+                                    // 注册取消处理
+                                    token.onCancellationRequested(() => {
+                                        if (pendingResolve === resolve) {
+                                            resolve({ items: [] });
+                                            pendingResolve = null;
+                                        }
+                                    });
+                                }, 600);
+                            });
+                        },
+
+                        freeInlineCompletions: (completions) => {
+                            // 这里留空即可
+                        }
+                    }
+                );
+
+                // 2. 接收 C# 推送回来的补全结果
+                //    在现有的 message 监听里添加这个分支：
+                window.__resolveAiCompletion = function (suggestion) {
+                    lastSuggestion = suggestion;
+                    if (pendingResolve && suggestion) {
+                        // 用 insertText 方式插入（光标后面的幽灵文字）
+                        pendingResolve({
+                            items: [{
+                                insertText: suggestion,
+                                // range 不填则默认从光标位置开始插入
+                            }],
+                            enableForwardStability: true
+                        });
+                    } else if (pendingResolve) {
+                        pendingResolve({ items: [] });
+                    }
+                    pendingResolve = null;
+                };
+
+                // 3. 接收流式 token（逐字追加，体验更流畅）
+                window.__appendAiToken = function (token) {
+                    lastSuggestion += token;
+                    // 流式模式下不立即 resolve，等 __flushAiCompletion 触发
+                };
+
+                window.__flushAiCompletion = function () {
+                    window.__resolveAiCompletion(lastSuggestion);
+                    lastSuggestion = "";
+                };
+
+                // 4. 取消当前补全（用户切换 Tab 时调用）
+                window.__cancelAiCompletion = function () {
+                    lastSuggestion = "";
+                    if (pendingResolve) {
+                        pendingResolve({ items: [] });
+                        pendingResolve = null;
+                    }
+                    lastSuggestion = "";
+                    clearTimeout(debounceTimer);
+                };
+            })();
+
+            // 禁用 Monaco 内置字体缩放快捷键，完全自己接管
+            // window.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Equal, () => { });
+            // window.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Minus, () => { });
+            // window.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.NumpadAdd, () => { });
+            // window.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.NumpadSubtract, () => { });
+
+            // 替换之前的 wheel 监听
+            let _mouseInEditor = false;
+
+            const editorDom = window.editor.getDomNode();
+            editorDom.addEventListener('mouseenter', () => _mouseInEditor = true);
+            editorDom.addEventListener('mouseleave', () => _mouseInEditor = false);
+
+            // 挂到 document，Monaco内部事件冒泡到这里时已经是捕获阶段之后
+            document.addEventListener('wheel', (e) => {
+                if (!e.ctrlKey) return;
+                if (!_mouseInEditor) return;
+
+                e.preventDefault();
+                e.stopPropagation();
+
+                const current = window.editor.getOption(monaco.editor.EditorOption.fontSize);
+                const delta = e.deltaY < 0 ? 1 : -1;
+                const next = Math.min(Math.max(current + delta, 14), 30);
+
+                if (next === current) return;
+
+                window.editor.updateOptions({ fontSize: next });
+
+                window.chrome.webview.postMessage({
+                    type: 'FontSizeChanged',
+                    newSize: next
+                });
+            }, { passive: false, capture: true });  // ← 加 capture: true
+
+            // C#调用的setFontSize入口
+            window.setFontSize = function (size) {
+                const clamped = Math.min(Math.max(size, 14), 30);
+                window.editor.updateOptions({ fontSize: clamped });
+            };
+
+            // 增加自定义右键菜单: 询问 AI
+            window.editor.addAction({
+                id: 'ask-ai-action',
+                label: '询问 AI 助手', // 右键显示的名称
+                keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyI], // 快捷键 Ctrl+I
+                contextMenuGroupId: 'navigation', // 放在导航组
+                contextMenuOrder: 1, // 排序第一
+                run: function (ed) {
+                    // 获取选中的文本
+                    const selection = ed.getSelection();
+                    const selectedText = ed.getModel().getValueInRange(selection);
+
+                    if (selectedText) {
+                        // 发送给 WPF 处理
+                        window.chrome.webview.postMessage({
+                            type: 'ASK_AI',
+                            value: selectedText
+                        });
+                    } else {
+                        alert("请先选中一段代码或文字");
+                    }
+                }
+            });
+
+
+            // ✅ 核心修复：注册“运行代码”右键菜单
+            window.editor.addAction({
+                id: 'run-selection-to-terminal', // 唯一ID
+                label: '在终端中运行选中代码',      // 右键菜单显示的名称
+                keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter], // 快捷键 Ctrl+Enter
+                contextMenuGroupId: 'navigation', // 放在右键菜单的“导航”组中
+                contextMenuOrder: 1.5,           // 排序
+                run: function (ed) {
+                    // 获取当前选中的文本
+                    const selection = ed.getSelection();
+                    const selectedText = ed.getModel().getValueInRange(selection);
+
+                    if (selectedText && selectedText.trim() !== "") {
+                        // ✅ 发送消息给 WPF
+                        // 注意：这里的 type 必须与 C# switch 里的字符串一致
+                        window.chrome.webview.postMessage({
+                            type: 'RUN',
+                            value: selectedText
+                        });
+                    } else {
+                        console.log("未选中任何代码");
+                    }
+                }
+            });
+
+            window.editor.addAction({
+                id: 'run-python-file',
+                label: '运行当前 Python 文件',
+                contextMenuGroupId: 'navigation', // 放在右键菜单的“导航”组中
+                contextMenuOrder: 2,           // 排序
+                run: function (ed) {
+                    // 这里可以发送一个不同的 type，或者让 C# 去拿当前的 FilePath
+                    window.chrome.webview.postMessage({ type: 'RUN_FILE' });
+                }
+            });
+
+            // ✅ 监听编辑器失去焦点 (Blur)
+            window.editor.onDidBlurEditorWidget(() => {
+                window.chrome.webview.postMessage({
+                    type: 'BLUR',
+                    value: window.editor.getValue()
+                });
+            });
+
+            window.editor.addAction({
+                id: 'format-json',
+                label: '格式化 JSON',
+                keybindings: [monaco.KeyMod.Alt | monaco.KeyMod.Shift | monaco.KeyCode.KeyF], // 绑定标准快捷键 Alt+Shift+F
+                contextMenuGroupId: 'modification',
+                run: function (ed) {
+                    const model = ed.getModel();
+                    const currentLang = model.getLanguageId();
+
+                    // 如果当前不是 JSON，尝试强制转换（可选）
+                    if (currentLang !== 'json') {
+                        monaco.editor.setModelLanguage(model, 'json');
+                    }
+
+                    // 执行内置格式化命令
+                    ed.getAction('editor.action.formatDocument').run();
+                }
+            });
+
+            const resizer = document.getElementById('resizer');
+            const editorCont = document.getElementById('editor-container');
+            const previewCont = document.getElementById('preview-container');
+            const layout = document.getElementById('main-layout');
+
+            // --- 核心拖拽逻辑 ---
+            let isResizing = false;
+
+            resizer.addEventListener('mousedown', (e) => {
+                isResizing = true;
+                resizer.classList.add('active');
+                document.body.classList.add('resizing');
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (!isResizing) return;
+                // 计算百分比宽度
+                let newWidth = (e.clientX / window.innerWidth) * 100;
+                if (newWidth > 10 && newWidth < 90) {
+                    editorCont.style.width = newWidth + '%';
+                    // ✅ 容器宽度变化时，强制通知编辑器重新布局并重算换行
+                    window.editor.layout();
+                }
+            });
+
+            document.addEventListener('mouseup', () => {
+                if (isResizing) {
+                    isResizing = false;
+                    resizer.classList.remove('active');
+                    document.body.classList.remove('resizing');
+                    // 结束后最后微调一次布局
+                    window.editor.layout();
+                }
+            });
+
+            // ── 编辑区 ↔ 预览区 滚动同步（业务场景 / Markdown 预览）
+            (function setupPreviewScrollSync() {
+                let syncing = false;
+
+                function previewMax() {
+                    return previewCont.scrollHeight - previewCont.clientHeight;
+                }
+
+                function editorMax() {
+                    return window.editor.getScrollHeight() - window.editor.getLayoutInfo().height;
+                }
+
+                function topVisibleLine() {
+                    const ranges = window.editor.getVisibleRanges();
+                    return ranges && ranges.length ? ranges[0].startLineNumber : 1;
+                }
+
+                function lineAnchoredElement(line) {
+                    let best = null;
+                    previewCont.querySelectorAll('[data-line]').forEach(el => {
+                        const ln = parseInt(el.getAttribute('data-line'), 10) || 0;
+                        if (ln <= line && (!best || ln > (parseInt(best.getAttribute('data-line'), 10) || 0))) best = el;
+                    });
+                    return best;
+                }
+
+                // 编辑区 → 预览区：有 data-line 时按行对齐，否则按滚动比例
+                function syncPreviewFromEditor() {
+                    if (previewCont.style.display === 'none' || syncing) return;
+
+                    syncing = true;
+                    try {
+                        const anchor = lineAnchoredElement(topVisibleLine());
+                        if (anchor) {
+                            const offset = anchor.getBoundingClientRect().top
+                                - previewCont.getBoundingClientRect().top
+                                + previewCont.scrollTop;
+                            previewCont.scrollTop = Math.max(0, Math.min(previewMax(), offset - 8));
+                        } else {
+                            const em = editorMax();
+                            const ratio = em > 0 ? window.editor.getScrollTop() / em : 0;
+                            previewCont.scrollTop = Math.max(0, Math.min(previewMax(), ratio * previewMax()));
+                        }
+                    } finally {
+                        setTimeout(() => { syncing = false; }, 40);
+                    }
+                }
+
+                window.editor.onDidScrollChange(syncPreviewFromEditor);
+
+                // 预览 HTML 更新后（TOGGLE_PREVIEW）由消息处理器调一次，避免停在旧位置
+                window.__syncPreviewFromEditor = syncPreviewFromEditor;
+
+                // 预览区 → 编辑区
+                previewCont.addEventListener('scroll', () => {
+                    if (syncing || previewCont.style.display === 'none') return;
+
+                    syncing = true;
+                    try {
+                        const line = previewViewportTopLine();
+                        if (line > 0) {
+                            window.editor.revealLineNearTop(line);
+                        } else {
+                            const pm = previewMax();
+                            const ratio = pm > 0 ? previewCont.scrollTop / pm : 0;
+                            window.editor.setScrollTop(ratio * Math.max(0, editorMax()));
+                        }
+                    } finally {
+                        setTimeout(() => { syncing = false; }, 40);
+                    }
+                });
+
+                function previewViewportTopLine() {
+                    const top = previewCont.getBoundingClientRect().top;
+                    let current = 0;
+                    previewCont.querySelectorAll('[data-line]').forEach(el => {
+                        if (el.getBoundingClientRect().top - top <= 4) {
+                            current = parseInt(el.getAttribute('data-line'), 10) || 0;
+                        }
+                    });
+                    return current;
+                }
+            })();
+
+            // ── AI 文档编辑 Diff 模式 
+
+            (function setupAiDocEdit() {
+
+                let originalContent = "";
+                let decorationCollection = null;
+                let viewZoneIds = [];
+
+                function clearAllDiff() {
+                    if (decorationCollection) {
+                        decorationCollection.clear();
+                        decorationCollection = null;
+                    }
+                    if (viewZoneIds.length > 0) {
+                        window.editor.changeViewZones(accessor => {
+                            viewZoneIds.forEach(id => accessor.removeZone(id));
+                        });
+                        viewZoneIds = [];
+                    }
+                }
+
+                function diffLines(oldLines, newLines) {
+                    const m = oldLines.length, n = newLines.length;
+                    const dp = Array.from({ length: m + 1 }, () => new Int32Array(n + 1));
+                    for (let i = 1; i <= m; i++)
+                        for (let j = 1; j <= n; j++)
+                            dp[i][j] = oldLines[i - 1] === newLines[j - 1]
+                                ? dp[i - 1][j - 1] + 1
+                                : Math.max(dp[i - 1][j], dp[i][j - 1]);
+
+                    const ops = [];
+                    let i = m, j = n;
+                    while (i > 0 || j > 0) {
+                        if (i > 0 && j > 0 && oldLines[i - 1] === newLines[j - 1]) {
+                            ops.push({ type: 'equal' }); i--; j--;
+                        } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) {
+                            ops.push({ type: 'added', newIdx: j - 1 }); j--;
+                        } else {
+                            ops.push({ type: 'removed', oldIdx: i - 1, afterNewIdx: j }); i--;
+                        }
+                    }
+                    return ops.reverse();
+                }
+
+                window.__showAiEdit = function (original, proposed) {
+                    clearAllDiff();
+                    originalContent = original;
+                    window.__isInAiReviewMode = true;
+
+                    const oldLines = original.replace(/\r\n/g, '\n').split('\n');
+                    const newLines = proposed.replace(/\r\n/g, '\n').split('\n');
+                    const ops = diffLines(oldLines, newLines);
+
+                    const addedLines = new Set();
+                    const removedGroups = {};
+
+                    for (const op of ops) {
+                        if (op.type === 'added') {
+                            addedLines.add(op.newIdx + 1);
+                        } else if (op.type === 'removed') {
+                            // 修正：如果 afterNewIdx 是 0，表示在文件最开头删除了行
+                            const key = op.afterNewIdx;
+                            if (!removedGroups[key]) removedGroups[key] = [];
+                            removedGroups[key].push(oldLines[op.oldIdx]);
+                        }
+                    }
+
+                    // 先设值
+                    window.editor.setValue(newLines.join('\n'));
+
+                    // 延迟一帧，确保编辑器高度和行宽计算完毕
+                    setTimeout(() => {
+                        const decorations = [];
+                        const newZoneIds = [];
+
+                        window.editor.changeViewZones(accessor => {
+                            const lineHeight = window.editor.getOption(monaco.editor.EditorOption.lineHeight);
+
+                            // 渲染新增（绿块）
+                            for (const lineNo of addedLines) {
+                                if (lineNo < 1 || lineNo > newLines.length) continue;
+                                decorations.push({
+                                    range: new monaco.Range(lineNo, 1, lineNo, 1),
+                                    options: {
+                                        isWholeLine: true,
+                                        className: 'ai-diff-added',
+                                        glyphMarginClassName: 'ai-diff-glyph-added'
+                                    }
+                                });
+                            }
+
+                            // 渲染删除（红块 ViewZone）
+                            for (const [afterLine, lines] of Object.entries(removedGroups)) {
+                                const afterLineNum = Math.max(0,
+                                    Math.min(newLines.length, parseInt(afterLine, 10) || 0));
+
+                                const domNode = document.createElement('div');
+                                domNode.className = 'ai-diff-viewzone-removed'; // 建议加上类名方便调试
+                                domNode.style.background = 'rgba(220, 53, 69, 0.15)';
+                                domNode.style.borderLeft = '3px solid #dc3545';
+                                domNode.style.width = '100%';
+
+                                for (const lineText of lines) {
+                                    const row = document.createElement('div');
+                                    row.style.height = `${lineHeight}px`;
+                                    row.style.lineHeight = `${lineHeight}px`;
+                                    row.style.paddingLeft = '64px'; // 避开行号列
+                                    row.style.textDecoration = 'line-through';
+                                    row.style.color = 'rgba(255, 100, 100, 0.7)';
+                                    row.style.whiteSpace = 'pre';
+                                    row.textContent = lineText || ' '; // 防止空行不显示
+                                    domNode.appendChild(row);
+                                }
+
+                                const zoneId = accessor.addZone({
+                                    afterLineNumber: afterLineNum,
+                                    heightInPx: lineHeight * lines.length,
+                                    domNode: domNode,
+                                    suppressMouseDown: true
+                                });
+                                newZoneIds.push(zoneId);
+                            }
+                        });
+
+                        viewZoneIds = newZoneIds;
+                        decorationCollection = window.editor.createDecorationsCollection(decorations);
+
+                        // 通知 C# 侧渲染完毕，显示按钮条
+                        window.chrome.webview.postMessage({
+                            type: 'AI_EDIT_DIFF_READY',
+                            addedCount: addedLines.size,
+                            removedCount: Object.values(removedGroups).flat().length
+                        });
+                    }, 50); // 稍微给点时间让 Monaco 布局
+                };
+
+                window.__acceptAiEdit = function () {
+                    const finalValue = window.editor.getValue();  // 先取值
+                    clearAllDiff();                               // 再清装饰
+                    window.__isInAiReviewMode = false;
+                    originalContent = "";
+                    window.chrome.webview.postMessage({
+                        type: 'AI_EDIT_ACCEPTED',
+                        value: finalValue
+                    });
+
+                    // 强制触发一次内容同步，确保 C# 端的 Tab.Content 是最新的
+                    window.chrome.webview.postMessage({
+                        type: 'CHANGED',
+                        value: finalValue
+                    });
+                };
+
+                window.__rejectAiEdit = function () {
+                    clearAllDiff();
+                    window.__isInAiReviewMode = false;
+                    window.editor.setValue(originalContent);
+                    originalContent = "";
+                    window.chrome.webview.postMessage({ type: 'AI_EDIT_REJECTED' });
+                };
+
+                window.__handleAiEditMessage = function (data) {
+                    if (data.type === 'AI_SHOW_EDIT') window.__showAiEdit(data.original, data.proposed);
+                    else if (data.type === 'AI_ACCEPT_EDIT') window.__acceptAiEdit();
+                    else if (data.type === 'AI_REJECT_EDIT') window.__rejectAiEdit();
+                    else if (data.type === 'CLEAR_DIFF') {
+                        clearAllDiff();
+                        // 切 Tab / 推送新内容时清 Diff 必须同时退出审阅态：
+                        // 否则 __isInAiReviewMode 残留会让新 Tab 的 CHANGED 被永久丢弃。
+                        window.__isInAiReviewMode = false;
+                        originalContent = "";
+                    }
+                };
+
+            })();
+
+            // ── Git 源代码管理 Diff 模式（双栏，只读）
+            // C# 侧（GitDiffView）发送 GIT_SHOW_DIFF { original, modified, language, inline }，
+            // 内容来自 GitDiffService 按显式比较基准读取的版本，本页面不感知任何 Git 语义。
+            (function setupGitDiff() {
+
+                let diffEditor = null;
+                let originalModel = null;
+                let modifiedModel = null;
+
+                function ensureDiffEditor() {
+                    if (diffEditor) return diffEditor;
+                    diffEditor = monaco.editor.createDiffEditor(document.getElementById('git-diff-container'), {
+                        readOnly: true,
+                        renderSideBySide: true,
+                        automaticLayout: true,
+                        minimap: { enabled: false },
+                        renderOverviewRuler: false,
+                        scrollBeyondLastLine: false,
+                        renderIndicators: true,
+                        ignoreTrimWhitespace: false,
+                        originalEditable: false,
+                        unicodeHighlight: window.__tsUnicodeHighlight,
+                        fontFamily: '"Cascadia Code light", "JetBrains Mono", Consolas, "Courier New", monospace',
+                        fontSize: 13,
+                        lineHeight: 0,
+                        fontLigatures: true,
+                    });
+                    return diffEditor;
+                }
+
+                let statsDisposable = null;
+
+                // 把 Monaco 的差异统计（+行 / -行）回传宿主，供标签页显示。
+                function reportStats(editor) {
+                    try {
+                        const changes = editor.getLineChanges() || [];
+                        let added = 0, removed = 0;
+                        for (const c of changes) {
+                            const oLen = c.originalEndLineNumber >= c.originalStartLineNumber
+                                ? c.originalEndLineNumber - c.originalStartLineNumber + 1 : 0;
+                            const mLen = c.modifiedEndLineNumber >= c.modifiedStartLineNumber
+                                ? c.modifiedEndLineNumber - c.modifiedStartLineNumber + 1 : 0;
+                            removed += oLen;
+                            added += mLen;
+                        }
+                        window.chrome.webview.postMessage({ type: 'GIT_DIFF_STATS', added: added, removed: removed });
+                    } catch (e) { /* 统计失败不影响 Diff 展示 */ }
+                }
+
+                // 差异导航：在 Monaco 的改动块之间跳转（上一个/下一个更改）。
+                let navIndex = -1;
+
+                window.__gitDiffNavigate = function (direction) {
+                    try {
+                        if (!diffEditor) return;
+                        const changes = diffEditor.getLineChanges() || [];
+                        if (changes.length === 0) return;
+                        if (navIndex < 0 || navIndex >= changes.length) {
+                            navIndex = direction > 0 ? 0 : changes.length - 1;
+                        } else {
+                            navIndex += direction;
+                            if (navIndex < 0) navIndex = changes.length - 1;
+                            if (navIndex >= changes.length) navIndex = 0;
+                        }
+                        const c = changes[navIndex];
+                        const modified = diffEditor.getModifiedEditor();
+                        const original = diffEditor.getOriginalEditor();
+                        const mLine = c.modifiedStartLineNumber || 1;
+                        const oLine = c.originalStartLineNumber || 1;
+                        modified.revealLineInCenter(mLine);
+                        modified.setSelection(new monaco.Range(mLine, 1, mLine, 1));
+                        original.revealLineInCenter(oLine);
+                    } catch (e) { /* 导航失败不影响展示 */ }
+                };
+
+                window.__showGitDiff = function (data) {
+                    // 退出可能残留的 AI 审阅态（防御：本实例通常不会进入），避免两套 Diff 装饰互相干扰。
+                    if (window.__isInAiReviewMode) {
+                        try { window.__rejectAiEdit(); } catch (e) { /* 忽略：清理失败不阻塞 Git Diff */ }
+                    }
+
+                    const editorCont = document.getElementById('editor-container');
+                    const diffCont = document.getElementById('git-diff-container');
+                    const previewCont = document.getElementById('preview-container');
+
+                    editorCont.style.display = 'none';
+                    previewCont.style.display = 'none';
+                    document.getElementById('resizer').style.display = 'none';
+                    diffCont.style.display = 'block';
+
+                    const language = (data.language || 'plaintext').toLowerCase();
+                    const editor = ensureDiffEditor();
+                    editor.updateOptions({ renderSideBySide: !data.inline });
+
+                    if (originalModel) originalModel.dispose();
+                    if (modifiedModel) modifiedModel.dispose();
+                    originalModel = monaco.editor.createModel(data.original || '', language);
+                    modifiedModel = monaco.editor.createModel(data.modified || '', language);
+                    editor.setModel({ original: originalModel, modified: modifiedModel });
+
+                    if (statsDisposable) { statsDisposable.dispose(); statsDisposable = null; }
+
+                    navIndex = -1;
+                    statsDisposable = editor.onDidUpdateDiff(() => reportStats(editor));
+                    // 立即尝试一次（内容为空时 Monaco 可能不再触发 onDidUpdateDiff）
+                    setTimeout(() => reportStats(editor), 0);
+
+                    window.chrome.webview.postMessage({ type: 'GIT_DIFF_READY' });
+                };
+
+                window.__closeGitDiff = function () {
+
+                    if (statsDisposable) { statsDisposable.dispose(); statsDisposable = null; }
+                    if (diffEditor) {
+                        diffEditor.setModel(null);
+                    }
+                    if (originalModel) { originalModel.dispose(); originalModel = null; }
+                    if (modifiedModel) { modifiedModel.dispose(); modifiedModel = null; }
+
+                    document.getElementById('git-diff-container').style.display = 'none';
+                    document.getElementById('editor-container').style.display = 'block';
+                };
+
+            })();
+
+            window.chrome.webview.addEventListener('message', event => {
+                let rawData = event.data;
+                let parsedData = rawData;
+
+                // --- 核心修复 1: 重新定义解析逻辑，确保指令优先 ---
+                // 如果收到的是 JSON 字符串指令，先解析它
+                if (typeof rawData === 'string' && rawData.trim().startsWith('{')) {
+                    try {
+                        parsedData = JSON.parse(rawData);
+                    } catch (e) {
+                        parsedData = rawData; // 解析失败则当做普通字符串
+                    }
+                }
+
+                // 重新提取 type 和 value
+                const type = (parsedData && parsedData.type) ? parsedData.type : null;
+                const value = (parsedData && parsedData.value !== undefined) ? parsedData.value : (typeof parsedData === 'string' ? parsedData : null);
+
+                // --- 核心修复 2: 严格拦截 AI 指令 ---
+                if (type === 'AI_ACCEPT_EDIT') {
+                    window.__acceptAiEdit(); // 这里内部会清空 Diff 状态并 postMessage 给 C#
+                    return;
+                }
+                if (type === 'AI_REJECT_EDIT') {
+                    window.__rejectAiEdit();
+                    return;
+                }
+
+                // Git 源代码管理 Diff：优先于一切编辑器内容指令处理。
+                if (type === 'GIT_SHOW_DIFF') {
+                    window.__showGitDiff(parsedData);
+                    return;
+                }
+                if (type === 'GIT_DIFF_NAVIGATE') {
+                    window.__gitDiffNavigate(parsedData.direction || 1);
+                    return;
+                }
+                if (type === 'GIT_CLOSE_DIFF') {
+                    window.__closeGitDiff();
+                    return;
+                }
+
+                // 处理其他已知类型的消息
+                if (type === 'AI_COMPLETE_RESULT') {
+                    window.__resolveAiCompletion(value || "");
+                    return;
+                }
+                if (type === 'AI_COMPLETE_CANCEL') {
+                    window.__cancelAiCompletion();
+                    return;
+                }
+                if (type === 'SET_LANGUAGE') {
+                    const model = window.editor.getModel();
+                    monaco.editor.setModelLanguage(model, value.toLowerCase());
+                    return;
+                }
+                if (type === 'TOGGLE_PREVIEW') {
+                    const editorCont = document.getElementById('editor-container');
+                    const resizer = document.getElementById('resizer');
+                    const previewCont = document.getElementById('preview-container');
+                    if (parsedData.visible) {
+                        editorCont.style.width = '50%';
+                        resizer.style.display = 'block';
+                        previewCont.style.display = 'block';
+                        if (parsedData.html) previewCont.innerHTML = parsedData.html;
+                    } else {
+                        editorCont.style.width = '100%';
+                        resizer.style.display = 'none';
+                        previewCont.style.display = 'none';
+                    }
+                    requestAnimationFrame(() => {
+                        window.editor.layout();
+                        if (parsedData.visible && typeof window.__syncPreviewFromEditor === 'function')
+                            window.__syncPreviewFromEditor();
+                    });
+                    return;
+                }
+
+                // --- 核心修复 3: 处理编辑器内容设置 ---
+                // 只有在非 AI 审阅模式下，或者显式的 SET_CONTENT 消息才允许 setValue
+                if (type === 'SET_CONTENT' || (type === null && typeof parsedData === 'string')) {
+                    // console.log('SET_CONTENT received, len=', value?.length, 'isSameValue=', window.editor.getValue() === value);
+                    // 隐藏编辑器特殊指令
+                    if (value === "__HIDE_EDITOR__") {
+                        window.editor.setValue("");
+                        document.getElementById('editor-container').style.visibility = 'hidden';
+                        window.chrome.webview.postMessage({ type: 'CONTENT_APPLIED' });
+                        return;
+                    }
+
+                    document.getElementById('editor-container').style.visibility = 'visible';
+
+                    // 如果当前正在 AI 审阅模式，拒绝来自 C# 的普通内容覆盖，防止冲突
+                    if (window.__isInAiReviewMode && type !== 'SET_CONTENT') {
+                        console.warn("AI Review 模式中，忽略普通内容同步");
+                        return;
+                    }
+
+                    if (window.editor.getValue() !== value) {
+                        window.editor.setValue(value || "");
+                    }
+
+                    // 确认本次内容推送已落地：C# 侧据此丢弃推送前还在队列里的旧 CHANGED，
+                    // 防止快速切 Tab 时上一个文档的内容被写进新 Tab。
+                    window.chrome.webview.postMessage({ type: 'CONTENT_APPLIED' });
+                    return;
+                }
+
+                // 处理 AI Diff 的原始显示逻辑
+                window.__handleAiEditMessage(parsedData);
+            });
+
+            window.editor.onDidChangeModelContent(() => {
+                // ✅ review 模式下不发 CHANGED，避免 C# 用旧内容覆盖编辑器
+                if (window.__isInAiReviewMode) return;
+                window.chrome.webview.postMessage({ type: 'CHANGED', value: window.editor.getValue() });
+            });
+
+            window.chrome.webview.postMessage({ type: 'READY' });
+
+        });
+    </script>
+
+</body>
+
+</html>

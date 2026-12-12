@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    protocolkit-check —— 协议层离线回归。
+    不重写业务逻辑：直接调用 ProtocolKit 的生产代码（ProtocolRegistry / 两个 provider / 会话作用域），
+    与流程图节点、用例步骤、电气 PLC 面板走同一条执行路径。
+    Modbus 用本机回环从站做真实闭环；S7 没有可用 PLC，只验地址解析与失败文案（连不上要报得清）。
+    运行：在仓库根执行 dotnet run 指向本项目目录 tools/protocolkit-check
+    退出码: 0=全部通过  1=存在失败
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>protocolkit-check</AssemblyName>
+    <RootNamespace>ProtocolKitCheck</RootNamespace>
+    <NoWarn>
+      MAAI001;MEAI001;CS8600;CS8601;CS8602;CS8603;CS8604;
+      CS8618;CS8619;CS8622;CS8625;CS8629;CS0219;CS0414;
+      CS0108;CS8765;CS8766;CS4014;CS8620;CS8073;CS8714;NU1903
+    </NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\ProtocolKit.csproj" />
+  </ItemGroup>
+
+</Project>

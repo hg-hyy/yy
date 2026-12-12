@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <NoWarn>MAAI001;MEAI001;CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8619;CS8622;CS8625;CS8629;CS8765;CS8766;CS4014;CS8620;CS8073;CS8714;NU1903</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Agent\Agent.csproj" />
+    <ProjectReference Include="..\..\..\Tools\Tools.csproj" />
+  </ItemGroup>
+
+
+  <!-- ★ 2026-11-19：本门禁要断言「定义随构建分发」，但它读的是输出目录里的
+       TestStudio/DefaultAgents —— 不复制的话断言永远红（且它会自己删掉该目录）。 -->
+  <ItemGroup>
+    <None Include="..\..\..\Agent\Templates\DefaultAgents\*.md"
+          Link="TestStudio\DefaultAgents\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

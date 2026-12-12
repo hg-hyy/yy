@@ -1,0 +1,104 @@
+{
+  "target": "https://192.168.18.149/login",
+  "generatedAt": "2026-10-29 11:34:46",
+  "total": 2,
+  "passed": 2,
+  "failed": 0,
+  "steps": 6,
+  "stepsPassed": 6,
+  "stepsFailed": 0,
+  "items": [
+    {
+      "id": "CF-01",
+      "name": "CF-01 访问控制-安全规则五元组字段",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_fwkz",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→访问控制\"}",
+          "expected": "进入访问控制",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[快速导航成功]: 已进入 设备管理→访问控制。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame643']]），URL: https://192.168.18.149/scwg/#/accessControl?ts=1793244881000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "切到安全规则页签",
+          "tool": "click_by_text",
+          "args": "{\"text\":\"安全规则\"}",
+          "expected": "切页签",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[iframe] [ClickByText] [点击成功]: 安全规则",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "等待渲染",
+          "tool": "wait_for_timeout",
+          "args": "{\"timeout\":\"1200\"}",
+          "expected": "等待",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[SmartWaitForTimeout] [等待成功] 1200 毫秒",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 4,
+          "action": "读取安全规则页正文",
+          "tool": "get_text",
+          "args": "{\"selector\":\"body\"}",
+          "expected": "五元组字段清单",
+          "status": "Finish",
+          "passed": true,
+          "actual": "访问控制\n当前启用状态:\n是否开启:\n说明：开启时白名单和安全规则生效，禁用时配置不再生效\n是否重置:\n重置规则\n说明：重置规则将清空白名单和安全规则配置\n白名单IP管理安全规则\n添加规则\n序号\t规则名称\t源IP\t源端口\t目标IP\t目标端口\t协议\t优先级\t描述\t创建时间\t\n1\n\t\nSSH访问\n\t\n192.168.53.255\n\t\n任意端口\n\t\n192.168.18.149\n\t\n22\n\t\nALL\n\t\n1\n\t\n\t\n2025-11-06 15:22:57\n\t\n\t\t\t\t\t\t\t\t\t\t操作\n\t\t\t\t\t\t\t\t\t\t\n编辑\n删除\n共 1 条\n1\n前往页\n配置工具访问控制\n允许所有\n说明：\n允许所有：将清除配置工具访问规则，允许所有IP访问\n增加规则后只有规则内的IP可以访问配置工具\n添加可信IP\n序号\tIP地址/IP段\t类型\t描述\t创建时间\t更新时间\t\n暂无数据\n\t\t\t\t\t\t操作\n前往页",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "CF-02",
+      "name": "CF-02 网关实际一级菜单清单",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "切回主框架",
+          "tool": "switch_to_main_frame",
+          "args": "{}",
+          "expected": "回主框架",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[SwitchToMainFrame] [切换到主页面成功]",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "导出一级菜单",
+          "tool": "evaluate",
+          "args": "{\"expression\":\"(() => { const out=[]; const sels=['.el-menu-item','.el-submenu__title','.el-menu > li']; const seen=new Set(); sels.forEach(s=>{ document.querySelectorAll(s).forEach(el=>{ const t=(el.innerText||'').trim().split('\\\\n')[0].trim(); if(t && t.length<20 && !seen.has(t)){ seen.add(t); out.push(t); } }); }); return '一级菜单('+out.length+')='+out.join(' / ') + '\\\\n含运行配置? ' + (out.some(x=>x.includes('运行配置'))?'是':'否') + '\\\\n含报警配置? ' + (out.some(x=>x.includes('报警配置'))?'是':'否') + '\\\\n含报警管理? ' + (out.some(x=>x.includes('报警管理'))?'是':'否'); })()\"}",
+          "expected": "网关真实一级菜单名",
+          "status": "Finish",
+          "passed": true,
+          "actual": "一级菜单(0)=\n含运行配置? 否\n含报警配置? 否\n含报警管理? 否",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    }
+  ]
+}

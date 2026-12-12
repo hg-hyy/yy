@@ -1,0 +1,95 @@
+{
+  "module": "结构侦察（临时）",
+  "cases": [
+    {
+      "id": "REC-01",
+      "name": "系统概览-页面结构",
+      "priority": "P0",
+      "covers": "4.1 系统概览",
+      "steps": [
+        { "action": "导航到系统概览", "tool": "quick_navigate", "args": { "menuName": "系统概览" }, "expected": "进入系统概览" },
+        { "action": "扫描系统概览页面结构", "tool": "detect_page_structure", "args": {}, "expected": "拿到页面控件清单" }
+      ]
+    },
+    {
+      "id": "REC-02",
+      "name": "数据查询-页面结构",
+      "priority": "P0",
+      "covers": "4.2 数据查询",
+      "steps": [
+        { "action": "导航到数据查询", "tool": "quick_navigate", "args": { "menuName": "数据查询" }, "expected": "进入数据查询" },
+        { "action": "扫描数据查询页面结构", "tool": "detect_page_structure", "args": {}, "expected": "拿到页面控件清单" }
+      ]
+    },
+    {
+      "id": "REC-03",
+      "name": "采集配置-页面结构",
+      "priority": "P0",
+      "covers": "4.3 数据采集",
+      "steps": [
+        { "action": "导航到采集配置", "tool": "quick_navigate", "args": { "menuName": "采集配置" }, "expected": "进入采集配置" },
+        { "action": "扫描采集配置页面结构", "tool": "detect_page_structure", "args": {}, "expected": "拿到页面控件清单" }
+      ]
+    },
+    {
+      "id": "REC-04",
+      "name": "发布配置-页面结构",
+      "priority": "P0",
+      "covers": "4.4 数据发布",
+      "steps": [
+        { "action": "导航到发布配置", "tool": "quick_navigate", "args": { "menuName": "发布配置" }, "expected": "进入发布配置" },
+        { "action": "扫描发布配置页面结构", "tool": "detect_page_structure", "args": {}, "expected": "拿到页面控件清单" }
+      ]
+    },
+    {
+      "id": "REC-05",
+      "name": "报警管理-页面结构",
+      "priority": "P0",
+      "covers": "4.5 报警管理",
+      "steps": [
+        { "action": "导航到报警管理", "tool": "quick_navigate", "args": { "menuName": "报警管理" }, "expected": "进入报警管理" },
+        { "action": "扫描报警管理页面结构", "tool": "detect_page_structure", "args": {}, "expected": "拿到页面控件清单" }
+      ]
+    },
+    {
+      "id": "REC-06",
+      "name": "日志管理-页面结构",
+      "priority": "P0",
+      "covers": "2.2 网关监控列表",
+      "steps": [
+        { "action": "导航到日志管理", "tool": "quick_navigate", "args": { "menuName": "日志管理" }, "expected": "进入日志管理" },
+        { "action": "扫描日志管理页面结构", "tool": "detect_page_structure", "args": {}, "expected": "拿到页面控件清单" }
+      ]
+    },
+    {
+      "id": "REC-07",
+      "name": "设备管理-页面结构",
+      "priority": "P0",
+      "covers": "4.6 设备管理",
+      "steps": [
+        { "action": "导航到设备管理", "tool": "quick_navigate", "args": { "menuName": "设备管理" }, "expected": "进入设备管理" },
+        { "action": "扫描设备管理页面结构", "tool": "detect_page_structure", "args": {}, "expected": "拿到页面控件清单" }
+      ]
+    },
+    {
+      "id": "REC-08",
+      "name": "系统管理-页面结构",
+      "priority": "P0",
+      "covers": "4.6 设备管理",
+      "steps": [
+        { "action": "导航到系统管理", "tool": "quick_navigate", "args": { "menuName": "系统管理" }, "expected": "进入系统管理" },
+        { "action": "扫描系统管理页面结构", "tool": "detect_page_structure", "args": {}, "expected": "拿到页面控件清单" }
+      ]
+    },
+    {
+      "id": "REC-09",
+      "name": "个人中心-页面结构",
+      "priority": "P1",
+      "covers": "5 运行环境",
+      "steps": [
+        { "action": "导航到个人中心", "tool": "quick_navigate", "args": { "menuName": "个人中心" }, "expected": "进入个人中心" },
+        { "action": "扫描个人中心页面结构", "tool": "detect_page_structure", "args": {}, "expected": "拿到页面控件清单" }
+      ]
+    }
+  ]
+}

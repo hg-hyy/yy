@@ -1,0 +1,1738 @@
+<UserControl
+    x:Class="DeployModule.Views.DeployView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:System="clr-namespace:System;assembly=mscorlib"
+    xmlns:behaviors="clr-namespace:Shared.Behaviors;assembly=Shared"
+    xmlns:conv="clr-namespace:Shared.Converters;assembly=Shared"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:helpers="clr-namespace:Shared.Helpers;assembly=Shared"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+    xmlns:local="clr-namespace:Core.Models;assembly=Core"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="clr-namespace:Core.Models;assembly=Core"
+    xmlns:prism="http://prismlibrary.com/"
+    d:DesignHeight="800"
+    d:DesignWidth="1200"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    Background="#0F172A"
+    mc:Ignorable="d">
+
+    <UserControl.Resources>
+
+        <helpers:BindingProxy x:Key="Proxy" Data="{Binding}" />
+
+        <ObjectDataProvider
+            x:Key="HostOsEnum"
+            MethodName="GetValues"
+            ObjectType="{x:Type System:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="local:HostOs" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+
+
+        <ObjectDataProvider
+            x:Key="HostTypeEnum"
+            MethodName="GetValues"
+            ObjectType="{x:Type System:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="local:HostType" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+
+
+        <ObjectDataProvider
+            x:Key="HostTagEnum"
+            MethodName="GetValues"
+            ObjectType="{x:Type System:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="local:HostTag" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+
+        <Style x:Key="DarkEditingTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="#0F172A" />
+            <!--  深色背景  -->
+            <Setter Property="Foreground" Value="White" />
+            <!--  白色文字  -->
+            <Setter Property="BorderBrush" Value="#38BDF8" />
+            <!--  蓝色边框  -->
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="2,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="CaretBrush" Value="Gold" />
+        </Style>
+
+
+        <!--  简单的暗黑风格 ProgressBar  -->
+        <Style TargetType="ProgressBar">
+            <Setter Property="Background" Value="#333333" />
+            <Setter Property="Foreground" Value="#007ACC" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Height" Value="4" />
+        </Style>
+
+        <Style x:Key="CenterTextBlockStyle" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Padding" Value="5,0" />
+        </Style>
+
+        <!--  列标题样式  -->
+        <Style x:Key="DataGridColumnHeaderStyle" TargetType="DataGridColumnHeader">
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Padding" Value="2" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Background" Value="#28284e" />
+            <Setter Property="Foreground" Value="#DDDDDD" />
+            <Setter Property="BorderBrush" Value="#FAD000" />
+            <Setter Property="BorderThickness" Value="0,0,1,0" />
+        </Style>
+
+        <!--  行标题样式  -->
+        <Style x:Key="DataGridRowHeaderStyle" TargetType="DataGridRowHeader">
+            <Setter Property="Background" Value="#FAD000" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+
+        <!--  ContextMenu 右键菜单  -->
+        <ContextMenu x:Key="RowContextMenu" Background="#ff28284e">
+            <!--  删除  -->
+            <MenuItem
+                Height="35"
+                Command="{Binding Data.DeleteHostCommand, Source={StaticResource Proxy}}"
+                CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                Foreground="white"
+                Header="删除" />
+        </ContextMenu>
+
+        <!--  行样式  -->
+        <Style x:Key="DataGridRowStyle11" TargetType="DataGridRow">
+            <!--  引用 ContextMenu  -->
+            <Setter Property="ContextMenu" Value="{StaticResource RowContextMenu}" />
+            <Setter Property="Background" Value="#1E1E3F" />
+            <Setter Property="Foreground" Value="#DDDDDD" />
+
+            <Setter Property="MinHeight" Value="40" />
+
+            <Style.Triggers>
+
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#191935" />
+                </Trigger>
+
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#0c4a6e" />
+                    <Setter Property="Foreground" Value="white" />
+                </Trigger>
+
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="DataGridRowStyle" TargetType="DataGridRow">
+            <Setter Property="ContextMenu" Value="{StaticResource RowContextMenu}" />
+
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridRow">
+                        <!--  使用 BorderThickness="0,0,0,1" 模拟网格线  -->
+                        <Border
+                            x:Name="DGR_Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="#2D2D50"
+                            BorderThickness="0,0,0,1">
+                            <DataGridCellsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+
+            <Style.Triggers>
+                <!--  奇数行处理 (Index 为 1)  -->
+                <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                    <Setter Property="Background" Value="#222245" />
+                    <!--  比背景稍微亮一点的蓝色  -->
+                </Trigger>
+
+                <!--  鼠标悬停  -->
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#2A2A55" />
+                </Trigger>
+
+                <!--  选中状态  -->
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#0c4a6e" />
+                    <Setter Property="Foreground" Value="White" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+
+        <!--  单元格样式  -->
+        <Style x:Key="DataGridCellStyle" TargetType="DataGridCell">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <!--  这里的 Border 负责背景，ContentPresenter 负责对齐  -->
+                        <Border
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <!--  增加水平居中  -->
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <!--  解决选中单元格时的虚线框  -->
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="Foreground" Value="White" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+
+        <Style x:Key="DarkRadioButtonStyle" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#EAEAEA" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Margin" Value="5" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <!--  关键点 1: 给 Grid 设置透明背景，使整个区域都能响应点击  -->
+                        <Grid Background="Transparent">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="20" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!--  外圈  -->
+                            <!--  关键点 2: 给 Border 设置透明背景，使圆圈内部也能响应点击  -->
+                            <Border
+                                x:Name="OuterCircle"
+                                Width="16"
+                                Height="16"
+                                Background="Transparent"
+                                BorderBrush="#666"
+                                BorderThickness="2"
+                                CornerRadius="8" />
+
+                            <!--  内圈  -->
+                            <!--  加上 IsHitTestVisible="False" 防止内圈干扰外圈的点击  -->
+                            <Ellipse
+                                x:Name="InnerCircle"
+                                Width="8"
+                                Height="8"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Fill="#4FC3F7"
+                                IsHitTestVisible="False"
+                                Visibility="Collapsed" />
+
+                            <!--  文本  -->
+                            <ContentPresenter
+                                Grid.Column="1"
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center" />
+                        </Grid>
+
+                        <ControlTemplate.Triggers>
+                            <!--  Hover  -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="OuterCircle" Property="BorderBrush" Value="#4FC3F7" />
+                            </Trigger>
+                            <!--  Checked  -->
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="OuterCircle" Property="BorderBrush" Value="#4FC3F7" />
+                                <Setter TargetName="InnerCircle" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <!--  Disabled  -->
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+
+        <!--  Expander 切换按钮的模板 (那个小箭头)  -->
+        <Style x:Key="VSCodeExpanderToggleStyle" TargetType="{x:Type ToggleButton}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                        <Border Padding="5" Background="Transparent">
+                            <TextBlock
+                                x:Name="Arrow"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontFamily="{StaticResource Codicon}"
+                                FontSize="14"
+                                Foreground="#AAA"
+                                RenderTransformOrigin="0.5,0.5"
+                                Text="&#xeab6;">
+                                <TextBlock.RenderTransform>
+                                    <RotateTransform Angle="0" />
+                                </TextBlock.RenderTransform>
+                            </TextBlock>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <!--  展开时旋转箭头并变亮  -->
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Arrow" Property="Text" Value="&#xeab4;" />
+                                <!--  换成向下箭头  -->
+                                <Setter TargetName="Arrow" Property="Foreground" Value="#38BDF8" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Arrow" Property="Foreground" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  Expander 完整模板  -->
+        <Style x:Key="VSCodeGroupExpanderStyle" TargetType="{x:Type Expander}">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Expander}">
+                        <DockPanel>
+                            <!--  Header 区域：包含箭头和你的内容  -->
+                            <ToggleButton
+                                MinHeight="32"
+                                Background="#1e1e1e"
+                                DockPanel.Dock="Top"
+                                IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                Style="{StaticResource VSCodeExpanderToggleStyle}">
+                                <!--  使用一个 Grid 让 Header 内容占满宽度  -->
+                                <ToggleButton.Content>
+                                    <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" />
+                                </ToggleButton.Content>
+                                <!--  调整 ToggleButton 内部布局，让箭头在左，内容在右  -->
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                        <Border
+                                            x:Name="HeaderBorder"
+                                            Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            CornerRadius="6,6,0,0">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="30" />
+                                                    <!--  箭头列  -->
+                                                    <ColumnDefinition Width="*" />
+                                                    <!--  内容列  -->
+                                                </Grid.ColumnDefinitions>
+
+                                                <!--  箭头图标  -->
+                                                <TextBlock
+                                                    x:Name="Arrow"
+                                                    Grid.Column="0"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    FontFamily="{StaticResource Codicon}"
+                                                    FontSize="14"
+                                                    Foreground="#AAA"
+                                                    Text="&#xeab6;" />
+
+                                                <!--  你的原有 Header 内容 (数采网关...)  -->
+                                                <ContentPresenter
+                                                    Grid.Column="1"
+                                                    VerticalAlignment="Center"
+                                                    Content="{TemplateBinding Content}" />
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Arrow" Property="Text" Value="&#xeab4;" />
+                                                <Setter TargetName="Arrow" Property="Foreground" Value="#38BDF8" />
+                                                <Setter TargetName="HeaderBorder" Property="Background" Value="#6d2db5" />
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <!--  悬停稍微变亮  -->
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+
+                            <!--  内容区域 (ItemsPresenter)  -->
+                            <ContentPresenter
+                                x:Name="ExpandSite"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                DockPanel.Dock="Bottom"
+                                Focusable="false"
+                                Visibility="Collapsed" />
+                        </DockPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsExpanded" Value="True">
+                                <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </UserControl.Resources>
+
+    <Grid Margin="10">
+
+        <Grid.ColumnDefinitions>
+            <!--  FTP列表  -->
+            <ColumnDefinition Width="300" MaxWidth="500" />
+
+            <ColumnDefinition Width="1" />
+
+            <!--  主机列表  -->
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!--  左侧包列表  -->
+        <Border
+            Padding="10"
+            Background="#1E293B"
+            BorderBrush="#334155"
+            BorderThickness="1"
+            CornerRadius="6">
+            <DockPanel>
+
+                <TextBlock
+                    Margin="5"
+                    DockPanel.Dock="Bottom"
+                    FontSize="12"
+                    Foreground="#dcdcdc"
+                    Text="提示：勾选后右键上传" />
+
+                <!--  顶部固定配置区；下方包列表占满剩余高度  -->
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock
+                        Margin="0,0,0,5"
+                        VerticalAlignment="Center"
+                        FontSize="24"
+                        FontWeight="Bold"
+                        Foreground="#dcdcdc"
+                        Text="升级包管理" />
+
+                    <Separator Margin="0,5" Background="#334155" />
+
+                    <!--  数据源选择  -->
+                    <StackPanel Margin="0,0,0,10">
+                        <TextBlock
+                            Margin="0,0,0,5"
+                            FontSize="11"
+                            Foreground="#94A3B8"
+                            Text="数据源" />
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton
+                                x:Name="RbLocal"
+                                Content="本地"
+                                Foreground="White"
+                                IsChecked="{Binding CurrentSourceType, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=LocalFolder}"
+                                Style="{StaticResource DarkRadioButtonStyle}" />
+                            <RadioButton
+                                x:Name="RbRemote"
+                                Margin="10,0"
+                                Content="FTP"
+                                Foreground="White"
+                                IsChecked="{Binding CurrentSourceType, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=RemoteSftp}"
+                                Style="{StaticResource DarkRadioButtonStyle}" />
+                            <Button
+                                Margin="10,0"
+                                Background="#142334"
+                                Command="{Binding CleanCommand}"
+                                Content="清除下载文件"
+                                Style="{StaticResource VSCodeRunButton}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Separator Margin="0,5" Background="#334155" />
+
+                    <!--  ftp配置面板  -->
+                    <StackPanel Visibility="{Binding CurrentSourceType, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=RemoteSftp}">
+                        <Expander
+                            Margin="0,5"
+                            Background="#1E293B"
+                            Foreground="White"
+                            Header="服务器配置"
+                            IsExpanded="True">
+                            <StackPanel Margin="10">
+                                <TextBlock
+                                    FontSize="11"
+                                    Foreground="#94A3B8"
+                                    Text="主机地址" />
+                                <TextBox
+                                    Margin="0,5"
+                                    Background="#0F172A"
+                                    BorderBrush="#334155"
+                                    Foreground="White"
+                                    Style="{StaticResource DarkTextBoxStyle}"
+                                    Text="{Binding Config.Host}" />
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,5,0">
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="#94A3B8"
+                                            Text="用户名" />
+                                        <TextBox
+                                            Margin="0,5"
+                                            Background="#0F172A"
+                                            BorderBrush="#334155"
+                                            Foreground="White"
+                                            Style="{StaticResource DarkTextBoxStyle}"
+                                            Text="{Binding Config.User}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="#94A3B8"
+                                            Text="密码" />
+                                        <Grid Margin="0,6,0,0">
+                                            <PasswordBox
+                                                x:Name="KeyBox"
+                                                Height="34"
+                                                Padding="10,0"
+                                                VerticalContentAlignment="Center"
+                                                helpers:PasswordBoxHelper.Attach="True"
+                                                helpers:PasswordBoxHelper.BoundPassword="{Binding Config.Password, Mode=TwoWay}"
+                                                Background="#0F0F1E"
+                                                BorderBrush="#3D3D5C"
+                                                BorderThickness="1"
+                                                FontSize="13"
+                                                Foreground="White"
+                                                Visibility="{Binding IsPasswordVisible, Converter={StaticResource InverseBoolToVis}}" />
+
+                                            <TextBox
+                                                Style="{StaticResource DarkTextBoxStyle}"
+                                                Text="{Binding Config.Password, Mode=TwoWay}"
+                                                Visibility="{Binding IsPasswordVisible, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                                            <Button
+                                                Margin="0,0,8,0"
+                                                HorizontalAlignment="Right"
+                                                Command="{Binding TogglePasswordCommand}"
+                                                Content="&#xEA70;"
+                                                FontFamily="{StaticResource Codicon}"
+                                                FontSize="14"
+                                                Foreground="#64748B"
+                                                Style="{StaticResource VSCodeTitleBtn}"
+                                                ToolTip="显示/隐藏" />
+                                        </Grid>
+
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock
+                                    Margin="0,5,0,0"
+                                    FontSize="11"
+                                    Foreground="#94A3B8"
+                                    Text="仓库路径" />
+                                <Grid Margin="0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox
+                                        IsReadOnly="True"
+                                        Style="{StaticResource DarkTextBoxStyle}"
+                                        Text="{Binding Config.RemotePath}" />
+
+
+                                    <Button
+                                        Grid.Column="1"
+                                        Width="30"
+                                        Margin="5,0,0,0"
+                                        Command="{Binding SelectRemotePathCommand}"
+                                        Content="&#xeb46;"
+                                        FontFamily="{StaticResource Codicon}"
+                                        FontSize="16"
+                                        Style="{StaticResource VSCodeIconBtn}" />
+                                </Grid>
+                                <Button
+                                    Height="30"
+                                    Margin="0,10,0,0"
+                                    Background="#007ACC"
+                                    Command="{Binding TestConnCommand}"
+                                    Content="连接" />
+                            </StackPanel>
+                        </Expander>
+
+                    </StackPanel>
+
+                    <!--  本地文件夹配置区  -->
+                    <StackPanel Visibility="{Binding CurrentSourceType, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=LocalFolder}">
+                        <TextBlock
+                            FontSize="11"
+                            Foreground="#94A3B8"
+                            Text="本地包目录" />
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Style="{StaticResource DarkTextBoxStyle}" Text="{Binding Config.LocalPath}" />
+                            <Button
+                                Grid.Column="1"
+                                Width="30"
+                                Margin="5,0,0,0"
+                                Command="{Binding SelectLocalPathCommand}"
+                                Content="&#xeb46;"
+                                FontFamily="{StaticResource Codicon}"
+                                FontSize="16"
+                                Style="{StaticResource VSCodeIconBtn}" />
+                        </Grid>
+                    </StackPanel>
+
+
+                    <Separator Margin="0,5" Background="#334155" />
+
+                    <!--  策略配置：执行策略 + 升级策略合并，样式与顶部“服务器配置”一致，可展开折叠  -->
+                    <Expander
+                        Margin="0,5"
+                        Background="#1E293B"
+                        Foreground="White"
+                        Header="策略配置"
+                        IsExpanded="True">
+                        <StackPanel Margin="10">
+                            <TextBlock
+                                FontSize="11"
+                                Foreground="#94A3B8"
+                                Text="执行策略" />
+                            <StackPanel Margin="0,5,0,0" Orientation="Horizontal">
+                            <RadioButton
+                                Margin="10,0"
+                                Content="自动"
+                                Foreground="White"
+                                IsChecked="{Binding Config.ExecuteMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=AutoExecute}"
+                                Style="{StaticResource DarkRadioButtonStyle}" />
+                            <RadioButton
+                                Content="上传"
+                                Foreground="White"
+                                IsChecked="{Binding Config.ExecuteMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=UploadOnly}"
+                                Style="{StaticResource DarkRadioButtonStyle}" />
+                            <RadioButton
+                                Content="执行"
+                                Foreground="White"
+                                IsChecked="{Binding Config.ExecuteMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=ExecuteOnly}"
+                                Style="{StaticResource DarkRadioButtonStyle}" />
+
+
+                        </StackPanel>
+                        <!--  提示信息区域  -->
+                        <Border
+                            Margin="0,10,0,0"
+                            Padding="10,8"
+                            Background="#0F172A"
+                            BorderBrush="#1E3A5F"
+                            BorderThickness="1"
+                            CornerRadius="6">
+                            <Grid>
+                                <!--  样式定义：统一管理提示信息的显示逻辑  -->
+                                <Grid.Resources>
+                                    <Style x:Key="TipItemStyle" TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Setter Property="Orientation" Value="Horizontal" />
+                                    </Style>
+
+                                    <!--  为 AutoExecute 模式定制的触发器  -->
+                                    <Style
+                                        x:Key="TipallStyle"
+                                        BasedOn="{StaticResource TipItemStyle}"
+                                        TargetType="StackPanel">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Config.ExecuteMode}" Value="AutoExecute">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+
+                                    <!--  为 UploadOnly 模式定制的触发器  -->
+                                    <Style
+                                        x:Key="TipUploadStyle"
+                                        BasedOn="{StaticResource TipItemStyle}"
+                                        TargetType="StackPanel">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Config.ExecuteMode}" Value="UploadOnly">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+
+                                    <!--  为 ExecuteOnly 模式定制的触发器  -->
+                                    <Style
+                                        x:Key="TipExecuteStyle"
+                                        BasedOn="{StaticResource TipItemStyle}"
+                                        TargetType="StackPanel">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Config.ExecuteMode}" Value="ExecuteOnly">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Resources>
+
+                                <!--  提示 1: 自动  -->
+                                <StackPanel Style="{StaticResource TipallStyle}">
+                                    <TextBlock
+                                        Margin="0,0,8,0"
+                                        VerticalAlignment="Center"
+                                        FontFamily="{StaticResource Codicon}"
+                                        FontSize="12"
+                                        Foreground="#569CD6"
+                                        Text="&#xEA71;" />
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Foreground="Bisque"
+                                        Text="自动：文件上传后自动执行安装脚本。"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <!--  提示 2: 上传文件  -->
+                                <StackPanel Style="{StaticResource TipUploadStyle}">
+                                    <TextBlock
+                                        Margin="0,0,8,0"
+                                        VerticalAlignment="Center"
+                                        FontFamily="{StaticResource Codicon}"
+                                        FontSize="12"
+                                        Foreground="#569CD6"
+                                        Text="&#xEA71;" />
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Foreground="#dcdcdc"
+                                        Text="上传：仅将文件传输至服务器，不触发安装。"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <!--  提示 3: 执行  -->
+                                <StackPanel Style="{StaticResource TipExecuteStyle}">
+                                    <TextBlock
+                                        Margin="0,0,8,0"
+                                        VerticalAlignment="Center"
+                                        FontFamily="{StaticResource Codicon}"
+                                        FontSize="12"
+                                        Foreground="#569CD6"
+                                        Text="&#xEA71;" />
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Foreground="#F87171"
+                                        Text="执行：仅运行服务器上已存在的安装脚本。"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                            <Separator Margin="0,10" Background="#334155" />
+
+                            <TextBlock
+                                FontSize="11"
+                                Foreground="#94A3B8"
+                                Text="升级策略" />
+                            <StackPanel Margin="0,5,0,0" Orientation="Horizontal">
+                            <RadioButton
+                                Margin="10,0"
+                                Content="完整"
+                                Foreground="White"
+                                IsChecked="{Binding Config.UpdateMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=ALL}"
+                                Style="{StaticResource DarkRadioButtonStyle}" />
+                            <RadioButton
+                                Content="物联网"
+                                Foreground="White"
+                                IsChecked="{Binding Config.UpdateMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=WLW}"
+                                Style="{StaticResource DarkRadioButtonStyle}" />
+                            <RadioButton
+                                Content="数采"
+                                Foreground="White"
+                                IsChecked="{Binding Config.UpdateMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=SCWG}"
+                                Style="{StaticResource DarkRadioButtonStyle}" />
+
+
+                        </StackPanel>
+
+                            <Separator Margin="0,10" Background="#334155" />
+
+                            <!--  ★ 2026-11-20：安装脚本的交互参数。以前这三项只能改 config.json，
+                                  界面上没有入口 ⇒ 密码为空时脚本一直等输入（被判超时），备份开关也永远关着。  -->
+                            <Expander
+                                Margin="0,5"
+                                Background="#1E293B"
+                                Foreground="White"
+                                Header="安装交互（数据库密码 / 备份）"
+                                IsExpanded="False">
+                            <StackPanel Margin="10">
+                                <TextBlock
+                                    Margin="0,2,0,0"
+                                    FontSize="11"
+                                    Foreground="#94A3B8"
+                                    Text="数据库密码（安装脚本询问 gaussdb 密码时自动填写）"
+                                    TextWrapping="Wrap" />
+                                <PasswordBox
+                                    Height="34"
+                                    Margin="0,4,0,0"
+                                    Padding="10,0"
+                                    VerticalContentAlignment="Center"
+                                    helpers:PasswordBoxHelper.Attach="True"
+                                    helpers:PasswordBoxHelper.BoundPassword="{Binding Config.DbPassword, Mode=TwoWay}"
+                                    Background="#0F0F1E"
+                                    BorderBrush="#3D3D5C"
+                                    BorderThickness="1"
+                                    FontSize="13"
+                                    Foreground="White" />
+
+                                <CheckBox
+                                    Margin="0,8,0,0"
+                                    Content="安装询问备份时选「备份」（1）"
+                                    Foreground="White"
+                                    IsChecked="{Binding Config.AutoBackup}"
+                                    Style="{StaticResource DarkCheckBoxStyle}" />
+                                <CheckBox
+                                    Margin="0,4,0,0"
+                                    Content="沿用旧安装配置（问 [y/n] 时答 y）"
+                                    Foreground="White"
+                                    IsChecked="{Binding Config.OldConfig}"
+                                    Style="{StaticResource DarkCheckBoxStyle}" />
+                                <CheckBox
+                                    Margin="0,4,0,0"
+                                    Content="安装/清理前给当前目录做快照（ts-backup-*.tar.gz）"
+                                    Foreground="White"
+                                    IsChecked="{Binding Config.PreInstallBackup}"
+                                    Style="{StaticResource DarkCheckBoxStyle}" />
+
+                                <Separator Margin="0,10" Background="#334155" />
+
+                                <CheckBox
+                                    Content="安装前检查（磁盘/可写/依赖/端口占用）"
+                                    Foreground="White"
+                                    IsChecked="{Binding Config.PreflightEnabled}"
+                                    Style="{StaticResource DarkCheckBoxStyle}" />
+                                <CheckBox
+                                    Margin="0,4,0,0"
+                                    Content="安装后健康检查（目录/服务/端口/HTTP）"
+                                    Foreground="White"
+                                    IsChecked="{Binding Config.PostcheckEnabled}"
+                                    Style="{StaticResource DarkCheckBoxStyle}" />
+
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="90" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="#94A3B8"
+                                            Text="要检查的服务（逗号分隔，留空跳过）" />
+                                        <TextBox
+                                            Margin="0,4,0,0"
+                                            Style="{StaticResource DarkTextBoxStyle}"
+                                            Text="{Binding Config.HealthCheckServices}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="#94A3B8"
+                                            Text="磁盘下限 GB" />
+                                        <TextBox
+                                            Margin="0,4,0,0"
+                                            Style="{StaticResource DarkTextBoxStyle}"
+                                            Text="{Binding Config.MinFreeDiskGb}" />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock
+                                    Margin="0,6,0,0"
+                                    FontSize="11"
+                                    Foreground="#94A3B8"
+                                    Text="要检查的端口（逗号分隔，如 8080,5432）" />
+                                <TextBox
+                                    Margin="0,4,0,0"
+                                    Style="{StaticResource DarkTextBoxStyle}"
+                                    Text="{Binding Config.HealthCheckPorts}" />
+                                <TextBlock
+                                    Margin="0,6,0,0"
+                                    FontSize="11"
+                                    Foreground="#94A3B8"
+                                    Text="健康检查地址（如 http://127.0.0.1:8080/health）" />
+                                <TextBox
+                                    Margin="0,4,0,0"
+                                    Style="{StaticResource DarkTextBoxStyle}"
+                                    Text="{Binding Config.HealthCheckUrl}" />
+                            </StackPanel>
+                            </Expander>
+                        <!--  提示信息区域  -->
+                        <Border
+                            Margin="0,10,0,0"
+                            Padding="10,8"
+                            Background="#0F172A"
+                            BorderBrush="#1E3A5F"
+                            BorderThickness="1"
+                            CornerRadius="6">
+                            <Grid>
+                                <!--  样式定义：统一管理提示信息的显示逻辑  -->
+                                <Grid.Resources>
+                                    <Style x:Key="TipItemStyle" TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Setter Property="Orientation" Value="Horizontal" />
+                                    </Style>
+
+                                    <!--  为 all 模式定制的触发器  -->
+                                    <Style
+                                        x:Key="AllStyle"
+                                        BasedOn="{StaticResource TipItemStyle}"
+                                        TargetType="StackPanel">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Config.UpdateMode}" Value="ALL">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+
+                                    <!--  为 wlw 模式定制的触发器  -->
+                                    <Style
+                                        x:Key="WlwStyle"
+                                        BasedOn="{StaticResource TipItemStyle}"
+                                        TargetType="StackPanel">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Config.UpdateMode}" Value="WLW">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+
+                                    <!--  为 scwg 模式定制的触发器  -->
+                                    <Style
+                                        x:Key="ScwgStyle"
+                                        BasedOn="{StaticResource TipItemStyle}"
+                                        TargetType="StackPanel">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Config.UpdateMode}" Value="SCWG">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Resources>
+
+                                <!--  提示 1: all  -->
+                                <StackPanel Style="{StaticResource AllStyle}">
+                                    <TextBlock
+                                        Margin="0,0,8,0"
+                                        VerticalAlignment="Center"
+                                        FontFamily="{StaticResource Codicon}"
+                                        FontSize="12"
+                                        Foreground="#569CD6"
+                                        Text="&#xEA71;" />
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Foreground="Bisque"
+                                        Text="all：执行所有安装脚本。"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <!--  提示 2: wlw  -->
+                                <StackPanel Style="{StaticResource WlwStyle}">
+                                    <TextBlock
+                                        Margin="0,0,8,0"
+                                        VerticalAlignment="Center"
+                                        FontFamily="{StaticResource Codicon}"
+                                        FontSize="12"
+                                        Foreground="#569CD6"
+                                        Text="&#xEA71;" />
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Foreground="#dcdcdc"
+                                        Text="wlw：仅执行wlw安装脚本。"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <!--  提示 3: scwg  -->
+                                <StackPanel Style="{StaticResource ScwgStyle}">
+                                    <TextBlock
+                                        Margin="0,0,8,0"
+                                        VerticalAlignment="Center"
+                                        FontFamily="{StaticResource Codicon}"
+                                        FontSize="12"
+                                        Foreground="#569CD6"
+                                        Text="&#xEA71;" />
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Foreground="#F87171"
+                                        Text="scwg：仅执行scwg安装脚本。"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        </StackPanel>
+                    </Expander>
+
+                    <Separator Margin="0,5" Background="#334155" />
+
+                    <!--  FTP 状态指示器  -->
+                    <Border
+                        Margin="0,5"
+                        Padding="8"
+                        Background="#0F172A"
+                        CornerRadius="4"
+                        Visibility="{Binding CurrentSourceType, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=RemoteSftp}">
+                        <Grid>
+                            <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                                <!--  圆点指示器：绿色=成功，红色=失败  -->
+                                <Ellipse
+                                    Width="10"
+                                    Height="10"
+                                    Margin="5,0">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Fill" Value="#FF4500" />
+                                            <!--  默认橙红  -->
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsSFtpConnected}" Value="True">
+                                                    <Setter Property="Fill" Value="#28A745" />
+                                                    <!--  成功绿  -->
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+
+                                <TextBlock
+                                    Margin="5,0"
+                                    Foreground="#999"
+                                    Text="SFTP 连接状态:" />
+                                <TextBlock
+                                    FontWeight="Bold"
+                                    Foreground="White"
+                                    Text="{Binding StatusText}" />
+                            </StackPanel>
+
+
+                        </Grid>
+                    </Border>
+
+                    <!--  按包文件名搜索：只过滤显示，已勾选项不受影响  -->
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            Margin="5,0,8,0"
+                            VerticalAlignment="Center"
+                            FontSize="12"
+                            Foreground="#94A3B8"
+                            Text="搜索" />
+                        <TextBox
+                            Grid.Column="1"
+                            Height="30"
+                            Padding="8,0"
+                            VerticalContentAlignment="Center"
+                            Background="#0F0F1E"
+                            BorderBrush="#3D3D5C"
+                            BorderThickness="1"
+                            CaretBrush="White"
+                            FontSize="12"
+                            Foreground="White"
+                            Text="{Binding PackageSearchText, UpdateSourceTrigger=PropertyChanged}"
+                            ToolTip="按包文件名搜索，不区分大小写" />
+                        <Button
+                            Grid.Column="2"
+                            Width="30"
+                            Margin="5,0,0,0"
+                            Command="{Binding ClearPackageSearchCommand}"
+                            Content="&#xEA76;"
+                            FontFamily="{StaticResource Codicon}"
+                            FontSize="13"
+                            Style="{StaticResource VSCodeIconBtn}"
+                            ToolTip="清空搜索" />
+                    </Grid>
+
+                    <CheckBox
+                        Margin="5"
+                        Content="全选"
+                        FontSize="12"
+                        Foreground="#94A3B8"
+                        IsChecked="{Binding IsAllPackagesSelected}"
+                        Style="{StaticResource DarkCheckBoxStyle}" />
+                    <StackPanel Orientation="Horizontal">
+
+                        <TextBlock
+                            Margin="5"
+                            FontSize="12"
+                            Foreground="#94A3B8"
+                            Text="当前选中数量：" />
+                        <TextBlock
+                            Margin="0,5"
+                            FontSize="12"
+                            Foreground="#94A3B8"
+                            Text="{Binding PackageCount}" />
+                        <TextBlock
+                            Margin="12,5,0,0"
+                            FontSize="12"
+                            Foreground="#666"
+                            Text="{Binding PackageListSummary}" />
+                    </StackPanel>
+
+                    <!--  扫描中提示：扫描期间保留旧列表，避免出现“一片空白”  -->
+                    <TextBlock
+                        Margin="5,4,0,0"
+                        FontSize="11"
+                        Foreground="#38BDF8"
+                        Text="正在扫描仓库目录，请稍候…"
+                        Visibility="{Binding IsPackageLoading, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    <TextBlock
+                        Margin="5,4,0,0"
+                        FontSize="11"
+                        Foreground="#F87171"
+                        Text="{Binding PackageLoadError}"
+                        TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding PackageLoadError}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    </StackPanel>
+
+                    <ListBox
+                        MinHeight="120"
+                        Margin="0,5,0,0"
+                        Background="#1E1E3F"
+                        BorderThickness="0"
+                        ItemsSource="{Binding PackagesView}"
+                        ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="0" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="BorderThickness" Value="0" />
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <ContentPresenter
+                                                Margin="{TemplateBinding Padding}"
+                                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox
+                                    Margin="5"
+                                    Foreground="White"
+                                    IsChecked="{Binding IsSelected}"
+                                    Style="{StaticResource DarkCheckBoxStyle}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            Foreground="{Binding FileName, Converter={StaticResource FileNameToBrushConverter}}"
+                                            Text="{Binding DisplayName}"
+                                            TextTrimming="CharacterEllipsis"
+                                            ToolTip="{Binding LocationToolTip}" />
+                                        <TextBlock
+                                            Margin="10,0,0,0"
+                                            VerticalAlignment="Center"
+                                            FontSize="10"
+                                            Foreground="#666"
+                                            Text="{Binding SizeDisplay}" />
+                                    </StackPanel>
+                                </CheckBox>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+
+                        <!--  右键菜单  -->
+                        <ListBox.ContextMenu>
+                            <ContextMenu Background="#2D2D30" Foreground="White">
+                                <!--  使用 Source={StaticResource Proxy}，通过 Data 属性访问 ViewModel  -->
+
+                                <MenuItem Command="{Binding Data.RefreshFtpCommand, Source={StaticResource Proxy}}" Header="刷新" />
+                                <Separator />
+
+                                <MenuItem Command="{Binding Data.SelectAllPackagesCommand, Source={StaticResource Proxy}}" Header="全选" />
+
+                                <MenuItem Command="{Binding Data.UnselectAllPackagesCommand, Source={StaticResource Proxy}}" Header="取消全选" />
+                                <Separator />
+
+
+                                <MenuItem Command="{Binding Data.UploadToAllVisibleHostsCommand, Source={StaticResource Proxy}}" Header="上传至 [所有主机]" />
+
+                                <MenuItem Command="{Binding Data.UploadToSelectedHostsCommand, Source={StaticResource Proxy}}" Header="上传至 [选中主机]" />
+                                <Separator />
+
+
+                                <MenuItem Command="{Binding Data.UploadPlatformCommand, Source={StaticResource Proxy}}" Header="上传至所有 [管控平台]" />
+
+                                <Separator />
+
+                                <MenuItem Command="{Binding Data.UploadPublishCommand, Source={StaticResource Proxy}}" Header="上传至所有 [发布主机]" />
+
+                                <MenuItem Command="{Binding Data.UploadCollectCommand, Source={StaticResource Proxy}}" Header="上传至所有 [采集主机]" />
+                                <Separator />
+
+                                <MenuItem Command="{Binding Data.UploadTestCommand, Source={StaticResource Proxy}}" Header="上传至所有 [测试主机]" />
+
+                                <MenuItem Command="{Binding Data.UploadStabilityCommand, Source={StaticResource Proxy}}" Header="上传至所有 [稳定性主机]" />
+
+                            </ContextMenu>
+                        </ListBox.ContextMenu>
+                    </ListBox>
+
+            </DockPanel>
+        </Border>
+
+        <GridSplitter Grid.Column="1" Style="{StaticResource VerticalGridSplitter}" />
+
+        <!--  右侧主机列表  -->
+        <Grid Grid.Column="2" Margin="10,0,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="auto" />
+                <RowDefinition Height="*" />
+                <!--  列表  -->
+            </Grid.RowDefinitions>
+            <Border
+                Padding="8"
+                BorderBrush="#333"
+                BorderThickness="1"
+                CornerRadius="6">
+
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="24"
+                        FontWeight="Bold"
+                        Foreground="#dcdcdc"
+                        Text="主机管理" />
+                    <TextBlock
+                        Margin="10,0,0,0"
+                        VerticalAlignment="Center"
+                        FontSize="14"
+                        Foreground="#dcdcdc"
+                        Text="数量：" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="14"
+                        FontWeight="Bold"
+                        Foreground="#dcdcdc"
+                        Text="{Binding GroupedHosts.Groups.Count}" />
+                </StackPanel>
+            </Border>
+
+
+            <DockPanel Grid.Row="1" Margin="0,10">
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+
+                    <Button
+                        Margin="0,0,5,0"
+                        Command="{Binding RollbackCommand}"
+                        Content="回滚"
+                        Style="{StaticResource VSCodeRunButton}"
+                        ToolTip="回滚到最近一次安装前快照（ts-backup-*.tar.gz），回滚前会自动再快照一次" />
+                    <Button
+                        Command="{Binding CleanupCommand}"
+                        Content="清理"
+                        Style="{StaticResource VSCodeRunButton}" />
+                    <Button
+                        Margin="5,0,0,0"
+                        Command="{Binding RefreshCommand}"
+                        Content="刷新"
+                        Style="{StaticResource VSCodeRunButton}" />
+                    <Button
+                        Margin="5,0"
+                        Command="{Binding ForceResetCommand}"
+                        Content="重置"
+                        Style="{StaticResource VSCodeRunButton}" />
+
+                    <Button
+                        Command="{Binding SaveHostCommand}"
+                        Content="保存配置"
+                        Style="{StaticResource VSCodeRunButton}" />
+                </StackPanel>
+
+                <!--  工具栏  -->
+                <StackPanel Orientation="Horizontal">
+                    <Button
+                        Command="{Binding AddHostCommand}"
+                        Content="+ 添加主机"
+                        Style="{StaticResource VSCodeRunButton}" />
+
+                    <Button
+                        Margin="10,0,0,0"
+                        Command="{Binding StartUpgradeCommand}"
+                        Content="▶ 开始部署">
+                        <Button.Style>
+                            <Style BasedOn="{StaticResource VSCodeRunButton}" TargetType="Button">
+                                <Style.Triggers>
+                                    <!--  当正在升级时，改变样式或内容  -->
+                                    <DataTrigger Binding="{Binding IsUpgrading}" Value="True">
+                                        <Setter Property="Content" Value="正在升级中..." />
+                                        <Setter Property="Opacity" Value="0.6" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+
+                    <TextBlock
+                        Margin="20,0"
+                        VerticalAlignment="Center"
+                        Foreground="#999"
+                        Text="* 双击单元格修改配置，完成后点击 保存配置" />
+                </StackPanel>
+            </DockPanel>
+
+
+            <!--  主列表  -->
+            <DataGrid
+                Grid.Row="2"
+                HorizontalContentAlignment="Stretch"
+                AlternationCount="2"
+                AutoGenerateColumns="False"
+                Background="#1E1E3F"
+                BorderThickness="0"
+                CanUserAddRows="False"
+                CanUserResizeColumns="True"
+                CanUserResizeRows="True"
+                DataGrid.CellStyle="{StaticResource DataGridCellStyle}"
+                DataGrid.ColumnHeaderStyle="{StaticResource DataGridColumnHeaderStyle}"
+                DataGrid.RowHeaderStyle="{StaticResource DataGridRowHeaderStyle}"
+                DataGrid.RowStyle="{StaticResource DataGridRowStyle}"
+                GridLinesVisibility="None"
+                HeadersVisibility="Column"
+                HorizontalGridLinesBrush="#999"
+                HorizontalScrollBarVisibility="Disabled"
+                IsReadOnly="False"
+                ItemsSource="{Binding GroupedHosts}"
+                RowHeaderWidth="0"
+                RowHeight="40"
+                ScrollViewer.VerticalScrollBarVisibility="Auto"
+                SelectedItem="{Binding SelectedHost}"
+                SelectionMode="Extended">
+
+                <DataGrid.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="{x:Type GroupItem}">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="{x:Type GroupItem}">
+                                            <!--  外层描边容器  -->
+                                            <Border
+                                                x:Name="OuterBorder"
+                                                Margin="0,8"
+                                                Padding="1"
+                                                Background="#1A1A35"
+                                                BorderThickness="2"
+                                                CornerRadius="8"
+                                                SnapsToDevicePixels="True">
+                                                <Border.BorderBrush>
+                                                    <MultiBinding Converter="{StaticResource SelectedGroupBorderBrushConverter}">
+                                                        <Binding Path="Name" />
+                                                        <Binding Path="Data.SelectedGroupId" Source="{StaticResource Proxy}" />
+                                                    </MultiBinding>
+                                                </Border.BorderBrush>
+
+                                                <!--  使用我们自定义样式的 Expander  -->
+                                                <Expander
+                                                    Background="#6126a5"
+                                                    IsExpanded="True"
+                                                    Style="{StaticResource VSCodeGroupExpanderStyle}">
+                                                    <i:Interaction.Triggers>
+                                                        <!--  当点击 Expander (整个组头区域) 时，触发选中逻辑  -->
+                                                        <i:EventTrigger EventName="PreviewMouseLeftButtonDown">
+                                                            <i:InvokeCommandAction Command="{Binding Data.SelectGroupCommand, Source={StaticResource Proxy}}" CommandParameter="{Binding Name}" />
+                                                        </i:EventTrigger>
+                                                    </i:Interaction.Triggers>
+                                                    <Expander.Header>
+                                                        <!--  这里只需要写文字部分，箭头已经由模板处理了  -->
+                                                        <StackPanel Margin="5,8" Orientation="Horizontal">
+                                                            <Border
+                                                                Height="20"
+                                                                MinWidth="20"
+                                                                Margin="0,0,8,0"
+                                                                Background="blue"
+                                                                CornerRadius="10">
+                                                                <TextBlock
+                                                                    HorizontalAlignment="Center"
+                                                                    VerticalAlignment="Center"
+                                                                    FontSize="11"
+                                                                    FontWeight="Bold"
+                                                                    Foreground="White">
+                                                                    <TextBlock.Text>
+                                                                        <MultiBinding Converter="{StaticResource GroupIndexConverter}">
+                                                                            <!--  绑定当前的组对象  -->
+                                                                            <Binding Path="." />
+                                                                            <!--  绑定到 DataGrid 自身  -->
+                                                                            <Binding RelativeSource="{RelativeSource AncestorType=DataGrid}" />
+                                                                        </MultiBinding>
+                                                                    </TextBlock.Text>
+                                                                </TextBlock>
+                                                            </Border>
+
+                                                            <TextBlock
+                                                                FontSize="13"
+                                                                FontWeight="Bold"
+                                                                Foreground="#38BDF8"
+                                                                Text="{Binding Name, StringFormat='[ {0} ]', Converter={StaticResource GroupNameConverter}, ConverterParameter=数采网关}" />
+                                                            <TextBlock
+                                                                Margin="10,0,0,0"
+                                                                VerticalAlignment="Center"
+                                                                FontSize="11"
+                                                                Foreground="#888"
+                                                                Text="{Binding ItemCount, StringFormat='({0} 台主机)'}" />
+                                                        </StackPanel>
+                                                    </Expander.Header>
+
+                                                    <!--  展开后的主体内容  -->
+                                                    <ItemsPresenter />
+                                                </Expander>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
+                    </GroupStyle>
+                </DataGrid.GroupStyle>
+                <DataGrid.Columns>
+
+                    <!--  复选框列：带全选 Header  -->
+                    <DataGridTemplateColumn Width="45">
+                        <DataGridTemplateColumn.Header>
+                            <CheckBox IsChecked="{Binding Data.IsAllSelected, Source={StaticResource Proxy}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource DarkCheckBoxStyle}" />
+                        </DataGridTemplateColumn.Header>
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource DarkCheckBoxStyle}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!--  序号列  -->
+                    <DataGridTemplateColumn Width="50" Header="序号">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Foreground="#888888"
+                                    Text="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Converter={StaticResource RowIndexConverter}}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!--  1. 设备名称 (文本居中)  -->
+                    <DataGridTextColumn
+                        Width="150"
+                        Binding="{Binding DeviceName, UpdateSourceTrigger=PropertyChanged}"
+                        CanUserSort="False"
+                        EditingElementStyle="{StaticResource DarkEditingTextBoxStyle}"
+                        ElementStyle="{StaticResource CenterTextBlockStyle}"
+                        Foreground="#dcdcdc"
+                        Header="设备名称" />
+
+                    <!--  2. IP 地址  -->
+                    <DataGridTextColumn
+                        Width="150"
+                        Binding="{Binding Ip, UpdateSourceTrigger=PropertyChanged}"
+                        CanUserSort="False"
+                        EditingElementStyle="{StaticResource DarkEditingTextBoxStyle}"
+                        ElementStyle="{StaticResource CenterTextBlockStyle}"
+                        Foreground="#dcdcdc"
+                        Header="IP 地址" />
+
+
+                    <!--  3. 系统  -->
+                    <DataGridTemplateColumn Width="100" Header="系统">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border
+                                    Padding="8,2"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Background="{Binding Os, Converter={StaticResource OsToColorConverter}}"
+                                    CornerRadius="4">
+                                    <TextBlock Foreground="White" Text="{Binding Os}" />
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                        <DataGridTemplateColumn.CellEditingTemplate>
+                            <DataTemplate>
+                                <ComboBox
+                                    VerticalAlignment="Center"
+                                    ItemsSource="{Binding Source={StaticResource HostOsEnum}}"
+                                    SelectedItem="{Binding Os}"
+                                    Style="{StaticResource ComboBoxStyle}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!--  4. 类型  -->
+                    <DataGridTemplateColumn Width="100" Header="类型">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border
+                                    Padding="8,2"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Background="{Binding Type, Converter={StaticResource TypeToColorConverter}}"
+                                    CornerRadius="4">
+                                    <TextBlock Foreground="White" Text="{Binding Type}" />
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                        <DataGridTemplateColumn.CellEditingTemplate>
+                            <DataTemplate>
+                                <ComboBox
+                                    VerticalAlignment="Center"
+                                    ItemsSource="{Binding Source={StaticResource HostTypeEnum}}"
+                                    SelectedItem="{Binding Type}"
+                                    Style="{StaticResource ComboBoxStyle}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!--  5. 标签  -->
+                    <DataGridTemplateColumn Width="100" Header="标签">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border
+                                    Padding="8,2"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Background="{Binding Tag, Converter={StaticResource TagToColorConverter}}"
+                                    CornerRadius="4">
+                                    <TextBlock Foreground="White" Text="{Binding Tag}" />
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                        <DataGridTemplateColumn.CellEditingTemplate>
+                            <DataTemplate>
+                                <ComboBox
+                                    VerticalAlignment="Center"
+                                    ItemsSource="{Binding Source={StaticResource HostTagEnum}}"
+                                    SelectedItem="{Binding Tag}"
+                                    Style="{StaticResource ComboBoxStyle}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!--  6. 进度  -->
+                    <DataGridTemplateColumn Width="*" Header="任务进度">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid Margin="10,0" VerticalAlignment="Center">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+
+                                    <StackPanel
+                                        Grid.Row="0"
+                                        VerticalAlignment="Center"
+                                        Orientation="Horizontal">
+
+                                        <ProgressBar
+                                            Width="300"
+                                            Height="4"
+                                            Background="#555"
+                                            BorderThickness="0"
+                                            Value="{Binding Progress}">
+                                            <ProgressBar.Style>
+                                                <Style TargetType="ProgressBar">
+                                                    <!--  默认颜色  -->
+                                                    <Setter Property="Foreground" Value="#007ACC" />
+
+                                                    <Style.Triggers>
+                                                        <!--  当类型为 发布 (Publish) 时显示 橙色/珊瑚色  -->
+                                                        <DataTrigger Binding="{Binding Type}" Value="{x:Static local:HostType.Publish}">
+                                                            <Setter Property="Foreground" Value="#FF8C00" />
+                                                        </DataTrigger>
+
+                                                        <!--  当类型为 采集 (Collect) 时显示 绿色  -->
+                                                        <DataTrigger Binding="{Binding Type}" Value="{x:Static local:HostType.Collect}">
+                                                            <Setter Property="Foreground" Value="#4CAF50" />
+                                                        </DataTrigger>
+
+                                                        <!--  当类型为 平台 (Platform) 时显示 蓝色 (默认色)  -->
+                                                        <DataTrigger Binding="{Binding Type}" Value="{x:Static local:HostType.Platform}">
+                                                            <Setter Property="Foreground" Value="#007ACC" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="执行失败">
+                                                            <Setter Property="Foreground" Value="Red" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ProgressBar.Style>
+                                        </ProgressBar>
+
+                                        <TextBlock
+                                            Margin="5,0,0,0"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            FontSize="9"
+                                            Foreground="#fbd26a"
+                                            Text="{Binding Progress, StringFormat={}{0:F0}%}" />
+
+                                    </StackPanel>
+
+                                    <TextBlock
+                                        Grid.Row="1"
+                                        Margin="10,0,0,0"
+                                        HorizontalAlignment="Center"
+                                        FontSize="10"
+                                        Foreground="{Binding Status, Converter={StaticResource StatusColorConverter}}"
+                                        Text="{Binding Status}" />
+                                </Grid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!--  7. 日志  -->
+                    <DataGridTemplateColumn Width="50" Header="日志">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Command="{Binding DataContext.ShowLogCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                    CommandParameter="{Binding}"
+                                    Content="&#xEa70;"
+                                    FontFamily="{StaticResource Codicon}"
+                                    FontSize="16"
+                                    Foreground="#38BDF8"
+                                    Style="{StaticResource VSCodeIconBtn}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!--  8. 终端  -->
+                    <DataGridTemplateColumn Width="50" Header="终端">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Command="{Binding DataContext.OpenTerminalCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                    CommandParameter="{Binding}"
+                                    Content="&#xEa85;"
+                                    FontFamily="{StaticResource Codicon}"
+                                    FontSize="16"
+                                    Foreground="#10B981"
+                                    Style="{StaticResource VSCodeIconBtn}"
+                                    ToolTip="打开终端" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!--  8.5 监控：一键加入/移出监控（等价于配置弹窗里的勾选框）  -->
+                    <DataGridTemplateColumn Width="76" Header="监控">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Padding="6,2"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Command="{Binding DataContext.ToggleMonitorCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                    CommandParameter="{Binding}"
+                                    FontSize="11"
+                                    ToolTip="加入 / 移出监控（node_exporter 或 Prometheus）">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Content" Value="加入监控" />
+                                            <Setter Property="Foreground" Value="#38BDF8" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding MonitorEnabled}" Value="True">
+                                                    <Setter Property="Content" Value="已在监控" />
+                                                    <Setter Property="Foreground" Value="#10B981" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!--  9. 编辑（复用主页面的配置弹窗：用户名 / 密码 / 私钥 / 监控开关都能改）  -->
+                    <DataGridTemplateColumn Width="56" Header="编辑">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Padding="6,2"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Command="{Binding DataContext.EditHostCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                    CommandParameter="{Binding}"
+                                    Content="编辑"
+                                    FontSize="11"
+                                    Foreground="#38BDF8"
+                                    ToolTip="编辑主机（用户名 / 密码 / 私钥 / 监控）" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!--  10. 操作  -->
+                    <DataGridTemplateColumn Width="50" Header="操作">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Command="{Binding DataContext.DeleteHostCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                    CommandParameter="{Binding}"
+                                    Content="&#xEa81;"
+                                    FontFamily="{StaticResource Codicon}"
+                                    FontSize="16"
+                                    Foreground="#FF4500"
+                                    Style="{StaticResource VSCodeIconBtn}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+                <i:Interaction.Behaviors>
+                    <behaviors:DataGridSelectedItemsBehavior SelectedItems="{Binding SelectedHost, Mode=TwoWay}" />
+                </i:Interaction.Behaviors>
+            </DataGrid>
+
+        </Grid>
+    </Grid>
+</UserControl>

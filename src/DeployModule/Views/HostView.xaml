@@ -1,0 +1,498 @@
+﻿<UserControl
+    x:Class="DeployModule.Views.HostView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:System="clr-namespace:System;assembly=mscorlib"
+    xmlns:behaviors="clr-namespace:Shared.Behaviors;assembly=Shared"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:helpers="clr-namespace:Shared.Helpers;assembly=Shared"
+    xmlns:local="clr-namespace:Core.Models;assembly=Core"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:prism="http://prismlibrary.com/"
+    Width="500"
+    Height="600"
+    prism:Dialog.WindowStartupLocation="CenterScreen"
+    prism:Dialog.WindowStyle="{StaticResource DialogStyle}"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <helpers:BindingProxy x:Key="VmProxy" Data="{Binding}" />
+
+        <ObjectDataProvider
+            x:Key="HostOsEnum"
+            MethodName="GetValues"
+            ObjectType="{x:Type System:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="local:HostOs" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+
+        <ObjectDataProvider
+            x:Key="HostTypeEnum"
+            MethodName="GetValues"
+            ObjectType="{x:Type System:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="local:HostType" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+
+        <ObjectDataProvider
+            x:Key="HostTagEnum"
+            MethodName="GetValues"
+            ObjectType="{x:Type System:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="local:HostTag" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+
+        <Style x:Key="VSCodeComboBox" TargetType="ComboBox">
+            <Setter Property="Background" Value="#0F0F1E" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#3D3D5C" />
+            <Setter Property="BorderThickness" Value="1" />
+            <!--  ✅ 确保可编辑文本框前景色也是白色  -->
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border
+                                x:Name="Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="24" />
+                                </Grid.ColumnDefinitions>
+                                <!--  ✅ 可编辑文本框，前景色继承  -->
+                                <TextBox
+                                    x:Name="PART_EditableTextBox"
+                                    Grid.Column="0"
+                                    Margin="8,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    CaretBrush="White"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    IsReadOnly="{TemplateBinding IsReadOnly}" />
+                                <!--  下拉箭头  -->
+                                <ToggleButton
+                                    x:Name="ToggleButton"
+                                    Grid.Column="1"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Focusable="False"
+                                    IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        FontFamily="{StaticResource Codicon}"
+                                        FontSize="12"
+                                        Foreground="#64748B"
+                                        Text="&#xEAB4;" />
+                                </ToggleButton>
+                            </Grid>
+                            <Popup
+                                x:Name="PART_Popup"
+                                AllowsTransparency="True"
+                                IsOpen="{TemplateBinding IsDropDownOpen}"
+                                Placement="Bottom"
+                                PopupAnimation="Slide">
+                                <Border
+                                    MinWidth="{TemplateBinding ActualWidth}"
+                                    MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                    Background="#1E1E2E"
+                                    BorderBrush="#3D3D5C"
+                                    BorderThickness="1"
+                                    CornerRadius="4">
+                                    <ScrollViewer>
+                                        <ItemsPresenter />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <!--  下拉项样式  -->
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Foreground" Value="#E2E8F0" />
+                        <Setter Property="Padding" Value="10,6" />
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#2D2D4A" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#3D3D5C" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </UserControl.Resources>
+
+    <Border
+        Background="#77348b"
+        BorderBrush="#77348b"
+        BorderThickness="1"
+        CornerRadius="10,10,0,0">
+
+        <Grid>
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="35" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="35" />
+            </Grid.RowDefinitions>
+
+            <!--  标题栏  -->
+            <Border
+                Grid.Row="0"
+                behaviors:WindowDragBehavior.EnableDrag="True"
+                Background="#77348b"
+                CornerRadius="10,10,0,0">
+                <Grid Margin="16,0">
+                    <TextBlock
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        Foreground="#E2E8F0"
+                        Text="{Binding Title}" />
+                    <Button
+                        HorizontalAlignment="Right"
+                        Command="{Binding CancelCommand}"
+                        Content="&#xEA76;"
+                        FontFamily="{StaticResource Codicon}"
+                        FontSize="14"
+                        Foreground="white"
+                        Style="{StaticResource VSCodeTitleBtn}"
+                        ToolTip="关闭" />
+                </Grid>
+            </Border>
+
+            <!--  编辑区  -->
+            <Border
+                Grid.Row="1"
+                Padding="10"
+                Background="#222224"
+                CornerRadius="0">
+                <!--  ★ 2026-11-17：字段变多（私钥 / 口令 / 监控），固定 600 高的弹窗会裁掉底部，
+                      必须可滚动，否则「加入监控」这一栏根本点不到  -->
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <!--  Name  -->
+                    <TextBlock
+                        Margin="0,0,0,5"
+                        FontSize="12"
+                        Foreground="#94A3B8"
+                        Text="分组ID" />
+                    <TextBox
+                        x:Name="GroupId"
+                        Height="34"
+                        Margin="0,0,0,5"
+                        Padding="10,0"
+                        VerticalContentAlignment="Center"
+                        Background="#0F0F1E"
+                        BorderBrush="#3D3D5C"
+                        BorderThickness="1"
+                        CaretBrush="White"
+                        FontSize="13"
+                        Foreground="White"
+                        Text="{Binding GroupId, Mode=TwoWay}" />
+                    <!--  Name  -->
+                    <TextBlock
+                        Margin="0,0,0,5"
+                        FontSize="12"
+                        Foreground="#94A3B8"
+                        Text="名称" />
+                    <TextBox
+                        x:Name="DeviceName"
+                        Height="34"
+                        Margin="0,0,0,5"
+                        Padding="10,0"
+                        VerticalContentAlignment="Center"
+                        Background="#0F0F1E"
+                        BorderBrush="#3D3D5C"
+                        BorderThickness="1"
+                        CaretBrush="White"
+                        FontSize="13"
+                        Foreground="White"
+                        Text="{Binding DeviceName, Mode=TwoWay}" />
+
+                    <TextBlock
+                        Margin="0,5"
+                        FontSize="12"
+                        Foreground="#94A3B8"
+                        Text="IP" />
+                    <TextBox
+                        x:Name="IP"
+                        Height="34"
+                        Margin="0,0,0,5"
+                        Padding="10,0"
+                        VerticalContentAlignment="Center"
+                        Background="#0F0F1E"
+                        BorderBrush="#3D3D5C"
+                        BorderThickness="1"
+                        CaretBrush="White"
+                        FontSize="13"
+                        Foreground="White"
+                        Text="{Binding Ip, Mode=TwoWay}" />
+
+                    <TextBlock
+                        Margin="0,5"
+                        FontSize="12"
+                        Foreground="#94A3B8"
+                        Text="系统" />
+                    <ComboBox
+                        x:Name="OSComboBox"
+                        Height="34"
+                        Margin="0,0,0,5"
+                        VerticalContentAlignment="Center"
+                        Background="#0F0F1E"
+                        BorderBrush="#3D3D5C"
+                        FontSize="13"
+                        Foreground="White"
+                        IsEditable="True"
+                        IsTextSearchEnabled="False"
+                        ItemsSource="{Binding Source={StaticResource HostOsEnum}}"
+                        SelectedIndex="0"
+                        SelectedItem="{Binding Os}"
+                        Style="{StaticResource VSCodeComboBox}"
+                        Text="{Binding Os, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+
+                    <TextBlock
+                        Margin="0,5"
+                        FontSize="12"
+                        Foreground="#94A3B8"
+                        Text="类型" />
+                    <ComboBox
+                        x:Name="TypeComboBox"
+                        Height="34"
+                        Margin="0,0,0,5"
+                        VerticalContentAlignment="Center"
+                        Background="#0F0F1E"
+                        BorderBrush="#3D3D5C"
+                        FontSize="13"
+                        Foreground="White"
+                        IsEditable="True"
+                        IsTextSearchEnabled="False"
+                        ItemsSource="{Binding Source={StaticResource HostTypeEnum}}"
+                        SelectedIndex="0"
+                        Style="{StaticResource VSCodeComboBox}"
+                        Text="{Binding Type, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock
+                        Margin="0,5"
+                        FontSize="12"
+                        Foreground="#94A3B8"
+                        Text="标签" />
+                    <ComboBox
+                        x:Name="TagComboBox"
+                        Height="34"
+                        Margin="0,0,0,5"
+                        VerticalContentAlignment="Center"
+                        Background="#0F0F1E"
+                        BorderBrush="#3D3D5C"
+                        FontSize="13"
+                        Foreground="White"
+                        IsEditable="True"
+                        IsTextSearchEnabled="False"
+                        ItemsSource="{Binding Source={StaticResource HostTagEnum}}"
+                        SelectedIndex="0"
+                        Style="{StaticResource VSCodeComboBox}"
+                        Text="{Binding Tag, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <!--  URL  -->
+                    <TextBlock
+                        Margin="0,5"
+                        FontSize="12"
+                        Foreground="#94A3B8"
+                        Text="用户" />
+                    <Grid Margin="0,0,0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="80" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox
+                            x:Name="UrlBox"
+                            Height="34"
+                            Padding="10,0"
+                            VerticalContentAlignment="Center"
+                            Background="#0F0F1E"
+                            BorderBrush="#3D3D5C"
+                            BorderThickness="1"
+                            CaretBrush="White"
+                            FontSize="13"
+                            Foreground="White"
+                            Text="{Binding UserName, Mode=TwoWay}" />
+                        <TextBox
+                            Grid.Column="1"
+                            Height="34"
+                            Margin="8,0,0,0"
+                            Padding="10,0"
+                            VerticalContentAlignment="Center"
+                            Background="#0F0F1E"
+                            BorderBrush="#3D3D5C"
+                            BorderThickness="1"
+                            CaretBrush="White"
+                            FontSize="13"
+                            Foreground="White"
+                            Text="{Binding Port, Mode=TwoWay}"
+                            ToolTip="SSH 端口，默认 22" />
+                    </Grid>
+
+                    <!--  Key  -->
+                    <TextBlock
+                        Margin="0,5"
+                        FontSize="12"
+                        Foreground="#94A3B8"
+                        Text="密 码" />
+                    <Grid>
+                        <PasswordBox
+                            x:Name="KeyBox"
+                            Height="34"
+                            Padding="10,0"
+                            VerticalContentAlignment="Center"
+                            helpers:PasswordBoxHelper.Attach="True"
+                            helpers:PasswordBoxHelper.BoundPassword="{Binding PassWord, Mode=TwoWay}"
+                            Background="#0F0F1E"
+                            BorderBrush="#3D3D5C"
+                            BorderThickness="1"
+                            FontSize="13"
+                            Foreground="White"
+                            Visibility="{Binding IsPasswordVisible, Converter={StaticResource InverseBoolToVis}}" />
+                        <TextBox
+                            Style="{StaticResource DarkTextBoxStyle}"
+                            Text="{Binding PassWord, Mode=TwoWay}"
+                            Visibility="{Binding IsPasswordVisible, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                        <Button
+                            Margin="0,0,8,0"
+                            HorizontalAlignment="Right"
+                            Command="{Binding TogglePasswordCommand}"
+                            Content="&#xEA70;"
+                            FontFamily="{StaticResource Codicon}"
+                            FontSize="14"
+                            Foreground="#64748B"
+                            Style="{StaticResource VSCodeTitleBtn}"
+                            ToolTip="显示/隐藏" />
+                    </Grid>
+
+                    <!--  私钥（免密登录）：留空则自动在 %USERPROFILE%\.ssh 下找 id_ed25519 / id_rsa…  -->
+                    <TextBlock
+                        Margin="0,10,0,5"
+                        FontSize="12"
+                        Foreground="#94A3B8"
+                        Text="私钥路径（免密，可留空）" />
+                    <TextBox
+                        x:Name="PrivateKeyPathBox"
+                        Style="{StaticResource DarkTextBoxStyle}"
+                        Text="{Binding PrivateKeyPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        ToolTip="绝对路径，或只写文件名（如 id_ed25519，会去 %USERPROFILE%\.ssh 找）。留空 = 自动发现；再没有才用密码。" />
+
+                    <TextBlock
+                        Margin="0,10,0,5"
+                        FontSize="12"
+                        Foreground="#94A3B8"
+                        Text="私钥口令（私钥带 passphrase 才填）" />
+                    <PasswordBox
+                        x:Name="PrivateKeyPassphraseBox"
+                        Height="34"
+                        Padding="10,0"
+                        VerticalContentAlignment="Center"
+                        helpers:PasswordBoxHelper.Attach="True"
+                        helpers:PasswordBoxHelper.BoundPassword="{Binding PrivateKeyPassphrase, Mode=TwoWay}"
+                        Background="#0F0F1E"
+                        BorderBrush="#3D3D5C"
+                        BorderThickness="1"
+                        FontSize="13"
+                        Foreground="White" />
+
+                    <!--  同时纳入监控：勾上后保存主机会派生一条监控条目（指标端口默认 9100）  -->
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <CheckBox
+                            VerticalAlignment="Center"
+                            Content="加入监控（node_exporter）"
+                            FontSize="12"
+                            Foreground="#94A3B8"
+                            IsChecked="{Binding MonitorEnabled, Mode=TwoWay}" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <TextBlock
+                                Margin="0,0,6,0"
+                                VerticalAlignment="Center"
+                                FontSize="12"
+                                Foreground="#94A3B8"
+                                Text="指标端口" />
+                            <TextBox
+                                x:Name="MonitorPortBox"
+                                Width="64"
+                                Height="26"
+                                VerticalContentAlignment="Center"
+                                Background="#0F0F1E"
+                                BorderBrush="#3D3D5C"
+                                BorderThickness="1"
+                                FontSize="12"
+                                Foreground="White"
+                                Text="{Binding MonitorPort, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                ToolTip="node_exporter 默认 9100" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock
+                        Margin="0,6,0,0"
+                        FontSize="11"
+                        Foreground="#64748B"
+                        Text="勾上并保存后，「监控」页会出现这台机器（指标端口默认 9100）。"
+                        TextWrapping="Wrap" />
+
+                </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+
+            <Border Grid.Row="2" Background="#17172A">
+                <StackPanel
+                    Margin="0"
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal">
+                    <Button
+                        x:Name="cancle"
+                        Width="50"
+                        Height="22"
+                        Background="#2D2D4A"
+                        BorderThickness="0"
+                        Command="{Binding CancelCommand}"
+                        Content="取消"
+                        FontSize="12"
+                        Foreground="#94A3B8"
+                        Style="{StaticResource VSCodeRunButton}" />
+                    <Button
+                        Width="50"
+                        Height="22"
+                        Margin="10,0"
+                        Background="#6366F1"
+                        BorderThickness="0"
+                        Command="{Binding SaveConfigCommand}"
+                        Content="保存"
+                        FontSize="12"
+                        Style="{StaticResource VSCodeRunButton}" />
+                </StackPanel>
+
+            </Border>
+
+        </Grid>
+    </Border>
+
+</UserControl>
+

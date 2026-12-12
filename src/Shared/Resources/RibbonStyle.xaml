@@ -1,0 +1,422 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  Ribbon 基础颜色  -->
+
+    <SolidColorBrush x:Key="RibbonBackground" Color="#0D1117" />
+
+    <SolidColorBrush x:Key="RibbonTabBackground" Color="#111827" />
+
+    <SolidColorBrush x:Key="RibbonTabHover" Color="#1E293B" />
+
+    <SolidColorBrush x:Key="RibbonTabSelected" Color="#1E293B" />
+
+    <SolidColorBrush x:Key="RibbonGroupBackground" Color="#111827" />
+
+    <SolidColorBrush x:Key="RibbonButtonBackground" Color="#172033" />
+
+    <SolidColorBrush x:Key="RibbonButtonHover" Color="#263449" />
+
+    <SolidColorBrush x:Key="RibbonButtonPressed" Color="#334155" />
+
+    <SolidColorBrush x:Key="RibbonBorder" Color="#263244" />
+
+    <SolidColorBrush x:Key="RibbonText" Color="#E2E8F0" />
+
+    <SolidColorBrush x:Key="RibbonSubText" Color="#64748B" />
+
+    <SolidColorBrush x:Key="RibbonAccent" Color="#6366F1" />
+
+
+    <!--  Ribbon Tab  -->
+    <Style x:Key="RibbonTabItemStyle" TargetType="TabItem">
+
+        <Setter Property="Foreground" Value="{StaticResource RibbonSubText}" />
+
+        <Setter Property="Background" Value="Transparent" />
+
+        <Setter Property="FontSize" Value="13" />
+
+        <Setter Property="FontWeight" Value="SemiBold" />
+
+        <Setter Property="Padding" Value="18,0" />
+
+        <Setter Property="Margin" Value="0" />
+
+        <Setter Property="Height" Value="34" />
+
+        <Setter Property="Template">
+
+            <Setter.Value>
+
+                <ControlTemplate TargetType="TabItem">
+
+                    <Border
+                        x:Name="TabBorder"
+                        Padding="{TemplateBinding Padding}"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="Transparent"
+                        BorderThickness="0,0,0,2">
+
+                        <ContentPresenter
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            ContentSource="Header" />
+
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+
+                        <!--  Hover  -->
+
+                        <Trigger Property="IsMouseOver" Value="True">
+
+                            <Setter TargetName="TabBorder" Property="Background" Value="{StaticResource RibbonTabHover}" />
+
+                            <Setter Property="Foreground" Value="#CBD5E1" />
+
+                        </Trigger>
+
+
+
+                        <!--  Selected  -->
+
+                        <Trigger Property="IsSelected" Value="True">
+
+                            <Setter TargetName="TabBorder" Property="Background" Value="{StaticResource RibbonTabSelected}" />
+
+                            <Setter TargetName="TabBorder" Property="BorderBrush" Value="#6366F1" />
+
+                            <Setter Property="Foreground" Value="#FFFFFF" />
+
+                        </Trigger>
+
+                    </ControlTemplate.Triggers>
+
+                </ControlTemplate>
+
+            </Setter.Value>
+
+        </Setter>
+
+    </Style>
+
+
+    <!--  Ribbon TabControl  -->
+    <Style x:Key="RibbonTabControlStyle" TargetType="TabControl">
+
+        <Setter Property="Background" Value="{StaticResource RibbonBackground}" />
+
+        <Setter Property="BorderThickness" Value="0" />
+
+        <Setter Property="Padding" Value="0" />
+
+        <Setter Property="Template">
+
+            <Setter.Value>
+
+                <ControlTemplate TargetType="TabControl">
+
+                    <Grid>
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="34" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!--  Excel 风格：Tab 永远保留  -->
+                        <Border
+                            Grid.Row="0"
+                            Background="#111827"
+                            BorderBrush="#263244"
+                            BorderThickness="0,0,0,1">
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="38" />
+                                </Grid.ColumnDefinitions>
+
+                                <TabPanel
+                                    Grid.Column="0"
+                                    Margin="8,0,0,0"
+                                    IsItemsHost="True" />
+
+                                <!--  最小化/展开按钮  -->
+                                <Button
+                                    Grid.Column="1"
+                                    Width="32"
+                                    Height="28"
+                                    Margin="2,3,4,3"
+                                    Padding="0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Command="{Binding DataContext.ToggleRibbonCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                                    Content="{Binding DataContext.RibbonToggleGlyph, RelativeSource={RelativeSource TemplatedParent}}"
+                                    Cursor="Hand"
+                                    FontFamily="{StaticResource Codicon}"
+                                    FontSize="16"
+                                    Foreground="{StaticResource RibbonSubText}"
+                                    ToolTip="最小化/展开功能区">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border
+                                                x:Name="ToggleBorder"
+                                                Background="{TemplateBinding Background}"
+                                                CornerRadius="4">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="ToggleBorder" Property="Background" Value="#263449" />
+                                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter TargetName="ToggleBorder" Property="Background" Value="#334155" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <!--  Ribbon 内容：最小化时完全隐藏  -->
+                        <Border
+                            Grid.Row="1"
+                            Background="{StaticResource RibbonBackground}"
+                            Visibility="{Binding DataContext.IsRibbonExpanded, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BoolToVisibilityConverter}}">
+
+                            <ContentPresenter ContentSource="SelectedContent" />
+                        </Border>
+                    </Grid>
+
+                </ControlTemplate>
+
+            </Setter.Value>
+
+        </Setter>
+
+    </Style>
+
+
+    <!--  Ribbon Group  -->
+    <Style x:Key="RibbonGroupStyle" TargetType="Border">
+
+        <Setter Property="Background" Value="{StaticResource RibbonGroupBackground}" />
+
+        <Setter Property="BorderBrush" Value="{StaticResource RibbonBorder}" />
+
+        <Setter Property="BorderThickness" Value="1" />
+
+        <Setter Property="CornerRadius" Value="4" />
+
+        <Setter Property="Margin" Value="5,5,3,5" />
+
+        <Setter Property="Padding" Value="6,4,6,2" />
+
+    </Style>
+
+
+    <!--  Ribbon Group 标题  -->
+    <Style x:Key="RibbonGroupHeaderStyle" TargetType="TextBlock">
+
+        <Setter Property="Foreground" Value="#64748B" />
+
+        <Setter Property="FontSize" Value="10" />
+
+        <Setter Property="HorizontalAlignment" Value="Center" />
+
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+
+        <Setter Property="Margin" Value="0,2,0,0" />
+
+    </Style>
+
+
+    <!--  Ribbon 大按钮  -->
+    <Style x:Key="RibbonLargeButton" TargetType="Button">
+
+        <Setter Property="Width" Value="58" />
+
+        <Setter Property="Height" Value="72" />
+
+        <Setter Property="Margin" Value="2" />
+
+        <Setter Property="Padding" Value="3" />
+
+        <Setter Property="Background" Value="{StaticResource RibbonButtonBackground}" />
+
+        <Setter Property="BorderBrush" Value="Transparent" />
+
+        <Setter Property="BorderThickness" Value="1" />
+
+        <Setter Property="Foreground" Value="{StaticResource RibbonText}" />
+
+        <Setter Property="FontSize" Value="11" />
+
+        <Setter Property="Cursor" Value="Hand" />
+
+        <Setter Property="Template">
+
+            <Setter.Value>
+
+                <ControlTemplate TargetType="Button">
+
+                    <Border
+                        x:Name="ButtonBorder"
+                        Padding="{TemplateBinding Padding}"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="4">
+
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                    </Border>
+
+
+
+                    <ControlTemplate.Triggers>
+
+                        <Trigger Property="IsMouseOver" Value="True">
+
+                            <Setter TargetName="ButtonBorder" Property="Background" Value="{StaticResource RibbonButtonHover}" />
+
+                            <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#475569" />
+
+                        </Trigger>
+
+
+
+                        <Trigger Property="IsPressed" Value="True">
+
+                            <Setter TargetName="ButtonBorder" Property="Background" Value="{StaticResource RibbonButtonPressed}" />
+
+                            <Setter TargetName="ButtonBorder" Property="RenderTransform">
+
+                                <Setter.Value>
+
+                                    <ScaleTransform ScaleX="0.96" ScaleY="0.96" />
+
+                                </Setter.Value>
+
+                            </Setter>
+
+                        </Trigger>
+
+
+
+                        <Trigger Property="IsEnabled" Value="False">
+
+                            <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.35" />
+
+                        </Trigger>
+
+                    </ControlTemplate.Triggers>
+
+                </ControlTemplate>
+
+            </Setter.Value>
+
+        </Setter>
+
+    </Style>
+
+
+    <!--  Ribbon 小按钮  -->
+    <Style x:Key="RibbonSmallButton" TargetType="Button">
+
+        <Setter Property="Height" Value="30" />
+
+        <Setter Property="MinWidth" Value="72" />
+
+        <Setter Property="Margin" Value="2" />
+
+        <Setter Property="Padding" Value="8,2" />
+
+        <Setter Property="Background" Value="{StaticResource RibbonButtonBackground}" />
+
+        <Setter Property="BorderBrush" Value="Transparent" />
+
+        <Setter Property="BorderThickness" Value="1" />
+
+        <Setter Property="Foreground" Value="{StaticResource RibbonText}" />
+
+        <Setter Property="FontSize" Value="11" />
+
+        <Setter Property="Cursor" Value="Hand" />
+
+        <Setter Property="Template">
+
+            <Setter.Value>
+
+                <ControlTemplate TargetType="Button">
+
+                    <Border
+                        x:Name="ButtonBorder"
+                        Padding="{TemplateBinding Padding}"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="3">
+
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                    </Border>
+
+
+
+                    <ControlTemplate.Triggers>
+
+                        <Trigger Property="IsMouseOver" Value="True">
+
+                            <Setter TargetName="ButtonBorder" Property="Background" Value="{StaticResource RibbonButtonHover}" />
+
+                            <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#475569" />
+
+                        </Trigger>
+
+
+
+                        <Trigger Property="IsPressed" Value="True">
+
+                            <Setter TargetName="ButtonBorder" Property="Background" Value="{StaticResource RibbonButtonPressed}" />
+
+                        </Trigger>
+
+
+
+                        <Trigger Property="IsEnabled" Value="False">
+
+                            <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.35" />
+
+                        </Trigger>
+
+                    </ControlTemplate.Triggers>
+
+                </ControlTemplate>
+
+            </Setter.Value>
+
+        </Setter>
+
+    </Style>
+
+
+    <!--  Ribbon 分隔线  -->
+    <Style x:Key="RibbonSeparator" TargetType="Rectangle">
+
+        <Setter Property="Width" Value="1" />
+
+        <Setter Property="Height" Value="62" />
+
+        <Setter Property="Margin" Value="5,5" />
+
+        <Setter Property="Fill" Value="#263244" />
+
+    </Style>
+
+
+</ResourceDictionary>

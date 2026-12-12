@@ -1,0 +1,41 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <NoWarn>MAAI001;MEAI001;CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8619;CS8622;CS8625;CS8629;CS8765;CS8766;CS4014;CS8620;CS8073;CS8714;NU1903</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Agent\Agent.csproj" />
+  </ItemGroup>
+
+
+  <!-- ★ 2026-11-19：Agent 已用 Microsoft.Agents.AI.Abstractions 1.28，本工程经传递引用
+       拿到的是 1.15 ⇒ CS1705 编不过。钉版本，否则门禁"存在但无法重建"。 -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Agents.AI.Abstractions" Version="1.28.0" />
+    <!-- ★ 2026-11-29：A2A 也必须在这里钉版本。只靠 Agent 传递引用时，
+         bin 里会残留旧的 A2A.dll（时间戳还是几个月前），表现为运行时
+         FileNotFoundException "Could not load ... A2A, Version=1.28.0.0" ——
+         编译全绿、门禁一半失败，很容易被当成"升级把 A2A 搞坏了"。 -->
+    <PackageReference Include="Microsoft.Agents.AI.A2A" Version="1.28.0-preview.261106.1" />
+  </ItemGroup>
+
+  <!-- ★ 2026-12-01 gRPC 绑定的真机验证：A2A SDK 不带 gRPC，服务端是自己编译 a2a.proto 的，
+       所以这里也要一份 **客户端** 存根（同一份去注解 proto），才能证明"标准 gRPC 客户端能连上"。 -->
+  <ItemGroup>
+    <PackageReference Include="Grpc.Net.Client" Version="2.84.0" />
+    <!-- ★ 2026-12-01：T13 要用**官方** A2AGrpcClient 连我们手写的服务端（线格式兼容验证）。
+         它只在卫星包 A2A.Grpc 里，核心 A2A 包不含。 -->
+    <PackageReference Include="A2A.Grpc" Version="1.0.0-preview4" />
+    <PackageReference Include="Grpc.Tools" Version="2.71.0" PrivateAssets="All" />
+    <PackageReference Include="Google.Protobuf" Version="3.36.2" />
+    <!-- ★ 2026-12-01：产品侧已改用官方 A2AServer 管线、不再自编译 proto，
+         所以这份去注解副本移到 harness 自己目录（只作测试侧的独立存根，用来验证线格式）。 -->
+    <Protobuf Include="a2a.proto" GrpcServices="Client" ProtoRoot="." />
+  </ItemGroup>
+
+</Project>

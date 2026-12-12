@@ -1,0 +1,420 @@
+{
+  "module": "报警管理 / 日志管理（架构文档 4.5、2.2）",
+  "cases": [
+    {
+      "id": "AL-01",
+      "name": "报警事件-查询列表",
+      "priority": "P0",
+      "covers": "4.5 报警事件：报警事件查询",
+      "steps": [
+        {
+          "action": "切换页签：scwg_alarmEventQuery",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "报警管理→报警事件"
+          },
+          "expected": "进入报警事件"
+        },
+        {
+          "action": "断言存在报警事件表格",
+          "tool": "assert",
+          "args": {
+            "selector": ".el-table",
+            "type": "visible",
+            "expected": "true"
+          },
+          "expected": "存在事件列表"
+        },
+        {
+          "action": "断言报警事件分页统计形如「共 N 条」",
+          "tool": "assert",
+          "args": {
+            "selector": ".el-pagination__total",
+            "type": "regex",
+            "expected": "共\\s*\\d+\\s*条"
+          },
+          "expected": "分页统计真实渲染出总条数"
+        }
+      ],
+      "tags": [
+        "smoke"
+      ]
+    },
+    {
+      "id": "AL-02",
+      "name": "报警事件-按条件检索",
+      "priority": "P0",
+      "covers": "4.5 报警事件：查询条件",
+      "steps": [
+        {
+          "action": "切换页签：scwg_alarmEventQuery",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "报警管理→报警事件"
+          },
+          "expected": "进入报警事件"
+        },
+        {
+          "action": "断言存在条件输入框",
+          "tool": "assert",
+          "args": {
+            "selector": ".el-input__inner",
+            "type": "visible",
+            "expected": "true"
+          },
+          "expected": "有查询条件输入"
+        },
+        {
+          "action": "点击查询按钮",
+          "tool": "click_by_text",
+          "args": {
+            "text": "查询"
+          },
+          "expected": "触发查询"
+        },
+        {
+          "action": "断言查询后事件表格可见",
+          "tool": "assert",
+          "args": {
+            "selector": ".el-table",
+            "type": "visible",
+            "expected": "true"
+          },
+          "expected": "查询后列表可见"
+        }
+      ],
+      "tags": [
+        "smoke"
+      ]
+    },
+    {
+      "id": "AL-03",
+      "name": "报警历史-历史查询",
+      "priority": "P0",
+      "covers": "4.5 报警历史：报警历史查询",
+      "steps": [
+        {
+          "action": "切换页签：scwg_alarmHistoryQuery",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "报警管理→报警历史"
+          },
+          "expected": "进入报警历史"
+        },
+        {
+          "action": "断言存在历史表格",
+          "tool": "assert",
+          "args": {
+            "selector": ".el-table",
+            "type": "visible",
+            "expected": "true"
+          },
+          "expected": "存在历史列表"
+        },
+        {
+          "action": "断言存在时间范围选择",
+          "tool": "assert",
+          "args": {
+            "selector": ".el-date-editor input, .el-range-input",
+            "type": "visible",
+            "expected": "true"
+          },
+          "expected": "可按时间范围查询历史"
+        }
+      ],
+      "tags": [
+        "smoke"
+      ]
+    },
+    {
+      "id": "AL-04",
+      "name": "报警规则-阈值触发配置",
+      "priority": "P0",
+      "covers": "4.5 报警规则：报警阈值配置，阈值触发",
+      "steps": [
+        {
+          "action": "切换页签：scwg_alarmRuleConfig",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "报警管理→报警规则"
+          },
+          "expected": "进入报警规则"
+        },
+        {
+          "action": "三类资源阈值按 CPU→内存→磁盘 顺序出现（顺序即配置完整性）",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "regex",
+            "expected": "CPU告警阈值[\\s\\S]{0,40}内存告警阈值[\\s\\S]{0,40}磁盘告警阈值"
+          },
+          "expected": "三类资源阈值按 CPU→内存→磁盘 顺序出现（顺序即配置完整性）"
+        },
+        {
+          "action": "断言含告警启用开关",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "是否启用"
+          },
+          "expected": "可启用/停用告警"
+        }
+      ],
+      "tags": [
+        "smoke"
+      ]
+    },
+    {
+      "id": "AL-05",
+      "name": "报警规则-防抖机制（持续N秒超标才触发）",
+      "priority": "P0",
+      "covers": "4.5 报警规则：防抖机制（持续N秒超标才触发报警）",
+      "steps": [
+        {
+          "action": "切换页签：scwg_alarmRuleConfig",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "报警管理→报警规则"
+          },
+          "expected": "进入报警规则"
+        },
+        {
+          "action": "断言含防抖/持续时间配置",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "防抖"
+          },
+          "expected": "提供防抖（持续N秒）机制"
+        },
+        {
+          "action": "断言防抖时间字段与单位（按秒）",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "防抖时间(秒)"
+          },
+          "expected": "防抖时间以秒为单位可配置"
+        }
+      ],
+      "tags": [
+        "smoke"
+      ]
+    },
+    {
+      "id": "AL-06",
+      "name": "报警规则-系统资源与业务报警覆盖",
+      "priority": "P0",
+      "covers": "4.5 报警规则：系统资源 cpu/内存/流量/磁盘；业务报警 采集/发布状态",
+      "steps": [
+        {
+          "action": "切换页签：scwg_alarmRuleConfig",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "报警管理→报警规则"
+          },
+          "expected": "进入报警规则"
+        },
+        {
+          "action": "断言支持 CPU 资源告警",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "CPU"
+          },
+          "expected": "支持 CPU 告警"
+        },
+        {
+          "action": "断言支持磁盘资源告警",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "磁盘"
+          },
+          "expected": "支持磁盘告警"
+        },
+        {
+          "action": "断言支持采集状态业务告警",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "采集"
+          },
+          "expected": "支持采集状态业务告警"
+        },
+        {
+          "action": "断言支持发布状态业务告警",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "发布"
+          },
+          "expected": "支持发布状态业务告警"
+        }
+      ],
+      "tags": [
+        "smoke"
+      ]
+    },
+    {
+      "id": "LG-01",
+      "name": "操作日志-审计流水",
+      "priority": "P0",
+      "covers": "2.2 / 4.5 审计：操作日志可查",
+      "steps": [
+        {
+          "action": "切换页签：scwg_rzsj_optlog",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "日志管理→操作日志"
+          },
+          "expected": "进入操作日志"
+        },
+        {
+          "action": "审计表 功能模块 → 对象名称 → 操作类型 → 状态 → 消息内容 五列按序出现",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "regex",
+            "expected": "功能模块[\\s\\S]{0,40}对象名称[\\s\\S]{0,30}操作类型[\\s\\S]{0,20}状态[\\s\\S]{0,20}消息内容"
+          },
+          "expected": "审计表 功能模块 → 对象名称 → 操作类型 → 状态 → 消息内容 五列按序出现"
+        },
+        {
+          "action": "断言审计表表头 8 格（7 个文案列 + 1 个无文案的操作/选择格）",
+          "tool": "assert",
+          "args": {
+            "selector": ".el-table__header th",
+            "type": "count",
+            "expected": "8"
+          },
+          "expected": "断言审计表表头 8 格（7 个文案列 + 1 个无文案的操作/选择格）"
+        }
+      ],
+      "tags": [
+        "smoke"
+      ]
+    },
+    {
+      "id": "LG-02",
+      "name": "操作日志-按关键字检索",
+      "priority": "P0",
+      "covers": "审计检索能力",
+      "steps": [
+        {
+          "action": "切换页签：scwg_rzsj_optlog",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "日志管理→操作日志"
+          },
+          "expected": "进入操作日志"
+        },
+        {
+          "action": "断言存在日志检索输入框",
+          "tool": "assert",
+          "args": {
+            "selector": ".el-input__inner",
+            "type": "visible",
+            "expected": "true"
+          },
+          "expected": "可按关键字检索日志"
+        }
+      ],
+      "tags": [
+        "smoke"
+      ]
+    },
+    {
+      "id": "LG-03",
+      "name": "业务日志-业务流水",
+      "priority": "P1",
+      "covers": "业务日志查询",
+      "steps": [
+        {
+          "action": "切换页签：scwg_rzsj_businesslog",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "日志管理→业务日志"
+          },
+          "expected": "进入业务日志"
+        },
+        {
+          "action": "断言存在业务日志表格",
+          "tool": "assert",
+          "args": {
+            "selector": ".el-table",
+            "type": "visible",
+            "expected": "true"
+          },
+          "expected": "存在业务日志列表"
+        }
+      ],
+      "tags": [
+        "regression"
+      ]
+    },
+    {
+      "id": "LG-05",
+      "name": "操作日志-审计流水留痕取证",
+      "priority": "P0",
+      "covers": "审计：操作日志应有可追溯流水（取证当前实际条数）",
+      "steps": [
+        {
+          "action": "切换页签：scwg_rzsj_optlog",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "日志管理→操作日志"
+          },
+          "expected": "进入操作日志"
+        },
+        {
+          "action": "读取操作日志页正文取证",
+          "tool": "get_text",
+          "args": {
+            "selector": "body"
+          },
+          "expected": "取证当前审计流水条数与字段"
+        }
+      ],
+      "tags": [
+        "smoke"
+      ]
+    },
+    {
+      "id": "LG-04",
+      "name": "日志下载-离线留痕",
+      "priority": "P1",
+      "covers": "审计日志可下载归档",
+      "steps": [
+        {
+          "action": "切换页签：scwg_rzsj_logDownload",
+          "tool": "quick_navigate",
+          "args": {
+            "menuName": "日志管理→日志下载"
+          },
+          "expected": "进入日志下载"
+        },
+        {
+          "action": "断言含下载能力",
+          "tool": "assert",
+          "args": {
+            "selector": "body",
+            "type": "text",
+            "expected": "下载"
+          },
+          "expected": "提供日志下载"
+        }
+      ],
+      "tags": [
+        "regression"
+      ]
+    }
+  ]
+}

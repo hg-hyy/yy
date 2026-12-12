@@ -1,0 +1,234 @@
+﻿<UserControl
+    x:Class="ElectricalModule.Views.TerminalStripDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="clr-namespace:Shared.Helpers;assembly=Shared"
+    xmlns:infra="clr-namespace:ElectricalModule.Infrastructure"
+    xmlns:prism="http://prismlibrary.com/"
+    helpers:WindowCaptionBehavior.PurpleCaption="True"
+    prism:ViewModelLocator.AutoWireViewModel="True">
+
+    <prism:Dialog.WindowStyle>
+        <Style TargetType="Window">
+            <Setter Property="Title" Value="端子排与跳线集中编辑器" />
+            <Setter Property="Width" Value="980" />
+            <Setter Property="Height" Value="580" />
+            <Setter Property="Background" Value="#0A0E1A" />
+            <Setter Property="Foreground" Value="#E2E8F0" />
+            <Setter Property="ResizeMode" Value="CanResize" />
+            <Setter Property="prism:Dialog.WindowStartupLocation" Value="CenterOwner" />
+            <Setter Property="ShowInTaskbar" Value="False" />
+            <Setter Property="SizeToContent" Value="Manual" />
+        </Style>
+    </prism:Dialog.WindowStyle>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <!--  顶部工具栏 (智能分配、排序、过滤)  -->
+            <RowDefinition Height="Auto" />
+            <!--  核心数据网格  -->
+            <RowDefinition Height="*" />
+            <!--  底部状态与操作按钮  -->
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!--  1. 顶部专业工具栏  -->
+        <Border
+            Grid.Row="0"
+            Margin="0,0,0,10"
+            Padding="10"
+            Background="#131929"
+            BorderBrush="#1E2D3D"
+            BorderThickness="1"
+            CornerRadius="4">
+            <DockPanel>
+                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="11"
+                        Foreground="#94A3B8"
+                        Text="🏷 当前端子排：" />
+                    <ComboBox
+                        Width="100"
+                        Height="22"
+                        Margin="4,0,10,0"
+                        Background="#0A0E1A"
+                        FontSize="11"
+                        FontWeight="Bold"
+                        Foreground="#38BDF8"
+                        ItemsSource="{Binding StripFilters}"
+                        SelectedItem="{Binding SelectedStrip}"
+                        Style="{StaticResource ComboBoxStyle}" />
+                </StackPanel>
+
+                <!--  批量工具按钮  -->
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button
+                        Margin="0,0,6,0"
+                        Padding="8,3"
+                        Background="#1E293B"
+                        BorderThickness="0"
+                        Command="{Binding AutoSaddleJumperCommand}"
+                        Content="⚡ 自动鞍形跳线 (按电位)"
+                        Foreground="#A855F7"
+                        ToolTip="对相邻且相同电位(+24V/0V)的端子自动打上鞍形梳状短接" />
+                    <Button
+                        Margin="0,0,6,0"
+                        Padding="8,3"
+                        Background="#1E293B"
+                        BorderThickness="0"
+                        Command="{Binding MakeMultiLevelCommand}"
+                        Content="🔗 建立多层端子 (3层对齐)"
+                        Foreground="#38BDF8"
+                        ToolTip="将选中的 3 个端子绑定为同一个多层端子设备 (L1/L2/PE)" />
+                    <Button
+                        Padding="8,3"
+                        Background="#1E293B"
+                        BorderThickness="0"
+                        Command="{Binding RenumberCommand}"
+                        Content="1..N 顺序重排"
+                        Foreground="#94A3B8" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!--  2. EPLAN 标准端子排 DataGrid  -->
+        <DataGrid
+            CellStyle="{StaticResource DialogDataGridCellStyle}"
+            Grid.Row="1"
+            AlternatingRowBackground="#111827"
+            AutoGenerateColumns="False"
+            Background="#131929"
+            BorderBrush="#1E2D3D"
+            CanUserAddRows="False"
+            FontSize="11"
+            Foreground="#E2E8F0"
+            GridLinesVisibility="Horizontal"
+            HeadersVisibility="Column"
+            HorizontalGridLinesBrush="#1E2D3D"
+            infra:DataGridSelection.SelectedItems="{Binding SelectedTerminals}"
+            ItemsSource="{Binding DisplayTerminals}"
+            RowBackground="#0A0E1A"
+            SelectionMode="Extended">
+
+            <DataGrid.ColumnHeaderStyle>
+                <Style TargetType="DataGridColumnHeader">
+                    <Setter Property="Background" Value="#1E293B" />
+                    <Setter Property="Foreground" Value="#94A3B8" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                    <Setter Property="Padding" Value="6,5" />
+                    <Setter Property="BorderThickness" Value="0,0,1,1" />
+                    <Setter Property="BorderBrush" Value="#334155" />
+                </Style>
+            </DataGrid.ColumnHeaderStyle>
+
+            <DataGrid.Columns>
+                <!--  端子排代号  -->
+                <DataGridTextColumn
+                    Width="75"
+                    Binding="{Binding Strip, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    Header="端子排" />
+
+                <!--  端子代号  -->
+                <DataGridTextColumn
+                    Width="65"
+                    Binding="{Binding Number, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    Header="端子号">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="FontWeight" Value="Bold" />
+                            <Setter Property="Foreground" Value="#E2E8F0" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+
+                <!--  多层端子层级 (0:单层, 1:上层, 2:中层, 3:PE底层)  -->
+                <DataGridTextColumn
+                    Width="80"
+                    Binding="{Binding Level, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    Header="层级 (Level)" />
+
+                <!--  主端子勾选框 (EPLAN 核心概念)  -->
+                <DataGridCheckBoxColumn
+                    Width="55"
+                    Binding="{Binding IsMainTerminal, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    Header="主端子" />
+
+                <!--  端子类别 (下拉或文本)  -->
+                <DataGridTextColumn
+                    Width="100"
+                    Binding="{Binding Category, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    Header="功能类别" />
+
+                <!--  工艺功能文本列  -->
+                <DataGridTextColumn
+                    Width="160"
+                    Binding="{Binding FunctionText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    Header="工艺功能文本 (功能描述)">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="#10B981" />
+                            <Setter Property="FontWeight" Value="Bold" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+
+                <!--  电位类型 (+24V, 0V, PE)  -->
+                <DataGridTextColumn
+                    Width="75"
+                    Binding="{Binding Potential, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    Header="电位" />
+
+                <!--  鞍形跳线 (金属梳状跳线组)  -->
+                <DataGridTextColumn
+                    Width="90"
+                    Binding="{Binding SaddleJumper, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    Header="鞍形跳线条">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="#A855F7" />
+                            <Setter Property="FontWeight" Value="Bold" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+
+                <!--  部件订货号 (计入采购 BOM)  -->
+                <DataGridTextColumn
+                    Width="*"
+                    Binding="{Binding PartNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    Header="部件订货型号" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!--  3. 底部确定与取消  -->
+        <DockPanel Grid.Row="2" Margin="0,12,0,0">
+            <TextBlock
+                VerticalAlignment="Center"
+                FontSize="10"
+                Foreground="#64748B"
+                Text="💡 提示：主端子负责计入报表采购BOM；同排连续同电位端子配置鞍形跳线将生成紫色金属梳状桥。" />
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button
+                    Width="140"
+                    Height="28"
+                    Margin="0,0,10,0"
+                    Background="#2563EB"
+                    BorderThickness="0"
+                    Command="{Binding ApplyCommand}"
+                    Content="应用配置并生成跳线"
+                    FontWeight="Bold"
+                    Foreground="White"
+                    Style="{StaticResource VSCodeRunButton}" />
+                <Button
+                    Width="80"
+                    Height="28"
+                    Background="#1E293B"
+                    BorderThickness="0"
+                    Command="{Binding CancelCommand}"
+                    Content="取消"
+                    Foreground="#94A3B8"
+                    Style="{StaticResource VSCodeRunButton}" />
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</UserControl>

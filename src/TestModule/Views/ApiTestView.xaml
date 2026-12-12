@@ -1,0 +1,1833 @@
+﻿<UserControl
+    x:Class="TestModule.Views.ApiTestView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Enums="clr-namespace:Core.Enums;assembly=Core"
+    xmlns:System="clr-namespace:System;assembly=mscorlib"
+    xmlns:avalonEdit="http://icsharpcode.net/sharpdevelop/avalonedit"
+    xmlns:conv="clr-namespace:Shared.Converters;assembly=Shared"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:helpers="clr-namespace:Shared.Helpers;assembly=Shared"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+    xmlns:local="clr-namespace:Shared.Behaviors;assembly=Shared"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:prism="http://prismlibrary.com/"
+    xmlns:views="clr-namespace:TestModule.Views"
+    d:DesignHeight="600"
+    d:DesignWidth="1000"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <helpers:BindingProxy x:Key="VmProxy" Data="{Binding}" />
+
+        <ObjectDataProvider
+            x:Key="ApiStatusValues"
+            MethodName="GetValues"
+            ObjectType="{x:Type System:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="Enums:ApiStatus" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+
+
+        <!--  1. 枚举值提供者：获取协议类型  -->
+        <ObjectDataProvider
+            x:Key="ApiProtocolValues"
+            MethodName="GetValues"
+            ObjectType="{x:Type System:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="Enums:ApiProtocol" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+
+        <!--  2. 认证类型提供者  -->
+        <ObjectDataProvider
+            x:Key="AuthTypeValues"
+            MethodName="GetValues"
+            ObjectType="{x:Type System:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="Enums:AuthType" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+
+        <!--  3. 方法颜色转换器 (GET/POST 变色)  -->
+        <conv:MethodToColorConverter x:Key="MethodToColorConv" />
+        <conv:ProtocolToVisibilityConverter x:Key="ProtocolToVis" />
+        <conv:InverseProtocolToVisibilityConverter x:Key="InverseProtocolToVis" />
+        <conv:DirectionToColorConverter x:Key="DirectionToColorConv" />
+        <conv:EqualityToVisibilityConverter x:Key="EqualityToVis" />
+        <conv:StepToColorConverter x:Key="StepToColorConverter" />
+
+        <!--  4. 本地样式：模拟 Apifox 方法标签  -->
+        <Style
+            x:Key="MethodComboBoxStyle"
+            BasedOn="{StaticResource ComboBoxStyle}"
+            TargetType="ComboBox">
+            <Setter Property="FontWeight" Value="Bold" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding CurrentRequest.Method}" Value="GET">
+                    <Setter Property="Foreground" Value="#22C55E" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding CurrentRequest.Method}" Value="POST">
+                    <Setter Property="Foreground" Value="#EAB308" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding CurrentRequest.Method}" Value="DELETE">
+                    <Setter Property="Foreground" Value="#EF4444" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!--  2. 定义数据模板 (决定 Tab 内部长什么样)  -->
+        <!--  注意: DataType 必须指向你的 Tab 包装模型类  -->
+        <DataTemplate x:Key="TabItemContentTemplate">
+            <DockPanel Margin="2,0" LastChildFill="True">
+                <!--  关闭按钮 (靠右)  -->
+                <Button
+                    x:Name="BtnClose"
+                    Margin="5,0,0,0"
+                    Command="{Binding DataContext.CloseApiTabCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                    CommandParameter="{Binding}"
+                    Content="&#xEA76;"
+                    DockPanel.Dock="Right"
+                    FontFamily="{StaticResource Codicon}"
+                    FontSize="10"
+                    Style="{StaticResource VSCodeIconBtn}"
+                    Visibility="Collapsed" />
+
+                <!--  协议图标  -->
+                <TextBlock
+                    Margin="0,0,8,0"
+                    VerticalAlignment="Center"
+                    FontFamily="{StaticResource Codicon}"
+                    FontSize="12"
+                    Foreground="{Binding IconColor}"
+                    Text="{Binding Icon}" />
+
+                <!--  标题文字  -->
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontSize="12"
+                    Foreground="#E2E8F0"
+                    Text="{Binding Title}"
+                    TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+
+            <DataTemplate.Triggers>
+                <!--  鼠标悬停时显示关闭按钮  -->
+                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                    <Setter TargetName="BtnClose" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <!--  选中时显示关闭按钮  -->
+                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                    <Setter TargetName="BtnClose" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!--  3. 定义 ListBoxItemStyle (决定 Tab 边框和背景)  -->
+        <Style x:Key="ListBoxItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <!--  Tab 外层容器  -->
+                        <Border
+                            x:Name="TabBd"
+                            Padding="5,0"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="#fbd26a"
+                            BorderThickness="0"
+                            Cursor="Hand">
+                            <!--  核心：ContentPresenter 负责加载上面的 DataTemplate  -->
+                            <ContentPresenter />
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <!--  悬停效果  -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBd" Property="Background" Value="#2D2D4A" />
+                            </Trigger>
+
+                            <!--  选中效果：显示顶部高亮条  -->
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabBd" Property="Background" Value="#d44848" />
+                                <Setter TargetName="TabBd" Property="BorderThickness" Value="0" />
+                                <!--  动态颜色：根据当前步骤变色  -->
+                                <Setter TargetName="TabBd" Property="BorderBrush">
+                                    <Setter.Value>
+                                        <Binding
+                                            Converter="{StaticResource StepToColorConverter}"
+                                            Path="DataContext.CurrentStep"
+                                            RelativeSource="{RelativeSource AncestorType=Window}" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+
+        <!--  1. 现代深色主题配色  -->
+        <SolidColorBrush x:Key="EditorBackground" Color="#252526" />
+        <SolidColorBrush x:Key="EditorForeground" Color="#D4D4D4" />
+        <SolidColorBrush x:Key="LineNumbersForeground" Color="#858585" />
+        <SolidColorBrush x:Key="SelectionBrush" Color="#264F78" />
+        <SolidColorBrush x:Key="CurrentLineBackground" Color="#2D2D2D" />
+
+        <!--  2. JSON语法高亮颜色  -->
+        <SolidColorBrush x:Key="JsonKeyColor" Color="#9CDCFE" />
+        <!--  键：浅蓝  -->
+        <SolidColorBrush x:Key="JsonStringColor" Color="#CE9178" />
+        <!--  字符串：橙红  -->
+        <SolidColorBrush x:Key="JsonNumberColor" Color="#B5CEA8" />
+        <!--  数字：浅绿  -->
+        <SolidColorBrush x:Key="JsonBoolColor" Color="#569CD6" />
+        <!--  布尔：蓝  -->
+        <SolidColorBrush x:Key="JsonNullColor" Color="#569CD6" />
+        <!--  null：蓝  -->
+        <SolidColorBrush x:Key="JsonBracketColor" Color="#FFD700" />
+        <!--  括号：金黄  -->
+    </UserControl.Resources>
+
+    <Border
+        Background="#252526"
+        BorderBrush="#888"
+        BorderThickness="0">
+        <Grid>
+            <!--  当 ActiveApiTab 为 NULL 时，显示这个 StackPanel  -->
+            <StackPanel
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Visibility="{Binding ActiveApiTab, Converter={StaticResource NullToVisibilityConverter}}">
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    FontFamily="{StaticResource Codicon}"
+                    FontSize="60"
+                    Foreground="#333"
+                    Text="&#xea60;" />
+                <TextBlock
+                    Margin="0,15"
+                    Foreground="#666"
+                    Text="未打开任何接口" />
+                <Button
+                    Command="{Binding NewApiCommand}"
+                    Content="新建 Http 接口"
+                    Style="{StaticResource VSCodeRunButton}" />
+            </StackPanel>
+
+            <Grid Visibility="{Binding ActiveApiTab, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Inverse}">
+
+                <Grid.RowDefinitions>
+                    <!--  0. 标签栏  -->
+                    <RowDefinition Height="35" />
+                    <!--  1. 地址栏  -->
+                    <RowDefinition Height="Auto" />
+                    <!--  2. 配置区  -->
+                    <RowDefinition Height="*" />
+                    <!--  3. 分割条  -->
+                    <RowDefinition Height="2" />
+                    <!--  4. 响应结果区  -->
+                    <RowDefinition
+                        Height="AUTO"
+                        MinHeight="35"
+                        MaxHeight="500" />
+
+                </Grid.RowDefinitions>
+
+                <!--  0. API 标签栏  -->
+                <ListBox
+                    x:Name="ApiTabListBox"
+                    Grid.Row="0"
+                    Background="#003153"
+                    BorderThickness="0"
+                    ItemTemplate="{StaticResource TabItemContentTemplate}"
+                    ItemsSource="{Binding OpenApiTabs}"
+                    SelectedItem="{Binding ActiveApiTab, Mode=TwoWay}"
+                    local:TabStripDoubleClickBehavior.Command="{Binding NewTempFileCommand}">
+                    <!--  引用上面修改后的 Key  -->
+
+
+                    <ListBox.ItemContainerStyle>
+                        <Style BasedOn="{StaticResource ListBoxItemStyle}" TargetType="ListBoxItem">
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="ContextMenu">
+                                <Setter.Value>
+                                    <ContextMenu Background="#252526" Foreground="White">
+                                        <MenuItem
+                                            Command="{Binding Source={StaticResource VmProxy}, Path=Data.CloseApiTabCommand}"
+                                            CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                            Header="关闭">
+                                            <MenuItem.Icon>
+                                                <TextBlock
+                                                    FontFamily="{StaticResource Codicon}"
+                                                    Foreground="#F43F5E"
+                                                    Text="&#xeb52;" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator Background="#333" />
+                                        <MenuItem
+                                            Command="{Binding Source={StaticResource VmProxy}, Path=Data.CloseBatchCommand}"
+                                            CommandParameter="Others"
+                                            Header="关闭其他" />
+                                        <MenuItem
+                                            Command="{Binding Source={StaticResource VmProxy}, Path=Data.CloseBatchCommand}"
+                                            CommandParameter="Left"
+                                            Header="关闭左侧所有" />
+                                        <MenuItem
+                                            Command="{Binding Source={StaticResource VmProxy}, Path=Data.CloseBatchCommand}"
+                                            CommandParameter="Right"
+                                            Header="关闭右侧所有" />
+                                        <MenuItem
+                                            Command="{Binding Source={StaticResource VmProxy}, Path=Data.CloseBatchCommand}"
+                                            CommandParameter="All"
+                                            Header="全部关闭" />
+
+                                    </ContextMenu>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+
+
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                </ListBox>
+
+                <!--  1. 地址栏  -->
+                <Border
+                    Grid.Row="1"
+                    Padding="5"
+                    Background="#252526">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <!--  方法  -->
+                            <ColumnDefinition Width="AUTO" MinWidth="0" />
+                            <!--  URL  -->
+                            <ColumnDefinition Width="*" />
+                            <!--  按钮组  -->
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel
+                            Grid.Column="0"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+
+                            <!--  接口类型：ProtocolKit 是"一类"，具体协议由注册表给出（加协议这里不用改）  -->
+                            <ComboBox
+                                MinWidth="96"
+                                Margin="0,0,6,0"
+                                BorderBrush="gray"
+                                BorderThickness="1"
+                                ItemsSource="{Binding Source={StaticResource ApiProtocolValues}}"
+                                SelectedValue="{Binding CurrentRequest.Protocol, Mode=TwoWay}"
+                                Style="{StaticResource MethodComboBoxStyle}"
+                                ToolTip="接口类型；选 ProtocolKit 后，可选协议与操作都来自协议注册表" />
+
+                            <!--  ProtocolKit：先选注册表里的协议，再选它的操作（两者都由描述子给出）  -->
+                            <ComboBox
+                                MinWidth="130"
+                                Margin="0,0,6,0"
+                                BorderBrush="gray"
+                                BorderThickness="1"
+                                DisplayMemberPath="DisplayName"
+                                ItemsSource="{Binding ProtocolKitCatalog}"
+                                SelectedValue="{Binding CurrentRequest.ProtocolKey, Mode=TwoWay}"
+                                SelectedValuePath="Key"
+                                Style="{StaticResource MethodComboBoxStyle}"
+                                ToolTip="{Binding ProtocolKitHint}"
+                                Visibility="{Binding CurrentRequest.Protocol, Converter={StaticResource ProtocolToVis}, ConverterParameter=ProtocolKit}" />
+
+                            <!--  method（HTTP 是动词，ProtocolKit 是协议声明的操作键）  -->
+                            <ComboBox
+                                BorderBrush="gray"
+                                BorderThickness="1"
+                                ItemsSource="{Binding MethodChoices}"
+                                SelectedValue="{Binding CurrentRequest.Method}"
+                                Style="{StaticResource MethodComboBoxStyle}"
+                                ToolTip="{Binding ProtocolKitHint}"
+                                Visibility="{Binding CurrentRequest.Protocol, Converter={StaticResource ProtocolToVis}, ConverterParameter='HTTP,ProtocolKit'}" />
+                        </StackPanel>
+
+                        <!--  url  -->
+                        <TextBox
+                            Grid.Column="1"
+                            Margin="5,0"
+                            Background="Transparent"
+                            BorderBrush="gray"
+                            BorderThickness="1"
+                            FontSize="14"
+                            Foreground="#888"
+                            Opacity="0.8"
+                            Style="{StaticResource TextBoxStyle}"
+                            Text="{Binding CurrentRequest.Url, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <!--  状态指示 + 连接 + 发送 + 保存  -->
+                        <StackPanel
+                            Grid.Column="2"
+                            Margin="5,0"
+                            Orientation="Horizontal">
+
+                            <!--  状态指示  -->
+                            <Border
+                                Padding="8,0"
+                                CornerRadius="4"
+                                Visibility="{Binding CurrentRequest.Protocol, Converter={StaticResource ProtocolToVis}, ConverterParameter='WebSocket,MQTT'}">
+                                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                                    <Ellipse
+                                        Width="8"
+                                        Height="8"
+                                        Margin="0,0,6,0">
+                                        <Ellipse.Fill>
+                                            <SolidColorBrush Color="{Binding Response.IsConnected, Converter={StaticResource BoolToColorConverter}, ConverterParameter=#6A9955|#F44747}" />
+                                        </Ellipse.Fill>
+                                    </Ellipse>
+                                    <TextBlock
+                                        FontSize="12"
+                                        Foreground="#94A3B8"
+                                        Text="{Binding Response.IsConnected, Converter={StaticResource BoolToStringConverter}, ConverterParameter=已连接|未连接}" />
+                                </StackPanel>
+                            </Border>
+
+                            <StackPanel
+                                Margin="10,0"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal"
+                                Visibility="{Binding CurrentRequest.Protocol, Converter={StaticResource ProtocolToVis}, ConverterParameter='WebSocket,MQTT'}">
+                                <Ellipse
+                                    Width="8"
+                                    Height="8"
+                                    Fill="{Binding CurrentRequest.ConnState, Converter={StaticResource ConnStateToColorConv}}" />
+                                <TextBlock
+                                    Margin="5,0,0,0"
+                                    FontSize="11"
+                                    Foreground="#888"
+                                    Text="{Binding CurrentRequest.ConnState}" />
+                            </StackPanel>
+
+                            <!--  连接/断开按钮  -->
+                            <Button
+                                Width="70"
+                                Margin="0,0,5,0"
+                                Command="{Binding ConnectCommand}"
+                                Visibility="{Binding CurrentRequest.Protocol, Converter={StaticResource ProtocolToVis}, ConverterParameter='WebSocket,MQTT'}">
+                                <Button.Style>
+                                    <Style BasedOn="{StaticResource VSCodeRunButton}" TargetType="Button">
+                                        <Setter Property="Content" Value="连接" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Response.IsConnected}" Value="True">
+                                                <Setter Property="Content" Value="断开" />
+                                                <Setter Property="Foreground" Value="#EF4444" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+
+                            <!--  发送按钮  -->
+                            <Button
+                                Width="80"
+                                Height="32"
+                                Command="{Binding SendCommand}"
+                                Style="{StaticResource VSCodeRunButton}"
+                                Visibility="{Binding CurrentRequest.Protocol, Converter={StaticResource ProtocolToVis}, ConverterParameter='HTTP,ProtocolKit'}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock
+                                        Margin="0,0,4,0"
+                                        VerticalAlignment="Center"
+                                        FontFamily="{StaticResource Codicon}"
+                                        Text="&#xEAA1;" />
+                                    <TextBlock VerticalAlignment="Center" Text="发送" />
+                                </StackPanel>
+                            </Button>
+
+                            <!--  保存按钮  -->
+                            <Button
+                                Width="80"
+                                Height="32"
+                                Margin="5,0,0,0"
+                                Command="{Binding SaveCommand}"
+                                Style="{StaticResource VSCodeRunButton}">
+                                <TextBlock Foreground="{Binding IsDirty, Converter={StaticResource DirtyColorConv}}" Text="保存" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!--  2 配置区  -->
+                <Grid Grid.Row="2">
+
+                    <Grid.RowDefinitions>
+                        <!--  1. 主页签  -->
+                        <RowDefinition Height="40" />
+                        <!--  2. 子页签  -->
+                        <RowDefinition Height="40" />
+                        <!--  3. 内容显示区  -->
+                        <RowDefinition Height="*" />
+
+                    </Grid.RowDefinitions>
+
+                    <!--  Row 0: 主页签 接口名称  -->
+                    <Grid Grid.Row="0" Background="#252526">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TabControl
+                            x:Name="MainTab"
+                            SelectedIndex="0"
+                            Style="{StaticResource TabControlStyle}">
+                            <TabItem
+                                Header="调试"
+                                Style="{StaticResource TabControlItemStyle}"
+                                Tag="Debug" />
+                            <TabItem
+                                Header="接口说明"
+                                Style="{StaticResource TabControlItemStyle}"
+                                Tag="Doc" />
+
+                            <TabItem
+                                Header="文档预览"
+                                Style="{StaticResource TabControlItemStyle}"
+                                Tag="Preview" />
+                            <TabItem
+                                Header="全局变量"
+                                Style="{StaticResource TabControlItemStyle}"
+                                Tag="GlobalVariables" />
+
+                        </TabControl>
+
+                        <TextBox
+                            Grid.Column="1"
+                            Width="auto"
+                            Height="32"
+                            MinWidth="60"
+                            Margin="5,0,0,0"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            Background="Transparent"
+                            BorderBrush="#ff6366f1"
+                            BorderThickness="0,0,0,1"
+                            CaretBrush="#fbd26a"
+                            FontSize="14"
+                            FontWeight="Bold"
+                            Foreground="#FFCC00"
+                            Text="{Binding CurrentRequest.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                    </Grid>
+
+                    <!--  Row 1: 调试 子页签导航  -->
+                    <Grid Grid.Row="1" Visibility="{Binding ElementName=MainTab, Path=SelectedItem.Tag, Converter={StaticResource EqualityToVis}, ConverterParameter=Debug}">
+
+                        <!--  TabControl 标题，隐藏内容区  -->
+                        <TabControl
+                            x:Name="SubTabNav"
+                            SelectedIndex="0"
+                            Style="{StaticResource TabControlStyle}">
+                            <!--  这里的 TabItem 此时只作为“按钮”使用  -->
+                            <TabItem
+                                Header="Params"
+                                Style="{StaticResource TabControlItemStyle}"
+                                Tag="Params"
+                                Visibility="{Binding CurrentRequest.Protocol, Converter={StaticResource InverseProtocolToVis}, ConverterParameter=MQTT}" />
+
+                            <TabItem
+                                Header="Headers"
+                                Style="{StaticResource TabControlItemStyle}"
+                                Tag="Headers"
+                                Visibility="{Binding CurrentRequest.Protocol, Converter={StaticResource InverseProtocolToVis}, ConverterParameter=MQTT}" />
+
+                            <TabItem
+                                Header="Body"
+                                Style="{StaticResource TabControlItemStyle}"
+                                Tag="Body"
+                                Visibility="{Binding CurrentRequest.Protocol, Converter={StaticResource ProtocolToVis}, ConverterParameter='HTTP,ProtocolKit'}" />
+
+                            <TabItem
+                                Header="MQTT 配置"
+                                Style="{StaticResource TabControlItemStyle}"
+                                Tag="MQTT"
+                                Visibility="{Binding CurrentRequest.Protocol, Converter={StaticResource ProtocolToVis}, ConverterParameter=MQTT}" />
+
+                            <TabItem
+                                Header="Message"
+                                Style="{StaticResource TabControlItemStyle}"
+                                Tag="Message"
+                                Visibility="{Binding CurrentRequest.Protocol, Converter={StaticResource ProtocolToVis}, ConverterParameter=WebSocket}" />
+
+                            <TabItem
+                                Header="Auth"
+                                Style="{StaticResource TabControlItemStyle}"
+                                Tag="Auth" />
+
+                            <TabItem
+                                Header="Settings"
+                                Style="{StaticResource TabControlItemStyle}"
+                                Tag="Settings"
+                                Visibility="{Binding CurrentRequest.Protocol, Converter={StaticResource ProtocolToVis}, ConverterParameter=WebSocket}" />
+
+                            <TabItem
+                                Header="Assets"
+                                Style="{StaticResource TabControlItemStyle}"
+                                Tag="Assets"
+                                Visibility="{Binding CurrentRequest.Protocol, Converter={StaticResource ProtocolToVis}, ConverterParameter=HTTP}" />
+
+                            <TabItem
+                                Header="SendMessage"
+                                Style="{StaticResource TabControlItemStyle}"
+                                Tag="SendMessage"
+                                Visibility="{Binding CurrentRequest.Protocol, Converter={StaticResource ProtocolToVis}, ConverterParameter=MQTT}" />
+                        </TabControl>
+                    </Grid>
+
+                    <!--  Row 1: 接口说明 子页签导航  -->
+                    <Grid Grid.Row="1" Visibility="{Binding ElementName=MainTab, Path=SelectedItem.Tag, Converter={StaticResource EqualityToVis}, ConverterParameter=Doc}" />
+
+                    <!--  Row 1: 文档预览 子页签导航  -->
+                    <Grid Grid.Row="1" Visibility="{Binding ElementName=MainTab, Path=SelectedItem.Tag, Converter={StaticResource EqualityToVis}, ConverterParameter=Preview}" />
+
+                    <!--  Row 1: 全局变量 子页签导航  -->
+                    <Grid Grid.Row="1" Visibility="{Binding ElementName=MainTab, Path=SelectedItem.Tag, Converter={StaticResource EqualityToVis}, ConverterParameter=GlobalVariables}" />
+
+                    <!--  Row 2: 内容显示区  -->
+                    <Grid Grid.Row="2" Background="#252526">
+
+                        <!--  1. 调试  -->
+                        <Grid Visibility="{Binding ElementName=MainTab, Path=SelectedItem.Tag, Converter={StaticResource EqualityToVis}, ConverterParameter=Debug}">
+
+                            <!--  Params 内容  -->
+                            <views:ApiDateGrid
+                                ItemsSource="{Binding CurrentRequest.Params}"
+                                Tag="Params"
+                                Visibility="{Binding ElementName=SubTabNav, Path=SelectedItem.Tag, Converter={StaticResource EqualityToVis}, ConverterParameter=Params}" />
+
+                            <!--  Headers 内容  -->
+                            <views:ApiDateGrid
+                                ItemsSource="{Binding CurrentRequest.Headers}"
+                                Tag="Headers"
+                                Visibility="{Binding ElementName=SubTabNav, Path=SelectedItem.Tag, Converter={StaticResource EqualityToVis}, ConverterParameter=Headers}" />
+
+                            <!--  Body 内容  -->
+                            <Grid Visibility="{Binding ElementName=SubTabNav, Path=SelectedItem.Tag, Converter={StaticResource EqualityToVis}, ConverterParameter=Body}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <!--  工具栏  -->
+                                <StackPanel Grid.Row="0" Orientation="Horizontal">
+                                    <Button
+                                        x:Name="btnFormat"
+                                        Margin="5"
+                                        Click="BtnFormat_Click"
+                                        Content="格式化"
+                                        Style="{StaticResource VSCodeRunButton}" />
+                                    <Button
+                                        x:Name="btnCompact"
+                                        Margin="5"
+                                        Click="BtnCompact_Click"
+                                        Content="压缩"
+                                        Style="{StaticResource VSCodeRunButton}" />
+                                    <Button
+                                        x:Name="btnValidate"
+                                        Margin="5"
+                                        Click="BtnValidate_Click"
+                                        Content="验证"
+                                        Style="{StaticResource VSCodeRunButton}" />
+                                    <Separator />
+                                    <TextBlock
+                                        Margin="10,0,5,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="#888"
+                                        Text="缩进：" />
+                                    <ComboBox
+                                        x:Name="cmbIndent"
+                                        Width="60"
+                                        SelectedIndex="0"
+                                        Style="{StaticResource MethodComboBoxStyle}">
+                                        <ComboBoxItem>2</ComboBoxItem>
+                                        <ComboBoxItem>4</ComboBoxItem>
+                                        <ComboBoxItem>Tab</ComboBoxItem>
+                                    </ComboBox>
+                                </StackPanel>
+                                <avalonEdit:TextEditor
+                                    x:Name="BodyEditor"
+                                    Grid.Row="1"
+                                    Background="{StaticResource EditorBackground}"
+                                    FontFamily="{StaticResource MonoFont}"
+                                    FontSize="14"
+                                    Foreground="#888"
+                                    ShowLineNumbers="True">
+                                    <i:Interaction.Behaviors>
+                                        <local:AvalonEditBehaviour CodeText="{Binding CurrentRequest.Body, Mode=TwoWay}" />
+                                    </i:Interaction.Behaviors>
+
+                                    <!--  折叠功能  -->
+                                    <avalonEdit:TextEditor.Options>
+                                        <avalonEdit:TextEditorOptions
+                                            ConvertTabsToSpaces="True"
+                                            CutCopyWholeLine="True"
+                                            EnableEmailHyperlinks="True"
+                                            EnableHyperlinks="True"
+                                            HighlightCurrentLine="True"
+                                            IndentationSize="4"
+                                            ShowEndOfLine="False"
+                                            ShowSpaces="False"
+                                            ShowTabs="False" />
+                                    </avalonEdit:TextEditor.Options>
+                                    <avalonEdit:TextEditor.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem
+                                                x:Name="CloseMenuItem"
+                                                Click="CloseMenuItem_Click"
+                                                Header="全部折叠" />
+                                            <MenuItem
+                                                x:Name="OpenMenuItem"
+                                                Click="OpenMenuItem_Click"
+                                                Header="全部展开" />
+                                        </ContextMenu>
+                                    </avalonEdit:TextEditor.ContextMenu>
+                                </avalonEdit:TextEditor>
+                                <!--  状态栏  -->
+                                <StatusBar
+                                    Grid.Row="2"
+                                    Background="#252526"
+                                    Foreground="#888">
+                                    <TextBlock x:Name="statusText" Text="就绪" />
+                                    <StatusBarItem HorizontalAlignment="Right">
+                                        <TextBlock x:Name="positionText" Text="Ln 1, Col 1" />
+                                    </StatusBarItem>
+                                </StatusBar>
+                            </Grid>
+
+                            <!--  MQTT 配置  -->
+                            <Grid Visibility="{Binding ElementName=SubTabNav, Path=SelectedItem.Tag, Converter={StaticResource EqualityToVis}, ConverterParameter=MQTT}">
+
+                                <Grid Margin="0,0,0,15">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="50" />
+                                            <RowDefinition Height="50" />
+                                            <RowDefinition Height="50" />
+                                            <RowDefinition Height="50" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+
+
+                                        <Grid Grid.Row="0" Margin="10,10,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="100" />
+                                                <ColumnDefinition Width="300" />
+                                            </Grid.ColumnDefinitions>
+                                            <Label
+                                                VerticalAlignment="Center"
+                                                HorizontalContentAlignment="Left"
+                                                VerticalContentAlignment="Center"
+                                                Content="Client ID"
+                                                Foreground="#888" />
+                                            <TextBox
+                                                Grid.Column="1"
+                                                Style="{StaticResource TextBoxStyle}"
+                                                Text="{Binding CurrentRequest.ClientId, UpdateSourceTrigger=PropertyChanged}" />
+                                        </Grid>
+
+                                    <Grid Grid.Row="1" Margin="10,10,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="100" />
+                                            <ColumnDefinition Width="300" />
+                                        </Grid.ColumnDefinitions>
+                                        <Label
+                                            HorizontalContentAlignment="Left"
+                                            VerticalContentAlignment="Center"
+                                            Content="QoS 级别"
+                                            Foreground="#888" />
+                                        <ComboBox
+                                            Grid.Column="1"
+                                            Width="300"
+                                            HorizontalAlignment="Left"
+                                            SelectedItem="{Binding CurrentRequest.QoS}"
+                                            Style="{StaticResource ComboBoxStyle}">
+                                            <System:Int32>0</System:Int32>
+                                            <System:Int32>1</System:Int32>
+                                            <System:Int32>2</System:Int32>
+                                        </ComboBox>
+                                    </Grid>
+
+                                    <Grid Grid.Row="2" Margin="10,10,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="100" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Label
+                                            HorizontalContentAlignment="Left"
+                                            VerticalContentAlignment="Center"
+                                            Content="Retain"
+                                            Foreground="#888" />
+                                        <CheckBox
+                                            Grid.Column="1"
+                                            Foreground="#CCC"
+                                            IsChecked="{Binding CurrentRequest.Retain}"
+                                            Style="{StaticResource DarkCheckBoxStyle}" />
+                                    </Grid>
+
+                                    <Grid Grid.Row="3" Margin="10,10,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="100" />
+                                            <ColumnDefinition Width="200" />
+                                            <ColumnDefinition Width="100" />
+                                        </Grid.ColumnDefinitions>
+                                        <Label
+                                            VerticalAlignment="Center"
+                                            HorizontalContentAlignment="Left"
+                                            VerticalContentAlignment="Center"
+                                            Content="Topic"
+                                            Foreground="#888" />
+                                        <TextBox
+                                            Grid.Column="1"
+                                            HorizontalContentAlignment="Left"
+                                            VerticalContentAlignment="Center"
+                                            Style="{StaticResource TextBoxStyle}"
+                                            Text="{Binding NewSubscribeTopic, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button
+                                            Grid.Column="2"
+                                            Width="90"
+                                            Height="28"
+                                            Margin="10,0,0,0"
+                                            Background="#6366F1"
+                                            BorderThickness="0"
+                                            Command="{Binding AddSubscribeTopicCommand}"
+                                            Foreground="white"
+                                            Style="{StaticResource VSCodeToolButton}">
+                                            <TextBlock VerticalAlignment="Center" Text="+ 订阅" />
+                                        </Button>
+                                    </Grid>
+                                    <Grid Grid.Row="4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="410" />
+                                        </Grid.ColumnDefinitions>
+                                        <!--  MQTT topic  -->
+                                        <ItemsControl
+                                            Width="auto"
+                                            Margin="15,10,0,0"
+                                            ItemsSource="{Binding CurrentRequest.SubscribeTopics, UpdateSourceTrigger=PropertyChanged}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border
+                                                        Margin="0,5"
+                                                        Padding="0,4"
+                                                        Background="#2D2D4A"
+                                                        CornerRadius="4">
+                                                        <Grid>
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock
+                                                                    Margin="0,0,10,0"
+                                                                    VerticalAlignment="Center"
+                                                                    FontFamily="{StaticResource Codicon}"
+                                                                    Foreground="#6366F1"
+                                                                    Text="&#xEAFC;" />
+                                                                <TextBlock
+                                                                    VerticalAlignment="Center"
+                                                                    Foreground="#E2E8F0"
+                                                                    Text="{Binding}" />
+                                                                <!--  这里绑定的是 string 本身  -->
+                                                            </StackPanel>
+
+                                                            <Button
+                                                                HorizontalAlignment="Right"
+                                                                Command="{Binding DataContext.RemoveTopicCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                CommandParameter="{Binding}"
+                                                                Content="&#xEA81;"
+                                                                FontFamily="{StaticResource Codicon}"
+                                                                Foreground="#EF4444"
+                                                                Style="{StaticResource VSCodeIconBtn}" />
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                    </Grid>
+                                </Grid>
+                            </Grid>
+
+                            <!--  MQTT 消息发送  -->
+                            <Grid Margin="0,4" Visibility="{Binding ElementName=SubTabNav, Path=SelectedItem.Tag, Converter={StaticResource EqualityToVis}, ConverterParameter=SendMessage}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="50" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="auto" />
+                                </Grid.RowDefinitions>
+
+                                <!--  MQTT Topic  -->
+                                <Grid Grid.Row="0" Margin="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="auto" />
+                                        <ColumnDefinition Width="200" />
+                                        <ColumnDefinition Width="auto" />
+                                        <ColumnDefinition Width="200" />
+                                    </Grid.ColumnDefinitions>
+                                    <Label
+                                        Grid.Column="0"
+                                        HorizontalContentAlignment="Left"
+                                        VerticalContentAlignment="Center"
+                                        Content="Topic"
+                                        Foreground="#94A3B8" />
+                                    <TextBox
+                                        Grid.Column="1"
+                                        Height="28"
+                                        Margin="10,0"
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource TextBoxStyle}"
+                                        Text="{Binding CurrentRequest.Topic, UpdateSourceTrigger=PropertyChanged}" />
+                                    <Label
+                                        Grid.Column="2"
+                                        VerticalAlignment="Center"
+                                        HorizontalContentAlignment="Left"
+                                        VerticalContentAlignment="Center"
+                                        Content="QoS"
+                                        Foreground="#94A3B8" />
+                                    <ComboBox
+                                        Grid.Column="3"
+                                        Height="28"
+                                        Margin="10,0"
+                                        VerticalAlignment="Center"
+                                        ItemsSource="{Binding QoSLevels}"
+                                        SelectedIndex="{Binding CurrentRequest.QoS, Mode=TwoWay}"
+                                        Style="{StaticResource ComboBoxStyle}" />
+                                </Grid>
+
+                                <!--  消息输入  -->
+                                <TextBox
+                                    Grid.Row="1"
+                                    Margin="10"
+                                    AcceptsReturn="True"
+                                    Background="#252526"
+                                    BorderBrush="#3D3D5C"
+                                    BorderThickness="1"
+                                    FontFamily="{StaticResource MonoFont}"
+                                    Foreground="#999"
+                                    Text="{Binding CurrentRequest.Body, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <!--  发送  -->
+                                <Button
+                                    Grid.Row="2"
+                                    Width="60"
+                                    Height="32"
+                                    Margin="0,0,10,5"
+                                    HorizontalAlignment="Right"
+                                    BorderThickness="0"
+                                    Command="{Binding SendCommand}"
+                                    Foreground="White"
+                                    Style="{StaticResource VSCodeRunButton}">
+                                    <TextBlock Text="发送" />
+                                </Button>
+                            </Grid>
+
+                            <!--  WebSocket 消息发送  -->
+                            <Grid Visibility="{Binding ElementName=SubTabNav, Path=SelectedItem.Tag, Converter={StaticResource EqualityToVis}, ConverterParameter=Message}">
+
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="auto" />
+                                </Grid.RowDefinitions>
+
+                                <!--  消息输入  -->
+                                <TextBox
+                                    Grid.Row="0"
+                                    Margin="10"
+                                    AcceptsReturn="True"
+                                    Background="#252526"
+                                    BorderBrush="#3D3D5C"
+                                    BorderThickness="1"
+                                    FontFamily="{StaticResource MonoFont}"
+                                    Foreground="#888"
+                                    Text="{Binding CurrentRequest.Body, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <!--  发送  -->
+                                <Button
+                                    Grid.Row="1"
+                                    Width="60"
+                                    Height="28"
+                                    Margin="0,10,10,0"
+                                    HorizontalAlignment="Right"
+                                    Background="#6366F1"
+                                    BorderThickness="0"
+                                    Command="{Binding SendCommand}"
+                                    Foreground="#888">
+                                    <TextBlock Text="发送" />
+                                </Button>
+                            </Grid>
+
+                            <!--  Auth 内容  -->
+                            <Grid Visibility="{Binding ElementName=SubTabNav, Path=SelectedItem.Tag, Converter={StaticResource EqualityToVis}, ConverterParameter=Auth}">
+
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="50" />
+                                        <RowDefinition Height="auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <!--  TYPE  -->
+                                    <Grid Grid.Row="0" Margin="10,10,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="100" />
+                                            <ColumnDefinition Width="200" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Label
+                                            Grid.Column="0"
+                                            HorizontalContentAlignment="Left"
+                                            VerticalContentAlignment="Center"
+                                            Content="TYPE"
+                                            Foreground="#888" />
+
+                                        <ComboBox
+                                            Grid.Column="1"
+                                            Height="28"
+                                            ItemsSource="{Binding Source={StaticResource AuthTypeValues}}"
+                                            SelectedValue="{Binding CurrentRequest.AuthType}"
+                                            Style="{StaticResource MethodComboBoxStyle}" />
+                                    </Grid>
+
+                                    <!--  BearerToken  -->
+                                    <Grid
+                                        Grid.Row="1"
+                                        Margin="10,10,0,10"
+                                        Visibility="{Binding CurrentRequest.AuthType, Converter={StaticResource EqualityToVis}, ConverterParameter=BearerToken}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="100" />
+                                            <ColumnDefinition Width="200" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Label
+                                            Grid.Column="0"
+                                            VerticalAlignment="Center"
+                                            HorizontalContentAlignment="Left"
+                                            VerticalContentAlignment="Center"
+                                            Content="Token"
+                                            Foreground="#888" />
+
+                                        <PasswordBox
+                                            Grid.Column="1"
+                                            MinHeight="28"
+                                            Padding="4,2"
+                                            VerticalAlignment="Center"
+                                            helpers:PasswordBoxHelper.Attach="True"
+                                            helpers:PasswordBoxHelper.BoundPassword="{Binding CurrentRequest.AuthToken, Mode=TwoWay}"
+                                            Style="{StaticResource PasswordBoxStyle}" />
+                                    </Grid>
+
+                                    <!--  Basic  -->
+                                    <Grid
+                                        Grid.Row="1"
+                                        Margin="10,10,0,10"
+                                        Visibility="{Binding CurrentRequest.AuthType, Converter={StaticResource EqualityToVis}, ConverterParameter=Basic}">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="40" />
+                                            <RowDefinition Height="40" />
+                                        </Grid.RowDefinitions>
+
+                                        <!--  Username  -->
+                                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="100" />
+                                                <ColumnDefinition Width="200" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Label
+                                                Grid.Column="0"
+                                                HorizontalContentAlignment="Left"
+                                                VerticalContentAlignment="Center"
+                                                Content="Username"
+                                                Foreground="#888" />
+
+                                            <TextBox
+                                                Grid.Column="1"
+                                                Height="28"
+                                                Style="{StaticResource TextBoxStyle}"
+                                                Text="{Binding CurrentRequest.AuthUsername}" />
+                                        </Grid>
+
+                                        <!--  Password  -->
+                                        <Grid Grid.Row="1">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="100" />
+                                                <ColumnDefinition Width="200" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Label
+                                                Grid.Column="0"
+                                                HorizontalContentAlignment="Left"
+                                                VerticalContentAlignment="Center"
+                                                Content="Password"
+                                                Foreground="#888" />
+
+                                            <PasswordBox
+                                                Grid.Column="1"
+                                                Height="28"
+                                                helpers:PasswordBoxHelper.Attach="True"
+                                                helpers:PasswordBoxHelper.BoundPassword="{Binding CurrentRequest.AuthPassword, Mode=TwoWay}"
+                                                Style="{StaticResource PasswordBoxStyle}" />
+                                        </Grid>
+                                    </Grid>
+                                </Grid>
+                            </Grid>
+
+                            <!--  设置 内容  -->
+                            <Grid Visibility="{Binding ElementName=SubTabNav, Path=SelectedItem.Tag, Converter={StaticResource EqualityToVis}, ConverterParameter=Settings}">
+
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="50" />
+                                </Grid.RowDefinitions>
+
+                                <Grid Grid.Row="0" Margin="10,10,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="140" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Label
+                                        HorizontalContentAlignment="Left"
+                                        VerticalContentAlignment="Center"
+                                        Content="SSL 证书验证"
+                                        Foreground="#888" />
+                                    <CheckBox
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Content="跳过证书校验（自签名证书）"
+                                        Foreground="#CCC"
+                                        IsChecked="{Binding CurrentRequest.IgnoreSslErrors}"
+                                        Style="{StaticResource DarkCheckBoxStyle}" />
+                                </Grid>
+                            </Grid>
+
+                            <!--  断言  -->
+                            <Grid Visibility="{Binding ElementName=SubTabNav, Path=SelectedItem.Tag, Converter={StaticResource EqualityToVis}, ConverterParameter=Assets}">
+
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Button
+                                    Grid.Row="0"
+                                    Width="100"
+                                    Margin="0,4"
+                                    HorizontalAlignment="Left"
+                                    Command="{Binding AddAssertionCommand}"
+                                    Content="+ 添加断言"
+                                    Foreground="#6366F1"
+                                    Style="{StaticResource VSCodeIconBtn}" />
+                                <ItemsControl Grid.Row="1" ItemsSource="{Binding Assertions}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,2">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="120" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox
+                                                    Grid.Column="0"
+                                                    Height="28"
+                                                    Margin="0,0,4,0"
+                                                    Padding="6,0"
+                                                    VerticalContentAlignment="Center"
+                                                    Background="#252526"
+                                                    BorderBrush="#3D3D5C"
+                                                    Foreground="#888"
+                                                    Text="{Binding Field, UpdateSourceTrigger=PropertyChanged}" />
+                                                <ComboBox
+                                                    Grid.Column="1"
+                                                    Margin="0,0,4,0"
+                                                    ItemsSource="{Binding DataContext.AssertionOperators, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    SelectedItem="{Binding Operator, Mode=TwoWay}"
+                                                    Style="{StaticResource ComboBoxStyle}" />
+                                                <TextBox
+                                                    Grid.Column="2"
+                                                    Height="28"
+                                                    Margin="0,0,4,0"
+                                                    Padding="6,0"
+                                                    VerticalContentAlignment="Center"
+                                                    Background="#252526"
+                                                    BorderBrush="#3D3D5C"
+                                                    Foreground="#888"
+                                                    Text="{Binding Expected, UpdateSourceTrigger=PropertyChanged}" />
+                                                <Button
+                                                    Grid.Column="3"
+                                                    Command="{Binding DataContext.RemoveAssertionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="&#xEA81;"
+                                                    FontFamily="{StaticResource Codicon}"
+                                                    Foreground="#EF4444"
+                                                    Style="{StaticResource VSCodeIconBtn}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Grid>
+
+                        </Grid>
+
+                        <!--  2. 接口说明  -->
+                        <Grid Visibility="{Binding ElementName=MainTab, Path=SelectedItem.Tag, Converter={StaticResource EqualityToVis}, ConverterParameter=Doc}">
+
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0">
+
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Row="0" Margin="10,0">
+                                    <StackPanel>
+                                        <TextBlock
+                                            Margin="0,0,0,10"
+                                            Foreground="#888"
+                                            Text="目录" />
+                                        <ComboBox
+                                            Grid.Column="1"
+                                            SelectedIndex="0"
+                                            Style="{StaticResource ComboBoxStyle}">
+                                            <ComboBoxItem Content="Http" />
+                                            <ComboBoxItem Content="Mqtt" />
+                                            <ComboBoxItem Content="Websocket" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Border>
+
+                                <StackPanel Grid.Column="1" Margin="10,0">
+
+                                    <TextBlock
+                                        Margin="0,0,0,10"
+                                        Foreground="#888"
+                                        Text="状态" />
+                                    <ComboBox
+                                        ItemsSource="{Binding Source={StaticResource ApiStatusValues}}"
+                                        SelectedItem="{Binding CurrentRequest.Status}"
+                                        Style="{StaticResource ComboBoxStyle}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2" Margin="10,0">
+
+                                    <TextBlock
+                                        Margin="0,0,0,10"
+                                        Foreground="#888"
+                                        Text="类型" />
+                                    <ComboBox
+                                        Grid.Column="1"
+                                        ItemsSource="{Binding ApiType}"
+                                        SelectedIndex="0"
+                                        SelectedItem="{Binding CurrentRequest.Type}"
+                                        Style="{StaticResource ComboBoxStyle}" />
+                                </StackPanel>
+
+                            </Grid>
+
+                            <Grid Grid.Row="1" Margin="0,10">
+                                <StackPanel Margin="10,0">
+                                    <TextBlock
+                                        Margin="0,0,0,10"
+                                        Foreground="#888"
+                                        Text="说明" />
+                                    <TextBox
+                                        Height="100"
+                                        Background="Transparent"
+                                        BorderBrush="#555"
+                                        CaretBrush="#fbd26a"
+                                        Foreground="#888"
+                                        Text="{Binding CurrentRequest.Description, Mode=TwoWay}" />
+                                </StackPanel>
+
+                            </Grid>
+
+                        </Grid>
+
+                        <!--  3. 文档预览  -->
+                        <Grid Visibility="{Binding ElementName=MainTab, Path=SelectedItem.Tag, Converter={StaticResource EqualityToVis}, ConverterParameter=Preview}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="auto" />
+                                <RowDefinition Height="auto" />
+                                <RowDefinition Height="auto" />
+                                <RowDefinition Height="auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+
+                            <StackPanel Grid.Row="0" Margin="10,0">
+                                <TextBlock
+                                    Margin="0,0,0,10"
+                                    FontSize="13"
+                                    Foreground="white"
+                                    Text="{Binding CurrentRequest.Name}" />
+                            </StackPanel>
+
+                            <StackPanel
+                                Grid.Row="1"
+                                Margin="10"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal">
+
+                                <TextBlock
+                                    Margin="0,0,10,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="13"
+                                    Foreground="white"
+                                    Text="{Binding CurrentRequest.Url}" />
+                                <Border Background="#e41286" Style="{StaticResource TextBlockStyle}">
+
+                                    <TextBlock
+                                        Padding="0"
+                                        FontSize="13"
+                                        Foreground="white"
+                                        Text="{Binding CurrentRequest.Type}" />
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel
+                                Grid.Row="2"
+                                Margin="10"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal">
+
+                                <TextBlock
+                                    Margin="0,0,5,0"
+                                    FontSize="13"
+                                    Foreground="#888"
+                                    Text="创建时间 " />
+                                <TextBlock
+                                    Margin="0,0,5,0"
+                                    FontSize="13"
+                                    Foreground="white"
+                                    Text="{Binding CurrentRequest.ImportOrCreatedDate}" />
+                                <TextBlock
+                                    Margin="10,0,5,0"
+                                    FontSize="13"
+                                    Foreground="#888"
+                                    Text="修改时间 " />
+                                <TextBlock
+                                    Margin="0,0,5,0"
+                                    FontSize="13"
+                                    Foreground="white"
+                                    Text="{Binding CurrentRequest.LastModifiedDate}" />
+                                <TextBlock
+                                    Margin="10,0,5,0"
+                                    FontSize="13"
+                                    Foreground="#888"
+                                    Text="创建者 " />
+                                <TextBlock
+                                    Margin="0,0,0,0"
+                                    FontSize="13"
+                                    Foreground="white"
+                                    Text="{Binding CurrentRequest.CreateBy}" />
+                                <TextBlock
+                                    Margin="10,0,5,0"
+                                    FontSize="13"
+                                    Foreground="#888"
+                                    Text="类型" />
+                                <TextBlock
+                                    Margin="0,0,0,0"
+                                    FontSize="13"
+                                    Foreground="white"
+                                    Text="{Binding CurrentRequest.Type}" />
+                                <TextBlock
+                                    Margin="10,0,5,0"
+                                    FontSize="13"
+                                    Foreground="#888"
+                                    Text="状态" />
+                                <TextBlock
+                                    Margin="0,0,0,0"
+                                    FontSize="13"
+                                    Foreground="white"
+                                    Text="{Binding CurrentRequest.Status}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="3" Margin="10">
+                                <TextBlock
+                                    Margin="0,0,0,10"
+                                    FontSize="13"
+                                    Foreground="white"
+                                    Text="接口说明" />
+                                <TextBlock
+                                    Height="20"
+                                    Background="Transparent"
+                                    Foreground="white"
+                                    Text="{Binding CurrentRequest.Description, Mode=TwoWay}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="4" Margin="10">
+                                <TextBlock
+                                    Margin="0,10"
+                                    FontSize="13"
+                                    Foreground="white"
+                                    Text="请求参数" />
+                                <Border BorderBrush="#333" BorderThickness="1">
+
+                                    <TextBlock
+                                        Margin="10"
+                                        FontSize="12"
+                                        Foreground="White"
+                                        Text="Headers" />
+                                </Border>
+                                <Border BorderBrush="#333" BorderThickness="1">
+
+                                    <ItemsControl Margin="0" ItemsSource="{Binding CurrentRequest.Headers}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border
+                                                    Margin="0,3"
+                                                    Padding="10,6"
+                                                    CornerRadius="4">
+                                                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                                                        <TextBlock
+                                                            Margin="10,0"
+                                                            FontSize="12"
+                                                            Foreground="White"
+                                                            Text="{Binding Key}" />
+                                                        <TextBlock
+                                                            FontSize="12"
+                                                            Foreground="White"
+                                                            Text="{Binding Value}" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                </Border>
+                            </StackPanel>
+
+                        </Grid>
+
+                        <!--  4. 全局变量  -->
+                        <Grid Visibility="{Binding ElementName=MainTab, Path=SelectedItem.Tag, Converter={StaticResource EqualityToVis}, ConverterParameter=GlobalVariables}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <!--  操作栏  -->
+                                <RowDefinition Height="Auto" />
+                                <!--  表头  -->
+                                <RowDefinition Height="*" />
+                                <!--  列表区  -->
+                            </Grid.RowDefinitions>
+
+                            <!--  1. 顶部操作栏  -->
+                            <StackPanel
+                                Grid.Row="0"
+                                Margin="10,0,0,5"
+                                Orientation="Horizontal">
+                                <Button
+                                    Width="100"
+                                    Command="{Binding AddGlobalVarCommand}"
+                                    Style="{StaticResource VSCodeRunButton}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock
+                                            Margin="0,0,5,0"
+                                            VerticalAlignment="Center"
+                                            FontFamily="{StaticResource Codicon}"
+                                            Text="&#xEA60;" />
+                                        <TextBlock VerticalAlignment="Center" Text="添加变量" />
+                                    </StackPanel>
+                                </Button>
+                                <TextBlock
+                                    Margin="15,0"
+                                    VerticalAlignment="Center"
+                                    Foreground="#666"
+                                    Text="这些变量可以通过 {{变量名}} 在 URL、Header、Body 中引用" />
+                            </StackPanel>
+
+                            <!--  2. 表头  -->
+                            <Border
+                                Grid.Row="1"
+                                Margin="10,5,10,0"
+                                Padding="5"
+                                Background="#2D2D2D"
+                                BorderBrush="#333"
+                                BorderThickness="1,1,1,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="200" />
+                                        <!--  Key  -->
+                                        <ColumnDefinition Width="*" />
+                                        <!--  Value  -->
+                                        <ColumnDefinition Width="200" />
+                                        <!--  Description  -->
+                                        <ColumnDefinition Width="40" />
+                                        <!--  Action  -->
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
+                                        Grid.Column="0"
+                                        Margin="5,0"
+                                        FontWeight="Bold"
+                                        Foreground="#888"
+                                        Text="变量名 (Key)" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        Margin="5,0"
+                                        FontWeight="Bold"
+                                        Foreground="#888"
+                                        Text="变量值 (Value)" />
+                                    <TextBlock
+                                        Grid.Column="2"
+                                        Margin="5,0"
+                                        FontWeight="Bold"
+                                        Foreground="#888"
+                                        Text="描述信息" />
+                                </Grid>
+                            </Border>
+
+                            <!--  3. 变量列表  -->
+                            <ScrollViewer
+                                Grid.Row="2"
+                                Margin="10,0,10,10"
+                                VerticalScrollBarVisibility="Auto">
+                                <ItemsControl Background="Transparent" ItemsSource="{Binding GlobalVariables}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border
+                                                Padding="2"
+                                                Background="#252526"
+                                                BorderBrush="#333"
+                                                BorderThickness="1,0,1,1">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="200" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="200" />
+                                                        <ColumnDefinition Width="40" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <!--  Key 文本框  -->
+                                                    <TextBox
+                                                        Grid.Column="0"
+                                                        Height="26"
+                                                        Margin="5,0,0,0"
+                                                        Background="#1E1E1E"
+                                                        BorderBrush="#3D3D5C"
+                                                        BorderThickness="1"
+                                                        Style="{StaticResource TextBoxStyle}"
+                                                        Text="{Binding Key, UpdateSourceTrigger=PropertyChanged}" />
+
+                                                    <!--  Value 文本框  -->
+                                                    <TextBox
+                                                        Grid.Column="1"
+                                                        Margin="5,0"
+                                                        Background="#1E1E1E"
+                                                        BorderBrush="#3D3D5C"
+                                                        BorderThickness="1"
+                                                        Style="{StaticResource TextBoxStyle}"
+                                                        Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" />
+
+                                                    <!--  Description 文本框  -->
+                                                    <TextBox
+                                                        Grid.Column="2"
+                                                        Margin="0,0"
+                                                        Background="#1E1E1E"
+                                                        BorderBrush="#3D3D5C"
+                                                        BorderThickness="1"
+                                                        Style="{StaticResource TextBoxStyle}"
+                                                        Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" />
+
+                                                    <!--  删除按钮  -->
+                                                    <Button
+                                                        Grid.Column="3"
+                                                        VerticalAlignment="Center"
+                                                        Command="{Binding DataContext.RemoveGlobalVarCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        Content="&#xEA81;"
+                                                        FontFamily="{StaticResource Codicon}"
+                                                        Foreground="#EF4444"
+                                                        Style="{StaticResource VSCodeIconBtn}" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+
+                    </Grid>
+                </Grid>
+
+                <!--  3. 分割条  -->
+                <GridSplitter
+                    Grid.Row="3"
+                    Height="2"
+                    HorizontalAlignment="Stretch"
+                    Style="{StaticResource HorizontalSplitter}" />
+
+                <!--  4. 响应结果区  -->
+                <Grid Grid.Row="4" Background="#1e1e1e">
+
+                    <TabControl SelectedIndex="{Binding SelectedIndex}" Style="{StaticResource TabControlStyle}">
+
+                        <!--  HTTP Response  -->
+                        <TabItem
+                            Header="Response"
+                            Style="{StaticResource TabControlItemStyle}"
+                            Visibility="{Binding CurrentRequest.Protocol, Converter={StaticResource ProtocolToVis}, ConverterParameter='HTTP,ProtocolKit'}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <Border Grid.Row="0" Padding="10">
+                                    <Grid>
+
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="auto" />
+                                            <ColumnDefinition Width="auto" />
+                                            <ColumnDefinition Width="auto" />
+                                            <ColumnDefinition Width="auto" />
+                                            <ColumnDefinition Width="auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock
+                                            Grid.Column="0"
+                                            FontWeight="Bold"
+                                            Foreground="{Binding Response.StatusColor}"
+                                            Text="{Binding Response.StatusCode}" />
+
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            Margin="10,0"
+                                            Foreground="#64748B"
+                                            Text="{Binding Response.Status}" />
+
+                                        <TextBlock
+                                            Grid.Column="2"
+                                            Margin="10,0"
+                                            Foreground="{Binding Response.StatusColor}"
+                                            Text="{Binding Response.StatusDescription}" />
+
+                                        <TextBlock
+                                            Grid.Column="3"
+                                            Margin="20,0"
+                                            Foreground="#888"
+                                            Text="{Binding Response.ElapsedMilliseconds, StringFormat='{}{0} ms'}" />
+
+                                        <Border Grid.Column="4">
+                                            <Border.Background>
+                                                <SolidColorBrush Color="{Binding Response.StatusCode, Converter={StaticResource StatusCodeToColorConverter}}" />
+                                            </Border.Background>
+                                            <TextBlock
+                                                FontSize="12"
+                                                FontWeight="Bold"
+                                                Foreground="#888"
+                                                Text="{Binding Response.StatusCode}" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+
+                                <Grid Grid.Row="1">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <!--  工具栏  -->
+                                    <StackPanel Grid.Row="0" Orientation="Horizontal">
+                                        <Button
+                                            x:Name="btnFormat1"
+                                            Margin="5"
+                                            Click="ResponseFormat_Click"
+                                            Content="格式化"
+                                            Style="{StaticResource VSCodeRunButton}" />
+                                        <Button
+                                            x:Name="btnCompact1"
+                                            Margin="5"
+                                            Click="ResponseCompact_Click"
+                                            Content="压缩"
+                                            Style="{StaticResource VSCodeRunButton}" />
+                                        <Button
+                                            x:Name="btnValidate1"
+                                            Margin="5"
+                                            Click="ResponseValidate_Click"
+                                            Content="验证"
+                                            Style="{StaticResource VSCodeRunButton}" />
+                                        <Separator />
+                                        <TextBlock
+                                            Margin="10,0,5,0"
+                                            VerticalAlignment="Center"
+                                            Foreground="#888"
+                                            Text="缩进：" />
+                                        <ComboBox
+                                            x:Name="cmbIndent1"
+                                            Width="60"
+                                            SelectedIndex="0"
+                                            Style="{StaticResource MethodComboBoxStyle}">
+                                            <ComboBoxItem>2</ComboBoxItem>
+                                            <ComboBoxItem>4</ComboBoxItem>
+                                            <ComboBoxItem>Tab</ComboBoxItem>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <avalonEdit:TextEditor
+                                        x:Name="ResponseEditor"
+                                        Grid.Row="1"
+                                        Background="{StaticResource EditorBackground}"
+                                        FontFamily="{StaticResource MonoFont}"
+                                        FontSize="14"
+                                        Foreground="#888"
+                                        ShowLineNumbers="True">
+                                        <i:Interaction.Behaviors>
+                                            <local:AvalonEditBehaviour CodeText="{Binding Response.PrettyBody, Mode=TwoWay}" />
+                                        </i:Interaction.Behaviors>
+
+                                        <!--  折叠功能  -->
+                                        <avalonEdit:TextEditor.Options>
+                                            <avalonEdit:TextEditorOptions
+                                                ConvertTabsToSpaces="True"
+                                                CutCopyWholeLine="True"
+                                                EnableEmailHyperlinks="True"
+                                                EnableHyperlinks="True"
+                                                HighlightCurrentLine="True"
+                                                IndentationSize="4"
+                                                ShowEndOfLine="False"
+                                                ShowSpaces="False"
+                                                ShowTabs="False" />
+                                        </avalonEdit:TextEditor.Options>
+                                        <avalonEdit:TextEditor.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem
+                                                    x:Name="CloseMenuItem1"
+                                                    Click="CloseMenuItem_Click"
+                                                    Header="全部折叠" />
+                                                <MenuItem
+                                                    x:Name="OpenMenuItem1"
+                                                    Click="OpenMenuItem_Click"
+                                                    Header="全部展开" />
+                                            </ContextMenu>
+                                        </avalonEdit:TextEditor.ContextMenu>
+                                    </avalonEdit:TextEditor>
+                                    <!--  状态栏  -->
+                                    <StatusBar
+                                        Grid.Row="2"
+                                        Background="#252526"
+                                        Foreground="#888">
+                                        <TextBlock x:Name="statusText1" Text="就绪" />
+                                        <StatusBarItem HorizontalAlignment="Right">
+                                            <TextBlock x:Name="positionText1" Text="Ln 1, Col 1" />
+                                        </StatusBarItem>
+                                    </StatusBar>
+                                </Grid>
+
+
+
+                            </Grid>
+                        </TabItem>
+
+                        <!--  HTTP 断言  -->
+                        <TabItem
+                            Header="断言结果"
+                            Style="{StaticResource TabControlItemStyle}"
+                            Visibility="{Binding CurrentRequest.Protocol, Converter={StaticResource ProtocolToVis}, ConverterParameter='HTTP,ProtocolKit'}">
+                            <ItemsControl Margin="0" ItemsSource="{Binding Response.AssertionResults}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border
+                                            Margin="0,3"
+                                            Padding="10,6"
+                                            CornerRadius="4">
+                                            <TextBlock
+                                                FontSize="12"
+                                                Foreground="{Binding Color}"
+                                                Text="{Binding Message}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </TabItem>
+
+                        <!--  消息流：WS/MQTT 的事件，协议类请求的每次读写也记在这里  -->
+                        <TabItem
+                            Header="Messages"
+                            Style="{StaticResource TabControlItemStyle}"
+                            Visibility="{Binding CurrentRequest.Protocol, Converter={StaticResource ProtocolToVis}, ConverterParameter='WebSocket,MQTT,ProtocolKit'}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <Border Grid.Row="0" Padding="8,4">
+                                    <DockPanel>
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            FontSize="12"
+                                            Foreground="#64748B"
+                                            Text="{Binding Response.MessageStream.Count, StringFormat=共 {0} 条消息}" />
+                                        <Button
+                                            Width="50"
+                                            HorizontalAlignment="Right"
+                                            Command="{Binding ClearMessagesCommand}"
+                                            Content="清空"
+                                            FontSize="12"
+                                            Foreground="#64748B"
+                                            Style="{StaticResource VSCodeIconBtn}" />
+                                    </DockPanel>
+                                </Border>
+
+                                <ListBox
+                                    x:Name="Messages"
+                                    Grid.Row="1"
+                                    local:ListBoxAutoScrollBehavior.EnableAutoScroll="True"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    ItemsSource="{Binding Response.MessageStream}">
+
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="10,2">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="100" />
+                                                    <ColumnDefinition Width="40" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock
+                                                    Grid.Column="0"
+                                                    VerticalAlignment="Center"
+                                                    FontFamily="{StaticResource MonoFont}"
+                                                    Foreground="#64748B"
+                                                    Text="{Binding DisplayTime}" />
+                                                <TextBlock
+                                                    Grid.Column="1"
+                                                    VerticalAlignment="Center"
+                                                    FontWeight="Bold"
+                                                    Foreground="{Binding DirectionColor}"
+                                                    Text="{Binding DirectionIcon, StringFormat='[{0}]'}" />
+                                                <Grid Grid.Column="2" VerticalAlignment="Top">
+                                                    <TextBlock
+                                                        Margin="0,2"
+                                                        FontSize="12"
+                                                        Foreground="{Binding DirectionColor}"
+                                                        Text="{Binding Content, Mode=OneWay}"
+                                                        TextWrapping="Wrap" />
+
+                                                </Grid>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+
+                            </Grid>
+                        </TabItem>
+
+                    </TabControl>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

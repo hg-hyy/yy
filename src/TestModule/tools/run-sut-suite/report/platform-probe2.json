@@ -1,0 +1,58 @@
+{
+  "target": "https://192.168.3.246/login",
+  "generatedAt": "2026-10-29 10:29:29",
+  "total": 1,
+  "passed": 1,
+  "failed": 0,
+  "steps": 3,
+  "stepsPassed": 3,
+  "stepsFailed": 0,
+  "items": [
+    {
+      "id": "PL-P02",
+      "name": "PL-P02 用真实点击打开网关监视",
+      "status": "Passed",
+      "productStatus": "Passed",
+      "error": "",
+      "failedSteps": 0,
+      "steps": [
+        {
+          "no": 1,
+          "action": "点击顶部菜单项",
+          "tool": "click_by_text",
+          "args": "{\"text\":\"网关监视\"}",
+          "expected": "点开网关监视",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[主页面] [ClickByText] [点击成功]: 网关监视",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "等待内容加载",
+          "tool": "wait_for_timeout",
+          "args": "{\"timeout\":\"2500\"}",
+          "expected": "等待渲染",
+          "status": "Finish",
+          "passed": true,
+          "actual": "[SmartWaitForTimeout] [等待成功] 2500 毫秒",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 3,
+          "action": "探测点击后的内容区",
+          "tool": "evaluate",
+          "args": "{\"expression\":\"(() => { const out=[]; out.push('URL='+location.href); const fr=[...document.querySelectorAll('iframe')]; out.push('iframe数量='+fr.length); fr.forEach((f,i)=>{ const r=f.getBoundingClientRect(); out.push('  iframe['+i+'] name='+f.name+' src='+(f.src||'').slice(0,90)+' size='+Math.round(r.width)+'x'+Math.round(r.height)); }); out.push('body='+(document.body.innerText||'').replace(/\\\\n/g,' / ').slice(0,600)); return out.join('\\\\n'); })()\"}",
+          "expected": "看清点击后内容如何呈现",
+          "status": "Finish",
+          "passed": true,
+          "actual": "URL=https://192.168.3.246/index/appframe?dt=230&ts=1793240969000\niframe数量=1\n  iframe[0] name=radpFrame230 src=https://192.168.3.246/scwg/#/deviceStatus?ts=1793240969000 size=1532x928\nbody=富岛安全数采网关管控平台 / 网关监视 / 设备管理 / 运行配置 / 系统管理 / 个人中心 / 配置中心 / 超级管理员  / 消息",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    }
+  ]
+}

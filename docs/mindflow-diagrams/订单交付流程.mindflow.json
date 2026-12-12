@@ -1,0 +1,1663 @@
+{
+  "cells": [
+    {
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "n4",
+      "zIndex": 0,
+      "data": {
+        "kind": "flow",
+        "text": ""
+      },
+      "x": 140,
+      "y": 140,
+      "width": 1430,
+      "height": 430
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#EFF4FA",
+          "stroke": "#B7C4D6",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "n9",
+      "zIndex": 1,
+      "data": {
+        "kind": "flow",
+        "text": ""
+      },
+      "x": 20,
+      "y": 140,
+      "width": 120,
+      "height": 120
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#EFF4FA",
+          "stroke": "#B7C4D6",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "n11",
+      "zIndex": 1,
+      "data": {
+        "kind": "flow",
+        "text": ""
+      },
+      "x": 20,
+      "y": 260,
+      "width": 120,
+      "height": 140
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#EFF4FA",
+          "stroke": "#B7C4D6",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "n14",
+      "zIndex": 1,
+      "data": {
+        "kind": "flow",
+        "text": ""
+      },
+      "x": 20,
+      "y": 400,
+      "width": 120,
+      "height": 170
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#EAF0F8",
+          "stroke": "#9FB3CC",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "n5",
+      "zIndex": 2,
+      "data": {
+        "kind": "flow",
+        "text": ""
+      },
+      "x": 20,
+      "y": 96,
+      "width": 120,
+      "height": 44
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#EAF0F8",
+          "stroke": "#9FB3CC",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "需求分析",
+          "fill": "#1E3A5F",
+          "fontSize": 16,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 20
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "n6",
+      "zIndex": 2,
+      "data": {
+        "kind": "flow",
+        "text": "需求分析"
+      },
+      "x": 140,
+      "y": 96,
+      "width": 470,
+      "height": 44
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#EAF0F8",
+          "stroke": "#9FB3CC",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "签约准备",
+          "fill": "#1E3A5F",
+          "fontSize": 16,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 20
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "n7",
+      "zIndex": 2,
+      "data": {
+        "kind": "flow",
+        "text": "签约准备"
+      },
+      "x": 610,
+      "y": 96,
+      "width": 460,
+      "height": 44
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#EAF0F8",
+          "stroke": "#9FB3CC",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "交付验收",
+          "fill": "#1E3A5F",
+          "fontSize": 16,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 20
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "n8",
+      "zIndex": 2,
+      "data": {
+        "kind": "flow",
+        "text": "交付验收"
+      },
+      "x": 1070,
+      "y": 96,
+      "width": 500,
+      "height": 44
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#C9D3E0",
+          "strokeWidth": 0.9,
+          "targetMarker": null,
+          "sourceMarker": null
+        }
+      },
+      "id": "e13",
+      "connector": {
+        "name": "flowStraight"
+      },
+      "zIndex": 2,
+      "data": {
+        "kind": "flow-edge",
+        "text": ""
+      },
+      "source": {
+        "x": 20,
+        "y": 260
+      },
+      "target": {
+        "x": 1570,
+        "y": 260
+      },
+      "vertices": []
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#C9D3E0",
+          "strokeWidth": 0.9,
+          "targetMarker": null,
+          "sourceMarker": null
+        }
+      },
+      "id": "e16",
+      "connector": {
+        "name": "flowStraight"
+      },
+      "zIndex": 2,
+      "data": {
+        "kind": "flow-edge",
+        "text": ""
+      },
+      "source": {
+        "x": 20,
+        "y": 400
+      },
+      "target": {
+        "x": 1570,
+        "y": 400
+      },
+      "vertices": []
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#A6B4C6",
+          "strokeWidth": 1.2,
+          "targetMarker": null,
+          "sourceMarker": null
+        }
+      },
+      "id": "e17",
+      "connector": {
+        "name": "flowStraight"
+      },
+      "zIndex": 2,
+      "data": {
+        "kind": "flow-edge",
+        "text": ""
+      },
+      "source": {
+        "x": 610,
+        "y": 96
+      },
+      "target": {
+        "x": 610,
+        "y": 570
+      },
+      "vertices": []
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#A6B4C6",
+          "strokeWidth": 1.2,
+          "targetMarker": null,
+          "sourceMarker": null
+        }
+      },
+      "id": "e18",
+      "connector": {
+        "name": "flowStraight"
+      },
+      "zIndex": 2,
+      "data": {
+        "kind": "flow-edge",
+        "text": ""
+      },
+      "source": {
+        "x": 1070,
+        "y": 96
+      },
+      "target": {
+        "x": 1070,
+        "y": 570
+      },
+      "vertices": []
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#A6B4C6",
+          "strokeWidth": 1.2,
+          "targetMarker": null,
+          "sourceMarker": null
+        }
+      },
+      "id": "e19",
+      "connector": {
+        "name": "flowStraight"
+      },
+      "zIndex": 2,
+      "data": {
+        "kind": "flow-edge",
+        "text": ""
+      },
+      "source": {
+        "x": 140,
+        "y": 96
+      },
+      "target": {
+        "x": 140,
+        "y": 570
+      },
+      "vertices": []
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "客户",
+          "fill": "#20344C",
+          "fontSize": 15,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 14.5
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "n10",
+      "zIndex": 3,
+      "data": {
+        "kind": "flow",
+        "text": "客户"
+      },
+      "x": 26,
+      "y": 143,
+      "width": 108,
+      "height": 114
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "销售",
+          "fill": "#20344C",
+          "fontSize": 15,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 14.5
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "n12",
+      "zIndex": 3,
+      "data": {
+        "kind": "flow",
+        "text": "销售"
+      },
+      "x": 26,
+      "y": 263,
+      "width": 108,
+      "height": 134
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "交付",
+          "fill": "#20344C",
+          "fontSize": 15,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 14.5
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "n15",
+      "zIndex": 3,
+      "data": {
+        "kind": "flow",
+        "text": "交付"
+      },
+      "x": 26,
+      "y": 403,
+      "width": 108,
+      "height": 164
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#4472C4",
+          "strokeWidth": 1.1,
+          "targetMarker": {
+            "name": "block",
+            "size": 6
+          },
+          "sourceMarker": null
+        }
+      },
+      "id": "e20",
+      "connector": {
+        "name": "flowStraight"
+      },
+      "zIndex": 5,
+      "data": {
+        "kind": "flow-edge",
+        "text": ""
+      },
+      "source": {
+        "x": 250,
+        "y": 223
+      },
+      "target": {
+        "x": 450,
+        "y": 307
+      },
+      "vertices": [
+        {
+          "x": 250,
+          "y": 239
+        },
+        {
+          "x": 250,
+          "y": 265
+        },
+        {
+          "x": 450,
+          "y": 265
+        },
+        {
+          "x": 450,
+          "y": 291
+        }
+      ]
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#4472C4",
+          "strokeWidth": 1.1,
+          "targetMarker": {
+            "name": "block",
+            "size": 6
+          },
+          "sourceMarker": null
+        }
+      },
+      "id": "e21",
+      "connector": {
+        "name": "flowStraight"
+      },
+      "zIndex": 5,
+      "data": {
+        "kind": "flow-edge",
+        "text": ""
+      },
+      "source": {
+        "x": 530,
+        "y": 330
+      },
+      "target": {
+        "x": 650,
+        "y": 200
+      },
+      "vertices": [
+        {
+          "x": 546,
+          "y": 330
+        },
+        {
+          "x": 590,
+          "y": 330
+        },
+        {
+          "x": 590,
+          "y": 200
+        },
+        {
+          "x": 634,
+          "y": 200
+        }
+      ]
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#4472C4",
+          "strokeWidth": 1.1,
+          "targetMarker": {
+            "name": "block",
+            "size": 6
+          },
+          "sourceMarker": null
+        }
+      },
+      "id": "e22",
+      "connector": {
+        "name": "flowStraight"
+      },
+      "zIndex": 5,
+      "data": {
+        "kind": "flow-edge",
+        "text": ""
+      },
+      "source": {
+        "x": 730,
+        "y": 223
+      },
+      "target": {
+        "x": 992.6,
+        "y": 307
+      },
+      "vertices": [
+        {
+          "x": 730,
+          "y": 239
+        },
+        {
+          "x": 730,
+          "y": 265
+        },
+        {
+          "x": 992.6,
+          "y": 265
+        },
+        {
+          "x": 992.6,
+          "y": 291
+        }
+      ]
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#4472C4",
+          "strokeWidth": 1.1,
+          "targetMarker": {
+            "name": "block",
+            "size": 6
+          },
+          "sourceMarker": null
+        }
+      },
+      "id": "e23",
+      "connector": {
+        "name": "flowStraight"
+      },
+      "zIndex": 5,
+      "data": {
+        "kind": "flow-edge",
+        "text": ""
+      },
+      "source": {
+        "x": 945,
+        "y": 353
+      },
+      "target": {
+        "x": 1195,
+        "y": 462
+      },
+      "vertices": [
+        {
+          "x": 945,
+          "y": 369
+        },
+        {
+          "x": 945,
+          "y": 407.5
+        },
+        {
+          "x": 1195,
+          "y": 407.5
+        },
+        {
+          "x": 1195,
+          "y": 446
+        }
+      ]
+    },
+    {
+      "shape": "edge",
+      "attrs": {
+        "line": {
+          "stroke": "#4472C4",
+          "strokeWidth": 1.1,
+          "targetMarker": {
+            "name": "block",
+            "size": 6
+          },
+          "sourceMarker": null
+        }
+      },
+      "id": "e24",
+      "connector": {
+        "name": "flowStraight"
+      },
+      "zIndex": 5,
+      "data": {
+        "kind": "flow-edge",
+        "text": ""
+      },
+      "source": {
+        "x": 1280,
+        "y": 485
+      },
+      "target": {
+        "x": 1320,
+        "y": 485
+      },
+      "vertices": [
+        {
+          "x": 1296,
+          "y": 485
+        },
+        {
+          "x": 1300,
+          "y": 485
+        },
+        {
+          "x": 1304,
+          "y": 485
+        }
+      ]
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#8FA9C8",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "a001",
+      "zIndex": 10,
+      "data": {
+        "kind": "flow",
+        "text": ""
+      },
+      "x": 170,
+      "y": 177,
+      "width": 160,
+      "height": 46
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#8FA9C8",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "a002",
+      "zIndex": 10,
+      "data": {
+        "kind": "flow",
+        "text": ""
+      },
+      "x": 370,
+      "y": 307,
+      "width": 160,
+      "height": 46
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#8FA9C8",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "a003",
+      "zIndex": 10,
+      "data": {
+        "kind": "flow",
+        "text": ""
+      },
+      "x": 650,
+      "y": 177,
+      "width": 160,
+      "height": 46
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#8FA9C8",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "a004",
+      "zIndex": 10,
+      "data": {
+        "kind": "flow",
+        "text": ""
+      },
+      "x": 860,
+      "y": 307,
+      "width": 170,
+      "height": 46
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#8FA9C8",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "a005",
+      "zIndex": 10,
+      "data": {
+        "kind": "flow",
+        "text": ""
+      },
+      "x": 1110,
+      "y": 462,
+      "width": 170,
+      "height": 46
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#8FA9C8",
+          "strokeWidth": 1
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "a006",
+      "zIndex": 10,
+      "data": {
+        "kind": "flow",
+        "text": ""
+      },
+      "x": 1320,
+      "y": 462,
+      "width": 180,
+      "height": 46
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#8FA9C8",
+          "strokeWidth": 0.8
+        },
+        "label": {
+          "text": "001",
+          "fill": "#334155",
+          "fontSize": 8.5,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 11
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "a001_num",
+      "zIndex": 11,
+      "data": {
+        "kind": "flow",
+        "text": "001"
+      },
+      "x": 170,
+      "y": 177,
+      "width": 160,
+      "height": 15
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#8FA9C8",
+          "strokeWidth": 0.8
+        },
+        "label": {
+          "text": "002",
+          "fill": "#334155",
+          "fontSize": 8.5,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 11
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "a002_num",
+      "zIndex": 11,
+      "data": {
+        "kind": "flow",
+        "text": "002"
+      },
+      "x": 370,
+      "y": 307,
+      "width": 160,
+      "height": 15
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#8FA9C8",
+          "strokeWidth": 0.8
+        },
+        "label": {
+          "text": "003",
+          "fill": "#334155",
+          "fontSize": 8.5,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 11
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "a003_num",
+      "zIndex": 11,
+      "data": {
+        "kind": "flow",
+        "text": "003"
+      },
+      "x": 650,
+      "y": 177,
+      "width": 160,
+      "height": 15
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#8FA9C8",
+          "strokeWidth": 0.8
+        },
+        "label": {
+          "text": "004",
+          "fill": "#334155",
+          "fontSize": 8.5,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 11
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "a004_num",
+      "zIndex": 11,
+      "data": {
+        "kind": "flow",
+        "text": "004"
+      },
+      "x": 860,
+      "y": 307,
+      "width": 170,
+      "height": 15
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#8FA9C8",
+          "strokeWidth": 0.8
+        },
+        "label": {
+          "text": "005",
+          "fill": "#334155",
+          "fontSize": 8.5,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 11
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "a005_num",
+      "zIndex": 11,
+      "data": {
+        "kind": "flow",
+        "text": "005"
+      },
+      "x": 1110,
+      "y": 462,
+      "width": 170,
+      "height": 15
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#8FA9C8",
+          "strokeWidth": 0.8
+        },
+        "label": {
+          "text": "006",
+          "fill": "#334155",
+          "fontSize": 8.5,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 11
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "a006_num",
+      "zIndex": 11,
+      "data": {
+        "kind": "flow",
+        "text": "006"
+      },
+      "x": 1320,
+      "y": 462,
+      "width": 180,
+      "height": 15
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "提交需求",
+          "fill": "#1F2937",
+          "fontSize": 10.5,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -12,
+            "ellipsis": false
+          }
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "a001_t",
+      "zIndex": 12,
+      "data": {
+        "kind": "flow",
+        "text": "提交需求"
+      },
+      "x": 172,
+      "y": 192,
+      "width": 156,
+      "height": 29
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "需求评审",
+          "fill": "#1F2937",
+          "fontSize": 10.5,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -12,
+            "ellipsis": false
+          }
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "a002_t",
+      "zIndex": 12,
+      "data": {
+        "kind": "flow",
+        "text": "需求评审"
+      },
+      "x": 372,
+      "y": 322,
+      "width": 156,
+      "height": 29
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "确认报价",
+          "fill": "#1F2937",
+          "fontSize": 10.5,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -12,
+            "ellipsis": false
+          }
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "a003_t",
+      "zIndex": 12,
+      "data": {
+        "kind": "flow",
+        "text": "确认报价"
+      },
+      "x": 652,
+      "y": 192,
+      "width": 156,
+      "height": 29
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "合同签订",
+          "fill": "#1F2937",
+          "fontSize": 10.5,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -12,
+            "ellipsis": false
+          }
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "a004_t",
+      "zIndex": 12,
+      "data": {
+        "kind": "flow",
+        "text": "合同签订"
+      },
+      "x": 862,
+      "y": 322,
+      "width": 166,
+      "height": 29
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "项目启动",
+          "fill": "#1F2937",
+          "fontSize": 10.5,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -12,
+            "ellipsis": false
+          }
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "a005_t",
+      "zIndex": 12,
+      "data": {
+        "kind": "flow",
+        "text": "项目启动"
+      },
+      "x": 1112,
+      "y": 477,
+      "width": 166,
+      "height": 29
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "验收交付",
+          "fill": "#1F2937",
+          "fontSize": 10.5,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 13,
+          "textWrap": {
+            "width": -12,
+            "ellipsis": false
+          }
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "a006_t",
+      "zIndex": 12,
+      "data": {
+        "kind": "flow",
+        "text": "验收交付"
+      },
+      "x": 1322,
+      "y": 477,
+      "width": 176,
+      "height": 29
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#FFFFFF",
+          "stroke": "#9AA6B5",
+          "strokeWidth": 0.8,
+          "rx": 7,
+          "ry": 7
+        },
+        "label": {
+          "text": "评审",
+          "fill": "#4B5563",
+          "fontSize": 8,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 12
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "rv_a002",
+      "zIndex": 13,
+      "data": {
+        "kind": "flow",
+        "text": "评审"
+      },
+      "x": 432,
+      "y": 288,
+      "width": 36,
+      "height": 15
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "#FDF2D0",
+          "stroke": "#C99A3E",
+          "strokeWidth": 1,
+          "rx": 3,
+          "ry": 3
+        },
+        "label": {
+          "text": "签约",
+          "fill": "#7A5A12",
+          "fontSize": 9.5,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 12
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "tag_a004",
+      "zIndex": 13,
+      "data": {
+        "kind": "flow",
+        "text": "签约"
+      },
+      "x": 917,
+      "y": 283,
+      "width": 56,
+      "height": 20
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "内部资料 · 示例",
+          "fill": "#6B7280",
+          "fontSize": 11,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "100%",
+          "refY": "50%",
+          "textAnchor": "end",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 14,
+          "textWrap": {
+            "width": -12,
+            "ellipsis": false
+          }
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "n3",
+      "zIndex": 30,
+      "data": {
+        "kind": "flow",
+        "text": "内部资料 · 示例"
+      },
+      "x": 1200,
+      "y": 18,
+      "width": 360,
+      "height": 22
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "说明：泳道图按角色分行、按阶段分列；活动盒采用“编号 + 标题”两段式，可整组拖动。",
+          "fill": "#5B6472",
+          "fontSize": 11.5,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": 8,
+          "refY": "50%",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 14
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "n25",
+      "zIndex": 30,
+      "data": {
+        "kind": "flow",
+        "text": "说明：泳道图按角色分行、按阶段分列；活动盒采用“编号 + 标题”两段式，可整组拖动。"
+      },
+      "x": 24,
+      "y": 610,
+      "width": 1200,
+      "height": 20
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "#2B3A4A",
+          "strokeWidth": 1.2
+        },
+        "label": {
+          "text": "",
+          "fill": "#1F2937",
+          "fontSize": 12,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "refX": "50%",
+          "refY": "50%",
+          "textAnchor": "middle",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 15
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "n1",
+      "zIndex": 40,
+      "data": {
+        "kind": "flow",
+        "text": ""
+      },
+      "x": 6,
+      "y": 6,
+      "width": 1588,
+      "height": 684
+    },
+    {
+      "attrs": {
+        "body": {
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0
+        },
+        "label": {
+          "text": "订单交付流程",
+          "fill": "#1F2937",
+          "fontSize": 26,
+          "fontFamily": "Microsoft YaHei",
+          "fontWeight": "bold",
+          "fontStyle": "normal",
+          "refX": 8,
+          "refY": "50%",
+          "textAnchor": "start",
+          "textVerticalAnchor": "middle",
+          "lineHeight": 34,
+          "textWrap": {
+            "width": -12,
+            "ellipsis": false
+          }
+        }
+      },
+      "visible": true,
+      "shape": "rect",
+      "id": "n2",
+      "zIndex": 41,
+      "data": {
+        "kind": "flow",
+        "text": "订单交付流程"
+      },
+      "x": 24,
+      "y": 14,
+      "width": 900,
+      "height": 40
+    }
+  ],
+  "mfDoc": {
+    "id": "mf-mvyosslw-371l",
+    "title": "订单交付流程",
+    "mode": "flow",
+    "flowManualLayout": true,
+    "flowEdgeStyle": "straight",
+    "flowSnap": false,
+    "arch": null,
+    "mindLayout": "mindmap",
+    "mindEdgeType": "curve",
+    "theme": "ocean",
+    "panelCollapsed": true,
+    "ribbonCollapsed": true,
+    "gridVisible": false,
+    "gridType": "dot",
+    "mouseMode": "select",
+    "outlineVisible": false,
+    "settings": {
+      "rootFoldable": false,
+      "richTextEdit": true,
+      "freeDrag": true,
+      "edgeInherit": true,
+      "alwaysShowFold": false,
+      "foldBtnSize": 18,
+      "maxTextWidth": 500,
+      "imgTextGap": 5,
+      "contentGap": 2,
+      "liveRender": true,
+      "typeToEdit": true,
+      "watermark": false,
+      "minimap": false,
+      "autoSave": false,
+      "wheel": "zoom",
+      "createBehavior": "edit",
+      "gridVisible": false
+    },
+    "baseStyle": {
+      "bg": "#FCFDFE",
+      "edgeColor": null,
+      "edgeWidth": null,
+      "edgeDash": false,
+      "summaryColor": "#C99A3E",
+      "summaryWidth": 2,
+      "linkColor": "#4472C4",
+      "linkWidth": 1.2
+    }
+  }
+}

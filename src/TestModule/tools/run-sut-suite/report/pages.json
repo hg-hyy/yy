@@ -1,0 +1,700 @@
+{
+  "target": "https://192.168.18.149/login",
+  "generatedAt": "2026-10-29 08:44:02",
+  "total": 23,
+  "passed": 23,
+  "failed": 0,
+  "notRun": 0,
+  "items": [
+    {
+      "id": "PAGE-01",
+      "name": "PAGE-01 概览页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sysgailang",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"系统概览\"}",
+          "expected": "进入概览",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已展开目录 系统概览",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取概览页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1532×928px — https://192.168.18.149/scwg/#/generalize?ts=1793234618000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-02",
+      "name": "PAGE-02 点位查询页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：tagsSnapshot",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→点位查询\"}",
+          "expected": "进入点位查询",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 数据查询→点位查询。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame617']]），URL: https://192.168.18.149/scwg/#/tagsSnapshot?ts=1793234618000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取点位查询页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/scwg/#/tagsSnapshot?ts=1793234618000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、点位查询、历史查询、标签点测试、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-03",
+      "name": "PAGE-03 历史查询页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sjcx_historySearch",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→历史查询\"}",
+          "expected": "进入历史查询",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 数据查询→历史查询。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame623']]），URL: https://192.168.18.149/scwg/#/history?ts=1793234620000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取历史查询页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/scwg/#/history?ts=1793234620000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、点位查询、历史查询、标签点测试、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-04",
+      "name": "PAGE-04 标签点测试页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：pointtest",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"数据查询→标签点测试\"}",
+          "expected": "进入标签点测试",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 数据查询→标签点测试。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame630']]），URL: https://192.168.18.149/scwg/#/pointtest?ts=1793234621000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取标签点测试页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/scwg/#/pointtest?ts=1793234621000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、点位查询、历史查询、标签点测试、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-05",
+      "name": "PAGE-05 OPCDA采集页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_cjpz_opcdaColl",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"采集配置→OPCDA采集\"}",
+          "expected": "进入 OPCDA 采集",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 采集配置→OPCDA采集。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame611']]），URL: https://192.168.18.149/scwg/#/daClientConnection?ts=1793234622000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取 OPCDA 采集页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/scwg/#/daClientConnection?ts=1793234622000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、OPCDA采集、OPCUA采集、MODBUS采集、MODBUS连接、点位分组、事件订阅、个人信息、修改密码、版本说明、授权信息\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-06",
+      "name": "PAGE-06 OPCUA采集页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_cjpz_opcuaColl",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"采集配置→OPCUA采集\"}",
+          "expected": "进入 OPCUA 采集",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 采集配置→OPCUA采集。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame614']]），URL: https://192.168.18.149/scwg/#/uaClientConnection?ts=1793234623000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取 OPCUA 采集页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/scwg/#/uaClientConnection?ts=1793234623000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、OPCDA采集、OPCUA采集、MODBUS采集、MODBUS连接、点位分组、事件订阅、个人信息、修改密码、版本说明、授权信息\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-07",
+      "name": "PAGE-07 MODBUS采集页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：modbusAcquisition",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"采集配置→MODBUS采集\"}",
+          "expected": "进入 MODBUS 采集",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 采集配置→MODBUS采集。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame622']]），URL: https://192.168.18.149/iotweb/modbusAcquisition?ts=1793234624000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取 MODBUS 采集页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/iotweb/modbusAcquisition?ts=1793234624000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、OPCDA采集、OPCUA采集、MODBUS采集、MODBUS连接、点位分组、事件订阅、个人信息、修改密码、版本说明、授权信息\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-08",
+      "name": "PAGE-08 点位分组页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_group_tags",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"采集配置→点位分组\"}",
+          "expected": "进入点位分组",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 采集配置→点位分组。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame632']]），URL: https://192.168.18.149/scwg/#/uaClientCollect?ts=1793234626000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取点位分组页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/scwg/#/uaClientCollect?ts=1793234626000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、OPCDA采集、OPCUA采集、MODBUS采集、MODBUS连接、点位分组、事件订阅、个人信息、修改密码、版本说明、授权信息\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-09",
+      "name": "PAGE-09 事件订阅页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：ua-event",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"采集配置→事件订阅\"}",
+          "expected": "进入事件订阅",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 采集配置→事件订阅。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame638']]），URL: https://192.168.18.149/scwg/#/uaEvent?ts=1793234627000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取事件订阅页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/scwg/#/uaEvent?ts=1793234627000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、OPCDA采集、OPCUA采集、MODBUS采集、MODBUS连接、点位分组、事件订阅、个人信息、修改密码、版本说明、授权信息\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-10",
+      "name": "PAGE-10 OPCUA发布页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_pub_opcua",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"发布配置→OPCUA发布\"}",
+          "expected": "进入 OPCUA 发布",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 发布配置→OPCUA发布。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame610']]），URL: https://192.168.18.149/scwg/#/uaServerConfig?ts=1793234628000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取 OPCUA 发布页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/scwg/#/uaServerConfig?ts=1793234628000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、OPCUA发布、MQTT发布、MQTT发布规则、MODBUS发布、MODBUS发布规则、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-11",
+      "name": "PAGE-11 MQTT发布页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：mqttPublishConfig",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"发布配置→MQTT发布\"}",
+          "expected": "进入 MQTT 发布",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 发布配置→MQTT发布。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame612']]），URL: https://192.168.18.149/iotweb/mqttPublishConfig?ts=1793234629000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取 MQTT 发布页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/iotweb/mqttPublishConfig?ts=1793234629000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、OPCUA发布、MQTT发布、MQTT发布规则、MODBUS发布、MODBUS发布规则、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-12",
+      "name": "PAGE-12 MODBUS发布页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：modbusPublishConfig",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"发布配置→MODBUS发布\"}",
+          "expected": "进入 MODBUS 发布",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 发布配置→MODBUS发布。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame629']]），URL: https://192.168.18.149/iotweb/modbusPublishConfig?ts=1793234630000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取 MODBUS 发布页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/iotweb/modbusPublishConfig?ts=1793234630000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、OPCUA发布、MQTT发布、MQTT发布规则、MODBUS发布、MODBUS发布规则、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-13",
+      "name": "PAGE-13 报警事件页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_alarmEventQuery",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"报警管理→报警事件\"}",
+          "expected": "进入报警事件",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 报警管理→报警事件。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame640']]），URL: https://192.168.18.149/scwg/#/alarmEventQuery?ts=1793234631000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取报警事件页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/scwg/#/alarmEventQuery?ts=1793234631000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、报警事件、报警历史、报警规则、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-14",
+      "name": "PAGE-14 报警历史页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_alarmHistoryQuery",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"报警管理→报警历史\"}",
+          "expected": "进入报警历史",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 报警管理→报警历史。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame641']]），URL: https://192.168.18.149/scwg/#/alarmHistoryQuery?ts=1793234632000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取报警历史页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/scwg/#/alarmHistoryQuery?ts=1793234632000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、报警事件、报警历史、报警规则、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-15",
+      "name": "PAGE-15 报警规则页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_alarmRuleConfig",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"报警管理→报警规则\"}",
+          "expected": "进入报警规则",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 报警管理→报警规则。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame642']]），URL: https://192.168.18.149/scwg/#/alarmRuleConfig?ts=1793234633000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取报警规则页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/scwg/#/alarmRuleConfig?ts=1793234633000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、报警事件、报警历史、报警规则、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-16",
+      "name": "PAGE-16 操作日志页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_rzsj_optlog",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"日志管理→操作日志\"}",
+          "expected": "进入操作日志",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 日志管理→操作日志。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame609']]），URL: https://192.168.18.149/scwg/#/systemLog?ts=1793234634000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取操作日志页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/scwg/#/systemLog?ts=1793234634000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、操作日志、业务日志、日志下载、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-17",
+      "name": "PAGE-17 业务日志页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_rzsj_businesslog",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"日志管理→业务日志\"}",
+          "expected": "进入业务日志",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 日志管理→业务日志。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame616']]），URL: https://192.168.18.149/scwg/#/businessLog?ts=1793234635000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取业务日志页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/scwg/#/businessLog?ts=1793234635000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、操作日志、业务日志、日志下载、个人信息、修改密码、版本说明、授权信息、退出登录\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-18",
+      "name": "PAGE-18 系统状态页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_sys_state",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→系统状态\"}",
+          "expected": "进入系统状态",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 设备管理→系统状态。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame607']]），URL: https://192.168.18.149/scwg/#/historyData?ts=1793234636000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取系统状态页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/scwg/#/historyData?ts=1793234636000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、系统状态、设备配置、基础配置、设备控制、平台配置、设备类型、备份还原、双机热备、访问控制、个人信息\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-19",
+      "name": "PAGE-19 基础配置页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_jcpz",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→基础配置\"}",
+          "expected": "进入基础配置",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 设备管理→基础配置。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame615']]），URL: https://192.168.18.149/scwg/#/deviceManagement?ts=1793234637000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取基础配置页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/scwg/#/deviceManagement?ts=1793234637000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、系统状态、设备配置、基础配置、设备控制、平台配置、设备类型、备份还原、双机热备、访问控制、个人信息\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-20",
+      "name": "PAGE-20 平台配置页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_platform",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→平台配置\"}",
+          "expected": "进入平台配置",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 设备管理→平台配置。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame620']]），URL: https://192.168.18.149/scwg/#/platform?ts=1793234638000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取平台配置页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/scwg/#/platform?ts=1793234638000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、系统状态、设备配置、基础配置、设备控制、平台配置、设备类型、备份还原、双机热备、访问控制、个人信息\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-21",
+      "name": "PAGE-21 备份还原页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_reset",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→备份还原\"}",
+          "expected": "进入备份还原",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 设备管理→备份还原。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame633']]），URL: https://192.168.18.149/scwg/#/backupRestore?ts=1793234639000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取备份还原页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/scwg/#/backupRestore?ts=1793234639000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、系统状态、设备配置、基础配置、设备控制、平台配置、设备类型、备份还原、双机热备、访问控制、个人信息\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-22",
+      "name": "PAGE-22 双机热备页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_hotbak",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→双机热备\"}",
+          "expected": "进入双机热备",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 设备管理→双机热备。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame636']]），URL: https://192.168.18.149/scwg/#/hotStandby?ts=1793234640000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取双机热备页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/scwg/#/hotStandby?ts=1793234640000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、系统状态、设备配置、基础配置、设备控制、平台配置、设备类型、备份还原、双机热备、访问控制、个人信息\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "id": "PAGE-23",
+      "name": "PAGE-23 五元组规则页",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "切换页签：scwg_sbgl_fwkz",
+          "tool": "quick_navigate",
+          "args": "{\"menuName\":\"设备管理→访问控制\"}",
+          "expected": "进入五元组规则页",
+          "status": "Finish",
+          "actual": "[快速导航成功]: 已进入 设备管理→访问控制。状态: [SwitchToIframe] 已切换（选择器 [iframe[name='radpFrame643']]），URL: https://192.168.18.149/scwg/#/accessControl?ts=1793234641000",
+          "error": "",
+          "durationMs": 0
+        },
+        {
+          "no": 2,
+          "action": "读取五元组规则页控件清单",
+          "tool": "detect_page_structure",
+          "args": "{}",
+          "expected": "控件清单",
+          "status": "Finish",
+          "actual": "=== 页面结构检测报告 ===\r\n框架: [未知] + ElementUI\r\niframe: [存在]\r\niframe[0]: [可见] 1366×928px — https://192.168.18.149/scwg/#/accessControl?ts=1793234641000\r\n弹窗容器: [不存在]\r\n菜单项: 系统概览、数据查询、采集配置、发布配置、报警管理、日志管理、设备管理、系统管理、个人中心、配置中心、系统状态、设备配置、基础配置、设备控制、平台配置、设备类型、备份还原、双机热备、访问控制、个人信息\r\n\r\n=== AI 建议 ===\r\n[检测成功]：有 iframe，操作内容区前调用 switch_to_iframe index=0\r\n[ElementUI 页面]，按钮使用 click_by_text，输入框使用 .el-input__inner\r\n",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    }
+  ]
+}

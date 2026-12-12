@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    scl-cli —— TIA SCL 导出链路的离线测试程序。
+    不重写任何业务逻辑：直接调用 ElectricalModule 里的生产代码
+    （ExtractPlcIoContextFromChannels / IoListBuilder / IoListExporter /
+      SclPromptBuilder / SclStaticValidator），
+    与 ElectricalDesignViewModel.ExecuteGeneratePlcCodeAsync 走同一条代码路径。
+    唯一被替换掉的是 WPF 对话框与 LLM 传输（由 AI 按同样提示词离线生成 .scl）。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>false</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>scl-cli</AssemblyName>
+    <RootNamespace>ElectricalSclCli</RootNamespace>
+    <NoWarn>
+      MAAI001;MEAI001;CS8600;CS8601;CS8602;CS8603;CS8604;
+      CS8618;CS8619;CS8622;CS8625;CS8629;CS0219;CS0414;
+      CS0108;CS8765;CS8766;CS4014;CS8620;CS8073;CS8714;NU1903
+    </NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\ElectricalModule.csproj" />
+  </ItemGroup>
+
+</Project>

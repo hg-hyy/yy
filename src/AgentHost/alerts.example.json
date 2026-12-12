@@ -1,0 +1,28 @@
+{
+  "webhook": "",
+  "rules": [
+    {
+      "name": "token用掉八成",
+      "kind": "quotaTokensPct",
+      "threshold": 80,
+      "severity": "warning",
+      "cooldownMinutes": 120
+    },
+    {
+      "name": "配额超额频繁",
+      "kind": "events",
+      "event": "quota_rejected",
+      "threshold": 3,
+      "windowMinutes": 10,
+      "severity": "critical",
+      "cooldownMinutes": 30
+    },
+    {
+      "name": "会话接近上限",
+      "kind": "sessions",
+      "threshold": 50,
+      "severity": "warning",
+      "cooldownMinutes": 60
+    }
+  ]
+}

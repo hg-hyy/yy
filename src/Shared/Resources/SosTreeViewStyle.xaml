@@ -1,0 +1,373 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="clr-namespace:Shared.Helpers"
+    xmlns:models="clr-namespace:Core.Models;assembly=Core"
+    xmlns:prism="http://prismlibrary.com/">
+
+    <!--  数据模板  -->
+    <HierarchicalDataTemplate DataType="{x:Type models:SosProjectNode}" ItemsSource="{Binding Children}">
+        <Grid MinWidth="0" Margin="0,1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" MinWidth="0" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock
+                x:Name="TextIcon"
+                Grid.Column="0"
+                Width="20"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                FontFamily="{StaticResource Codicon}"
+                FontSize="14"
+                Foreground="{Binding IconColor}"
+                Text="{Binding Icon}" />
+
+            <TextBlock
+                x:Name="TextNode"
+                Grid.Column="1"
+                MinWidth="0"
+                Margin="5,0,5,0"
+                VerticalAlignment="Center"
+                FontSize="13"
+                Foreground="#D4D4D4"
+                Text="{Binding Name}"
+                TextTrimming="CharacterEllipsis"
+                ToolTip="{Binding Name}" />
+
+
+        </Grid>
+        <HierarchicalDataTemplate.Triggers>
+            <DataTrigger Binding="{Binding ItemType}" Value="Folder">
+                <Setter TargetName="TextNode" Property="Foreground" Value="#dcdcdc" />
+            </DataTrigger>
+        </HierarchicalDataTemplate.Triggers>
+    </HierarchicalDataTemplate>
+
+    <!--  TreeViewItem 样式  -->
+    <Style x:Key="SosTreeViewItemStyle" TargetType="TreeViewItem">
+        <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+        <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TreeViewItem">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
+                        <Border
+                            x:Name="Bd"
+                            Padding="0,2"
+                            Background="Transparent"
+                            SnapsToDevicePixels="true">
+                            <Border.Resources>
+                                <!--  ✅ 修复2：关键！向上查找到 UserControl 的 DataContext  -->
+                                <helpers:BindingProxy x:Key="VMProxy" Data="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            </Border.Resources>
+                            <Border.ContextMenu>
+                                <ContextMenu
+                                    Background="#25254D"
+                                    BorderBrush="#4B4B8B"
+                                    Foreground="white">
+
+                                    <!--
+                                        项目树（文件夹）右键菜单。
+                                        注意：SOS 里的「文件夹」就是一个项目（VSS 的 project），
+                                        所以「创建项目」= 在这个节点下建一个子项目，命令是 CreateFolderCommand。
+                                        命令名保持不变是为了不动 VM 里的既有实现，只有显示文案改成用户认得的说法。
+                                    -->
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.CreateFolderCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="创建项目 (Create Project)"
+                                        Style="{StaticResource VSCodeMenuItem}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEA80;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.OpenUploadDialogCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="添加文件 (Add...)"
+                                        Style="{StaticResource VSCodeMenuItem}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEA7f;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <Separator />
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.SetWorkDirCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="设置工作区 (Set Work Dir)"
+                                        Style="{StaticResource VSCodeMenuItem}"
+                                        ToolTip="选择获取最新版时文件落到哪个本地目录（整个模块共用一个工作区）">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEA83;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.BrowseWorkDirCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="浏览工作区 (Open Work Dir)"
+                                        Style="{StaticResource VSCodeMenuItem}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEB04;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <Separator />
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.DeleteCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Foreground="OrangeRed"
+                                        Header="删除 (Delete)"
+                                        Style="{StaticResource VSCodeMenuItem}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xea81;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.RenameCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="重命名 (Rename)"
+                                        Style="{StaticResource VSCodeMenuItem}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEae0;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.AddLabelCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="标签 (Label)"
+                                        Style="{StaticResource VSCodeMenuItem}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEA66;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <!--
+                                        屏蔽项目（Cloak）：与官方客户端同名同义 —— 只影响本机的递归操作，
+                                        状态存本地，不发协议帧（服务端没有这条指令）。文案跟着状态切换。
+                                    -->
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.ToggleCloakCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="{Binding PlacementTarget.DataContext.CloakMenuText, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Style="{StaticResource VSCodeMenuItem}"
+                                        ToolTip="屏蔽后，取最新版 / 签出 / 签入 / 显示差异 这类递归操作会跳过该项目及其子项目；直接操作它本身仍照常。只对本机生效，不写到服务器。" />
+
+                                    <Separator />
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.GetProjectLatestCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="获取最新版 (Get Latest)"
+                                        Style="{StaticResource VSCodeMenuItem}"
+                                        ToolTip="取这一层的最新文件到工作区（不含子项目）">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEB05;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.CheckOutProjectCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="签出 (Check Out)"
+                                        Style="{StaticResource VSCodeMenuItem}"
+                                        ToolTip="把这一层（含子项目）的文件逐个锁到自己名下；已被别人签出的会跳过">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEB41;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.CheckInProjectCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="签入 (Check In)"
+                                        Style="{StaticResource VSCodeMenuItem}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEB40;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.UndoProjectCheckOutCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="取消签出 (Undo Check Out)"
+                                        Style="{StaticResource VSCodeMenuItem}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEBB0;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <Separator />
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.OpenShareDialogCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="共享 (Share...)"
+                                        Style="{StaticResource VSCodeMenuItem}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEc25;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <Separator />
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.ShowProjectDiffCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="显示 diff (Diff)"
+                                        Style="{StaticResource VSCodeMenuItem}"
+                                        ToolTip="概览：服务器有哪些文件本地还没有。逐行对比请对具体文件点「显示 diff」">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEA70;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.ShowProjectHistoryCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="显示历史 (History)"
+                                        Style="{StaticResource VSCodeMenuItem}"
+                                        ToolTip="项目级历史（服务器 117）：只有项目 / 用户 / 日期，没有版本号和备注，所以写到日志里">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEA82;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.ShowDeletedFilesCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="已删除文件 (Recycle Bin)"
+                                        Style="{StaticResource VSCodeMenuItem}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEA81;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <Separator />
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.LoadProjectTreeCommand}"
+                                        Header="刷新树 (Refresh)"
+                                        Style="{StaticResource VSCodeMenuItem}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEB37;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.RefreshFolderIndexCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="同步索引 (Rsync)"
+                                        Style="{StaticResource VSCodeMenuItem}"
+                                        ToolTip="重新扫描所有数据库，重建本地搜索索引（耗时较长）">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEA77;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.BuildTextIndexCommand}"
+                                        Header="全文索引 (Full-text)"
+                                        Style="{StaticResource VSCodeMenuItem}"
+                                        ToolTip="把 Office/PDF/文本文件的正文抽进本地索引，之后才能按内容搜索（每个文件都要下载，耗时较长；增量执行只补变化的文件）">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEA77;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                    <Separator />
+
+                                    <MenuItem
+                                        Command="{Binding Source={StaticResource VMProxy}, Path=Data.ShowProjectInfoCommand}"
+                                        CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                        Header="属性 (Properties)"
+                                        Style="{StaticResource VSCodeMenuItem}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{StaticResource Codicon}" Text="&#xEA74;" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
+                                </ContextMenu>
+                            </Border.ContextMenu>
+
+                            <Grid Margin="5,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ToggleButton
+                                    x:Name="Expander"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    ClickMode="Press"
+                                    IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ToggleButton.Template>
+                                        <ControlTemplate TargetType="ToggleButton">
+                                            <TextBlock
+                                                x:Name="Arrow"
+                                                VerticalAlignment="Center"
+                                                FontFamily="{StaticResource Codicon}"
+                                                FontSize="12"
+                                                Foreground="#888"
+                                                Text="&#xEab6;" />
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsChecked" Value="True">
+                                                    <Setter TargetName="Arrow" Property="Text" Value="&#xEab4;" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </ToggleButton.Template>
+                                </ToggleButton>
+                                <ContentPresenter
+                                    x:Name="PART_Header"
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    ContentSource="Header" />
+                            </Grid>
+                        </Border>
+                        <ItemsPresenter
+                            x:Name="ItemsHost"
+                            Grid.Row="1"
+                            Margin="12,0,0,0"
+                            Visibility="Collapsed" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="ItemsHost" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="HasItems" Value="False">
+                            <Setter TargetName="Expander" Property="Visibility" Value="Hidden" />
+                        </Trigger>
+
+                        <!--  ✅ 修复4：改用 DataTrigger 绑定 IsMultiSelected，不再依赖 TreeView 内置的 IsSelected  -->
+                        <DataTrigger Binding="{Binding IsMultiSelected}" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#6126a5" />
+                        </DataTrigger>
+
+                        <!--  保留 IsSelected 触发器以防万一单选场景  -->
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#6126a5" />
+                        </Trigger>
+                        <Trigger SourceName="Bd" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#4a1e8a" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

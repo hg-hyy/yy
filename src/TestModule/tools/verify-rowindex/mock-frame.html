@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>iframe 内容页（SUT 弹窗结构复刻）</title>
+<style>
+  body { font-family: "Microsoft YaHei", sans-serif; margin: 12px; }
+  .frame-form input { display: block; margin: 6px 0; width: 240px; }
+  .el-dialog__wrapper { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.45); z-index: 2000; }
+  .el-dialog__wrapper.open { display: flex; }
+  .el-dialog { background: #fff; padding: 18px 22px; width: 620px; }
+  .el-dialog__title { font-weight: 600; margin-bottom: 12px; }
+  .dlg-head input { display: block; margin: 6px 0; width: 100%; }
+  table.el-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  .el-table__row td { border: 1px solid #ebeef5; padding: 4px 6px; }
+  .el-table__row td:first-child { width: 40px; text-align: center; color: #909399; }
+  .el-table__row input { width: 100%; }
+  .dlg-footer { text-align: right; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <h4>iframe 内页面</h4>
+  <!-- iframe 内的主页面级同 class 输入（验证 iframe 内弹窗作用域） -->
+  <div class="frame-form">
+    <input class="el-input__inner" id="frame-page-0">
+    <input class="el-input__inner" id="frame-page-1">
+  </div>
+  <button id="frame-btn-new" class="el-button">新建</button>
+
+  <div class="el-dialog__wrapper" id="frame-dlg-wrap">
+    <div class="el-dialog" role="dialog" aria-label="新建连接配置">
+      <div class="el-dialog__title">新建连接配置</div>
+      <div class="dlg-head">
+        <input class="el-input__inner" id="frame-dlg-head-0">
+      </div>
+      <table class="el-table">
+        <tbody>
+          <tr class="el-table__row" id="frame-row-0">
+            <td>1</td>
+            <td><input class="el-input__inner"></td>
+            <td><input class="el-input__inner"></td>
+            <td><input class="el-input__inner"></td>
+            <td><input class="el-input__inner"></td>
+            <td><input class="el-input__inner"></td>
+            <td><input class="el-input__inner"></td>
+          </tr>
+          <tr class="el-table__row" id="frame-row-1">
+            <td>2</td>
+            <td><input class="el-input__inner"></td>
+            <td><input class="el-input__inner"></td>
+            <td><input class="el-input__inner"></td>
+            <td><input class="el-input__inner"></td>
+            <td><input class="el-input__inner"></td>
+            <td><input class="el-input__inner"></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="dlg-footer">
+        <button class="el-button frame-dlg-ok">确定</button>
+        <button class="el-button frame-dlg-cancel">取消</button>
+      </div>
+    </div>
+  </div>
+<script>
+  var wrap = document.getElementById('frame-dlg-wrap');
+  document.getElementById('frame-btn-new').addEventListener('click', function () { wrap.classList.add('open'); });
+  document.querySelector('.frame-dlg-cancel').addEventListener('click', function () { wrap.classList.remove('open'); });
+</script>
+</body>
+</html>

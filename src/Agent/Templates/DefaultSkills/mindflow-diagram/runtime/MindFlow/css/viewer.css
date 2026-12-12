@@ -1,0 +1,253 @@
+/* ═══════════════════════════════════════════════════════════════
+   MindFlow 看图 / 改图壳  index.html?view=1
+   产品前端原样加载（含功能区与全部编辑器），本壳只加「顶栏 + 文档列表」，
+   画布渲染与交互和产品 100% 同源 —— 浏览器里就能直接改图，不必回产品。
+   外壳逻辑见 js/12.viewer.js。
+   ═══════════════════════════════════════════════════════════════ */
+
+/* 外壳与产品自带的浮层/状态栏并排：本壳只做布局，不接管编辑能力 */
+
+/* ── 外壳骨架：顶栏 + 侧栏 + 画布 ── */
+#vwr-bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    user-select: none;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.vwr-brand {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.vwr-badge {
+    font-size: 10.5px;
+    color: #A5B4FC;
+    background: rgba(129, 140, 248, .14);
+    border: 1px solid rgba(129, 140, 248, .35);
+    border-radius: 999px;
+    padding: 1px 7px;
+}
+
+/* 已连上产品的 MindFlowApiServer（127.0.0.1:5568）：探测成功才出现 */
+.vwr-badge.host {
+    color: #6EE7B7;
+    background: rgba(16, 185, 129, .14);
+    border-color: rgba(16, 185, 129, .35);
+}
+
+/* 本壳不锁编辑：和产品一样的交互能力，用绿色徽标说明状态 */
+.vwr-badge.edit {
+    color: #6EE7B7;
+    background: rgba(16, 185, 129, .12);
+    border-color: rgba(16, 185, 129, .3);
+}
+
+#vwr-title {
+    font-size: 12.5px;
+    color: var(--text);
+    max-width: 34vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.vwr-spacer {
+    flex: 1 1 auto;
+}
+
+.vwr-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--border-lt);
+    margin: 0 2px;
+}
+
+.vwr-btn {
+    font: inherit;
+    font-size: 12px;
+    color: var(--text);
+    background: var(--panel-2);
+    border: 1px solid var(--border-lt);
+    border-radius: 5px;
+    padding: 3px 10px;
+    cursor: pointer;
+}
+
+.vwr-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.vwr-btn:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+.vwr-btn.primary {
+    background: rgba(56, 189, 248, .16);
+    border-color: rgba(56, 189, 248, .5);
+}
+
+.vwr-btn.icon {
+    padding: 3px 8px;
+    min-width: 26px;
+}
+
+.vwr-ind {
+    font-size: 11.5px;
+    color: var(--text-dim);
+    min-width: 44px;
+    text-align: center;
+}
+
+#vwr-main {
+    flex: 1 1 auto;
+    display: flex;
+    min-height: 0;
+}
+
+#vwr-side {
+    flex: 0 0 208px;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel-2);
+    border-right: 1px solid var(--border);
+    overflow: hidden;
+}
+
+.vwr-side-head {
+    flex: 0 0 auto;
+    padding: 7px 10px;
+    font-size: 11px;
+    letter-spacing: .06em;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+}
+
+#vwr-list {
+    flex: 1 1 auto;
+    overflow: auto;
+    padding: 4px;
+}
+
+.vwr-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    font-size: 12px;
+    color: var(--text);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin-bottom: 3px;
+    cursor: pointer;
+}
+
+.vwr-item:hover {
+    background: rgba(56, 189, 248, .08);
+}
+
+.vwr-item.active {
+    background: rgba(56, 189, 248, .14);
+    border-color: rgba(56, 189, 248, .45);
+}
+
+.vwr-item .vi-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vwr-item .vi-meta {
+    display: block;
+    font-size: 10.5px;
+    color: var(--text-dim);
+    margin-top: 2px;
+}
+
+.vwr-item .vi-x {
+    float: right;
+    color: var(--text-dim);
+    padding: 0 2px;
+}
+
+.vwr-item .vi-x:hover {
+    color: #F87171;
+}
+
+/* 画布区：#canvas-wrap 由 JS 搬进 #vwr-main，尺寸仍由产品的 ResizeObserver 跟手 */
+#vwr-main #canvas-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* ── 空状态 / 拖放提示 ── */
+#vwr-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: var(--text-dim);
+    pointer-events: none;
+    z-index: 5;
+}
+
+#vwr-empty .ve-icon {
+    font-size: 40px;
+    opacity: .5;
+}
+
+#vwr-empty h2 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+#vwr-empty p {
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+#vwr-empty .vwr-btn {
+    pointer-events: auto;
+    margin-top: 4px;
+}
+
+#vwr-empty .ve-dim {
+    font-size: 11.5px;
+    color: var(--text-dim);
+    margin-top: 6px;
+}
+
+#vwr-drop {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10, 14, 26, .72);
+    border: 2px dashed var(--accent);
+    color: #fff;
+    font-size: 15px;
+    z-index: 20;
+    pointer-events: none;
+}
+
+/* display:flex 会盖掉 UA 的 [hidden]{display:none}，这里补回来 */
+#vwr-drop[hidden] {
+    display: none;
+}

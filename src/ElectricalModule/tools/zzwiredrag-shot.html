@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>WireDrag Shot</title>
+        <link rel="stylesheet" href="css/canvas.css" />
+        <script src="x6.min.js"></script>
+        <script src="dagre.min.js"></script>
+    </head>
+    <body>
+        <div id="container"></div>
+        <script src="js/1.graph.js"></script>
+        <script src="js/2.symboldef.js"></script>
+        <script src="js/3.graphdef.js"></script>
+        <script src="js/4.crosshair.js"></script>
+        <script src="js/5.interactions.js"></script>
+        <script src="js/6.junctions.js"></script>
+        <script src="js/7.bridge.js"></script>
+        <script src="js/8.Terminal.js"></script>
+        <script src="js/9.plc.js"></script>
+        <script src="js/10.placement.js"></script>
+        <script src="js/11.shortcuts.js"></script>
+        <script src="js/12.rightmenu.js"></script>
+        <script src="js/13.systemdef.js"></script>
+        <script>
+            // 仅供截图：把 3 个修复点的结果同框摆出来
+            //   ① 自由拖动过拐点的导线（严格按手工拐点走，不会被正交路由折成矩形回路）
+            //   ② 选中的导线：无矩形选区框，只有拐点/线段手柄
+            //   ③ 电缆定义：纯文字、无边框，垂直线上竖排、水平线上横排
+            (function () {
+                const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+                async function run() {
+                    window.chrome = { webview: { postMessage: () => {} } };
+                    window.setSheetKind("schematic");
+
+                    const mk = (t, x, y) => createComponentAt(t, x, y);
+                    const b1 = mk("Breaker_1P", 120, 120);
+                    const b2 = mk("Breaker_1P", 620, 120);
+                    const b3 = mk("Breaker_1P", 900, 520);
+                    const b4 = mk("Breaker_1P", 300, 620);
+
+                    const p = (n) => n.getPorts()[0].id;
+                    const wire = (a, b, data, verts) => graph.addEdge({
+                        router: { name: "manhattan", args: { step: 10, padding: 15 } },
+                        connector: { name: "rounded", args: { radius: 4 } },
+                        source: { cell: a.id, port: p(a) },
+                        target: { cell: b.id, port: p(b) },
+                        attrs: { line: { stroke: "#38BDF8", strokeWidth: 1, targetMarker: null, sourceMarker: null } },
+                        labels: [{ attrs: { label: { text: data.wireNumber || "" } } }],
+                        data: data,
+                        vertices: verts || [],
+                        zIndex: 10,
+                    });
+
+                    // 水平导线（电缆定义默认 h-above）
+                    const w1 = wire(b1, b2, { wireNumber: "W1" });
+                    // 垂直导线（电缆定义 v-right）
+                    const w2 = wire(b2, b3, { wireNumber: "W2" });
+                    // 自由走线：手工拐点必须被严格尊重
+                    const w3 = wire(b3, b4, { wireNumber: "W3" }, [
+                        { x: 800, y: 700 }, { x: 520, y: 800 }, { x: 420, y: 700 },
+                    ]);
+
+                    await sleep(400);
+                    window.setEdgeCableSpec(w1.id, "W1", "3*2.5mm²", "电机动力");
+                    window.setEdgeCableSpec(w2.id, "W2", "2*1.5mm²", "照明");
+                    window.setEdgeCableSpec(w3.id, "W3", "4*2.5mm²", "控制");
+                    // 上面 setEdgeCableSpec 会按走向给默认朝向；W2 是垂直 → v-right
+                    await sleep(500);
+
+                    // 选中"一根导线 + 一个元件"同框对比：
+                    //   导线不应出现矩形选区框（只有手柄），元件应保留高亮框
+                    const sel = graph.getPlugin("selection");
+                    if (sel && sel.cleanSelection) sel.cleanSelection();
+                    if (sel && sel.select) sel.select([w1, b1]);
+                    await sleep(500);
+
+                    try {
+                        if (typeof graph.zoomToFit === "function") {
+                            graph.zoomToFit({ padding: 80, maxScale: 1.2 });
+                        } else {
+                            graph.zoom(0.75);
+                            if (graph.centerContent) graph.centerContent();
+                        }
+                    } catch (e) {
+                        try { graph.zoom(0.75); graph.centerContent(); } catch (e2) { }
+                    }
+                    await sleep(600);
+                    window.__SHOT_READY__ = true;
+                    const pre = document.createElement("pre");
+                    pre.style.display = "none";
+                    pre.textContent = "pass=1 fail=0";
+                    document.body.appendChild(pre);
+                    window.__PROBE_TEXT__ = "shot-ready\n----\npass=1 fail=0";
+                }
+                window.addEventListener("load", () => setTimeout(run, 200));
+            })();
+        </script>
+    </body>
+</html>

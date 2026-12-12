@@ -1,0 +1,30 @@
+{
+  "module": "管控平台结构侦察（临时）",
+  "cases": [
+    {
+      "id": "PL-REC-01",
+      "name": "导出管控平台菜单树",
+      "priority": "P0",
+      "covers": "结构侦察",
+      "steps": [
+        {
+          "action": "导出本地缓存里的菜单树清单",
+          "tool": "evaluate",
+          "args": {
+            "expression": "(() => { let raw=null; for (let i=0;i<localStorage.length;i++){ const k=localStorage.key(i)||''; if (/_LOCAL_MENU_LIST$/i.test(k)) { raw=localStorage.getItem(k); break; } } if(!raw) { const ks=[]; for (let i=0;i<localStorage.length;i++) ks.push(localStorage.key(i)); return 'NO_MENU_LIST; keys='+ks.join(','); } let arr; try { arr=JSON.parse(raw); } catch(e){ return 'PARSE_FAIL:'+raw.slice(0,200); } const flat=(list,depth)=>{ let out=[]; (list||[]).forEach(n=>{ out.push('  '.repeat(depth)+[n.resourceName,n.resourceId,'rt='+n.resourceType,'url='+(n.resourceUrl||''),n.id].join(' | ')); const kids=n.children||n.resourceList||n.childList; if(kids) out=out.concat(flat(kids, depth+1)); }); return out; }; return 'count='+arr.length+'\\n'+flat(arr,0).join('\\n'); })()"
+          },
+          "expected": "拿到管控平台菜单层级清单"
+        }
+      ]
+    },
+    {
+      "id": "PL-REC-02",
+      "name": "读取管控平台首页正文",
+      "priority": "P0",
+      "covers": "结构侦察",
+      "steps": [
+        { "action": "读取首页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "首页内容" }
+      ]
+    }
+  ]
+}

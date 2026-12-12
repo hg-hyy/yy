@@ -1,0 +1,67 @@
+# Gitee Go 流水线：TestStudio Windows 自托管
+#
+# ⚠ 重要：本文件的**结构**（version/name/stages/steps/commands/triggers/artifacts）
+#   来自 Gitee Go 官方帮助中心与真实仓库样例（.workflow/*.yml），已核实。
+#   但 Gitee Go 云端编译插件只有 Maven/Gradle/Ant/Golang/Node/PHP/Python/GCC，
+#   **没有 .NET，也没有 Windows 云端节点**（官方「云端编译插件」页已核实）。
+#   因此这条流水线必须跑在**自托管的 Windows 节点**上。
+#
+# ⚠ 唯一需要你在 UI 里确认的地方：下面 `step: build@general` 这个步骤标识。
+#   我查到的官方文档没有给出"自托管 Windows + 任意命令"的 step 类型。
+#   稳妥做法：在 Gitee Go 流水线编辑器里添加一个"自定义命令/Shell"步骤，
+#   让 UI 生成 YAML，然后把它的 `step:` 值替换到下面（其余部分不用动）。
+#   生成后请删除本注释块再提交。
+#
+# 节点前置条件（见 docs/gitee-go-setup.md）：
+#   Windows 10/11 + .NET 10 SDK + Git for Windows(bash 在 PATH) + 内存 >= 16GB
+#   节点上不要运行 TestStudio（会锁住 bin 导致 MSB3027）
+
+version: '1.0'
+name: teststudio-ci
+displayName: TestStudio CI（Windows 自托管）
+
+triggers:
+  trigger: auto
+  push:
+    branches:
+      include:
+        - main
+        - feature/agent-host-web
+
+stages:
+  - stage:
+      name: build-test
+      displayName: 构建与回归
+      strategy: naturally
+      trigger: auto
+      steps:
+        # ★ 入口脚本：环境 → 还原 → 构建 → 112 条稳定单测 → 30 套门禁
+        #   热态约 8 分钟；冷态（清过 bin/obj）首次构建约 40 分钟。
+        - step: build@general          # ← 按 UI 生成的步骤标识替换（见文件头说明）
+          name: ci
+          displayName: 调用 ci.ps1
+          commands: |
+            powershell -NoProfile -ExecutionPolicy Bypass -File ci.ps1
+
+          # 暂存日志：失败时可回看（Gitee Go 暂存 7 天）
+          artifacts:
+            - name: TESTSTUDIO_CI_LOG
+              path:
+                - ./.ci-artifacts/tests.out
+
+  - stage:
+      name: package
+      displayName: 发布（手动触发）
+      strategy: naturally
+      trigger: manual                   # 单文件包 ~400MB，不做每次 push 都打
+      steps:
+        - step: build@general          # ← 同上，按 UI 生成的步骤标识替换
+          name: publish
+          displayName: 单文件发布 + 资产校验
+          commands: |
+            powershell -NoProfile -ExecutionPolicy Bypass -File .\src\TestStudio\publish-app.ps1
+
+          artifacts:
+            - name: TESTSTUDIO_RELEASE
+              path:
+                - ./src/TestStudio/bin/publish/app

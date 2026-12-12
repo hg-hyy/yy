@@ -1,0 +1,51 @@
+[
+  {
+    "id": "MyPump_3P",
+    "name": "自定义三相水泵",
+    "category": "负载类",
+    "width": 80,
+    "height": 60,
+    "color": "#3B82F6",
+    "kind": "schematic",
+    "panelDevice": "Graph_KM_Contactor",
+    "panelRail": 2,
+    "ports": [
+      { "id": "L1", "group": "top" },
+      { "id": "L2", "group": "top" },
+      { "id": "L3", "group": "top" },
+      { "id": "PE", "group": "bottom" }
+    ],
+    "attributes": {
+      "MODEL": "CDL-3",
+      "SPEC": "3kW / 380V"
+    }
+  },
+  {
+    "id": "Sys_MyDetector",
+    "name": "自定义气体探测器",
+    "category": "传感器/仪表",
+    "width": 50,
+    "height": 70,
+    "color": "#22C55E",
+    "kind": "system",
+    "ports": [
+      { "id": "1", "group": "top" },
+      { "id": "2", "group": "bottom" }
+    ]
+  },
+  {
+    "id": "MyPanel_Terminal_Block",
+    "name": "自定义端子排段",
+    "category": "端子类",
+    "width": 8,
+    "height": 45,
+    "kind": "graphic",
+    "panelDevice": "Graph_Terminal",
+    "panelRail": 3,
+    "panelStrip": true,
+    "ports": [
+      { "id": "in", "group": "left" },
+      { "id": "out", "group": "right" }
+    ]
+  }
+]

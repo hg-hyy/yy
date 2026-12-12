@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>Table Form Probe</title>
+        <link rel="stylesheet" href="css/canvas.css" />
+        <script src="x6.min.js"></script>
+        <script src="dagre.min.js"></script>
+        <style>
+            body { margin: 0; background: #0b0f17; font: 12px/1.5 "Microsoft YaHei", Arial, sans-serif; color: #E2E8F0; }
+            #container { position: absolute; left: -4000px; top: -4000px; width: 100px; height: 100px; }
+            #grid { display: flex; flex-wrap: wrap; gap: 14px; padding: 14px; }
+            .cell { border: 1px solid #1E293B; border-radius: 6px; background: #0A0E1A; overflow: hidden; }
+            .cap { padding: 4px 8px; background: #111827; color: #38BDF8; font-size: 13px; font-weight: bold; }
+            .cap span { color: #64748B; font-weight: normal; font-size: 11px; }
+            .cv { width: 1050px; height: 740px; }
+            #report { position: fixed; left: -4000px; top: -4000px; white-space: pre; }
+            #banner { padding: 8px 14px; background: #111827; color: #94A3B8; font-size: 12px; }
+        </style>
+    </head>
+    <body>
+        <div id="container"></div>
+        <div id="cad-context-menu" style="display:none;"></div>
+        <div id="banner"></div>
+        <div id="grid"></div>
+        <pre id="report"></pre>
+
+        <script src="js/1.graph.js"></script>
+        <script src="js/2.symboldef.js"></script>
+        <script src="js/3.graphdef.js"></script>
+        <script src="js/4.crosshair.js"></script>
+        <script src="js/5.interactions.js"></script>
+        <script src="js/6.junctions.js"></script>
+        <script src="js/7.bridge.js"></script>
+        <script src="js/8.Terminal.js"></script>
+        <script src="js/9.plc.js"></script>
+        <script src="js/10.placement.js"></script>
+        <script src="js/11.shortcuts.js"></script>
+        <script src="js/12.rightmenu.js"></script>
+        <script src="js/13.systemdef.js"></script>
+        <script src="js/14.sharps.js"></script>
+        <script src="js/15.table.js"></script>
+        <script>
+            // =====================================================================
+            // 工程表格表单（EPLAN *.f26）探针
+            //   逐张落图 → 断言：节点身份 / 尺寸 / markup 全部渲染出 DOM /
+            //   文字不越出纸面 / 文字之间不互相压字。
+            //   出图：node shot-tableform.mjs（产物 tools/shots/tableform-all.png）
+            // =====================================================================
+            (function () {
+                const out = [];
+                let pass = 0, fail = 0;
+                const ok = (n, c, x) => {
+                    if (c) { pass++; out.push("PASS  " + n + (x ? "   [" + x + "]" : "")); }
+                    else { fail++; out.push("FAIL  " + n + (x ? "   [" + x + "]" : "")); }
+                };
+                const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+                const FORMS = window.ELECTRICAL_TABLE_FORMS || [];
+                const CELL_SCALE = 0.42;
+
+                let sumCells = 0, boxOverflow = [], overlap = [], missingDom = [];
+                const summary = [];
+
+                function buildCell(form) {
+                    const wrap = document.createElement("div");
+                    wrap.className = "cell";
+                    wrap.style.transformOrigin = "top left";
+                    wrap.style.width = Math.round(1050 * CELL_SCALE) + "px";
+                    wrap.style.height = Math.round((740 * CELL_SCALE) + 24) + "px";
+
+                    const cap = document.createElement("div");
+                    cap.className = "cap";
+                    cap.innerHTML = form.name + " <span>" + form.file + " · " + form.symbolType + "</span>";
+                    wrap.appendChild(cap);
+
+                    const cv = document.createElement("div");
+                    cv.className = "cv";
+                    cv.style.transform = "scale(" + CELL_SCALE + ")";
+                    cv.style.transformOrigin = "top left";
+                    cv.style.width = "1050px";
+                    cv.style.height = "740px";
+                    wrap.appendChild(cv);
+                    return { wrap, cv };
+                }
+
+                async function checkOne(form, cvEl) {
+                    const def = SYMBOL_DEFS[form.symbolType];
+                    const g = new X6.Graph({
+                        container: cvEl,
+                        width: 1050,
+                        height: 740,
+                        background: { color: "#0A0E1A" },
+                        grid: false,
+                        interacting: false,
+                        panning: false,
+                        mousewheel: false,
+                    });
+                    const node = g.addNode({
+                        shape: "electrical-symbol",
+                        x: 0, y: 0,
+                        width: def.width,
+                        height: def.height,
+                        data: { symbolType: form.symbolType, isFrame: true },
+                        attrs: def.attrs(def.color),
+                        markup: def.markup,
+                        ports: [],
+                    });
+                    g.zoomToFit({ padding: 0, maxScale: 1 });
+
+                    const view = g.findViewByCell(node);
+                    const root = view && view.container;
+                    ok(form.symbolType + "：节点已落图且视图已渲染", !!node && !!root);
+                    if (!root) return null;
+                    await sleep(30);
+
+                    const wantSel = def.markup.map((m) => m.selector);
+                    // ★ 本版 X6 的 CellView **没有 one()/findSelector()**，markup 元素也不带
+                    //   data-selector（那只用于端口组）→ 只能用 view.selectors 映射表 +
+                    //   container 子元素数交叉验证；用错 API 会得到"全部缺失"的假 FAIL。
+                    const selMap = view.selectors || {};
+                    const missing = wantSel.filter((s) => !selMap[s]);
+                    const liveCount = Array.from(root.querySelectorAll("line,text,rect")).length;
+                    if (missing.length) missingDom.push(form.symbolType + " → " + missing.slice(0, 6).join(","));
+                    ok(form.symbolType + "：markup 全部 selector 都渲染出 DOM",
+                        missing.length === 0 && liveCount === def.markup.length,
+                        "缺失 " + missing.length + " 个 / 期望 " + def.markup.length + " 实得 " + liveCount);
+
+                    // 逐条文字体检：越出纸面 / 互相压字
+                    const texts = Array.from(root.querySelectorAll("text")).filter((t) => (t.textContent || "").trim().length);
+                    let over = [];
+                    const boxes = [];
+                    texts.forEach((t, i) => {
+                        let b = null;
+                        try { b = t.getBBox(); } catch (e) { return; }
+                        if (!b || b.width <= 0 || b.height <= 0) return;
+                        boxes.push({ i: i, b: b, s: t.textContent.trim() });
+                        if (b.x < -1 || b.y < -1 || b.x + b.width > 1051 || b.y + b.height > 741) {
+                            over.push(t.textContent.trim() + "@" + Math.round(b.x) + "," + Math.round(b.y) +
+                                " w=" + Math.round(b.width) + " h=" + Math.round(b.height));
+                        }
+                    });
+                    if (over.length) boxOverflow.push(form.symbolType + " → " + over.slice(0, 5).join(" | "));
+                    ok(form.symbolType + "：全部文字都在 A3 纸面内（不越界）",
+                        over.length === 0, over.length ? ("越界 " + over.length + " 处") : ("文字 " + texts.length + " 条"));
+
+                    // 压字检测（含 0.6px 容差；同一行的相邻单元格按设计不应交叠）
+                    const dup = [];
+                    for (let a = 0; a < boxes.length; a++) {
+                        for (let b2 = a + 1; b2 < boxes.length; b2++) {
+                            const A = boxes[a].b, B = boxes[b2].b;
+                            const ox = Math.min(A.x + A.width, B.x + B.width) - Math.max(A.x, B.x);
+                            const oy = Math.min(A.y + A.height, B.y + B.height) - Math.max(A.y, B.y);
+                            if (ox > 1.2 && oy > 1.2) {
+                                dup.push(boxes[a].s + "×" + boxes[b2].s + "(dx" + ox.toFixed(1) + ",dy" + oy.toFixed(1) + ")");
+                            }
+                        }
+                    }
+                    if (dup.length) overlap.push(form.symbolType + " → " + dup.slice(0, 5).join(" | "));
+                    ok(form.symbolType + "：文字互不压字",
+                        dup.length === 0, dup.length ? ("压字 " + dup.length + " 对") : "ok");
+
+                    summary.push(form.file + " " + form.name + "  markup=" + def.markup.length + " text=" + texts.length);
+                    return g;
+                }
+
+                async function main() {
+                    const grid = document.getElementById("grid");
+                    document.getElementById("banner").textContent =
+                        "工程表格表单（EPLAN *.f26）共 " + FORMS.length + " 张 —— A3 横向 1050 × 740";
+
+                    ok("注册表 9 张表单", FORMS.length === 9, "n=" + FORMS.length);
+
+                    for (const form of FORMS) {
+                        const { wrap, cv } = buildCell(form);
+                        grid.appendChild(wrap);
+                        await checkOne(form, cv);
+                        sumCells++;
+                    }
+
+                    out.push("");
+                    out.push("— 汇总 —");
+                    summary.forEach((s) => out.push("  " + s));
+                    if (missingDom.length) out.push("  缺 DOM: " + missingDom.join(" ; "));
+                    if (boxOverflow.length) out.push("  越界: " + boxOverflow.join(" ; "));
+                    if (overlap.length) out.push("  压字: " + overlap.join(" ; "));
+
+                    out.unshift("pass=" + pass + " fail=" + fail);
+                    document.getElementById("report").textContent = out.join("\n");
+                    window.__PROBE_RESULT__ = { pass: pass, fail: fail, out: out };
+                    window.__SHOT_READY__ = true;
+                }
+
+                main().catch((e) => {
+                    document.getElementById("report").textContent = "PROBE CRASH " + (e && e.stack ? e.stack : e);
+                    window.__SHOT_READY__ = true;
+                });
+            })();
+        </script>
+    </body>
+</html>

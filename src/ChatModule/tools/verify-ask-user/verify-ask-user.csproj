@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>verify-ask-user</AssemblyName>
+    <NoWarn>MAAI001;MEAI001;CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8619;CS8622;CS8625;CS8629;CS8765;CS8766;CS4014;CS8620;CS8073;CS8714;NU1903</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- ★ 2026-12-12：补 Shared 引用。Program.cs 用了 Shared.Services / Shared.Extensions，
+        而 Agent 的传递引用没把 Shared 带到编译期（实测 CS0246 Shared 找不到）——
+        这套门禁因此在清单里红了很久没人发现，因为它连编译都过不了。 -->
+    <ProjectReference Include="..\..\..\Shared\Shared.csproj" />
+    <ProjectReference Include="..\..\..\Agent\Agent.csproj" />
+  </ItemGroup>
+
+</Project>

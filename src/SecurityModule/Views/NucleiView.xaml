@@ -1,0 +1,851 @@
+﻿<UserControl
+    x:Class="SecurityModule.Views.NucleiView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:prism="http://prismlibrary.com/"
+    d:DesignHeight="800"
+    d:DesignWidth="1400"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    Background="#0a0f1a"
+    mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="#0d1b2a" />
+            <Setter Property="BorderBrush" Value="#1b3a5c" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="16" />
+        </Style>
+        <Style x:Key="HeaderText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#e0e0e0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <Style x:Key="LabelText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#a0a0a0" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+        </Style>
+        <Style x:Key="InputBox" TargetType="TextBox">
+            <Setter Property="Background" Value="#050d1a" />
+            <Setter Property="Foreground" Value="#e0e0e0" />
+            <Setter Property="BorderBrush" Value="#1b3a5c" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="CaretBrush" Value="#60A5FA" />
+        </Style>
+        <Style x:Key="ComboStyle" TargetType="ComboBox">
+            <Setter Property="Background" Value="#050d1a" />
+            <Setter Property="Foreground" Value="#e0e0e0" />
+            <Setter Property="BorderBrush" Value="#1b3a5c" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#1E40AF" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#2563EB" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="#374151" />
+                                <Setter Property="Foreground" Value="#6B7280" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DangerButton" TargetType="Button">
+            <Setter Property="Background" Value="#991B1B" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#DC2626" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="#374151" />
+                                <Setter Property="Foreground" Value="#6B7280" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SecondaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#1F2937" />
+            <Setter Property="Foreground" Value="#D1D5DB" />
+            <Setter Property="BorderBrush" Value="#374151" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#374151" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="StatCard" TargetType="Border">
+            <Setter Property="Background" Value="#111d33" />
+            <Setter Property="BorderBrush" Value="#1b3a5c" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="MinWidth" Value="90" />
+        </Style>
+        <Style x:Key="DarkCheckBox" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#c0c0c0" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Margin" Value="0,3" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+
+        <Border Grid.Row="0" Style="{StaticResource CardStyle}">
+
+            <!--  顶部标题栏  -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal">
+                    <TextBlock
+                        Margin="0,0,8,0"
+                        VerticalAlignment="Center"
+                        FontSize="20"
+                        Text="⚡" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="18"
+                        FontWeight="Bold"
+                        Foreground="#e0e0e0"
+                        Text="Nuclei 漏洞扫描" />
+                    <Border
+                        Margin="12,0,0,0"
+                        Padding="8,3"
+                        VerticalAlignment="Center"
+                        Background="#1a2744"
+                        CornerRadius="10">
+                        <TextBlock
+                            FontSize="10"
+                            Foreground="#60A5FA"
+                            Text="{Binding NucleiVersion}" />
+                    </Border>
+                    <Border
+                        Margin="8,0,0,0"
+                        Padding="8,3"
+                        VerticalAlignment="Center"
+                        Background="#0d2b1a"
+                        CornerRadius="10"
+                        Visibility="{Binding IsAvailable, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <TextBlock
+                            FontSize="10"
+                            Foreground="#34D399"
+                            Text="可用" />
+                    </Border>
+                </StackPanel>
+                <StackPanel
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal">
+                    <Button
+                        Margin="0,0,6,0"
+                        Command="{Binding CheckNucleiCommand}"
+                        Content="检测"
+                        Style="{StaticResource SecondaryButton}" />
+                    <Button
+                        Margin="0,0,6,0"
+                        Command="{Binding UpdateTemplatesCommand}"
+                        Content="更新模板"
+                        Style="{StaticResource SecondaryButton}" />
+                    <Button
+                        Margin="0,0,6,0"
+                        Command="{Binding ExportResultsCommand}"
+                        Content="导出"
+                        Style="{StaticResource SecondaryButton}" />
+                    <Button
+                        Margin="0,0,6,0"
+                        Command="{Binding ImportResultsCommand}"
+                        Content="导入"
+                        Style="{StaticResource SecondaryButton}" />
+                    <Button
+                        Command="{Binding GenerateBugsCommand}"
+                        Content="转缺陷单"
+                        ToolTip="把高危/严重漏洞登记为缺陷单（Bugs 目录，可在缺陷页跟踪）"
+                        Style="{StaticResource SecondaryButton}" />
+                </StackPanel>
+            </Grid>
+
+        </Border>
+
+        <!--  统计摘要  -->
+        <Grid Grid.Row="1" Margin="0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border
+                Grid.Column="0"
+                Margin="0,0,6,0"
+                Style="{StaticResource StatCard}">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="22"
+                        FontWeight="Bold"
+                        Foreground="#60A5FA"
+                        Text="{Binding ScanSummary.TotalFindings}" />
+                    <TextBlock
+                        Margin="0,2,0,0"
+                        HorizontalAlignment="Center"
+                        FontSize="10"
+                        Foreground="#8b949e"
+                        Text="总发现" />
+                </StackPanel>
+            </Border>
+            <Border
+                Grid.Column="1"
+                Margin="3,0"
+                Style="{StaticResource StatCard}">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="22"
+                        FontWeight="Bold"
+                        Foreground="#f85149"
+                        Text="{Binding ScanSummary.CriticalCount}" />
+                    <TextBlock
+                        Margin="0,2,0,0"
+                        HorizontalAlignment="Center"
+                        FontSize="10"
+                        Foreground="#8b949e"
+                        Text="Critical" />
+                </StackPanel>
+            </Border>
+            <Border
+                Grid.Column="2"
+                Margin="3,0"
+                Style="{StaticResource StatCard}">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="22"
+                        FontWeight="Bold"
+                        Foreground="#f0883e"
+                        Text="{Binding ScanSummary.HighCount}" />
+                    <TextBlock
+                        Margin="0,2,0,0"
+                        HorizontalAlignment="Center"
+                        FontSize="10"
+                        Foreground="#8b949e"
+                        Text="High" />
+                </StackPanel>
+            </Border>
+            <Border
+                Grid.Column="3"
+                Margin="3,0"
+                Style="{StaticResource StatCard}">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="22"
+                        FontWeight="Bold"
+                        Foreground="#d29922"
+                        Text="{Binding ScanSummary.MediumCount}" />
+                    <TextBlock
+                        Margin="0,2,0,0"
+                        HorizontalAlignment="Center"
+                        FontSize="10"
+                        Foreground="#8b949e"
+                        Text="Medium" />
+                </StackPanel>
+            </Border>
+            <Border
+                Grid.Column="4"
+                Margin="3,0"
+                Style="{StaticResource StatCard}">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="22"
+                        FontWeight="Bold"
+                        Foreground="#58a6ff"
+                        Text="{Binding ScanSummary.LowCount}" />
+                    <TextBlock
+                        Margin="0,2,0,0"
+                        HorizontalAlignment="Center"
+                        FontSize="10"
+                        Foreground="#8b949e"
+                        Text="Low" />
+                </StackPanel>
+            </Border>
+            <Border
+                Grid.Column="5"
+                Margin="6,0,0,0"
+                Style="{StaticResource StatCard}">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="22"
+                        FontWeight="Bold"
+                        Foreground="#8b949e"
+                        Text="{Binding ScanSummary.InfoCount}" />
+                    <TextBlock
+                        Margin="0,2,0,0"
+                        HorizontalAlignment="Center"
+                        FontSize="10"
+                        Foreground="#8b949e"
+                        Text="Info" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!--  主内容区  -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!--  左侧配置面板  -->
+            <Border
+                Grid.Column="0"
+                Margin="0,0,8,0"
+                Style="{StaticResource CardStyle}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource HeaderText}" Text="扫描配置" />
+
+                        <TextBlock
+                            Margin="0,8,0,4"
+                            Style="{StaticResource LabelText}"
+                            Text="扫描目标" />
+                        <TextBox
+                            Height="70"
+                            AcceptsReturn="True"
+                            Style="{StaticResource InputBox}"
+                            Text="{Binding ScanConfig.Targets, UpdateSourceTrigger=PropertyChanged}"
+                            TextWrapping="Wrap"
+                            ToolTip="输入 URL 或 IP，多个目标用换行分隔" />
+
+                        <TextBlock
+                            Margin="0,8,0,4"
+                            Style="{StaticResource LabelText}"
+                            Text="目标文件" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox
+                                Grid.Column="0"
+                                Style="{StaticResource InputBox}"
+                                Text="{Binding ScanConfig.TargetFile, UpdateSourceTrigger=PropertyChanged}" />
+                            <Button
+                                Grid.Column="1"
+                                Margin="4,0,0,0"
+                                Padding="8,5"
+                                Command="{Binding BrowseTargetFileCommand}"
+                                Content="..."
+                                Style="{StaticResource SecondaryButton}" />
+                        </Grid>
+
+                        <TextBlock
+                            Margin="0,8,0,4"
+                            Style="{StaticResource LabelText}"
+                            Text="模板路径" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox
+                                Grid.Column="0"
+                                Style="{StaticResource InputBox}"
+                                Text="{Binding ScanConfig.TemplatesPath, UpdateSourceTrigger=PropertyChanged}" />
+                            <Button
+                                Grid.Column="1"
+                                Margin="4,0,0,0"
+                                Padding="8,5"
+                                Command="{Binding BrowseTemplatesPathCommand}"
+                                Content="..."
+                                Style="{StaticResource SecondaryButton}" />
+                        </Grid>
+
+                        <TextBlock
+                            Margin="0,10,0,4"
+                            Style="{StaticResource LabelText}"
+                            Text="严重性" />
+                        <ComboBox
+                            ItemsSource="{Binding SeverityOptions}"
+                            SelectedItem="{Binding ScanConfig.SelectedSeverity}"
+                            Style="{StaticResource ComboBoxStyle}" />
+
+                        <TextBlock
+                            Margin="0,8,0,4"
+                            Style="{StaticResource LabelText}"
+                            Text="协议类型" />
+                        <ComboBox
+                            ItemsSource="{Binding ProtocolOptions}"
+                            SelectedItem="{Binding ScanConfig.SelectedProtocol}"
+                            Style="{StaticResource ComboBoxStyle}" />
+
+                        <TextBlock
+                            Margin="0,8,0,4"
+                            Style="{StaticResource LabelText}"
+                            Text="标签过滤" />
+                        <TextBox
+                            Style="{StaticResource InputBox}"
+                            Text="{Binding ScanConfig.Tags, UpdateSourceTrigger=PropertyChanged}"
+                            ToolTip="逗号分隔，如: cve,rce,sqli" />
+
+                        <TextBlock
+                            Margin="0,8,0,4"
+                            Style="{StaticResource LabelText}"
+                            Text="排除标签" />
+                        <TextBox Style="{StaticResource InputBox}" Text="{Binding ScanConfig.ExcludeTags, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <TextBlock
+                            Margin="0,8,0,4"
+                            Style="{StaticResource LabelText}"
+                            Text="模板 ID" />
+                        <TextBox Style="{StaticResource InputBox}" Text="{Binding ScanConfig.TemplateId, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <TextBlock
+                            Margin="0,16,0,4"
+                            Style="{StaticResource HeaderText}"
+                            Text="性能参数" />
+                        <Grid Margin="0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+                            <StackPanel
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                Margin="0,0,4,6">
+                                <TextBlock Style="{StaticResource LabelText}" Text="速率限制" />
+                                <TextBox Style="{StaticResource InputBox}" Text="{Binding ScanConfig.RateLimit}" />
+                            </StackPanel>
+                            <StackPanel
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                Margin="4,0,0,6">
+                                <TextBlock Style="{StaticResource LabelText}" Text="并发数" />
+                                <TextBox Style="{StaticResource InputBox}" Text="{Binding ScanConfig.Concurrency}" />
+                            </StackPanel>
+                            <StackPanel
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                Margin="0,0,4,6">
+                                <TextBlock Style="{StaticResource LabelText}" Text="批量大小" />
+                                <TextBox Style="{StaticResource InputBox}" Text="{Binding ScanConfig.BulkSize}" />
+                            </StackPanel>
+                            <StackPanel
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Margin="4,0,0,6">
+                                <TextBlock Style="{StaticResource LabelText}" Text="超时(秒)" />
+                                <TextBox Style="{StaticResource InputBox}" Text="{Binding ScanConfig.Timeout}" />
+                            </StackPanel>
+                            <StackPanel
+                                Grid.Row="2"
+                                Grid.Column="0"
+                                Margin="0,0,4,0">
+                                <TextBlock Style="{StaticResource LabelText}" Text="重试次数" />
+                                <TextBox Style="{StaticResource InputBox}" Text="{Binding ScanConfig.Retries}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock
+                            Margin="0,16,0,4"
+                            Style="{StaticResource HeaderText}"
+                            Text="扫描选项" />
+                        <WrapPanel>
+                            <CheckBox
+                                Margin="0,0,12,0"
+                                Content="跟随重定向"
+                                IsChecked="{Binding ScanConfig.FollowRedirects}"
+                                Style="{StaticResource DarkCheckBox}" />
+                            <CheckBox
+                                Margin="0,0,12,0"
+                                Content="无头浏览器"
+                                IsChecked="{Binding ScanConfig.Headless}"
+                                Style="{StaticResource DarkCheckBox}" />
+                            <CheckBox
+                                Margin="0,0,12,0"
+                                Content="新模板"
+                                IsChecked="{Binding ScanConfig.NewTemplates}"
+                                Style="{StaticResource DarkCheckBox}" />
+                            <CheckBox
+                                Margin="0,0,12,0"
+                                Content="自动扫描"
+                                IsChecked="{Binding ScanConfig.AutomaticScan}"
+                                Style="{StaticResource DarkCheckBox}" />
+                            <CheckBox
+                                Margin="0,0,12,0"
+                                Content="系统DNS"
+                                IsChecked="{Binding ScanConfig.SystemDnsResolver}"
+                                Style="{StaticResource DarkCheckBox}" />
+                            <CheckBox
+                                Margin="0,0,12,0"
+                                Content="详细输出"
+                                IsChecked="{Binding ScanConfig.Verbose}"
+                                Style="{StaticResource DarkCheckBox}" />
+                        </WrapPanel>
+
+                        <TextBlock
+                            Margin="0,12,0,4"
+                            Style="{StaticResource LabelText}"
+                            Text="代理" />
+                        <TextBox
+                            Style="{StaticResource InputBox}"
+                            Text="{Binding ScanConfig.Proxy, UpdateSourceTrigger=PropertyChanged}"
+                            ToolTip="如: http://127.0.0.1:8080" />
+
+                        <TextBlock
+                            Margin="0,8,0,4"
+                            Style="{StaticResource LabelText}"
+                            Text="自定义请求头" />
+                        <TextBox
+                            Height="50"
+                            AcceptsReturn="True"
+                            Style="{StaticResource InputBox}"
+                            Text="{Binding ScanConfig.Headers, UpdateSourceTrigger=PropertyChanged}"
+                            TextWrapping="Wrap"
+                            ToolTip="Key:Value 格式，每行一个" />
+
+                        <TextBlock
+                            Margin="0,8,0,4"
+                            Style="{StaticResource LabelText}"
+                            Text="附加参数" />
+                        <TextBox
+                            Style="{StaticResource InputBox}"
+                            Text="{Binding ScanConfig.CustomFlags, UpdateSourceTrigger=PropertyChanged}"
+                            ToolTip="直接追加到命令行的参数" />
+
+                        <StackPanel Margin="0,16,0,0">
+                            <Button
+                                Margin="0,0,0,6"
+                                Command="{Binding StartScanCommand}"
+                                Content="▶ 开始扫描"
+                                Style="{StaticResource PrimaryButton}" />
+                            <Button
+                                Margin="0,0,0,6"
+                                Command="{Binding StopScanCommand}"
+                                Content="■ 停止扫描"
+                                Style="{StaticResource DangerButton}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button
+                                    Grid.Column="0"
+                                    Margin="0,0,3,0"
+                                    Command="{Binding PreviewCommandCommand}"
+                                    Content="预览命令"
+                                    Style="{StaticResource SecondaryButton}" />
+                                <Button
+                                    Grid.Column="1"
+                                    Margin="3,0,0,0"
+                                    Command="{Binding CopyCommandCommand}"
+                                    Content="复制命令"
+                                    Style="{StaticResource SecondaryButton}" />
+                            </Grid>
+                        </StackPanel>
+
+                        <TextBox
+                            MaxHeight="80"
+                            Margin="0,8,0,0"
+                            IsReadOnly="True"
+                            Style="{StaticResource InputBox}"
+                            Text="{Binding CommandPreview, Mode=OneWay}"
+                            TextWrapping="Wrap"
+                            VerticalScrollBarVisibility="Auto"
+                            Visibility="{Binding CommandPreview, Converter={StaticResource NullToVisibilityConverter}}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!--  右侧结果区（纯漏洞列表 + 进度，无日志 TextBox）  -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!--  过滤栏  -->
+                <Border
+                    Grid.Row="0"
+                    Margin="0,0,0,8"
+                    Padding="12"
+                    Style="{StaticResource CardStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            Grid.Column="0"
+                            Style="{StaticResource LabelText}"
+                            Text="严重性:" />
+                        <ComboBox
+                            Grid.Column="1"
+                            Margin="0,0,12,0"
+                            ItemsSource="{Binding SeverityFilterOptions}"
+                            SelectedItem="{Binding SelectedSeverityFilter}"
+                            Style="{StaticResource ComboBoxStyle}" />
+                        <TextBlock
+                            Grid.Column="2"
+                            Style="{StaticResource LabelText}"
+                            Text="类型:" />
+                        <ComboBox
+                            Grid.Column="3"
+                            Margin="0,0,12,0"
+                            ItemsSource="{Binding TypeFilterOptions}"
+                            SelectedItem="{Binding SelectedTypeFilter}"
+                            Style="{StaticResource ComboBoxStyle}" />
+                        <TextBlock
+                            Grid.Column="4"
+                            Style="{StaticResource LabelText}"
+                            Text="搜索:" />
+                        <TextBox
+                            Grid.Column="5"
+                            Style="{StaticResource InputBox}"
+                            Text="{Binding SearchKeyword, UpdateSourceTrigger=PropertyChanged}"
+                            ToolTip="搜索模板ID、名称、主机、CVE等" />
+                        <TextBlock
+                            Grid.Column="6"
+                            Margin="12,0,8,0"
+                            VerticalAlignment="Center"
+                            FontSize="11"
+                            Foreground="#8b949e">
+                            <Run Text="结果: " /><Run Text="{Binding FilteredVulnerabilities.Count, Mode=OneWay}" />
+                        </TextBlock>
+                        <Button
+                            Grid.Column="7"
+                            Padding="10,5"
+                            Command="{Binding ClearResultsCommand}"
+                            Content="清空"
+                            Style="{StaticResource SecondaryButton}" />
+                    </Grid>
+                </Border>
+
+                <!--  漏洞列表（开启 UI 虚拟化）  -->
+                <Border
+                    Grid.Row="1"
+                    Padding="0"
+                    Style="{StaticResource CardStyle}">
+                    <DataGrid
+                        AlternatingRowBackground="#0f2035"
+                        AutoGenerateColumns="False"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        CanUserResizeColumns="True"
+                        FontSize="11"
+                        Foreground="#c9d1d9"
+                        GridLinesVisibility="Horizontal"
+                        HeadersVisibility="Column"
+                        HorizontalGridLinesBrush="#1b3a5c"
+                        IsReadOnly="True"
+                        ItemsSource="{Binding FilteredVulnerabilities}"
+                        RowBackground="#0d1b2a"
+                        SelectedItem="{Binding SelectedVulnerability}"
+                        SelectionMode="Single"
+                        VirtualizingPanel.IsVirtualizing="True"
+                        VirtualizingPanel.VirtualizationMode="Recycling">
+
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background" Value="#0a1628" />
+                                <Setter Property="Foreground" Value="#8b949e" />
+                                <Setter Property="Padding" Value="10,8" />
+                                <Setter Property="FontSize" Value="11" />
+                                <Setter Property="BorderBrush" Value="#1b3a5c" />
+                                <Setter Property="BorderThickness" Value="0,0,0,1" />
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="#1a3a5c" />
+                                    </Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#152a45" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
+                        <DataGrid.CellStyle>
+                            <Style TargetType="DataGridCell">
+                                <Setter Property="BorderThickness" Value="0" />
+                                <Setter Property="Padding" Value="8,6" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="DataGridCell">
+                                            <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                                                <ContentPresenter VerticalAlignment="Center" />
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </DataGrid.CellStyle>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn
+                                Width="70"
+                                Binding="{Binding Severity}"
+                                Header="严重性" />
+                            <DataGridTextColumn
+                                Width="200"
+                                Binding="{Binding DisplayName}"
+                                Header="模板" />
+                            <DataGridTextColumn
+                                Width="180"
+                                Binding="{Binding Host}"
+                                Header="主机" />
+                            <DataGridTextColumn
+                                Width="250"
+                                Binding="{Binding MatchedUrl}"
+                                Header="匹配URL" />
+                            <DataGridTextColumn
+                                Width="60"
+                                Binding="{Binding Type}"
+                                Header="类型" />
+                            <DataGridTextColumn
+                                Width="120"
+                                Binding="{Binding CveId}"
+                                Header="CVE" />
+                            <DataGridTextColumn
+                                Width="150"
+                                Binding="{Binding TagsDisplay}"
+                                Header="标签" />
+                            <DataGridTextColumn
+                                Width="70"
+                                Binding="{Binding Timestamp, StringFormat=HH:mm:ss}"
+                                Header="时间" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+
+                <!--  进度条 + 状态（去掉"清空日志"按钮，改为"清空终端"）  -->
+                <Grid Grid.Row="2" Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <ProgressBar
+                            Height="4"
+                            Margin="0,0,0,4"
+                            Background="#1b3a5c"
+                            BorderThickness="0"
+                            Foreground="#2563EB"
+                            Value="{Binding ScanProgress}" />
+                        <TextBlock
+                            FontSize="11"
+                            Foreground="#8b949e"
+                            Text="{Binding StatusText}" />
+                    </StackPanel>
+                    <TextBlock
+                        Grid.Column="1"
+                        Margin="12,0"
+                        VerticalAlignment="Bottom"
+                        FontSize="11"
+                        Foreground="#8b949e">
+                        <Run Text="耗时: " /><Run Text="{Binding ElapsedTime, Mode=OneWay}" />
+                    </TextBlock>
+                    <!--  发送 ANSI 清屏序列到 xterm，不依赖任何 WPF TextBox  -->
+                    <Button
+                        Grid.Column="2"
+                        Padding="8,4"
+                        VerticalAlignment="Bottom"
+                        Command="{Binding ClearOutputCommand}"
+                        Content="清空终端"
+                        Style="{StaticResource SecondaryButton}"
+                        ToolTip="向内置终端发送清屏指令 (Ctrl+L)" />
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

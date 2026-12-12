@@ -1,0 +1,145 @@
+<Project>
+
+  <!-- ★★★ 2026-10-28 打包体积优化（用户：打包体积太大、项目依赖重复）
+
+       === 根因（实测）===
+       src 目录 32GB，单个模块 bin 就有 1.7GB。构成：
+         · .playwright/node/  567MB —— Playwright 把**所有平台**的 Node.js 二进制都拷了过来：
+             linux-x64 118M / darwin-x64 118M / linux-arm64 116M / darwin-arm64 115M /
+             win32_x64 89M。本产品只跑 Windows x64，其中 467MB 是死文件。
+         · runtimes/          557MB —— NuGet 同理塞进所有平台的 native 库
+             （win-x86 103M / win-arm64 96M / linux 各分支约 200M / osx / ios）。
+         · 每个项目还有 Debug / Release / x64 三套输出目录，问题被放大 3 倍。
+
+       === 处置 ===
+       在 Build 之后统一裁剪，只保留 Windows 相关平台（零风险：Windows 系全留）：
+         · .playwright/node/  只留 win32_x64
+         · runtimes/          只留 win / win-x64 / win-x86 / win-arm64
+       不设 RuntimeIdentifier（会触发 win-x64 专用包重新 restore，离线环境 NU1301 失败）。 -->
+
+  <!-- ★★★ 2026-11-18 构建耗时优化：把"复制完再删"改成"根本不复制"。
+
+       === 实测（dotnet build TestStudio.csproj，全量 582s）===
+       MSBuild PerformanceSummary 的 Copy 任务累计 **526s（62 次调用）**，绝对瓶颈。
+       其中一条纯浪费的路径：本文件下面的 TrimNonWindowsRuntimeAssets 是
+       **Build 之后**才 RemoveDir，于是每次全量构建都要先把
+       runtimes/win-x86(103M) + win-arm64(96M) = 199MB 写进输出目录，再删掉。
+       本产品只跑 Windows x64，这 199MB 从头到尾没人读过。
+
+       处置：在复制动作发生**之前**就把这些项从 ReferenceCopyLocalPaths 里摘掉。
+       行为与"复制后删除"完全等价（最终输出一致），只是省掉 199MB 的写入。
+       下面的 Trim 保留着 —— publish 输出走的是另一套项（ResolvedFileToPublish），
+       仍需要它兜底。 -->
+  <!-- ★ 时机：必须挂在 `_CopyFilesMarkedCopyLocal` **之前**。
+       实测只写 BeforeTargets="CopyFilesToOutputDirectory" 是**无效的** ——
+       真正搬依赖的是它依赖的 `_CopyFilesMarkedCopyLocal`，那个 target 先跑完，
+       项早就被复制走了，于是 runtimes/win-x86 照样出现（Tests 实测：裁完仍 304MB）。
+       两个都挂上，避免哪天内部目标改名。
+
+       ★★★ 2026-11-30（P1）：两处修正。
+       ① 判据从"点名 win-x86/win-arm64/win-arm"改成 **"rid 不以 win 开头就丢"**。
+          旧写法对 linux-x64 / osx-* / linux-musl-* / android-* / ios-* 全部漏网：
+          TestStudio 输出里实测有 33 个平台目录、235 个文件，其中一半是旧写法没覆盖的。
+       ② 路径分隔符归一化。NuGet 的 deps 路径用 `/`，`Contains('\runtimes\')` 会整条失配，
+          于是"复制前剔除"只剔掉 22 个，剩下的照旧先复制再被 Trim 删掉。 -->
+  <Target Name="DropForeignRuntimeCopyLocal"
+          BeforeTargets="_CopyFilesMarkedCopyLocal;CopyFilesToOutputDirectory">
+    <ItemGroup>
+      <_ForeignRtCopyLocal Include="@(ReferenceCopyLocalPaths)"
+                           Condition="$([System.String]::Copy('%(ReferenceCopyLocalPaths.Identity)').Replace('/','\').Contains('\runtimes\'))
+                                   and !$([System.String]::Copy('%(ReferenceCopyLocalPaths.Identity)').Replace('/','\').Contains('\runtimes\win\'))
+                                   and !$([System.String]::Copy('%(ReferenceCopyLocalPaths.Identity)').Replace('/','\').Contains('\runtimes\win-x64\'))" />
+      <ReferenceCopyLocalPaths Remove="@(_ForeignRtCopyLocal)" />
+    </ItemGroup>
+    <Message Importance="high"
+             Text="[体积裁剪] 复制前剔除 $(MSBuildProjectName)：@(_ForeignRtCopyLocal->Count()) 个非 x64 运行时文件"
+             Condition="'@(_ForeignRtCopyLocal)' != ''" />
+  </Target>
+
+  <!-- ★★★ 2026-11-30（P1）：同样的平台目录还会从**另一条路**进输出目录 ——
+       NuGet 把部分原生库（SkiaSharp / SQLitePCLRaw / librdkafka / libgit2）以
+       `Content` + `CopyToOutputDirectory` 的形式交出来，走的是
+       `_CopyOutOfDateSourceItemsToOutputDirectory`，`ReferenceCopyLocalPaths` 那条过滤器管不到。
+       实测就是这一条贡献了 Copy 任务 4.9s 里的大头（复制 → Trim 立刻删 → 下次构建再复制）。
+
+       时机必须在 `AssignTargetPaths` 之前：它把 `@(Content)`/`@(None)` 投影成
+       `@(ContentWithTargetPath)`，之后 CopyToOutputDirectory 的收集只看投影结果。 -->
+  <Target Name="DropForeignRuntimeContent" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <_ForeignRtContent Include="@(Content);@(None)"
+                         Condition="$([System.String]::Copy('%(Identity)').Replace('/','\').Contains('\runtimes\'))
+                                 and !$([System.String]::Copy('%(Identity)').Replace('/','\').Contains('\runtimes\win\'))
+                                 and !$([System.String]::Copy('%(Identity)').Replace('/','\').Contains('\runtimes\win-x64\'))" />
+      <!-- 少数包的源文件名不带 runtimes 段，只靠 Link 表达目标路径。
+           ★ 元数据必须带项类型限定（%(Content.Link)）：`@(Content);@(None)` 合并后
+             `%(Link)` 会报 MSB4096 —— 合并列表里总有一项没定义该元数据。 -->
+      <_ForeignRtContentByLink Include="@(Content)"
+                               Condition="'%(Content.Link)' != ''
+                                       and $([System.String]::Copy('%(Content.Link)').Replace('/','\').Contains('\runtimes\'))
+                                       and !$([System.String]::Copy('%(Content.Link)').Replace('/','\').Contains('\runtimes\win\'))
+                                       and !$([System.String]::Copy('%(Content.Link)').Replace('/','\').Contains('\runtimes\win-x64\'))" />
+      <_ForeignRtContentByLink Include="@(None)"
+                               Condition="'%(None.Link)' != ''
+                                       and $([System.String]::Copy('%(None.Link)').Replace('/','\').Contains('\runtimes\'))
+                                       and !$([System.String]::Copy('%(None.Link)').Replace('/','\').Contains('\runtimes\win\'))
+                                       and !$([System.String]::Copy('%(None.Link)').Replace('/','\').Contains('\runtimes\win-x64\'))" />
+      <Content Remove="@(_ForeignRtContent);@(_ForeignRtContentByLink)" />
+      <None Remove="@(_ForeignRtContent);@(_ForeignRtContentByLink)" />
+    </ItemGroup>
+    <Message Importance="low"
+             Text="[体积裁剪] 复制前剔除 $(MSBuildProjectName)：@(_ForeignRtContent->Count()) + @(_ForeignRtContentByLink->Count()) 个外来平台内容项"
+             Condition="'@(_ForeignRtContent)' != '' or '@(_ForeignRtContentByLink)' != ''" />
+  </Target>
+
+  <!-- AfterTargets="Build;Publish"：publish 也要裁，否则发布包照样带 467MB 死文件。
+       ★ 2026-10-28 修正：publish 的输出在 $(PublishDir) 而不是 $(TargetDir)，
+         原实现只裁 $(TargetDir) ⇒ 发布包里 .playwright 仍 478MB。下面两个都裁。 -->
+  <!-- 2026-12-06：裁剪要按目标 RID 决定保留哪个平台的 node 与 runtimes 子目录。
+       之前写死 win32_x64/win-x64，导致 linux-x64 发布包里 node 被整体删掉（Playwright 跑不了）。 -->
+  <PropertyGroup>
+    <_NodeRidKeep Condition="'$(RuntimeIdentifier)' == 'linux-x64'">linux-x64</_NodeRidKeep>
+    <_NodeRidKeep Condition="'$(RuntimeIdentifier)' == 'linux-arm64'">linux-arm64</_NodeRidKeep>
+    <_NodeRidKeep Condition="'$(RuntimeIdentifier)' == 'osx-x64'">darwin-x64</_NodeRidKeep>
+    <_NodeRidKeep Condition="'$(RuntimeIdentifier)' == 'osx-arm64'">darwin-arm64</_NodeRidKeep>
+    <_NodeRidKeep Condition="'$(_NodeRidKeep)' == ''">win32_x64</_NodeRidKeep>
+
+    <_RtRidKeep Condition="'$(RuntimeIdentifier)' == 'linux-x64'">linux-x64</_RtRidKeep>
+    <_RtRidKeep Condition="'$(RuntimeIdentifier)' == 'linux-arm64'">linux-arm64</_RtRidKeep>
+    <_RtRidKeep Condition="'$(RuntimeIdentifier)' == 'osx-x64'">osx-x64</_RtRidKeep>
+    <_RtRidKeep Condition="'$(RuntimeIdentifier)' == 'osx-arm64'">osx-arm64</_RtRidKeep>
+    <_RtRidKeep Condition="'$(_RtRidKeep)' == ''">win-x64</_RtRidKeep>
+  </PropertyGroup>
+
+  <Target Name="TrimNonWindowsRuntimeAssets" AfterTargets="Build;Publish">
+    <!-- Build 输出 -->
+    <ItemGroup>
+      <_PwNodeB Include="$([System.IO.Directory]::GetDirectories('$(TargetDir).playwright\node'))"
+                Condition="Exists('$(TargetDir).playwright\node')" />
+      <_PwDropB Include="@(_PwNodeB)" Exclude="$(TargetDir).playwright\node\$(_NodeRidKeep)" />
+      <_RtB Include="$([System.IO.Directory]::GetDirectories('$(TargetDir)runtimes'))"
+             Condition="Exists('$(TargetDir)runtimes')" />
+      <_RtDropB Include="@(_RtB)"
+                Exclude="$(TargetDir)runtimes\win;$(TargetDir)runtimes\win-x64;$(TargetDir)runtimes\$(_RtRidKeep)" />
+    </ItemGroup>
+    <RemoveDir Directories="@(_PwDropB)" Condition="'@(_PwDropB)' != ''" />
+    <RemoveDir Directories="@(_RtDropB)" Condition="'@(_RtDropB)' != ''" />
+
+    <!-- Publish 输出（路径不同，必须单独枚举） -->
+    <ItemGroup>
+      <_PwNodeP Include="$([System.IO.Directory]::GetDirectories('$(PublishDir).playwright\node'))"
+                Condition="Exists('$(PublishDir).playwright\node')" />
+      <_PwDropP Include="@(_PwNodeP)" Exclude="$(PublishDir).playwright\node\$(_NodeRidKeep)" />
+      <_RtP Include="$([System.IO.Directory]::GetDirectories('$(PublishDir)runtimes'))"
+             Condition="Exists('$(PublishDir)runtimes')" />
+      <_RtDropP Include="@(_RtP)"
+                Exclude="$(PublishDir)runtimes\win;$(PublishDir)runtimes\win-x64;$(PublishDir)runtimes\$(_RtRidKeep)" />
+    </ItemGroup>
+    <RemoveDir Directories="@(_PwDropP)" Condition="'@(_PwDropP)' != ''" />
+    <RemoveDir Directories="@(_RtDropP)" Condition="'@(_RtDropP)' != ''" />
+
+    <Message Importance="high"
+             Text="[体积裁剪] $(MSBuildProjectName)：build 移 @(_PwDropB->Count())+@(_RtDropB->Count()) 个平台、publish 移 @(_PwDropP->Count())+@(_RtDropP->Count()) 个平台"
+             Condition="'@(_PwDropB)' != '' or '@(_RtDropB)' != '' or '@(_PwDropP)' != '' or '@(_RtDropP)' != ''" />
+  </Target>
+
+</Project>

@@ -1,0 +1,149 @@
+<UserControl
+    x:Class="TestStudio.Views.AskUserDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:prism="http://prismlibrary.com/"
+    Width="500"
+    prism:Dialog.WindowStartupLocation="CenterScreen">
+
+    <!--
+        ★★ 2026-11-14 修复「Window 必须是树的根目录。不能将 Window 添加为 Visual 的子目录」：
+        本视图此前是 Window，而 Prism 的 IDialogService.ShowDialog 会自己 new 一个
+        DialogWindow 再把注册视图塞进它的 Content —— Window 不能当 Visual 子节点，必抛。
+        现在视图是 UserControl，宿主窗口外观一律写进 prism:Dialog.WindowStyle。
+        ★ 尺寸只写一处（本元素的 Width=500）；Style 里绝不重复设 Width/Height
+        （铁律 8：两处都写会在 150% DPI 下压扁底部按钮行）。
+    -->
+    <prism:Dialog.WindowStyle>
+        <Style TargetType="Window">
+            <Setter Property="SizeToContent" Value="WidthAndHeight" />
+            <Setter Property="ResizeMode" Value="NoResize" />
+            <Setter Property="ShowInTaskbar" Value="False" />
+            <Setter Property="WindowStyle" Value="ToolWindow" />
+            <Setter Property="Background" Value="#1e1e2e" />
+        </Style>
+    </prism:Dialog.WindowStyle>
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <Style x:Key="AskGhostButton" TargetType="Button">
+            <Setter Property="Background" Value="#2d2d44" />
+            <Setter Property="Foreground" Value="#e0e0e0" />
+            <Setter Property="BorderBrush" Value="#444466" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#3d3d5c" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="AskPrimaryButton" TargetType="Button" BasedOn="{StaticResource AskGhostButton}">
+            <Setter Property="Background" Value="#007acc" />
+            <Setter Property="BorderBrush" Value="#0090e0" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Resources>
+
+    <Border Padding="18" Background="#1e1e2e">
+        <StackPanel>
+
+            <!--  谁在问 + 标题  -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                <TextBlock
+                    FontSize="12"
+                    Foreground="#8888aa"
+                    Text="{Binding Owner}" />
+            </StackPanel>
+            <TextBlock
+                FontSize="16"
+                FontWeight="SemiBold"
+                Foreground="White"
+                Text="AI 需要你的输入"
+                Margin="0,0,0,4" />
+
+            <!--  ★ 2026-11-18（无人值守）：倒计时必须可见。
+                  没人回答时它会自己关掉并告诉模型「按现有信息继续」——
+                  用户回到座位时至少要能看出"这句话我错过了"。  -->
+            <TextBlock
+                FontSize="12"
+                Foreground="#FBD26A"
+                Margin="0,0,0,10"
+                Text="{Binding AutoCloseHint}" />
+
+            <!--  问题正文  -->
+            <TextBox
+                Background="Transparent"
+                BorderThickness="0"
+                FontSize="13"
+                Foreground="#f0f0f0"
+                IsReadOnly="True"
+                Text="{Binding Question, Mode=OneWay}"
+                TextWrapping="Wrap" />
+
+            <!--  选项按钮（有选项才显示）：点一下即作答  -->
+            <WrapPanel Margin="0,12,0,0" Visibility="{Binding HasChoices, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <ItemsControl ItemsSource="{Binding ChoiceList}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button
+                                Margin="0,0,8,8"
+                                Command="{Binding DataContext.ChoiceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}"
+                                Content="{Binding}"
+                                Style="{StaticResource AskGhostButton}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </WrapPanel>
+
+            <!--  自由回答  -->
+            <TextBox
+                x:Name="AnswerBox"
+                MinHeight="56"
+                Margin="0,12,0,0"
+                Padding="8"
+                AcceptsReturn="True"
+                Background="#252538"
+                BorderBrush="#444466"
+                BorderThickness="1"
+                CaretBrush="White"
+                Foreground="White"
+                Text="{Binding AnswerText, UpdateSourceTrigger=PropertyChanged}"
+                TextWrapping="Wrap"
+                VerticalScrollBarVisibility="Auto" />
+
+            <!--  按钮行  -->
+            <StackPanel
+                Margin="0,14,0,0"
+                HorizontalAlignment="Right"
+                Orientation="Horizontal">
+                <Button
+                    Margin="0,0,10,0"
+                    Command="{Binding CancelCommand}"
+                    Content="取消（不回答）"
+                    Style="{StaticResource AskGhostButton}" />
+                <Button
+                    Command="{Binding ConfirmCommand}"
+                    Content="提交回答"
+                    Style="{StaticResource AskPrimaryButton}" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

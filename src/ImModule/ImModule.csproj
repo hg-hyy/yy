@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    ImModule —— 企微机器人观察面板（2026-12-10，P4b）。
+
+    定位：**只读观察器**，不负责启动机器人。
+      机器人由 AgentHost 的 wecom 模式跑（常驻、无界面），面板读它落盘的
+      turns.jsonl / quota.json 展示"今天回了多少条、平均多久、失败的是哪些"。
+
+    为什么不做成"面板里点一下启动机器人"：
+      ① 一个机器人同时只能一条长连接，桌面端和服务器会互踢；
+      ② 桌面端关窗口 = 机器人掉线，这个语义很容易让人误以为服务还在。
+    真要"开机即在线"，正确做法是把 AgentHost 注册成 Windows 服务，而不是挂 UI。
+
+    注意：csproj 注释里永远不能写连续两个减号（会 MSB4025）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>
+      MAAI001;MEAI001;
+      CS8600;CS8601;CS8602;CS8603;CS8604;
+      CS8618;CS8619;CS8622;CS8625;CS8629;
+      CS0219;CS0414;CS0108;CS8765;CS8766;
+      CS4014;CS8620;CS8073;CS8714;NU1903
+    </NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Prism.DryIoc" Version="9.0.537" />
+    <PackageReference Include="Prism.Wpf" Version="9.0.537" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Core.csproj" />
+    <ProjectReference Include="..\WeComBot\WeComBot.csproj" />
+  </ItemGroup>
+
+</Project>

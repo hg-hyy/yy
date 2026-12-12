@@ -1,0 +1,19 @@
+{
+ "download": [
+  "/api/v1/reports/download/f3fd697585fa91104bd383c0b8575c36c5404ec82147d6c074be45ecffa1422b8e168bbf6b10ff0d66bb8d49-9e8a-4d69-9b5f-0c97575f6589.html",
+  "/api/v1/reports/download/f528b879a074a83ec165d3dcb6ba88a7f6acc4d7f1683d7f110dd64777cc649e7a7fb4776b10ff0d66bb8d49-9e8a-4d69-9b5f-0c97575f6589.pdf"
+ ],
+ "generation_date": "2026-12-03T12:32:47.833567+08:00",
+ "report_id": "66bb8d49-9e8a-4d69-9b5f-0c97575f6589",
+ "source": {
+  "list_type": "scans",
+  "description": "https://fdcsb.fudao.cn;TS38-repeat-verify",
+  "id_list": [
+   "a101c9ed-994b-435d-baee-663ac3f1a3ce"
+  ]
+ },
+ "status": "completed",
+ "template_id": "11111111-1111-1111-1111-111111111113",
+ "template_name": "Executive Summary",
+ "template_type": 0
+}

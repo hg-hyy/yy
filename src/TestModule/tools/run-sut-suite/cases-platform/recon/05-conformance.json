@@ -1,0 +1,22 @@
+{
+  "module": "文档符合性取证（临时）",
+  "cases": [
+    {
+      "id": "PCF-01",
+      "name": "网关监视-在线列与状态列形态",
+      "priority": "P0",
+      "covers": "文档 §2.2 在线指示灯（Green/Red）、发布状态、采集状态",
+      "steps": [
+        { "action": "切换页签：scwg_sbgl", "tool": "quick_navigate", "args": { "menuName": "网关监视" }, "expected": "进入网关监视" },
+        {
+          "action": "取证在线列渲染形态",
+          "tool": "evaluate",
+          "args": {
+            "expression": "(() => { const out=[]; const rows=[...document.querySelectorAll('.el-table__row')]; out.push('行数='+rows.length); rows.slice(0,3).forEach((r,i)=>{ const cells=[...r.querySelectorAll('td')]; out.push('  行'+(i+1)+' 列数='+cells.length); cells.forEach((c,j)=>{ const t=(c.innerText||'').trim(); const cls=c.className||''; const icons=c.querySelectorAll('i,span[class*=icon],svg').length; if(t||icons) out.push('    列'+(j+1)+' text=\"'+t+'\" 图标数='+icons+' class='+cls.slice(0,40)); }); }); const th=[...document.querySelectorAll('.el-table__header th')].map(e=>(e.innerText||'').trim()); out.push('表头='+th.join('|')); return out.join('\\n'); })()"
+          },
+          "expected": "在线列是指示灯还是文字"
+        }
+      ]
+    }
+  ]
+}

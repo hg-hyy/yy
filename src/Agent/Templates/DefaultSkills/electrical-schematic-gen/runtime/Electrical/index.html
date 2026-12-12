@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>Electrical Canvas</title>
+        <link rel="icon" href="data:;base64,=" />
+
+        <!-- X6 / Dagre -->
+        <script src="x6.min.js"></script>
+        <script src="dagre.min.js"></script>
+
+        <!-- styles -->
+        <link rel="stylesheet" href="css/canvas.css" />
+    </head>
+    <body>
+        <div id="container"></div>
+
+        <!-- 右键快捷上下文菜单容器 -->
+        <div id="cad-context-menu"></div>
+        <!-- 十字准星 -->
+        <svg id="crosshair-svg">
+            <line id="crosshair-h" class="cad-crosshair-line" x1="0" y1="-100" x2="100%" y2="-100" />
+            <line id="crosshair-v" class="cad-crosshair-line" x1="-100" y1="0" x2="-100" y2="100%" />
+            <rect id="crosshair-box" class="cad-crosshair-center" x="-100" y="-100" width="8" height="8" rx="1" />
+        </svg>
+
+        <!--
+            脚本加载顺序非常重要：
+            1. graph       : X6 Graph + 插件
+            2. symboldef   : 符号库
+            3. graphdef    : 图元库
+            4. crosshair   : CAD 准星
+            5. interactions: 鼠标、键盘、复制、旋转、编辑
+            6. junctions   : T 型汇合、线号
+            7. bridge      : WPF / 保存加载 / 导出 / AI / 实时状态
+            8. Terminal    : 端子排管理
+            9. plc         : PLC管理
+            10. placement  : 中断点阵列放置 / 拖动连续放置
+            11. shortcuts  : 方向键移动 / 空格适应窗口 / I 键符号库
+            12. rightmenu  : 右键菜单
+            13. systemdef  : 系统图符号
+            14. sharps     : 几何图形绘制
+            15. table      : 表格
+        -->
+        <script src="js/1.graph.js"></script>
+        <script src="js/2.symboldef.js"></script>
+        <script src="js/3.graphdef.js"></script>
+        <script src="js/4.crosshair.js"></script>
+        <script src="js/5.interactions.js"></script>
+        <script src="js/6.junctions.js"></script>
+        <script src="js/7.bridge.js"></script>
+        <script src="js/8.Terminal.js"></script>
+        <script src="js/9.plc.js"></script>
+        <script src="js/10.placement.js"></script>
+        <script src="js/11.shortcuts.js"></script>
+        <script src="js/12.rightmenu.js"></script>
+        <script src="js/13.systemdef.js"></script>
+        <script src="js/14.sharps.js"></script>
+        <script src="js/15.table.js"></script>
+        <script src="js/16.crossref.js"></script>
+        <script src="js/17.rulecheck.js"></script>
+    </body>
+</html>

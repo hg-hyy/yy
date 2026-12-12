@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>SymbolLib Probe</title>
+        <link rel="stylesheet" href="css/canvas.css" />
+        <script src="x6.min.js"></script>
+        <script src="dagre.min.js"></script>
+    </head>
+    <body>
+        <div id="container"></div>
+        <div id="cad-context-menu" style="display:none;"></div>
+        <script src="js/1.graph.js"></script>
+        <script src="js/2.symboldef.js"></script>
+        <script src="js/3.graphdef.js"></script>
+        <script src="js/4.crosshair.js"></script>
+        <script src="js/5.interactions.js"></script>
+        <script src="js/6.junctions.js"></script>
+        <script src="js/7.bridge.js"></script>
+        <script src="js/8.Terminal.js"></script>
+        <script src="js/9.plc.js"></script>
+        <script src="js/10.placement.js"></script>
+        <script src="js/11.shortcuts.js"></script>
+        <script src="js/12.rightmenu.js"></script>
+        <script src="js/13.systemdef.js"></script>
+        <script>
+            // =====================================================================
+            // 符号库「JSON 驱动」全链路 —— 真实浏览器端到端验证
+            //
+            //   用户提问：initSymbolLibraryDialog、PANEL_DEVICE_MAP 用的是硬编码，
+            //            后期如何通过导入 JSON 添加元件并自动更新元件库？
+            //
+            //   本探针把"整条链路"逐段钉死：
+            //     ① 共享状态与入口函数存在（1.graph.js）
+            //     ② 未下发清单时，前缀规则 / 内置映射表仍然兜底（离线不回归）
+            //     ③ 自定义元件经 loadSymbolLibrary 进 SYMBOL_DEFS（导入即出现）
+            //     ④ 清单 applySymbolManifest 能改写：符号种类 / 名称 / 分类 / 页签 /
+            //        分类排序 / 2D 物理映射 / 电缆候选
+            //     ⑤ 图纸类型强限定由 JSON 声明的 kind 驱动
+            //     ⑥ 符号库对话框（I 键）实时反映清单，且打开状态下会被热重绘
+            //     ⑦ 2D 机柜布局生成器认清单里的新映射（原先必须回去改前端硬编码）
+            //
+            //   ★ 纪律：所有断言都读运行时真实结果，不做源码文本匹配
+            // =====================================================================
+            (function () {
+                const out = [];
+                let pass = 0, fail = 0;
+                const ok = (n, c, x) => {
+                    if (c) { pass++; out.push("PASS  " + n + (x ? "   [" + x + "]" : "")); }
+                    else { fail++; out.push("FAIL  " + n + (x ? "   [" + x + "]" : "")); }
+                };
+                const info = (k, v) => out.push("INFO  " + k + " = " + v);
+                const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+                const waitFor = async (cond, tries = 50, gap = 40) => {
+                    for (let i = 0; i < tries; i++) { if (cond()) return true; await sleep(gap); }
+                    return false;
+                };
+
+                // 宿主回执捕获（断言"是否真的向宿主回执了状态提示"）
+                window.__hostMsgs = [];
+                const origPost = window.postToHost;
+                window.postToHost = function (msg) {
+                    try { window.__hostMsgs.push(msg); } catch (e) { /* ignore */ }
+                    if (typeof origPost === "function") return origPost(msg);
+                };
+
+                // ---- 探针用的清单（模拟 Components/library.manifest.json）----
+                function manifest(overrides) {
+                    const base = {
+                        kindTabs: [
+                            { kind: "schematic", glyph: "🧪", title: "探针电气符号" },
+                            { kind: "graphic", glyph: "📦", title: "图形符号" },
+                            { kind: "system", glyph: "⛓", title: "系统符号" },
+                        ],
+                        categoryOrder: ["探针类", "负载类", "控制类", "PLC"],
+                        symbols: [
+                            { id: "MyPump", name: "增压泵（清单名）", category: "探针类", kind: "system" },
+                            { id: "MyPanel", name: "面板件（清单名）", category: "探针类", kind: "graphic" },
+                            { id: "MyBroken", name: "非法种类", category: "探针类", kind: "bogus-kind" },
+                        ],
+                        panelDeviceMap: {
+                            MyPump: { def: "Graph_KM_Contactor", rail: 2 },
+                            MyPanel: { def: "Graph_Socket", device: true },
+                            Terminal: { def: "Graph_Terminal", rail: 3, strip: true },
+                        },
+                        cablePresets: ["9*9mm² (探针规格)"],
+                    };
+                    return Object.assign({}, base, overrides || {});
+                }
+
+                async function run() {
+                    try {
+                        // ─────────────── ① 共享状态与入口 ───────────────
+                        const st = window.SYMBOL_LIBRARY_STATE;
+                        ok("① 1.graph.js 建立 SYMBOL_LIBRARY_STATE 共享状态",
+                            !!st && typeof st === "object" && !!st.kindOverrides && !!st.panelDeviceMap);
+                        ok("① applySymbolManifest 是函数（宿主下发入口）",
+                            typeof window.applySymbolManifest === "function");
+                        ok("① getPanelDeviceMapping 是函数（唯一查表入口）",
+                            typeof window.getPanelDeviceMapping === "function");
+                        ok("① 内置 PANEL_DEVICE_MAP 已暴露到 window（供兜底查表）",
+                            !!window.PANEL_DEVICE_MAP && window.PANEL_DEVICE_MAP.Breaker_3P != null);
+                        ok("① 符号库对话框注册了热重绘钩子",
+                            typeof window.__refreshSymbolLibraryDialog === "function");
+
+                        // ─────── ② 未下发清单：兜底行为必须与改造前一致 ───────
+                        ok("② 未下发清单：未知 Id 默认归电气符号库",
+                            window.__symbolKindOf("MyPump") === "schematic");
+                        ok("② 未下发清单：前缀规则照旧（Graph_ → 图形符号）",
+                            window.__symbolKindOf("Graph_Switch") === "graphic");
+                        ok("② 未下发清单：内置 2D 映射兜底可用",
+                            (window.getPanelDeviceMapping("Breaker_3P") || {}).def === "Graph_Breaker_3P",
+                            JSON.stringify(window.getPanelDeviceMapping("Breaker_3P")));
+                        ok("② 无物理对应物的元件返回 null（不进 2D 布局）",
+                            window.getPanelDeviceMapping("Motor_3P") === null);
+
+                        // ─────── ③ 导入的元件进前端符号库 ───────
+                        window.loadSymbolLibrary(JSON.stringify([
+                            { id: "MyPump", name: "增压泵", category: "负载类", width: 80, height: 60, ports: [{ id: "1", group: "top" }, { id: "2", group: "bottom" }] },
+                            { id: "MyPanel", name: "面板件", category: "安装类", width: 40, height: 40, ports: [{ id: "1", group: "left" }] },
+                            { id: "MyBroken", name: "非法种类件", category: "自定义", width: 40, height: 40, ports: [{ id: "1", group: "top" }] },
+                        ]));
+                        ok("③ 导入元件已注册进 SYMBOL_DEFS（自动进元件库）",
+                            !!SYMBOL_DEFS.MyPump && !!SYMBOL_DEFS.MyPanel && !!SYMBOL_DEFS.MyBroken);
+
+                        // ─────────────── ④ 下发清单并生效 ───────────────
+                        const r = window.applySymbolManifest(manifest());
+                        ok("④ applySymbolManifest 返回应用回执",
+                            !!r && r.symbols === 3 && r.kindOverrides === 3 && r.panelDeviceMap === 3,
+                            JSON.stringify(r));
+                        ok("④ JSON 可以改写符号所属种类（MyPump → 系统符号）",
+                            window.__symbolKindOf("MyPump") === "system",
+                            window.__symbolKindOf("MyPump"));
+                        ok("④ JSON 可以把元件挪到图形符号库（MyPanel → graphic）",
+                            window.__symbolKindOf("MyPanel") === "graphic");
+                        ok("④ 清单未声明的符号仍按 Id 前缀推断",
+                            window.__symbolKindOf("Graph_Switch") === "graphic" &&
+                            window.__symbolKindOf("Breaker_1P") === "schematic");
+                        ok("④ 非法 kind 归一化为电气符号（与 C# NormalizeKind 一致）",
+                            window.__symbolKindOf("MyBroken") === "schematic",
+                            window.__symbolKindOf("MyBroken"));
+
+                        const pdm = window.getPanelDeviceMapping("MyPump") || {};
+                        ok("④ 清单里的 2D 映射生效（新元件也能进机柜布局）",
+                            pdm.def === "Graph_KM_Contactor" && pdm.rail === 2,
+                            JSON.stringify(pdm));
+                        const pdmDev = window.getPanelDeviceMapping("MyPanel") || {};
+                        ok("④ 清单里的 device 标记生效（面板器件单排一行）",
+                            pdmDev.def === "Graph_Socket" && pdmDev.device === true,
+                            JSON.stringify(pdmDev));
+                        const pdmStrip = window.getPanelDeviceMapping("Terminal") || {};
+                        ok("④ 清单可以覆盖内置映射（Terminal 仍是端子排）",
+                            pdmStrip.def === "Graph_Terminal" && pdmStrip.strip === true,
+                            JSON.stringify(pdmStrip));
+                        ok("④ 清单没覆盖的内置映射继续兜底",
+                            (window.getPanelDeviceMapping("Fuse_3P") || {}).def === "Graph_Fuse_3P");
+                        ok("④ 清单也没覆盖、内置也没有 → null",
+                            window.getPanelDeviceMapping("MyUnknownThing") === null);
+
+                        ok("④ 类型页签由清单决定",
+                            (st.kindTabs || [])[0] && st.kindTabs[0].title === "探针电气符号" &&
+                            st.kindTabs[0].glyph === "🧪");
+                        ok("④ 分类排序由清单决定",
+                            Array.isArray(st.categoryOrder) && st.categoryOrder[0] === "探针类");
+                        ok("④ 电缆候选由清单下发到 setCablePresets",
+                            (window.getCablePresets() || [])[0] === "9*9mm² (探针规格)",
+                            JSON.stringify((window.getCablePresets() || []).slice(0, 2)));
+
+                        // ─────── ⑤ 图纸类型强限定由 JSON 声明的 kind 驱动 ───────
+                        window.setSheetKind("system");
+                        ok("⑤ 声明为系统符号的元件在系统图上可放置",
+                            window.setPendingComponent("MyPump") === true);
+                        window.cancelPendingComponent();
+
+                        window.setSheetKind("schematic");
+                        window.__hostMsgs.length = 0;
+                        ok("⑤ 同一元件在电气图上被拒绝放置",
+                            window.setPendingComponent("MyPump") === false);
+                        ok("⑤ 拒绝时向宿主回执了带符号种类的提示",
+                            window.__hostMsgs.some(m => m && m.type === "statusNotice" &&
+                                /系统符号/.test(m.message || "")),
+                            (window.__hostMsgs[0] || {}).message);
+
+                        window.setSheetKind("graphic");
+                        ok("⑤ 声明为图形符号的元件在布局图上可放置",
+                            window.setPendingComponent("MyPanel") === true);
+                        window.cancelPendingComponent();
+                        ok("⑤ 图形符号在电气图上被拒绝",
+                            (function () {
+                                window.setSheetKind("schematic");
+                                const bad = window.setPendingComponent("MyPanel") === false;
+                                window.cancelPendingComponent();
+                                return bad;
+                            })());
+
+                        // ─────────── ⑥ 符号库对话框实时反映清单 ───────────
+                        window.setSheetKind("system");
+                        window.openSymbolLibraryDialog();
+                        await waitFor(() => !!document.querySelector("#symbol-lib-dialog"));
+                        ok("⑥ 符号库对话框能打开", !!document.querySelector("#symbol-lib-dialog"));
+
+                        const tabTexts = Array.from(document.querySelectorAll("#sl-kinds .sl-kind"))
+                            .map(b => (b.textContent || "").trim());
+                        ok("⑥ 顶部页签文案来自清单（不再是硬编码「⚡ 电气符号」）",
+                            tabTexts.length === 3 && tabTexts[0] === "🧪 探针电气符号",
+                            tabTexts.join(" | "));
+                        // 打开时自动定位到当前图纸类型对应的分栏 → 标题应为「系统符号库」
+                        ok("⑥ 打开时按当前图纸类型定位分栏（系统图 → 系统符号库）",
+                            (document.querySelector(".sl-title") || {}).textContent === "系统符号库",
+                            (document.querySelector(".sl-title") || {}).textContent);
+
+                        // 切到「探针电气符号」页签 → 标题必须变成清单里的文案（证明确实由清单驱动）
+                        const probeTab = Array.from(document.querySelectorAll("#sl-kinds .sl-kind"))
+                            .find(b => /探针电气符号/.test(b.textContent || ""));
+                        probeTab.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+                        await sleep(120);
+                        ok("⑥ 标题跟随清单页签（探针电气符号库）",
+                            (document.querySelector(".sl-title") || {}).textContent === "探针电气符号库",
+                            (document.querySelector(".sl-title") || {}).textContent);
+
+                        // 切到「图形符号」页签，看清单声明的分类是否落在该栏
+                        const graphicTab = Array.from(document.querySelectorAll("#sl-kinds .sl-kind"))
+                            .find(b => /图形符号/.test(b.textContent || ""));
+                        graphicTab.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+                        await sleep(120);
+                        const catTexts = Array.from(document.querySelectorAll("#sl-cats li"))
+                            .map(li => (li.textContent || "").trim());
+                        ok("⑥ 左栏出现清单里的新分类（探针类）",
+                            catTexts.some(t => t.indexOf("探针类") === 0),
+                            catTexts.join(" | "));
+
+                        // 名称/分类来自清单（symbolEntries 的取值优先级）
+                        const tileNames = Array.from(document.querySelectorAll("#sl-grid .sl-tile-name"))
+                            .map(e => (e.textContent || "").trim());
+                        ok("⑥ 元件平铺显示清单里的名称（MyPanel → 面板件（清单名））",
+                            tileNames.indexOf("面板件（清单名）") >= 0,
+                            tileNames.join(" | "));
+
+                        // 打开状态下热重绘：清单改名后立即反映
+                        const renamed = manifest({
+                            symbols: [
+                                { id: "MyPump", name: "增压泵（改名后）", category: "探针类", kind: "system" },
+                                { id: "MyPanel", name: "面板件（改名后）", category: "探针类", kind: "graphic" },
+                            ],
+                        });
+                        window.applySymbolManifest(renamed);
+                        await sleep(150);
+                        const tileNames2 = Array.from(document.querySelectorAll("#sl-grid .sl-tile-name"))
+                            .map(e => (e.textContent || "").trim());
+                        ok("⑥ 对话框打开状态下清单热更新（自动重绘，无需重开）",
+                            tileNames2.indexOf("面板件（改名后）") >= 0,
+                            tileNames2.join(" | "));
+
+                        // 关闭（避免影响后续断言）
+                        const closeBtn = document.querySelector("#sl-close");
+                        closeBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+                        await waitFor(() => !document.querySelector("#symbol-lib-dialog"));
+                        ok("⑥ 对话框可关闭", !document.querySelector("#symbol-lib-dialog"));
+
+                        // ───── ⑦ 2D 机柜布局生成器认清单里的新映射 ─────
+                        window.applySymbolManifest(manifest());
+                        graph.clearCells();
+                        window.zIndexState = {};
+                        window.setSheetKind("graphic");
+                        await sleep(150);
+
+                        window.generate2DPanelLayoutFromSchematic(JSON.stringify({
+                            cells: [
+                                { shape: "electrical-symbol", data: { symbolType: "MyPump" } },
+                                { shape: "electrical-symbol", data: { symbolType: "MyPanel" } },
+                                { shape: "electrical-symbol", data: { symbolType: "Motor_3P" } },
+                            ],
+                        }));
+                        await sleep(400);
+
+                        const placedTypes = graph.getNodes()
+                            .map(n => n.getData() && n.getData().symbolType)
+                            .filter(Boolean);
+                        const placedKm = placedTypes.filter(t => t === "Graph_KM_Contactor");
+                        const placedSocket = placedTypes.filter(t => t === "Graph_Socket");
+                        info("⑦ 布局生成的符号类型", placedTypes.join(","));
+                        ok("⑦ 清单映射的元件真的被摆进了 2D 布局图（MyPump → KM 接触器）",
+                            placedKm.length === 1, "count=" + placedKm.length);
+                        ok("⑦ 清单映射的面板器件也进了布局图（MyPanel → 导轨插座）",
+                            placedSocket.length === 1, "count=" + placedSocket.length);
+                        ok("⑦ 没有物理映射的元件被正确跳过（Motor_3P）",
+                            placedTypes.indexOf("Graph_Terminal") < 0 &&
+                            placedTypes.indexOf("Motor_3P") < 0);
+
+                        // 反向：清空清单映射 → 内置兜底仍在（保证离线不回归）
+                        window.applySymbolManifest(manifest({ panelDeviceMap: {} }));
+                        ok("⑦ 清单未提供映射时回落到内置表",
+                            (window.getPanelDeviceMapping("Breaker_3P") || {}).def === "Graph_Breaker_3P");
+
+                        // 反向：清空种类覆盖 → 兜底前缀规则
+                        window.applySymbolManifest(manifest({ symbols: [] }));
+                        ok("⑦ 清单未提供 symbols 时回落到前缀规则",
+                            window.__symbolKindOf("MyPump") === "schematic" &&
+                            window.__symbolKindOf("Graph_Switch") === "graphic");
+                    } catch (e) {
+                        fail++;
+                        out.push("FAIL  探针异常: " + (e && e.stack ? e.stack : e));
+                    }
+                    const text = out.join("\n") + "\n----\npass=" + pass + " fail=" + fail;
+                    window.__PROBE_TEXT__ = text;
+                    const pre = document.createElement("pre");
+                    pre.textContent = text;
+                    document.body.appendChild(pre);
+                }
+                window.addEventListener("load", () => setTimeout(run, 250));
+            })();
+        </script>
+    </body>
+</html>

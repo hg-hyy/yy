@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+  <assemblyIdentity version="1.0.0.0" name="TestStudio.app" />
+
+  <!-- ★ 2026-11-14：必须显式写 trustInfo。
+       自定义 manifest 一旦覆盖掉 SDK 生成的默认 manifest，默认里的
+       <requestedExecutionLevel level="asInvoker" /> 就没了。缺这段时 Windows 会按
+       「安装程序检测」启发式对待本程序（部分系统上会改变提权/虚拟化行为），
+       而我们要的语义很明确：**以当前用户权限运行，不申请提升**。 -->
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
+    <security>
+      <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
+        <requestedExecutionLevel level="asInvoker" uiAccess="false" />
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+
+  <!-- Windows 10/11 明确声明，否则部分系统 API（如 GetDpiForMonitor）行为按旧版走 -->
+  <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
+    <application>
+      <!-- Windows 10 / 11 -->
+      <supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}" />
+      <!-- Windows 8.1 -->
+      <supportedOS Id="{1f676c76-80e1-4239-95bb-83d0f6d0da78}" />
+    </application>
+  </compatibility>
+
+  <!--
+    ★★★ 2026-11-14：DPI 感知必须显式声明为 PerMonitorV2。
+
+    没有这段时进程是「System DPI Aware」（实测 GetProcessDpiAwareness = 1）：
+    进程只认启动时主屏的缩放（本机主屏 2560×1600 @150%），副屏（1920×1080 @100%）
+    的坐标会被系统按 144/96 虚拟化，WPF 再拿虚拟化后的尺寸去最大化 —— 实测副屏上
+    最大化窗口 3200×1640 而工作区只有 2880×1620，**右侧溢出 320px（表现为右侧被截断）**。
+
+    改为 PerMonitorV2 后同一份窗口代码实测：副屏 1920×1080 工作区 → 窗口 1920×1080，
+    溢出 0；主屏仍是 2560×1528，溢出 0；且每块屏各自按自身 DPI 渲染（不再模糊拉伸）。
+    看门人：Tests/StudioTest/MultiMonitorDpiTests.cs（5 项，谁把这段删了它立刻红）。
+  -->
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <!-- Windows 10 1703+ 读这个（逗号分隔的降级链） -->
+      <dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2, PerMonitor</dpiAwareness>
+      <!-- Windows 8.1 及更早只认这个：true/pm = PerMonitor（V1） -->
+      <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true/pm</dpiAware>
+    </windowsSettings>
+  </application>
+</assembly>

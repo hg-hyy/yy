@@ -1,0 +1,12 @@
+{
+  "module": "页面文案侦察（临时）",
+  "cases": [
+    { "id": "TXT-16", "name": "白名单规则页正文", "priority": "P0", "covers": "侦察", "steps": [
+      { "action": "切换页签：scwg_sbgl_fwkz", "tool": "quick_navigate", "args": { "menuName": "设备管理→访问控制" }, "expected": "进入" },
+      { "action": "读取白名单规则页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] },
+    { "id": "TXT-17", "name": "租户列表页正文", "priority": "P1", "covers": "侦察", "steps": [
+      { "action": "切换页签：ZHLB", "tool": "quick_navigate", "args": { "menuName": "系统管理→租户→租户列表" }, "expected": "进入" },
+      { "action": "切回主框架", "tool": "switch_to_main_frame", "args": {}, "expected": "回主框架" },
+      { "action": "读取租户列表页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "正文" } ] }
+  ]
+}

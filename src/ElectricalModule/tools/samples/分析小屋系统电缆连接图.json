@@ -1,0 +1,102 @@
+{
+  "nodes": [
+    { "id": "UPJB-01", "type": "Sys_Cabinet", "label": "公用电源接线箱 UPJB-01", "attributes": { "规格": "AC 380V 进线" } },
+    { "id": "APJB-01", "type": "Sys_Cabinet", "label": "仪表电源接线箱 APJB-01", "attributes": { "规格": "AC 220V 进线" } },
+    { "id": "DJB-01", "type": "Sys_Cabinet", "label": "数字信号接线箱 DJB-01" },
+    { "id": "GDS-01", "type": "Sys_Cabinet", "label": "气体报警接线箱 GDS-01" },
+    { "id": "EJB-01", "type": "Sys_Cabinet", "label": "通信接线箱 EJB-01" },
+    { "id": "AP1", "type": "Sys_Cabinet", "label": "操作柱 AP1" },
+    { "id": "YPB", "type": "Sys_Cabinet", "label": "正压防爆分析柜" },
+
+    { "id": "GPDB", "type": "Sys_Cabinet", "label": "公用电源配电箱 GPDB" },
+    { "id": "ACB", "type": "Sys_Cabinet", "label": "报警控制箱 ACB" },
+    { "id": "UPDB", "type": "Sys_Cabinet", "label": "仪表电源配电箱 UPDB" },
+    { "id": "BCB", "type": "Sys_Cabinet", "label": "增压泵控制箱 BCB" },
+
+    { "id": "V1", "type": "Sys_Valve", "label": "管线电磁阀 V1" },
+    { "id": "V2", "type": "Sys_Valve", "label": "管线电磁阀 V2" },
+    { "id": "V3", "type": "Sys_Valve", "label": "管线电磁阀 V3" },
+    { "id": "V4", "type": "Sys_Valve", "label": "管线电磁阀 V4" },
+    { "id": "V5", "type": "Sys_Valve", "label": "管线电磁阀 V5" },
+    { "id": "V6", "type": "Sys_Valve", "label": "管线电磁阀 V6" },
+
+    { "id": "GT-LEL", "type": "Sys_Detector", "label": "可燃气检测器", "attributes": { "量程": "0~100%LEL" } },
+    { "id": "GT-H2S", "type": "Sys_Detector", "label": "硫化氢检测器", "attributes": { "量程": "0~100ppm" } },
+    { "id": "GT-O2", "type": "Sys_Detector", "label": "低氧检测器", "attributes": { "量程": "0~25%VOL" } },
+    { "id": "LS-01", "type": "Sys_Alarm", "label": "室外声光报警器", "attributes": { "规格": "AC 220V" } },
+
+    { "id": "EH-1", "type": "Sys_Heater", "label": "光池电加热器 1#", "attributes": { "功率": "1.0kW" } },
+    { "id": "EH-2", "type": "Sys_Heater", "label": "光池电加热器 2#", "attributes": { "功率": "1.0kW" } },
+    { "id": "EH-3", "type": "Sys_Heater", "label": "光池电加热器 3#", "attributes": { "功率": "1.0kW" } },
+
+    { "id": "TT-1", "type": "Sys_Transmitter", "label": "光池温度检测 1#", "attributes": { "类型": "Pt100" } },
+    { "id": "TT-2", "type": "Sys_Transmitter", "label": "光池温度检测 2#", "attributes": { "类型": "Pt100" } },
+    { "id": "TT-3", "type": "Sys_Transmitter", "label": "光池温度检测 3#", "attributes": { "类型": "Pt100" } },
+
+    { "id": "FT-1", "type": "Sys_Transmitter", "label": "原油组分低流量变送器 1#", "attributes": { "类型": "4~20mA" } },
+    { "id": "FT-2", "type": "Sys_Transmitter", "label": "原油组分低流量变送器 2#", "attributes": { "类型": "4~20mA" } },
+    { "id": "FT-3", "type": "Sys_Transmitter", "label": "原油组分低流量变送器 3#", "attributes": { "类型": "4~20mA" } },
+    { "id": "FT-4", "type": "Sys_Transmitter", "label": "原油组分低流量变送器 4#", "attributes": { "类型": "4~20mA" } },
+    { "id": "FT-5", "type": "Sys_Transmitter", "label": "原油组分低流量变送器 5#", "attributes": { "类型": "4~20mA" } },
+    { "id": "FT-0", "type": "Sys_Transmitter", "label": "调和头原油流量变送器", "attributes": { "类型": "4~20mA" } },
+
+    { "id": "M-AC", "type": "Sys_Motor", "label": "空调机组 M", "attributes": { "功率": "3.0kW" } },
+    { "id": "XS-1", "type": "Sys_Socket", "label": "检修插座", "attributes": { "规格": "AC 220V" } },
+    { "id": "LT-1", "type": "Sys_Light", "label": "室内荧光灯照明回路", "attributes": { "规格": "AC 220V" } },
+    { "id": "LT-2", "type": "Sys_Light", "label": "室外荧光灯照明回路", "attributes": { "规格": "AC 220V" } },
+
+    { "id": "P1", "type": "Sys_Motor", "label": "1# 增压泵电动机", "attributes": { "功率": "2.2kW" } },
+    { "id": "P2", "type": "Sys_Motor", "label": "2# 增压泵电动机", "attributes": { "功率": "2.2kW" } },
+    { "id": "P3", "type": "Sys_Motor", "label": "3# 增压泵电动机", "attributes": { "功率": "2.2kW" } },
+    { "id": "P4", "type": "Sys_Motor", "label": "4# 增压泵电动机", "attributes": { "功率": "2.2kW" } },
+    { "id": "P5", "type": "Sys_Motor", "label": "5# 增压泵电动机", "attributes": { "功率": "2.2kW" } }
+  ],
+  "edges": [
+    { "source": "UPJB-01", "target": "GPDB", "wireNumber": "W1 5×10mm²" },
+    { "source": "GPDB", "target": "BCB", "wireNumber": "W9 5×4mm²" },
+    { "source": "GPDB", "target": "ACB", "wireNumber": "W4 3×2.5mm²" },
+    { "source": "GPDB", "target": "AP1", "wireNumber": "W21 3×1.0mm²" },
+    { "source": "GPDB", "target": "M-AC", "wireNumber": "W2 3×4mm²" },
+    { "source": "GPDB", "target": "XS-1", "wireNumber": "W3 3×2.5mm²" },
+    { "source": "GPDB", "target": "LT-1", "wireNumber": "W5 3×2.5mm²" },
+    { "source": "GPDB", "target": "LT-2", "wireNumber": "W8 3×2.5mm²" },
+
+    { "source": "APJB-01", "target": "UPDB", "wireNumber": "W19 3×6mm²" },
+    { "source": "UPDB", "target": "DJB-01", "wireNumber": "W16 3×1.0mm²" },
+    { "source": "UPDB", "target": "GDS-01", "wireNumber": "W17 3×1.0mm²" },
+    { "source": "UPDB", "target": "YPB", "wireNumber": "W11 3×2.5mm²" },
+    { "source": "UPDB", "target": "EH-1", "wireNumber": "W30 3×2.5mm²" },
+    { "source": "UPDB", "target": "EH-2", "wireNumber": "W31 3×2.5mm²" },
+    { "source": "UPDB", "target": "EH-3", "wireNumber": "W32 3×2.5mm²" },
+
+    { "source": "GDS-01", "target": "GT-LEL", "wireNumber": "W22 6×1.0mm²" },
+    { "source": "GDS-01", "target": "GT-H2S", "wireNumber": "W23 6×1.0mm²" },
+    { "source": "GDS-01", "target": "GT-O2", "wireNumber": "W24 5×1.0mm²" },
+    { "source": "GDS-01", "target": "ACB", "wireNumber": "W20 4×1.0mm²" },
+    { "source": "ACB", "target": "LS-01", "wireNumber": "W25 3×2.5mm²" },
+    { "source": "ACB", "target": "EJB-01", "wireNumber": "W26 2×1.0mm²" },
+
+    { "source": "DJB-01", "target": "TT-1", "wireNumber": "W27 3×0.75mm²" },
+    { "source": "DJB-01", "target": "TT-2", "wireNumber": "W28 3×0.75mm²" },
+    { "source": "DJB-01", "target": "TT-3", "wireNumber": "W29 3×0.75mm²" },
+    { "source": "DJB-01", "target": "FT-1", "wireNumber": "W33 2×1.5mm²" },
+    { "source": "DJB-01", "target": "FT-2", "wireNumber": "W34 2×1.5mm²" },
+    { "source": "DJB-01", "target": "FT-3", "wireNumber": "W35 2×1.5mm²" },
+    { "source": "DJB-01", "target": "FT-4", "wireNumber": "W36 2×1.5mm²" },
+    { "source": "DJB-01", "target": "FT-5", "wireNumber": "W37 2×1.5mm²" },
+    { "source": "DJB-01", "target": "FT-0", "wireNumber": "W38 2×1.5mm²" },
+
+    { "source": "AP1", "target": "V1", "wireNumber": "W45 2×2×1.5mm²" },
+    { "source": "AP1", "target": "V2", "wireNumber": "W45 2×2×1.5mm²" },
+    { "source": "AP1", "target": "V3", "wireNumber": "W46 2×2×1.5mm²" },
+    { "source": "AP1", "target": "V4", "wireNumber": "W46 2×2×1.5mm²" },
+    { "source": "AP1", "target": "V5", "wireNumber": "W47 2×2×1.5mm²" },
+    { "source": "AP1", "target": "V6", "wireNumber": "W47 2×2×1.5mm²" },
+
+    { "source": "BCB", "target": "P1", "wireNumber": "W40 5×2.5mm²" },
+    { "source": "BCB", "target": "P2", "wireNumber": "W41 5×2.5mm²" },
+    { "source": "BCB", "target": "P3", "wireNumber": "W42 5×2.5mm²" },
+    { "source": "BCB", "target": "P4", "wireNumber": "W43 5×2.5mm²" },
+    { "source": "BCB", "target": "P5", "wireNumber": "W44 5×2.5mm²" }
+  ]
+}

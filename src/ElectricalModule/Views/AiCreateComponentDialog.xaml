@@ -1,0 +1,359 @@
+﻿<UserControl
+    x:Class="ElectricalModule.Views.AiCreateComponentDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:behaviors="clr-namespace:Shared.Behaviors;assembly=Shared"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:prism="http://prismlibrary.com/"
+    Width="720"
+    Height="620"
+    prism:Dialog.WindowStartupLocation="CenterScreen"
+    prism:Dialog.WindowStyle="{StaticResource DialogStyle}"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    mc:Ignorable="d">
+    <Grid>
+        <Border
+            Background="#77348b"
+            BorderBrush="#77348b"
+            BorderThickness="1"
+            CornerRadius="14">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <!--  标题栏  -->
+                    <RowDefinition Height="36" />
+                    <!--  编辑区  -->
+                    <RowDefinition Height="*" />
+                    <!--  底部按钮栏  -->
+                    <RowDefinition Height="46" />
+                </Grid.RowDefinitions>
+
+                <!--  1. 标题栏  -->
+                <Border
+                    Grid.Row="0"
+                    behaviors:WindowDragBehavior.EnableDrag="True"
+                    Background="#77348b"
+                    CornerRadius="12,12,0,0">
+                    <Grid Margin="16,0">
+                        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                            <TextBlock
+                                FontSize="13"
+                                FontWeight="Bold"
+                                Foreground="#38BDF8"
+                                Text="✦ " />
+                            <TextBlock
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                Foreground="#E2E8F0"
+                                Text="AI 智能创建电气元件 (自动生成型号、规格与端子)" />
+                        </StackPanel>
+                        <Button
+                            HorizontalAlignment="Right"
+                            Command="{Binding CancelCommand}"
+                            Content="&#xEA76;"
+                            FontFamily="{StaticResource Codicon}"
+                            FontSize="14"
+                            Foreground="White"
+                            Style="{StaticResource VSCodeSystemBtn}"
+                            ToolTip="关闭" />
+                    </Grid>
+                </Border>
+
+                <!--  2. 内容区  -->
+                <Border
+                    Grid.Row="1"
+                    Padding="16"
+                    Background="#1E1E1E">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <!--  快捷模版  -->
+                            <RowDefinition Height="Auto" />
+                            <!--  需求输入框  -->
+                            <RowDefinition Height="90" />
+                            <!--  生成控制按钮  -->
+                            <RowDefinition Height="40" />
+                            <!--  解析与预览区  -->
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!--  快捷模板  -->
+                        <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                            <TextBlock
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="#94A3B8"
+                                Text="常用元器件模版 (点击快速填充描述):" />
+                            <WrapPanel Margin="0,6,0,0">
+                                <Button
+                                    Margin="0,0,6,6"
+                                    Padding="8,3"
+                                    Background="#2D2D4A"
+                                    BorderThickness="0"
+                                    Command="{Binding SelectPresetCommand}"
+                                    CommandParameter="西门子 V20 变频器 (0.75kW)，型号 6SL3210-5BB17-5UV1，1AC 230V 输入，三相输出，带有使能/正转/公共端子和故障继电器常开触点。"
+                                    Content="⚡ 西门子 V20 变频器"
+                                    FontSize="11"
+                                    Foreground="#38BDF8"
+                                    Style="{StaticResource VSCodeRunButton}" />
+
+                                <Button
+                                    Margin="0,0,6,6"
+                                    Padding="8,3"
+                                    Background="#2D2D4A"
+                                    BorderThickness="0"
+                                    Command="{Binding SelectPresetCommand}"
+                                    CommandParameter="施耐德电动机保护断路器 GV2-ME14C，整定范围 6-10A，690V，3P进出线，带一组常开辅助触点 13/14。"
+                                    Content="🛡️ 施耐德 GV2 电机断路器"
+                                    FontSize="11"
+                                    Foreground="#38BDF8"
+                                    Style="{StaticResource VSCodeRunButton}" />
+
+                                <Button
+                                    Margin="0,0,6,6"
+                                    Padding="8,3"
+                                    Background="#2D2D4A"
+                                    BorderThickness="0"
+                                    Command="{Binding SelectPresetCommand}"
+                                    CommandParameter="欧姆龙 E5CC 智能温控器，AC 220V 供电，支持热电偶 TC+/TC- 输入，一路继电器加热输出，一路报警输出。"
+                                    Content="🌡️ 欧姆龙 E5CC 温控器"
+                                    FontSize="11"
+                                    Foreground="#38BDF8"
+                                    Style="{StaticResource VSCodeRunButton}" />
+                            </WrapPanel>
+                        </StackPanel>
+
+                        <!--  输入框  -->
+                        <TextBox
+                            Grid.Row="1"
+                            Padding="8"
+                            AcceptsReturn="True"
+                            Background="#131929"
+                            BorderBrush="#334155"
+                            BorderThickness="1"
+                            FontSize="12"
+                            Foreground="#E2E8F0"
+                            Text="{Binding UserPrompt, UpdateSourceTrigger=PropertyChanged}"
+                            TextWrapping="Wrap"
+                            VerticalScrollBarVisibility="Auto">
+                            <TextBox.InputBindings>
+                                <KeyBinding
+                                    Key="Return"
+                                    Command="{Binding GenerateCommand}"
+                                    Modifiers="Ctrl" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+
+                        <!--  生成按钮及进度  -->
+                        <Grid Grid.Row="2" Margin="0,6,0,0">
+                            <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                                <Button
+                                    Width="120"
+                                    Height="28"
+                                    Background="#2563EB"
+                                    BorderThickness="0"
+                                    Command="{Binding GenerateCommand}"
+                                    Content="✦ 调用 AI 生成"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Foreground="White"
+                                    Style="{StaticResource VSCodeRunButton}" />
+                                <TextBlock
+                                    Margin="12,0,0,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="11"
+                                    Foreground="{Binding StatusColor}"
+                                    Text="{Binding StatusMessage}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!--  生成结果预览面板  -->
+                        <Border
+                            Grid.Row="3"
+                            Margin="0,8,0,0"
+                            Padding="12"
+                            Background="#131929"
+                            BorderBrush="#334155"
+                            BorderThickness="1"
+                            CornerRadius="6">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <!--  基本信息与属性  -->
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <!--  端子列表  -->
+                                    <ColumnDefinition Width="220" />
+                                </Grid.ColumnDefinitions>
+
+                                <!--  左侧：基本属性  -->
+                                <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                                    <StackPanel>
+                                        <TextBlock
+                                            FontSize="12"
+                                            FontWeight="Bold"
+                                            Foreground="#38BDF8"
+                                            Text="元器件信息与规格属性" />
+                                        <Separator Margin="0,6,0,8" Background="#334155" />
+
+                                        <Grid Margin="0,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="65" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock
+                                                FontSize="11"
+                                                Foreground="#94A3B8"
+                                                Text="元件名称:" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                FontSize="11"
+                                                FontWeight="SemiBold"
+                                                Foreground="#E2E8F0"
+                                                Text="{Binding ResultName}"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </Grid>
+
+                                        <Grid Margin="0,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="65" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock
+                                                FontSize="11"
+                                                Foreground="#94A3B8"
+                                                Text="分类/尺寸:" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                FontSize="11"
+                                                Foreground="#94A3B8">
+                                                <Run Text="{Binding ResultCategory}" />
+                                                <Run Text=" | 尺寸: " />
+                                                <Run Text="{Binding ResultSize}" />
+                                            </TextBlock>
+                                        </Grid>
+
+                                        <TextBlock
+                                            Margin="0,8,0,4"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            Foreground="#94A3B8"
+                                            Text="识别到的电气型号与技术参数:" />
+
+                                        <!--  属性清单  -->
+                                        <ItemsControl ItemsSource="{Binding ResultAttributes}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,2">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="90" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock
+                                                            FontSize="11"
+                                                            Foreground="#A5B4FC"
+                                                            Text="{Binding Key}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock
+                                                            Grid.Column="1"
+                                                            FontSize="11"
+                                                            Foreground="#FACC15"
+                                                            Text="{Binding Value}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </ScrollViewer>
+
+                                <Rectangle
+                                    Grid.Column="1"
+                                    Width="1"
+                                    HorizontalAlignment="Center"
+                                    Fill="#1E293B" />
+
+                                <!--  右侧：端口端子  -->
+                                <Grid Grid.Column="2">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock
+                                        Grid.Row="0"
+                                        FontSize="12"
+                                        FontWeight="Bold"
+                                        Foreground="#38BDF8"
+                                        Text="引脚端子分布" />
+                                    <ScrollViewer
+                                        Grid.Row="1"
+                                        Margin="0,6,0,0"
+                                        VerticalScrollBarVisibility="Auto">
+                                        <ItemsControl ItemsSource="{Binding ResultPorts}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border
+                                                        Margin="0,2"
+                                                        Padding="4,2"
+                                                        Background="#1E293B"
+                                                        CornerRadius="3">
+                                                        <DockPanel>
+                                                            <TextBlock
+                                                                DockPanel.Dock="Left"
+                                                                FontSize="11"
+                                                                FontWeight="Bold"
+                                                                Foreground="#E2E8F0"
+                                                                Text="{Binding Id}" />
+                                                            <TextBlock
+                                                                DockPanel.Dock="Right"
+                                                                FontSize="10"
+                                                                Foreground="#64748B"
+                                                                Text="{Binding Group}" />
+                                                        </DockPanel>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!--  3. 底部操作栏  -->
+                <Border
+                    Grid.Row="2"
+                    Background="#77348b"
+                    CornerRadius="0,0,12,12">
+                    <StackPanel
+                        Margin="16,0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+                        <Button
+                            Width="70"
+                            Height="26"
+                            Background="#2D2D4A"
+                            BorderThickness="0"
+                            Command="{Binding CancelCommand}"
+                            Content="取消"
+                            FontSize="12"
+                            Foreground="#94A3B8"
+                            Style="{StaticResource VSCodeRunButton}" />
+                        <Button
+                            Width="120"
+                            Height="26"
+                            Margin="12,0,0,0"
+                            Background="#22C55E"
+                            BorderThickness="0"
+                            Command="{Binding SaveToLibraryCommand}"
+                            Content="✔ 添加至元件库"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Foreground="#0A1A0A"
+                            Style="{StaticResource VSCodeRunButton}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

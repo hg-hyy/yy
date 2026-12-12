@@ -1,0 +1,64 @@
+(* 恒压供水控制 —— 一工一变 *)
+(* 程序中的急停处理不能替代硬件急停，急停必须由硬件回路或安全继电器切断负载。 *)
+FUNCTION_BLOCK "FB_PumpControl"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT
+      bReset : Bool;
+   END_VAR
+   VAR
+      rtReset : R_TRIG;
+      tonStart : TON_TIME;
+      bRun : Bool;
+      bFault : Bool;
+   END_VAR
+BEGIN
+   // 急停与过载：NC 接入，TRUE=回路完好，FALSE=已动作
+   #bFault := NOT "I_EStop_SB0" OR NOT "I_Overload_FR1";
+
+   #rtReset(CLK := #bReset);
+
+   IF #bFault THEN
+      #bRun := FALSE;
+      #tonStart(IN := FALSE, PT := T#5s);
+   ELSE
+      IF NOT #bRun AND "I_Start_SB2" AND NOT "I_Stop_SB1" THEN
+         #tonStart(IN := TRUE, PT := T#5s);
+         IF #tonStart.Q THEN
+            #bRun := TRUE;
+         END_IF;
+      ELSE
+         #tonStart(IN := FALSE, PT := T#5s);
+      END_IF;
+
+      IF #bRun AND "I_Stop_SB1" = FALSE THEN
+         #bRun := FALSE;
+      END_IF;
+   END_IF;
+
+   // 输出统一在程序末尾赋值，避免互相覆盖
+   "Q_Coil_KM1" := #bRun AND NOT #bFault;
+   "Q_Coil_KM2" := #bRun AND NOT #bFault AND "I_Sel_SA1";
+   "Q_Lamp_HL1" := #bRun AND NOT #bFault;
+   "Q_Horn_H1" := #bFault;
+
+   // 反馈监视：已指令吸合但反馈未回来 → 报警
+   IF "I_Fb_KM1" = FALSE AND "Q_Coil_KM1" THEN
+      "Q_Horn_H1" := TRUE;
+   END_IF;
+END_FUNCTION_BLOCK
+
+DATA_BLOCK "FB_PumpControl_DB"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+NON_RETAIN
+"FB_PumpControl"
+BEGIN
+END_DATA_BLOCK
+
+ORGANIZATION_BLOCK "Main"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+BEGIN
+   "FB_PumpControl_DB"(bReset := FALSE);
+END_ORGANIZATION_BLOCK

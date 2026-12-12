@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>verify-ag-ui</AssemblyName>
+    <NoWarn>MAAI001;MEAI001;CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8619;CS8622;CS8625;CS8629;CS8765;CS8766;CS4014;CS8620;CS8073;CS8714;NU1903</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- ★ 2026-12-01：本工程没有 PackageReference，**拿不到** Agent 的传递包引用
+         （传递清单来自 ResolvePackageAssets）⇒ AGUI.Abstractions 必须显式引 -->
+    <PackageReference Include="AGUI.Abstractions" Version="1.0.0" />
+    <ProjectReference Include="..\..\..\Agent\Agent.csproj" />
+  </ItemGroup>
+
+</Project>

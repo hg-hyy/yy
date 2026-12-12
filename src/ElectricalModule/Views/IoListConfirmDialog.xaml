@@ -1,0 +1,267 @@
+﻿<UserControl
+    x:Class="ElectricalModule.Views.IoListConfirmDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="clr-namespace:Shared.Helpers;assembly=Shared"
+    xmlns:prism="http://prismlibrary.com/"
+    Width="1180"
+    Height="720"
+    helpers:WindowCaptionBehavior.PurpleCaption="True"
+    prism:ViewModelLocator.AutoWireViewModel="True">
+
+    <prism:Dialog.WindowStyle>
+        <Style TargetType="Window">
+            <Setter Property="prism:Dialog.WindowStartupLocation" Value="CenterOwner" />
+            <Setter Property="ResizeMode" Value="CanResize" />
+            <Setter Property="ShowInTaskbar" Value="False" />
+            <Setter Property="SizeToContent" Value="WidthAndHeight" />
+        </Style>
+    </prism:Dialog.WindowStyle>
+
+    <!--  ★ 需求4：本窗所有 GroupBox 统一走美化的圆角卡片样式  -->
+    <UserControl.Resources>
+        <Style BasedOn="{StaticResource DialogGroupBoxStyle}" TargetType="GroupBox" />
+    </UserControl.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="150" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!--  说明  -->
+        <TextBlock
+            Grid.Row="0"
+            Margin="0,0,0,8"
+            Foreground="#f6f6f6"
+            Text="以下是从图纸提取的 I/O 草稿：地址是按通道号推算的，必须对照硬件组态核对后逐点确认。符号名、触点性质、角色都可以直接修改。"
+            TextWrapping="Wrap" />
+
+        <!--  工具栏  -->
+        <StackPanel
+            Grid.Row="1"
+            Margin="0,0,0,8"
+            Orientation="Horizontal">
+            <Button
+                Margin="0,0,8,0"
+                Padding="10,4"
+                Command="{Binding ImportExternalCommand}"
+                Content="导入外部 IO 表…"
+                Style="{StaticResource VSCodeRunButton}" />
+            <Button
+                Margin="0,0,8,0"
+                Padding="10,4"
+                Command="{Binding AdoptNamesCommand}"
+                Content="采用外部名称"
+                Style="{StaticResource VSCodeRunButton}" />
+            <Button
+                Margin="0,0,8,0"
+                Padding="10,4"
+                Command="{Binding RecheckCommand}"
+                Content="重新核对"
+                Style="{StaticResource VSCodeRunButton}" />
+            <Button
+                Margin="0,0,8,0"
+                Padding="10,4"
+                Command="{Binding ConfirmAllCommand}"
+                Content="全部确认"
+                Style="{StaticResource VSCodeRunButton}" />
+            <Button
+                Margin="0,0,16,0"
+                Padding="10,4"
+                Command="{Binding ExportCsvCommand}"
+                Content="导出变量表 CSV…"
+                Style="{StaticResource VSCodeRunButton}" />
+            <TextBlock VerticalAlignment="Center" Text="{Binding ExternalInfo}" />
+        </StackPanel>
+
+        <!--  IO 表  -->
+        <DataGrid
+            CellStyle="{StaticResource DialogDataGridCellStyle}"
+            Grid.Row="2"
+            AutoGenerateColumns="False"
+            Background="Transparent"
+            CanUserAddRows="False"
+            CanUserDeleteRows="False"
+            GridLinesVisibility="Horizontal"
+            HeadersVisibility="Column"
+            ItemsSource="{Binding Points}"
+            SelectionUnit="FullRow">
+            <DataGrid.ColumnHeaderStyle>
+                <Style TargetType="DataGridColumnHeader">
+                    <Setter Property="Background" Value="#1E222B" />
+                    <Setter Property="Foreground" Value="#94A3B8" />
+                    <Setter Property="Padding" Value="6,4" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                </Style>
+            </DataGrid.ColumnHeaderStyle>
+
+            <DataGrid.Columns>
+                <DataGridCheckBoxColumn
+                    Width="48"
+                    Binding="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}"
+                    Header="启用" />
+                <DataGridCheckBoxColumn
+                    Width="58"
+                    Binding="{Binding Confirmed, UpdateSourceTrigger=PropertyChanged}"
+                    Header="已确认" />
+                <DataGridTextColumn
+                    Width="60"
+                    Binding="{Binding Direction}"
+                    Header="方向"
+                    IsReadOnly="True" />
+                <DataGridTextColumn
+                    Width="170"
+                    Binding="{Binding Symbol, UpdateSourceTrigger=LostFocus}"
+                    Header="符号名" />
+                <DataGridTextColumn
+                    Width="76"
+                    Binding="{Binding Address, UpdateSourceTrigger=LostFocus}"
+                    Header="地址" />
+                <DataGridTextColumn
+                    Width="70"
+                    Binding="{Binding Module, UpdateSourceTrigger=LostFocus}"
+                    Header="模块" />
+                <DataGridTextColumn
+                    Width="56"
+                    Binding="{Binding Channel}"
+                    Header="通道"
+                    IsReadOnly="True" />
+                <DataGridTextColumn
+                    Width="70"
+                    Binding="{Binding Device}"
+                    Header="设备"
+                    IsReadOnly="True" />
+
+                <DataGridTemplateColumn Width="64" Header="触点">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ComboBox
+                                BorderThickness="0"
+                                ItemsSource="{Binding DataContext.ContactChoices, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                SelectedItem="{Binding Contact, UpdateSourceTrigger=PropertyChanged}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn Width="96" Header="角色">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ComboBox
+                                BorderThickness="0"
+                                ItemsSource="{Binding DataContext.RoleChoices, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                SelectedItem="{Binding Role, UpdateSourceTrigger=PropertyChanged}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTextColumn
+                    Width="*"
+                    Binding="{Binding Comment, UpdateSourceTrigger=LostFocus}"
+                    Header="说明" />
+                <DataGridTextColumn
+                    Width="70"
+                    Binding="{Binding NameSource}"
+                    Header="名称来源"
+                    IsReadOnly="True" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!--  核对结果  -->
+        <GroupBox Grid.Row="3" Margin="0,8,0,0">
+            <GroupBox.Header>
+                <TextBlock Foreground="#f6f6f6">
+                    <Run Text="核对结果：" />
+                    <Run
+                        FontWeight="Bold"
+                        Foreground="#DC2626"
+                        Text="{Binding ErrorCount, Mode=OneWay}" />
+                    <Run Text=" 个错误，" />
+                    <Run
+                        FontWeight="Bold"
+                        Foreground="#D97706"
+                        Text="{Binding WarningCount, Mode=OneWay}" />
+                    <Run Text=" 个警告" />
+                </TextBlock>
+            </GroupBox.Header>
+            <ListBox
+                BorderThickness="0"
+                ItemsSource="{Binding Issues}"
+                Style="{StaticResource DarkListBoxStyle}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock
+                                Width="40"
+                                FontWeight="Bold"
+                                Text="{Binding Tag}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Severity}" Value="Error">
+                                                <Setter Property="Foreground" Value="#DC2626" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Severity}" Value="Warning">
+                                                <Setter Property="Foreground" Value="#D97706" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Severity}" Value="Info">
+                                                <Setter Property="Foreground" Value="#2563EB" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </GroupBox>
+
+        <!--  控制要求  -->
+        <GroupBox
+            Grid.Row="4"
+            Margin="0,8,0,0"
+            Foreground="#f6f6f6"
+            Header="控制要求（工艺流程、运行模式、延时参数、报警处理、复位方式…）">
+            <TextBox
+                Height="76"
+                AcceptsReturn="True"
+                Background="Transparent"
+                Text="{Binding ControlRequirements, UpdateSourceTrigger=LostFocus}"
+                TextWrapping="Wrap"
+                VerticalScrollBarVisibility="Auto" />
+        </GroupBox>
+
+        <!--  底部  -->
+        <DockPanel
+            Grid.Row="5"
+            Margin="0,10,0,0"
+            LastChildFill="False">
+            <TextBlock
+                MaxWidth="760"
+                VerticalAlignment="Center"
+                DockPanel.Dock="Left"
+                Text="{Binding StatusMessage}"
+                TextWrapping="Wrap" />
+            <Button
+                Margin="8,0,0,0"
+                Padding="18,5"
+                Command="{Binding CancelCommand}"
+                Content="取消"
+                DockPanel.Dock="Right"
+                Style="{StaticResource VSCodeRunButton}" />
+            <Button
+                Padding="18,5"
+                Command="{Binding OkCommand}"
+                Content="确认并生成程序"
+                DockPanel.Dock="Right"
+                IsDefault="True"
+                Style="{StaticResource VSCodeRunButton}" />
+        </DockPanel>
+    </Grid>
+</UserControl>

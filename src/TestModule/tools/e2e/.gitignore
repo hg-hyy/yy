@@ -1,0 +1,5 @@
+# 录制产物含 SUT 明文口令，禁止入库。
+# 可分享/可入库的口径掩码副本为 recorded.masked.cs（verify-rowindex T22 内亦有同快照）。
+recorded.cs
+# sut.mjs 同样硬编码 SUT 明文口令（USER/PASS），2026-10-16 发现被跟踪后禁入（历史提交仍含，需另行purge）。
+sut.mjs

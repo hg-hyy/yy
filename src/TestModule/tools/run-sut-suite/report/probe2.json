@@ -1,0 +1,29 @@
+{
+  "target": "https://192.168.18.149/login",
+  "generatedAt": "2026-10-29 08:39:49",
+  "total": 1,
+  "passed": 1,
+  "failed": 0,
+  "notRun": 0,
+  "items": [
+    {
+      "id": "REC-12",
+      "name": "REC-12 导出菜单树清单",
+      "status": "Passed",
+      "error": "",
+      "steps": [
+        {
+          "no": 1,
+          "action": "导出本地缓存里的菜单树清单",
+          "tool": "evaluate",
+          "args": "{\"expression\":\"(() => { let raw=null; for (let i=0;i<localStorage.length;i++){ const k=localStorage.key(i)||''; if (/_LOCAL_MENU_LIST$/i.test(k)) { raw=localStorage.getItem(k); break; } } if(!raw) return 'NO_MENU_LIST'; let arr; try { arr=JSON.parse(raw); } catch(e){ return 'PARSE_FAIL:'+raw.slice(0,200); } const flat=(list,depth)=>{ let out=[]; (list||[]).forEach(n=>{ out.push('  '.repeat(depth)+[n.resourceName,n.resourceId,'rt='+n.resourceType,'url='+(n.resourceUrl||''),n.id].join(' | ')); if(n.children||n.resourceList||n.childList) out=out.concat(flat(n.children||n.resourceList||n.childList, depth+1)); }); return out; }; return 'count='+arr.length+'\\\\n'+flat(arr,0).join('\\\\n'); })()\"}",
+          "expected": "拿到菜单层级清单",
+          "status": "Finish",
+          "actual": "[人工跳过] 本地人工介入：放弃本步骤",
+          "error": "",
+          "durationMs": 0
+        }
+      ]
+    }
+  ]
+}

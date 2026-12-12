@@ -1,0 +1,34 @@
+{
+  "module": "文档符合性取证（临时）",
+  "cases": [
+    {
+      "id": "CF-01",
+      "name": "访问控制-安全规则五元组字段",
+      "priority": "P0",
+      "covers": "文档 §4.6 访问控制：源IP/目的端口/传输协议",
+      "steps": [
+        { "action": "切换页签：scwg_sbgl_fwkz", "tool": "quick_navigate", "args": { "menuName": "设备管理→访问控制" }, "expected": "进入访问控制" },
+        { "action": "切到安全规则页签", "tool": "click_by_text", "args": { "text": "安全规则" }, "expected": "切页签" },
+        { "action": "等待渲染", "tool": "wait_for_timeout", "args": { "timeout": "1200" }, "expected": "等待" },
+        { "action": "读取安全规则页正文", "tool": "get_text", "args": { "selector": "body" }, "expected": "五元组字段清单" }
+      ]
+    },
+    {
+      "id": "CF-02",
+      "name": "网关实际一级菜单清单",
+      "priority": "P0",
+      "covers": "文档 §3.1 一级菜单列举",
+      "steps": [
+        { "action": "切回主框架", "tool": "switch_to_main_frame", "args": {}, "expected": "回主框架" },
+        {
+          "action": "导出一级菜单",
+          "tool": "evaluate",
+          "args": {
+            "expression": "(() => { const out=[]; const sels=['.el-menu-item','.el-submenu__title','.el-menu > li']; const seen=new Set(); sels.forEach(s=>{ document.querySelectorAll(s).forEach(el=>{ const t=(el.innerText||'').trim().split('\\n')[0].trim(); if(t && t.length<20 && !seen.has(t)){ seen.add(t); out.push(t); } }); }); return '一级菜单('+out.length+')='+out.join(' / ') + '\\n含运行配置? ' + (out.some(x=>x.includes('运行配置'))?'是':'否') + '\\n含报警配置? ' + (out.some(x=>x.includes('报警配置'))?'是':'否') + '\\n含报警管理? ' + (out.some(x=>x.includes('报警管理'))?'是':'否'); })()"
+          },
+          "expected": "网关真实一级菜单名"
+        }
+      ]
+    }
+  ]
+}
