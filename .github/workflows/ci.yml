@@ -9,6 +9,15 @@ on:
   pull_request:
   workflow_dispatch:
 
+# 同一分支的新推送取消上一次：省配额，也避免两条同时跑互相干扰（都写 .ci-artifacts）
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# 最小权限：本流水线只读仓库
+permissions:
+  contents: read
+
 jobs:
   build-test:
     runs-on: windows-latest
@@ -40,6 +49,18 @@ jobs:
       - name: CI (build + tests + gates)
         shell: pwsh
         run: ./ci.ps1
+
+      # ★ 2026-12-12：日志**总是**上传。门禁失败时最需要的就是"哪一套、哪一条"——
+      #   在 GitHub 网页上能看到，就不用再让人本地复跑了。
+      - name: Upload CI logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-logs-${{ github.run_id }}
+          path: |
+            .ci-artifacts/
+          retention-days: 7
+          if-no-files-found: ignore
 
       # 产物只在手动触发/打 tag 时生成：单文件包 ~400MB，每次 PR 都传会撑爆配额
       - name: Publish (single-file)
