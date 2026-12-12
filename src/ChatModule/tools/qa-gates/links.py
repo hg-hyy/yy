@@ -22,6 +22,14 @@ import os
 import re
 import sys
 
+# ★ 2026-12-12：Windows CI 的 stdout 是 cp1252，打印中文直接 UnicodeEncodeError ——
+#   实测 GitHub Actions 上 qa-gates 自测全崩在 print("…（…）")，本地 cp936 永远绿。
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 SKIP_DIRS = {"_vendor", "_tests", ".git", "node_modules", ".workbuddy", "bin", "obj"}
 
 # [说明](路径) —— 只取相对路径，忽略协议与纯锚点
