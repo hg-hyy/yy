@@ -59,8 +59,10 @@ var offenders = Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOpti
     .Where(f => !f.StartsWith(gateDir, StringComparison.OrdinalIgnoreCase))
     .SelectMany(f =>
     {
-        var lines = File.ReadAllLines(f);
-        return secretAssignment.Matches(File.ReadAllText(f))
+        // ★ 2026-12-12：同一份文本既喂正则又切行 —— 分两次读在 CRLF 下偏移会差，
+        var text = File.ReadAllText(f);
+        var lines = text.Split('\n');
+        return secretAssignment.Matches(text)
             // ★ 显式豁免：harness 里的明显假值（"sk-test" / "secret"）允许带 `gate-ok: fake-credential` 标注。
             //   用标注而不是路径白名单：白名单覆盖整个文件，而漏进来的真实口令往往就在同一个文件里。
             .Where(m => !LineOf(lines, m.Index).Contains("gate-ok: fake-credential"))
@@ -140,7 +142,7 @@ string LineOf(string[] lines, int offset)
     int acc = 0;
     foreach (var line in lines)
     {
-        acc += line.Length + 2;   // 近似（CRLF）；找"包含该偏移的行"足够了
+        acc += line.Length + 1;   // 按换行切分、行内保留换行符 ⇒ LF 与 CRLF 都精确
         if (offset < acc) return line;
     }
     return "";
